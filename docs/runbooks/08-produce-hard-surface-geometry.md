@@ -30,11 +30,11 @@ Do not use Sculta as a substitute for RootCause terrain, erosion, biome flora or
    git -C "$HOME/src/vivarium-tools/sculta" rev-parse HEAD
    ```
 3. Write a declarative `.sculta` recipe with named parts, explicit units and parameters. Prefer semantic selectors and explicit assertions over fragile vertex-index assumptions.
-4. Evaluate strictly and export a GLB plus a diagnostic preview:
+4. Evaluate strictly, run the built-in critique, and export a GLB plus a diagnostic preview:
    ```sh
-   sculta eval --strict --out candidate.glb --render candidate.png design.sculta
+   sculta eval --strict --critique --scene --out candidate.glb --render candidate.png design.sculta
    ```
-   Use `sculta spec`, `sculta eval --help`, and `sculta inspect candidate.glb` for the pinned revision's exact syntax and diagnostics. For supported existing formats, use `sculta convert` and record all unit/axis conversion options.
+   **Keep `--scene` for every multi-part recipe.** Without it, Sculta exports/renders only the last-modified part by default; with it, all named parts are exported/rendered together. It does not boolean-merge the parts. For a deliberately single-part recipe, `--scene` is harmless and may remain in the standard command. Use `sculta spec`, `sculta help eval` and `sculta inspect candidate.glb` for the pinned revision's exact syntax and diagnostics. For supported existing formats, use `sculta convert` and record all unit/axis conversion options.
 5. Check the exported scene for dimensions, units, orientation, part/node names, hierarchy, transforms, material slots, bounds, topology and expected assembly clearances.
 6. Reject failed strict assertions, approximate/ambiguous booleans, unexpected geometry changes, lost parts or material/hierarchy damage. Keep source and output separate.
 7. If inspection reveals a distinct static-mesh defect, Hullyeah may be applied under RB-03. Do not condition automatically merely because Sculta produced the mesh.
