@@ -19,7 +19,7 @@ Build the experience as a sequence of small, integrated, demonstrable vertical i
 
 **Selective technique transfer:** [Hyperdimensional Boids transfer guidance](design/selective-transfer-hyperdimensional-boids.md) records the methods that may be applied at the milestone where they are directly useful. It does not change milestone order or authorise early implementation.
 
-**Rigging and animation:** [Character Rigging and Animation](design/character-rigging-and-animation.md) defines BoneDry's offline role, Bevy interchange gate, provenance requirements and M4/M5 application. It does not authorise tool integration during M0.
+**Production toolchain:** [Toolchain Register](toolchain/README.md), [Toolchain Lock](toolchain/toolchain-lock.toml) and [Runbooks](runbooks/README.md) define the RootCause → optional Hullyeah → optional BoneDry → optional Jolteon → Bevy workflow. They standardise offline production only and do not authorise tool execution before its milestone.
 
 ## Rules of execution
 
@@ -45,7 +45,7 @@ Only one milestone may be **ACTIVE** at a time. Statuses are `DONE`, `ACTIVE`, `
 | M0 | Establish a verified, reproducible baseline | ACTIVE | Lockfile and workspace checks are reproducible; current app launches; CI results recorded |
 | M1 | First rendered tropical-island vertical slice | PENDING | App displays a coherent island, ocean, sky, lighting and fixed observer camera |
 | M2 | Dynamic weather and environmental systems | PENDING | Seeded, spatially varying weather evolves unattended across representative tropical conditions; wind, clouds, rain and ocean are coherent; rainfall has tested persistent hydrological consequences; transitions, causal tests and performance evidence are recorded |
-| M3 | Reproducible asset production and first accepted asset family | PENDING | GeoMeshy recipe produces reviewed GLB assets; provenance validates; assets render in app |
+| M3 | Reproducible asset production and first accepted asset family | PENDING | RootCause produces a reviewed tropical/coastal asset family; optional Hullyeah conditioning is justified; provenance validates; assets import and render in Bevy |
 | M4 | Vegetation and environmental motion | PENDING | Vegetation responds convincingly to shared wind; shader/kinematic baseline profiled |
 | M5 | First autonomous inhabitants | PENDING | A small set of inhabitants performs credible bounded behaviours in response to world conditions |
 | M6 | Continuity and unattended operation | PENDING | World continuity survives restart; screensaver lifecycle, pause/resume and display handling work |
@@ -111,17 +111,20 @@ Tasks, in order:
 
 Tasks, in order:
 
-- [ ] Confirm GeoMeshy installation and exact pinned version/commit using its upstream instructions. Do not vendor it or add it to Cargo.
-- [ ] Create one small, reviewable procedural recipe for a shoreline rock/boulder family.
-- [ ] Generate candidate assets with fixed seeds and explicit parameters.
-- [ ] Inspect outputs from useful views; check scale, orientation, normals, topology, material slots and bounds.
-- [ ] Optimise only as required for the actual Bevy scene; avoid speculative LOD systems.
-- [ ] Add per-asset provenance sidecars and validate all hashes/licensing/paths.
-- [ ] Import the accepted GLB assets into the running island scene and verify materials and scale.
-- [ ] Record exact generator revision, recipe, parameters, output hashes, licence review and screenshots.
+- [ ] Install/build the exact RootCause revision recorded in the toolchain lock; keep it external to the Vivarium Cargo workspace.
+- [ ] Read the RootCause spec and inspect tropical-moist, tropical-dry, mangrove and coastal-headland support plus available tropical flora. Record species or landform gaps; do not infer coverage from biome names.
+- [ ] Create one small, reviewable `.rcp` recipe for the first shoreline geology/coastal-landform family, with fixed seed, units and explicit parameters.
+- [ ] Generate candidate GLB/world outputs and a manifest/look-development preview from the same recipe.
+- [ ] Inspect outputs for coherent island context, scale, axis/origin, normals, topology, materials, hierarchy and Bevy interchange. Confirm deterministic reproduction.
+- [ ] Use Hullyeah only if inspection identifies a concrete static-mesh defect or optimisation need; record exact operations and before/after evidence.
+- [ ] Validate the candidate in the actual Bevy application. RootCause's non-Bevy engine kits and shaders do not count as compatibility evidence.
+- [ ] Add per-asset provenance sidecars; validate hashes, licences, inputs and redistribution paths.
+- [ ] Record exact tool revisions, recipe, seed, parameters, output hashes, licence review, diagnostics and Bevy screenshots.
 - [ ] Only after the first family passes, decide whether a second family is necessary for the current scene.
 
-**Do not add:** a generic asset manager, asset editor, large catalogue, online asset service or an automated agent asset marketplace. GeoMeshy is an offline production tool only.
+Follow [Runbook 02](runbooks/02-generate-natural-world-assets.md), [Runbook 03](runbooks/03-condition-static-meshes.md), [Runbook 05](runbooks/05-review-assets.md) and [Runbook 06](runbooks/06-accept-and-integrate-assets.md).
+
+**Do not add:** a generic asset manager, asset editor, large catalogue, online asset service or an automated agent asset marketplace. Specialist tools are offline production utilities only.
 
 ## M4 — Vegetation and environmental motion
 
@@ -129,13 +132,13 @@ Tasks, in order:
 
 Tasks, in order:
 
-- [ ] Produce and accept a small vegetation family using the M3 pipeline: one recognisable palm form and a restrained set of ground/coastal plants.
+- [ ] Produce and accept a small vegetation family using the M3 RootCause pipeline: one recognisable tropical palm form and a restrained set of suitable ground/coastal plants; record botanical/catalogue gaps rather than filling them with unrelated species.
 - [ ] Place assets coherently in the island scene; avoid random scatter that ignores habitat and composition.
 - [ ] Implement shader-only wind response for representative fronds/leaves, driven by the shared M2 wind signal.
 - [ ] Profile and visually inspect close, medium and distant views.
 - [ ] Add a bounded kinematic alternative only if a named visual deficiency remains.
 - [ ] Compare shader and kinematic approaches under the same scene and wind input.
-- [ ] Evaluate BoneDry for one articulated vegetation asset only if shader/kinematic motion is insufficient; verify its exported GLB in Bevy before accepting it. Do not add per-plant runtime solver work by default.
+- [ ] Evaluate BoneDry for one articulated vegetation asset only if shader/kinematic motion is insufficient; follow Runbook 04 and verify its exported GLB in Bevy before accepting it. Do not add per-plant runtime solver work by default.
 - [ ] Record CPU/GPU/frame-time and idle-cost measurements.
 
 **NeDO gate:** NeDO-Web-Sim remains research-only. A narrowly scoped WGSL compute experiment may be opened only if both shader and kinematic approaches fail a documented visual requirement. If either is convincing, stop and do not implement NeDO-derived compute. Any port requires exact source revision, file-level licence review, provenance, a fallback and measured benefit. No browser runtime, Three.js, general deformable-body engine or physics framework.
@@ -150,7 +153,7 @@ Tasks, in order:
 - [ ] Define its minimal state, needs/constraints and habitat relation in engine-independent domain code.
 - [ ] Implement a small set of bounded behaviours (e.g. move, forage, rest, avoid disturbance) with deterministic test inputs. Keep physical state, perception, drives/constraints, behaviour selection and locomotion distinct where this clarifies the executable behaviour; do not create a generic agent framework.
 - [ ] Connect behaviour to habitat and environmental conditions already present. Use shared environmental signals and localised ecological events only where a real producer and consumer exist.
-- [ ] Evaluate BoneDry as the offline rigging/skin-binding/animation authoring tool for the first inhabitant; pin its revision and prove a strict-linted, independently validated GLB imports and plays correctly in the current Bevy application.
+- [ ] Use the pinned BoneDry offline rigging/skin-binding/animation workflow for the first inhabitant; follow Runbook 04 and prove a strict-linted, independently validated GLB imports and plays correctly in the current Bevy application.
 - [ ] Present motion and animation in Bevy without exposing debug state in the ordinary experience; Vivarium behaviour selects clips and remains authoritative.
 - [ ] Account for only the resource/energy costs needed to make the selected behaviours causally credible; observe a long unattended run and remove obvious repetitive or implausible behaviour.
 - [ ] Add a second inhabitant only when the first is stable and the interaction materially improves the scene.

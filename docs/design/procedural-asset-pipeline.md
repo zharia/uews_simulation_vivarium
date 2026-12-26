@@ -6,47 +6,55 @@
 
 ## Decision in brief
 
-Vivarium will maintain a reproducible, offline asset-production pipeline. Procedural source recipes and their parameters are the editable source of truth; validated, optimised GLB files are the runtime deliverables; a machine-readable `.asset.json` sidecar records provenance and technical metadata.
+Vivarium uses a reproducible, offline production pipeline. **RootCause is the preferred world/nature generator**; **Hullyeah** is the conditional static-mesh conditioner; **BoneDry** is the specialist rigging and animation authoring tool; **Jolteon** is an optional offline render/diagnostic tool. The production deliverable is a validated GLB (or a deliberately selected supported interchange format) with a complete `.asset.json` provenance sidecar.
 
-[GeoMeshy](https://github.com/LucasLuchetta/GeoMeshy) remains the first tool to evaluate for the initial shoreline-geometry task. [Sculta](https://github.com/wrong-nebula/sculta) is an additional candidate for procedural geometry where its B-rep/CSG and export capabilities provide a concrete advantage. Neither is a Cargo dependency or part of the shipped application; pin and validate the exact version before production use.
+The tools are separate native developer utilities. They are not Vivarium Cargo dependencies, shipped application components or runtime services. The pipeline is a chain of specialist responsibilities, not a requirement to pass every asset through every tool. Bevy is the final compatibility gate; Vivarium owns ecological, weather and behavioural truth.
 
-[BoneDry](https://github.com/wrong-nebula/bonedry) is the preferred candidate for offline rigging, skin binding, IK, procedural animation authoring, animation linting and animated GLB export. It complements geometry tools rather than replacing them. Invoke its native CLI as a production tool; do not link its crates into Vivarium or ship its CLI, WASM, MCP or browser tooling. Its MIT licence is declared by the upstream repository, but the pinned revision and all input-asset rights still require review. The exact workflow is specified in [Character Rigging and Animation](character-rigging-and-animation.md).
+- [RootCause](https://github.com/wrong-nebula/rootcause) generates terrain, coastal landforms, geology, biome vegetation, water features and reproducible world assets. Its current catalogue includes tropical-moist, tropical-dry, mangrove and coastal-headland biomes, and tropical plant forms. This makes it the preferred generator to prove against the island brief, **not a turnkey guarantee that its output already matches the complete Vivarium island**.
+- [Hullyeah](https://github.com/wrong-nebula/hullyeah) inspects and conditionally repairs, decimates, UV-packs, bakes maps and creates LOD/collision outputs for **static** meshes. Use only operations justified by a measured or observed defect.
+- [BoneDry](https://github.com/wrong-nebula/bonedry) authors articulated rigs, skinning, IK and baked animation. It complements geometry production; it does not own inhabitant behaviour or runtime ecological state.
+- [Jolteon](https://github.com/wrong-nebula/jolteon) renders offline diagnostic previews and path-traced references. It is not the final renderer or an oracle for Bevy compatibility.
+- [Goal Planner](https://github.com/wrong-nebula/planner) is an optional cross-tool DAG/cache orchestrator. It is not required for the initial pipeline; evaluate it only after direct CLI workflows are proven and repeated rebuilds justify orchestration.
 
-[Hullyeah](https://github.com/wrong-nebula/hullyeah) may be used as an optional mesh-conditioning stage when repair, retopology, UV work or LOD generation is actually required. Do not force every asset through every tool.
+[Sculta](https://github.com/wrong-nebula/sculta) is not in the default toolchain. Its current repository is GPL-3.0 and its hard-surface/B-rep/CSG strengths do not materially improve the first natural-island asset families. Reconsider it only for a concrete authored geometry need after a separate licensing and distribution review. GeoMeshy is superseded as the preferred generator; do not begin new GeoMeshy recipes.
 
-[NeDO-Web-Sim](https://github.com/scottstts/NeDO-Web-Sim) is a research reference for GPU deformable-body techniques. It is a JavaScript/TypeScript and WGSL WebGPU project, not a direct dependency for this Rust/Bevy desktop application. Do not add its browser runtime or a second renderer. Consider porting an isolated algorithm only when a visible requirement cannot be met more cheaply with Bevy animation, shader deformation or a bounded kinematic model.
+The reviewed immutable revisions, licence declarations and adoption states are recorded in the [toolchain register](../toolchain/README.md) and [toolchain lock](../toolchain/toolchain-lock.toml). These are review pins, not evidence that a tool has already been built or integrated successfully. Follow the [runbooks](../runbooks/README.md) for every production operation.
+
+[NeDO-Web-Sim](https://github.com/scottstts/NeDO-Web-Sim) remains research-only. It is not a replacement for the tiered Bevy shader/kinematic motion strategy and is not part of this asset-production chain.
 
 ## Pipeline
 
 ```text
-Procedural recipe + seed + parameters
-                    |
-                    v
-      Geometry tool (GeoMeshy / Sculta)
-                    |
-                    v
-        Candidate mesh / GLB
-                    |
-                    v
-       Optional Hullyeah conditioning
-                    |
-                    v
-     Optional BoneDry rig / skin / clips
-                    |
-                    v
-   Strict lint + independent GLB validation
-                    |
-                    v
-      Runtime asset (.glb) + .asset.json
-                    |
-                    v
-             Bevy asset loading
-                    |
-                    v
-       Vivarium world presentation and behaviour
+RootCause world recipe + fixed seed + explicit parameters
+                         |
+                         v
+       Terrain / geology / water / biome flora
+                         |
+                         v
+           Candidate world assets + manifest
+                         |
+             static mesh only, if needed
+                         v
+             Hullyeah inspect / condition
+                         |
+             articulated asset, if needed
+                         v
+             BoneDry rig / skin / clips
+                         |
+                         v
+       Jolteon diagnostic preview (optional)
+                         |
+                         v
+    Independent format checks + actual Bevy import
+                         |
+                         v
+      Accepted runtime asset + .asset.json
+                         |
+                         v
+           Vivarium scene and domain model
 ```
 
-The pipeline is a production process, not a new user-facing application. Generation, rigging, animation baking and expensive validation happen offline. Runtime loading must not invoke GeoMeshy, Sculta, Hullyeah, BoneDry, NeDO, external services or recipe interpreters. Bevy owns runtime playback; Vivarium owns behaviour and ecological state.
+The branches are conditional. Static rocks do not need BoneDry; a skinned inhabitant must not be blindly passed through static-mesh remeshing; a clean RootCause GLB need not be conditioned. Generation, rigging, baking and expensive diagnostics happen offline. Runtime loading must not invoke RootCause, Hullyeah, BoneDry, Jolteon, Goal Planner, external services or recipe interpreters. Bevy owns presentation and clip playback; Vivarium owns behaviour, weather and ecological state.
 
 ## Asset families to build first
 
@@ -61,7 +69,7 @@ Use parameterised families with explicit ranges and deterministic seeds. Variati
 
 ## Repository layout
 
-- `assets/procedural/recipes/`: reviewable source recipes, including GeoMeshy `.geo` and `.rhai` files where applicable.
+- `assets/procedural/recipes/`: reviewable source recipes, including RootCause `.rcp` recipes and permitted source inputs.
 - `assets/procedural/inputs/`: permitted source meshes, textures or other recipe inputs.
 - `assets/runtime/<family>/`: accepted runtime deliverables and their sibling `.asset.json` records.
 
@@ -93,7 +101,7 @@ Required provenance includes:
 - Modifications made after generation.
 - Technical metadata: units, dimensions, origin, bounds, materials, LODs and animation capabilities.
 
-Tool licensing and output licensing are separate questions. GeoMeshy's MIT licence does **not** automatically grant rights to redistribute source assets, textures, models or other inputs used to generate a mesh. Likewise, a generator's licence does not replace a review of the generated output's source material and any applicable terms. Record the actual rights basis for each deliverable; reject ambiguous assets.
+Tool licensing, input licensing and output licensing are separate questions. RootCause's MIT licence and its bundled CC0 texture declarations do not automatically clear third-party inputs, separately sourced textures, or every generated output. Review the exact pinned revision, each input and its rights basis; preserve notices and attribution; reject ambiguous assets. Hullyeah, BoneDry and Jolteon are separately licensed tools and their notices must be retained where required. The toolchain register records the reviewed upstream licence declarations; the asset sidecar records the actual rights basis for each deliverable.
 
 ## Validation and acceptance
 
@@ -135,9 +143,45 @@ For Vivarium, the useful research topics are limited to selected deformation alg
 
 Choose the least expensive approach that produces a perceptible improvement. Do not introduce a general-purpose deformable-body engine, arbitrary rigid-body physics or a second application runtime. Any copied or ported source must be reviewed for its exact upstream licence, attribution and notice requirements and documented in the relevant code.
 
+## RootCause: preferred world and nature generator
+
+RootCause is the preferred generator for the authored tropical-island asset workflow. Its current upstream source describes deterministic seeded terrain, erosion, drainage, geology, coastal forms, vegetation, biome scatter, water and export bundles. Its biome model includes tropical-moist, tropical-dry, mangrove and coastal-headland categories; its flora catalogue includes banana, tropical palm, mangrove-stilt and tropical-broadleaf forms. These capabilities make it a strong fit, but not a substitute for Vivarium's ecological design or acceptance review.
+
+The first compatibility proof must establish:
+- a coherent island landform, shoreline, coastal shelf and ocean-facing composition;
+- a credible freshwater drainage feature where required;
+- suitable tropical plant forms and species diversity, rather than merely a biome label;
+- scale, units, axis, origin, normals, material slots, mesh hierarchy and GLB importer compatibility;
+- deterministic reproduction from the same pinned generator revision, recipe, seed and inputs;
+- a result that can be restyled to the Vivarium Illustrated Naturalism standard.
+
+RootCause's own sky, cloud, weather and target-engine shader outputs may be used as reference or offline look-development material. They do not replace the Vivarium M2 weather model, shared wind signal, Bevy materials or final Bevy rendering. Do not import an engine-specific RootCause sky shader into Bevy without a separately justified compatibility implementation.
+
+See [Runbook 02 — Generate natural-world assets](../runbooks/02-generate-natural-world-assets.md).
+
+## Hullyeah: conditional static-mesh conditioning
+
+Hullyeah is a downstream quality tool, not a mandatory stage. Inspect a RootCause or authored static mesh first. Apply only operations required to fix a demonstrated issue: repair, normal correction, decimation, UV packing, map baking, LOD generation or collision decomposition. Preserve silhouette, material identity, foliage shape and useful mesh-part names. Do not voxel-remesh delicate leaves, thin roots or water surfaces merely to satisfy a generic watertightness target.
+
+Do not send BoneDry-skinned or animated assets through a static-mesh conditioning pipeline unless a dedicated round-trip test proves that skeletons, weights, animation channels and node identity survive. The default is to condition static geometry before rigging.
+
+See [Runbook 03 — Condition static meshes](../runbooks/03-condition-static-meshes.md).
+
+## Jolteon: offline visual diagnostics
+
+Jolteon is useful for reproducible stills, contact sheets and optional path-traced material/geometry inspection. Its output is diagnostic evidence only. It cannot certify the Bevy importer, Vivarium cel-shading, runtime animation, frame pacing or idle power. Every accepted asset still requires inspection in the running Vivarium application at its intended scale and viewing distance.
+
+See [Runbook 05 — Review assets](../runbooks/05-review-assets.md).
+
+## Workflow orchestration
+
+Use the direct native CLI runbooks first. Goal Planner may later coordinate a multi-stage DAG with typed handoffs and content-hash caching. It remains optional because the first asset family does not yet justify another orchestration layer. Never make the planner, MCP, WASM, Node or Python gateway a runtime dependency.
+
+See the [toolchain register](../toolchain/README.md).
+
 ## Operational boundary
 
 - Offline asset generation is allowed; runtime network access is not required.
-- GeoMeshy and NeDO are not runtime dependencies.
+- RootCause, Hullyeah, BoneDry, Jolteon and Goal Planner are not runtime dependencies.
 - Do not create an asset editor, content marketplace, user-authored scenario system or generic asset platform.
 - The asset pipeline exists solely to produce and maintain high-quality, reproducible assets for Vivarium's authored environments.

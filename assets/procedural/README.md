@@ -16,7 +16,7 @@ assets/procedural/
     <source-family>/
 ```
 
-Use the layout that matches the actual GeoMeshy recipe format; do not create empty or speculative recipes. Keep a short README beside a family when its parameters, intended variation or generation procedure need explanation.
+Use RootCause-Pipe `.rcp` recipes for the preferred natural-world generator. Do not create empty or speculative recipes. Follow [Runbook 02](../../docs/runbooks/02-generate-natural-world-assets.md). Keep a short README beside a family when its parameters, intended variation or generation procedure need explanation.
 
 For each accepted output, its `.asset.json` sidecar must point to the exact recipe path and SHA-256 digest, generator version/source, seed and full parameter set. Keep source inputs only when their licences permit repository storage and redistribution. Record every input asset and its licence/hash in the sidecar.
 

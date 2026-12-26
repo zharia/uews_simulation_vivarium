@@ -24,7 +24,7 @@ Keep domain logic independent of Bevy wherever practical. Bevy-facing adapters b
 
 ## Offline asset-production toolchain
 
-The asset pipeline may compose specialist offline tools: GeoMeshy/Sculta for geometry, Hullyeah for optional mesh conditioning, and [BoneDry](https://github.com/wrong-nebula/bonedry) for rigging, skinning, IK and animation authoring. BoneDry exports are validated GLB assets consumed by Bevy; it is not a runtime dependency. Vivarium owns behaviour and ecological state. See [Procedural Asset Production and Provenance](../design/procedural-asset-pipeline.md), [Character Rigging and Animation](../design/character-rigging-and-animation.md) and [ADR-0003](decisions/0003-offline-rigging-and-animation.md). Tool adoption remains milestone-gated and unverified until an exported asset is validated in the actual application.
+The preferred offline production chain is **RootCause** for procedural world/nature assets, **Hullyeah** for conditional static-mesh conditioning, **BoneDry** for articulated rigging and baked animation, and **Jolteon** for optional render diagnostics. Goal Planner is an optional future orchestrator, not a required dependency. All tools remain external native utilities; none belongs in the Vivarium Cargo graph or shipped runtime. Bevy is the final interchange and visual gate, and Vivarium remains authoritative for weather, ecology and behaviour. See the [toolchain register](../toolchain/README.md), [toolchain lock](../toolchain/toolchain-lock.toml), [procedural asset pipeline](../design/procedural-asset-pipeline.md), [runbooks](../runbooks/README.md), [ADR-0003](decisions/0003-offline-rigging-and-animation.md) and [ADR-0004](decisions/0004-offline-world-asset-toolchain.md).
 
 ## Planned application boundaries
 
@@ -47,7 +47,7 @@ These are candidate boundaries, not a mandate to create empty crates now. Each m
 
 ## Asset production boundary
 
-Procedural asset generation is an offline production workflow, not a runtime subsystem. GeoMeshy may produce candidate meshes and GLB deliverables; Bevy owns runtime loading and presentation. Accepted assets carry per-asset provenance sidecars and are validated before inclusion. See the [procedural asset pipeline](../design/procedural-asset-pipeline.md) and [ADR-0001](decisions/0001-procedural-assets-and-provenance.md).
+Procedural asset generation is an offline production workflow, not a runtime subsystem. RootCause produces candidate world assets and GLB deliverables; Hullyeah may condition static meshes; BoneDry may author articulated assets; Bevy owns runtime loading and presentation. Accepted assets carry per-asset provenance sidecars and are validated before inclusion. See the [procedural asset pipeline](../design/procedural-asset-pipeline.md), [toolchain register](../toolchain/README.md), [runbooks](../runbooks/README.md), [ADR-0001](decisions/0001-procedural-assets-and-provenance.md) and [ADR-0004](decisions/0004-offline-world-asset-toolchain.md).
 
 ## Deformation and presentation boundary
 

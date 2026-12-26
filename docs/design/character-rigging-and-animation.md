@@ -16,8 +16,8 @@ BoneDry is not yet an implementation dependency. Before production adoption, pin
 
 | Concern | Responsible system |
 |---|---|
-| Geometry and mesh construction | Sculta / GeoMeshy or another accepted offline geometry tool |
-| Mesh repair, topology/LOD/UV conditioning | Hullyeah, only when the input requires it |
+| Geometry and mesh construction | RootCause for natural environment assets; another accepted source only for a justified gap |
+| Mesh repair, topology/LOD/UV conditioning | Hullyeah, only when a static input requires it and animation data is not at risk |
 | Rig graph, joints, skin binding, IK and authored motion | BoneDry |
 | Animation and mesh interchange | glTF 2.0 / GLB |
 | Runtime clip playback and blending | Bevy |
@@ -157,3 +157,6 @@ Adopt BoneDry for a production asset family only when the pinned version:
 - has acceptable maintenance, licence and performance characteristics.
 
 If a simpler Bevy animation, shader or kinematic approach is already convincing, use it. Do not add BoneDry runtime simulation, reinforcement learning, robotics exporters, combat systems, browser tooling or general physics capabilities to Vivarium.
+
+
+For the operational sequence, use [Runbook 04 — Rig and animate inhabitants](../runbooks/04-rig-and-animate-inhabitants.md). Confirm the BoneDry revision in the [toolchain lock](../toolchain/toolchain-lock.toml) before beginning.

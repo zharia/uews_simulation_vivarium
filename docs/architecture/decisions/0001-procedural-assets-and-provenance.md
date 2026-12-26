@@ -1,8 +1,10 @@
 # ADR-0001: Offline procedural assets and verifiable provenance
 
-- **Status:** Accepted
+- **Status:** Superseded by [ADR-0004](0004-offline-world-asset-toolchain.md)
 - **Date:** 2026-12-26
 - **Decision owners:** Vivarium maintainers
+
+**Historical note:** This record established the provenance contract and the initial GeoMeshy evaluation direction. The preferred generator and specialist-tool composition were subsequently revised after review of RootCause, Hullyeah, BoneDry and Jolteon. The provenance requirements remain in force.
 
 ## Context
 

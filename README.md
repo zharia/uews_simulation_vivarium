@@ -59,19 +59,25 @@ The [Simulation Methods and Practices Register](docs/design/simulation-methods-a
 
 Weather is a first-class part of Vivarium's living world, not a cosmetic sky preset. Its design covers evolving atmospheric conditions, spatially localised tropical phenomena, shared wind, clouds, showers, thunderstorms, fog, seasonal tendencies and persistent consequences for rainfall, soil moisture, runoff, ocean conditions, vegetation and inhabitants. The [Weather and Environmental Systems Specification](docs/design/weather-and-environmental-systems.md) is the canonical design authority. These are design goals, not claims of completed runtime implementation; the roadmap governs delivery.
 
-## Procedural assets and provenance
+## Procedural assets and production tools
 
-Vivarium uses an offline, reproducible asset-production pipeline. GeoMeshy is the preferred procedural mesh-generation tool to evaluate; it is not a runtime dependency. Accepted assets carry a machine-readable `.asset.json` provenance sidecar, including source recipe, generator version, seed, parameters, licence and SHA-256 hashes.
+Vivarium's preferred offline production toolchain has distinct responsibilities:
 
-See the [procedural asset pipeline](docs/design/procedural-asset-pipeline.md), [asset metadata schema](assets/schemas/asset-metadata.schema.json) and [asset provenance register](assets/ASSET_MANIFEST.md). Validate records locally with:
+- [RootCause](https://github.com/wrong-nebula/rootcause) — primary procedural terrain, geology, coastal forms, water and biome-vegetation generator.
+- [Hullyeah](https://github.com/wrong-nebula/hullyeah) — conditional static-mesh repair, optimisation, UV/LOD and diagnostic conditioning.
+- [BoneDry](https://github.com/wrong-nebula/bonedry) — offline rigging, skinning, IK and baked animation for selected articulated assets.
+- [Jolteon](https://github.com/wrong-nebula/jolteon) — optional offline render and visual diagnostics.
+- [Goal Planner](https://github.com/wrong-nebula/planner) — optional DAG/cache orchestration, deferred until repeated workflows justify it.
+
+These are external developer tools, not Vivarium runtime dependencies. Bevy remains the final asset-import and presentation gate; Vivarium owns weather, ecology and behaviour. RootCause's tropical/mangrove/coastal catalogue is promising but must pass an island-specific compatibility proof. Sculta is excluded from the default toolchain because its current GPL-3.0 licence and hard-surface focus do not justify its inclusion for the initial natural environment. GeoMeshy is superseded as the preferred generator.
+
+See the [procedural asset pipeline](docs/design/procedural-asset-pipeline.md), [toolchain register](docs/toolchain/README.md), [pinned toolchain revisions](docs/toolchain/toolchain-lock.toml), [runbooks](docs/runbooks/README.md), [asset metadata schema](assets/schemas/asset-metadata.schema.json) and [asset provenance register](assets/ASSET_MANIFEST.md). Validate records locally with:
 
 ```sh
 python scripts/validate-assets.py
 ```
 
-For articulated assets, [BoneDry](https://github.com/wrong-nebula/bonedry) is the preferred candidate for offline rigging, skinning, IK, procedural animation authoring and animated GLB export. Bevy plays accepted clips; Vivarium retains authority over behaviour. BoneDry is not a Cargo or runtime dependency, and its integration remains gated on a pinned build, independent GLB validation and an actual Bevy playback test. The [Character Rigging and Animation specification](docs/design/character-rigging-and-animation.md) defines the workflow.
-
-No generated production assets are claimed to exist yet; the pipeline and acceptance contract are established first.
+No generated production assets or completed Bevy tool integrations are claimed yet. The pipeline, reviewed pins and acceptance contracts are documented; actual compatibility remains milestone-gated.
 
 ## Organic motion and NeDO research
 
@@ -185,7 +191,9 @@ Read the [branching policy](docs/development/branching-policy.md). The [reposito
 | [Repository Settings](docs/development/repository-settings.md) | GitHub administration and security checklist |
 | [Release Process](docs/development/release-process.md) | Versioning, changelog and packaging |
 | [Asset Manifest](assets/ASSET_MANIFEST.md) | Asset ownership, licensing and provenance |
-| [Procedural Asset Pipeline](docs/design/procedural-asset-pipeline.md) | Offline generation, validation, optimisation and provenance |
+| [Procedural Asset Pipeline](docs/design/procedural-asset-pipeline.md) | RootCause-first offline generation, conditioning, rigging and provenance |
+| [Production Toolchain](docs/toolchain/README.md) | Tool roles, reviewed revisions, licensing and adoption gates |
+| [Runbooks](docs/runbooks/README.md) | Standard procedures for tool setup, generation, conditioning, rigging, review and acceptance |
 | [Character Rigging and Animation](docs/design/character-rigging-and-animation.md) | BoneDry, rigging, skinning, animation authoring, GLB/Bevy validation and provenance |
 | [Asset Metadata Schema](assets/schemas/asset-metadata.schema.json) | Machine-readable per-asset record contract |
 | [Bounded Deformable Motion](docs/design/deformable-motion.md) | Motion tiers, NeDO evaluation and acceptance criteria |

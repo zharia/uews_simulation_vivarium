@@ -23,11 +23,15 @@ Read the following documents when relevant to the active task:
 - [Architecture](docs/architecture/README.md)
 - [Development standards](docs/development/standards.md)
 - [Procedural asset pipeline](docs/design/procedural-asset-pipeline.md)
+- [Production toolchain register](docs/toolchain/README.md)
+- [Runbook index](docs/runbooks/README.md); follow the applicable runbook for every external asset-production operation
 - [Character rigging and animation](docs/design/character-rigging-and-animation.md) when producing or changing articulated assets, rigs, skinning, animation clips or animation interchange.
 - [Simulation Methods and Practices Register](docs/design/simulation-methods-and-practices.md) when designing or changing simulation models, process scheduling, ecological behaviour, validation or performance methods.
 - [Weather and Environmental Systems Specification](docs/design/weather-and-environmental-systems.md) when working on atmospheric conditions, weather events, wind, rainfall, hydrology, environmental consequences or weather validation.
 - [Selective transfer from Hyperdimensional Boids](docs/design/selective-transfer-hyperdimensional-boids.md) when working on environmental signals, inhabitants or ecological behaviour.
 - [Release process](docs/development/release-process.md)
+
+Use the runbooks as the standard operating procedures. If a workflow changes, update its runbook, toolchain lock if applicable, provenance requirements and relevant design/architecture reference in the same change. Record observed failures and validated fixes; do not silently drift from documented commands.
 
 Do not reread or reopen settled architectural research unless a concrete blocker or new contradictory evidence appears.
 
