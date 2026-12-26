@@ -110,7 +110,7 @@ The table is the high-level status index. Detailed application rules follow.
 | Invariant and property-based testing | Check model constraints across examples and generated initial conditions | Adopted — policy | All domain-model milestones |
 | Pattern-oriented and visual validation | Compare model outputs with target patterns and inspect the actual rendered experience | Adopted — policy | M1 onward; ecological validation as model complexity grows |
 | Procedural asset generation and provenance | Reproducible offline creation, review, optimisation and traceable runtime assets | Adopted — production policy; pipeline implementation separately evidenced | M3 |
-| Tiered deformable motion | Prefer static/shader/kinematic presentation; narrowly consider compute only after simpler tiers fail | Adopted — policy | M4 |
+| Tiered deformable motion | Prefer static/shader/kinematic presentation; narrowly consider compute only after simpler tiers fail | Adopted — policy | M4 |\n| Offline rigging and animation production | Use BoneDry selectively for rigging, skinning, IK, procedural clip authoring and validated GLB export; Bevy plays accepted clips | Adopted — production direction; integration unverified | M4/M5 |
 | Runtime-to-design traceability | Map declared behaviours and relations to executable code and tests | Adopted — policy | All ecological increments |
 
 ## 4. Model design and validation methods
@@ -274,7 +274,7 @@ The offline asset pipeline uses reviewable recipes, fixed seeds and recorded gen
 
 See [Procedural Asset Production and Provenance](procedural-asset-pipeline.md), [asset metadata schema](../../assets/schemas/asset-metadata.schema.json) and [ADR-0001](../architecture/decisions/0001-procedural-assets-and-provenance.md).
 
-### 7.3 Tiered deformable motion
+### 7.3 Rigging and animation production\n\n[BoneDry](https://github.com/wrong-nebula/bonedry) is the preferred candidate for offline rigging, skin binding, IK, procedural animation authoring and animation lint. Treat it as a specialist asset-production tool, not a runtime dependency. Prefer validated, baked GLB clips for Bevy playback; Vivarium's domain model selects behaviour and remains authoritative. Cloth/hair and live procedural solvers are conditional, not default runtime features.\n\nIts use is milestone-gated: a bounded vegetation evaluation may occur at M4 only if shader/kinematic approaches leave a documented visual deficiency; the first inhabitant rig-to-Bevy path is evaluated at M5. Pin an immutable revision, review its licence and input assets, and verify exported skin/joint/animation data in the actual Bevy application. See [Character Rigging and Animation](character-rigging-and-animation.md) and [Procedural Asset Production and Provenance](procedural-asset-pipeline.md).\n\n### 7.4 Tiered deformable motion
 
 Use the least expensive technique that meets the visual requirement:
 
@@ -353,8 +353,8 @@ These exclusions may be revisited only through an explicit maintainer-approved c
 | M1 — Island vertical slice | Visual face validation, composition review, bounded presentation |
 | M2 — Environmental time/weather/wind | Logical time, fixed-step progression, multirate updates, shared environmental signals, bounded weather states |
 | M3 — Asset production | Seeded procedural generation, provenance, hashes, licensing and visual/technical acceptance |
-| M4 — Vegetation/motion | Spatial habitat placement where needed, shared wind, tiered presentation deformation, comparative profiling |
-| M5 — First inhabitants | POM patterns, ODD description, bounded agent responsibilities, local perception, resource constraints, causal tests, seeded stochastic behaviour |
+| M4 — Vegetation/motion | Spatial habitat placement where needed, shared wind, tiered presentation deformation, comparative profiling; conditional BoneDry test only if simpler motion fails |
+| M5 — First inhabitants | POM patterns, ODD description, bounded agent responsibilities, local perception, resource constraints, causal tests, seeded stochastic behaviour; first rig-to-Bevy animation path |
 | M6 — Continuity | Versioned persistence, reproducible state transitions, bounded catch-up, long-run/restart validation |
 | M7 — Completion | Multi-method validation, visual review, comparable performance/power measurements and unattended operation |
 
