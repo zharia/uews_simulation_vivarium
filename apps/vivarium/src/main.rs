@@ -1,6 +1,15 @@
 //! Vivarium desktop application entry point.
 
-use bevy::prelude::*;
+use bevy::{
+    camera::Exposure,
+    core_pipeline::tonemapping::Tonemapping,
+    light::{
+        atmosphere::ScatteringMedium, light_consts::lux, Atmosphere,
+        AtmosphereEnvironmentMapLight, SunDisk,
+    },
+    pbr::AtmosphereSettings,
+    prelude::*,
+};
 use std::f32::consts::PI;
 
 /// Fixed observer position for the first island composition.
@@ -25,17 +34,13 @@ fn main() {
     App::new()
         .add_plugins(DefaultPlugins)
         .insert_resource(ClearColor(Color::srgb(0.62, 0.79, 0.88)))
-        .insert_resource(GlobalAmbientLight {
-            color: Color::srgb(0.74, 0.84, 0.88),
-            brightness: 115.0,
-            ..default()
-        })
         .add_systems(
             Startup,
             (
                 spawn_observer_camera,
                 spawn_island_landform,
                 spawn_ocean,
+                spawn_atmosphere,
                 spawn_daylight,
                 announce_startup,
             ),
@@ -49,6 +54,10 @@ fn spawn_observer_camera(mut commands: Commands) {
         Camera3d::default(),
         Transform::from_translation(OBSERVER_CAMERA_POSITION)
             .looking_at(OBSERVER_CAMERA_TARGET, Vec3::Y),
+        AtmosphereSettings::default(),
+        AtmosphereEnvironmentMapLight::default(),
+        Exposure { ev100: 13.0 },
+        Tonemapping::AcesFitted,
     ));
 }
 
@@ -112,11 +121,28 @@ fn spawn_ocean(
     ));
 }
 
+/// Add Bevy's Earth-like scattering medium for a physically based sky.
+///
+/// The atmosphere is a rendering environment only; it does not introduce a
+/// weather simulation or any time-varying environmental state.
+fn spawn_atmosphere(
+    mut commands: Commands,
+    mut scattering_media: ResMut<Assets<ScatteringMedium>>,
+) {
+    let medium = scattering_media.add(ScatteringMedium::earth(256, 256));
+    commands.spawn(Atmosphere::earth(medium));
+}
+
 /// One broad daylight source gives the first landform legible volume.
 fn spawn_daylight(mut commands: Commands) {
     commands.spawn((
-        DirectionalLight { illuminance: 12_000.0, shadow_maps_enabled: true, ..default() },
+        DirectionalLight {
+            illuminance: lux::RAW_SUNLIGHT,
+            shadow_maps_enabled: true,
+            ..default()
+        },
         Transform::from_rotation(Quat::from_euler(EulerRot::XYZ, -PI / 4.0, PI / 8.0, 0.0)),
+        SunDisk::EARTH,
         Name::new("Island daylight"),
     ));
 }
