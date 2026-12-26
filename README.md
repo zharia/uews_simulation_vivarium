@@ -221,13 +221,13 @@ Read the [branching policy](docs/development/branching-policy.md). The [reposito
 
 ## Project status
 
-Vivarium remains in M1: the first rendered tropical-island vertical slice. The source contains a fixed observer camera, deterministic coastal heightfield, sandy shoreline, conforming vegetated upland, ocean plane, atmospheric scattering and directional daylight. Geometry and unit-level checks are in place; the rendered presentation is not yet accepted.
+Vivarium remains in M1: the first rendered tropical-island vertical slice. The deterministic coastal heightfield, sandy shoreline, conforming vegetated upland, ocean, atmosphere and fixed observer are implemented. Geometry regression tests cover the shoreline waterline and upland structure.
 
-**Latest visual evidence:** [CI run 52015991069](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52015991069) produced a fresh 1280×720 application-window capture (artifact 17939462953). The capture is not blank, but native-resolution inspection shows a dark, featureless island silhouette: sand, vegetation and relief are absent. This proves the earlier non-uniform-pixel guard was necessary but insufficient. The capture is rejected; M1 is not complete.
+**Latest inspected diagnostic:** [CI run 52023102900](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52023102900), artifact 17941567641. The native 1280×720 image visibly contains sand, green upland, ocean and sky when terrain lighting is bypassed. This confirms that terrain geometry and material assignment work; the prior dark silhouette is a lit-rendering-path failure. The unlit image is diagnostic only and is not accepted as the intended visual result.
 
-**Current diagnostic candidate:** commit `b72fe4d141cc8e8d99869029b23e4889af908eb3` temporarily marks only the sandy and vegetated terrain materials unlit. This isolates whether the missing terrain colours are caused by illumination/shadows/exposure/atmosphere or by material/mesh visibility. It is not the intended final rendering. Hosted CI [52023102900](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52023102900) is pending. The prior Windows test-timeout increase remains in the workflow; Windows test completion is not yet verified.
+**Current lighting experiment:** commit `e5af46d461a64477199dafea8b0103bb3341ef8b` restores lit terrain materials and changes only camera exposure from EV100 13 to EV100 0. The next render will determine whether exposure is responsible. This value is provisional, not a final setting. [Hosted CI run 52028176313](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52028176313) is validating this candidate.
 
-The [M1 Visual Review Dossier](docs/reviews/m1-visual-review.md) records the rejected captures, evidence matrix, acceptance rubric and corrective experiments. The [implementation roadmap](docs/implementation-roadmap.md) records the work sequence. M1 remains ACTIVE / NOT ACCEPTED. M2 has not started.
+The [M1 Visual Review Dossier](docs/reviews/m1-visual-review.md) records inspected captures, evidence and acceptance criteria. The [implementation roadmap](docs/implementation-roadmap.md) governs the work sequence. M1 remains ACTIVE / NOT ACCEPTED until a fresh lit render has clear, attractive sand, vegetation and terrain relief. M2 has not started.
 
 ## License
 
