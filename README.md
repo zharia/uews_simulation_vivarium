@@ -47,6 +47,10 @@ PROJECT_MANDATE.md             Binding product boundary
 
 Applications live under `apps/`; reusable libraries live under `crates/`. Domain logic should remain independent of Bevy wherever practical. Additional applications or crates require a concrete, in-scope purpose.
 
+## Simulation methods and composition
+
+The [Simulation Methods and Practices Register](docs/design/simulation-methods-and-practices.md) is the canonical guide to how Vivarium's world model is composed and which established simulation methods have been adopted, planned, conditionally accepted or rejected. It covers pattern-oriented modelling, ODD model descriptions, verification and validation, deterministic and seeded processes, fixed-step and multirate scheduling, spatial heterogeneity, ecological feedback, bounded organism behaviour, succession, disturbance and performance-conscious verification. It explicitly distinguishes accepted design policy from implemented and verified capability; consult the roadmap for the active implementation sequence.
+
 ## Procedural assets and provenance
 
 Vivarium uses an offline, reproducible asset-production pipeline. GeoMeshy is the preferred procedural mesh-generation tool to evaluate; it is not a runtime dependency. Accepted assets carry a machine-readable `.asset.json` provenance sidecar, including source recipe, generator version, seed, parameters, licence and SHA-256 hashes.
