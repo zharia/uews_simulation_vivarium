@@ -65,6 +65,8 @@ Only one milestone may be **ACTIVE** at a time. Statuses are `DONE`, `ACTIVE`, `
 - The resulting lockfile is committed at [`2bbcc67`](https://github.com/zharia/uews_simulation_vivarium/commit/2bbcc67ed8db957019b639e61b28abea35eb5d7b).
 - The earlier CI run [51958865997](https://github.com/zharia/uews_simulation_vivarium/actions/runs/51958865997) ran against `ce91f83`, not the lockfile commit. Ubuntu quality, Windows quality, MSRV and dependency policy passed; macOS was cancelled. CodeQL [run 51958865954](https://github.com/zharia/uews_simulation_vivarium/actions/runs/51958865954) passed. A fresh CI run against the lockfile head is still required; the bot-authored lockfile push did not trigger a second workflow run.
 - Local execution remains unavailable in this environment (no installed Cargo/Rust toolchain and no network access). The app has not yet been launched or visually observed. Do not infer a successful launch from compilation or source inspection.
+- Added `scripts/smoke-launch.sh`, which runs the actual Bevy app under Xvfb with Mesa software rendering, requires the app's startup log marker, and verifies it remains alive for a 20-second observation window. Integrated this into the Linux CI quality job and added `xvfb` to its native dependencies. This is a headless startup smoke test, not a visual review or a test on the maintainer's physical GPU. Its first execution is pending in the fresh CI run.
+- The documentation update itself is committed at the latest main head after the smoke-test integration; the next CI run must be assessed on that exact head. Earlier in-progress run [51971989933](https://github.com/zharia/uews_simulation_vivarium/actions/runs/51971989933) is superseded by subsequent commits and must not be used as final evidence.
 
 
 Tasks, in order:
@@ -72,7 +74,7 @@ Tasks, in order:
 - [x] Inspect the current `main` tree and confirm workspace/app/core structure. The workspace, app and core layout were reviewed; no redesign was needed.
 - [x] Generate and commit the workspace `Cargo.lock` using the existing documented workflow. The refresh workflow generated and validated the lockfile, then committed it directly to `main` as `2bbcc67ed8db957019b639e61b28abea35eb5d7b` (6,561 inserted lines). No branch was created.
 - [x] Run formatting, workspace check, Clippy and tests; resolve only failures that prevent this baseline. The lockfile workflow ran `cargo check --locked --workspace --all-targets`, `cargo clippy --locked --workspace --all-targets -- -D warnings`, `cargo test --locked --workspace --all-targets`, and `cargo deny check`; all passed. The preceding CI run also passed Linux formatting/action-pin checks, Ubuntu checks, Windows checks and Rust 1.97.1 MSRV check.
-- [ ] Launch the current Bevy application and record the actual result. Not yet observed: this execution environment has no Rust toolchain, network access or usable local launch path. The source currently creates `DefaultPlugins` and logs `Vivarium is starting — life, unfolding.`; source inspection is not launch evidence.
+- [ ] Launch the current Bevy application and record the actual result. A reproducible Linux CI smoke test now launches the app under Xvfb/Mesa, requires the `Vivarium is starting — life, unfolding.` startup marker and a 20-second live window; await its first successful run. This does not replace visual review on the target desktop/GPU.
 - [ ] Confirm the complete CI matrix for the lockfile commit and record workflow links/status. The earlier CI run was on `ce91f831`; Ubuntu, Windows, MSRV and dependency-policy jobs passed, but macOS was cancelled. The lockfile bot commit did not itself trigger another CI run, so a fresh run against the current head remains required.
 - [x] Update this milestone with the exact lockfile commit, verification commands and observed results; application launch and a fresh full CI result remain outstanding.
 
@@ -216,7 +218,7 @@ A task is complete only when all applicable conditions hold:
 ## Current task pointer
 
 **Active milestone:** M0 — Establish a verified, reproducible baseline.  
-**Next task:** Obtain an observed launch of the current Bevy app and a fresh complete CI result on the lockfile commit (or later documentation commit). Do not begin M1 until M0's exit gate is satisfied.
+**Next task:** Verify the new Xvfb/Mesa application-startup smoke test and complete CI matrix on the current `main` head; then record the result and decide whether a separate target-desktop visual launch remains necessary for M0. Do not begin M1 until M0's exit gate is satisfied.
 
 Update this pointer whenever a task completes. Never leave agents to infer what "continue" means.
 
