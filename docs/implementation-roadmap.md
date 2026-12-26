@@ -162,6 +162,12 @@ Tasks, in order:
 
 **Objective:** Replace the empty application experience with a single, visually coherent island scene. This is the first visible product increment.
 
+### M1 progress — fixed observer camera
+
+- Implemented the first M1 code increment in [`6e18cc5`](https://github.com/zharia/uews_simulation_vivarium/commit/6e18cc55203b2186a3fefdecb91c74504689d1f7): the Bevy app now installs one fixed `Camera3d` at an elevated, distant observer position and aims it at the initial composition centre. No free-fly controls, editor input or observer manipulation were added.
+- Added two unit tests for camera orientation and elevated composition geometry. These tests, formatting, compilation, Clippy and the existing launch smoke test are awaiting CI on the implementation commit; this task is not marked complete until those checks pass.
+- The camera constants are deliberately centralised for later composition tuning once the island landform and shoreline exist. No placeholder terrain, asset pipeline, weather, vegetation or inhabitants have been introduced.
+
 Tasks, in order:
 
 - [ ] Establish a fixed, calm observer camera and a clear composition. No free-fly camera or editor controls.
