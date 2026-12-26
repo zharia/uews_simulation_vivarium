@@ -2,38 +2,44 @@
 
 ## Architectural intent
 
-Vivarium is a family of applications built on shared simulation capabilities. The architecture must support multiple world experiences without coupling the world model to a particular executable, renderer, windowing system or presentation style.
+Vivarium is a focused desktop ambient-world application and screensaver. Its architecture exists to support a persistent, autonomous environment whose inhabitants and environmental systems evolve independently of the observer.
+
+The [Project Mandate](../../PROJECT_MANDATE.md) is the binding product boundary. Architecture must serve that product; it must not become a general-purpose game engine, physics framework, sandbox or scientific simulation platform.
+
+The architecture should support a small family of applications only where distinct tools materially help develop, validate or operate the ambient-world experience. Multiple applications are a repository organisation capability, not an invitation to broaden the product.
 
 ## Dependency direction
 
 ```text
 apps/*
-  Bevy composition, platform integration, user experience
+  Bevy composition, platform integration, ambient experience
   depends on shared crates
        |
 crates/*
-  domain model and simulation capabilities
+  domain model and bounded simulation capabilities
   must not depend on application code
 ```
 
-Keep domain logic independent of Bevy wherever practical. Bevy-facing adapters belong in application or integration crates, not in the domain core. Avoid creating abstractions before a concrete use case justifies them.
+Keep domain logic independent of Bevy wherever practical. Bevy-facing adapters belong in application or integration crates, not in the domain core. Avoid creating abstractions before a concrete, in-scope use case justifies them.
 
 ## Planned application boundaries
 
 - `apps/vivarium`: primary ambient autonomous-world application and screensaver host.
-- Future applications may include a world editor, asset/scene tooling, diagnostics or a dedicated simulation harness. Add them only when they have a distinct executable purpose.
+- Developer-only utilities may be added when they directly support the creation, profiling or validation of Vivarium. They must remain subordinate tooling, not user-facing product expansion.
+
+Do not create a general-purpose editor, game launcher, simulation workbench or content-authoring suite.
 
 ## Planned shared-crate boundaries
 
-Create a crate when a capability has a stable responsibility and is reused or independently testable. Candidate boundaries include:
+Create a crate only when a capability has a stable responsibility and is reused or independently testable. Candidate boundaries include:
 
 - `vivarium-core`: engine-independent identities, simulation time and domain types.
-- Simulation runtime: scheduling, deterministic stepping, persistence and orchestration.
-- World/environment model: geography, climate, weather and ecological processes.
+- Simulation runtime: bounded scheduling, deterministic stepping, persistence and orchestration.
+- World/environment model: island geography, climate, weather and ecological processes.
 - Bevy integration: ECS components, systems, rendering and asset adapters.
 - Platform integration: screensaver lifecycle, display discovery, power and input handling.
 
-These are candidate boundaries, not a mandate to create empty crates now.
+These are candidate boundaries, not a mandate to create empty crates now. Each must have a concrete purpose within the Project Mandate.
 
 ## Core invariants
 
@@ -42,9 +48,13 @@ These are candidate boundaries, not a mandate to create empty crates now.
 3. Persisted state has an explicit schema version and migration policy.
 4. Randomness is controllable through explicit seeds where reproducibility matters.
 5. Rendering is a projection of world state; it is not the authoritative world model.
-6. Expensive simulation work is scheduled at appropriate timescales.
-7. Applications can be built and tested independently while sharing workspace dependencies.
+6. Environmental and behavioural processes run at timescales appropriate to the phenomenon.
+7. Models are bounded and purposeful; physical or scientific generality is not a goal.
+8. Idle CPU, GPU, memory and power use are first-class design constraints.
+9. The primary application can be built and tested independently.
 
 ## Architecture decisions
 
 Record consequential decisions as numbered records in `decisions/`. Include context, decision, alternatives, consequences and status. Supersede decisions rather than silently rewriting historical rationale.
+
+Before accepting an architectural proposal, identify the in-scope product quality it improves and verify that it does not broaden Vivarium beyond the Project Mandate.
