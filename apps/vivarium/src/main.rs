@@ -171,22 +171,33 @@ mod tests {
 
     #[test]
     fn observer_camera_is_elevated_and_outside_the_scene_origin() {
-        assert!(OBSERVER_CAMERA_POSITION.y > OBSERVER_CAMERA_TARGET.y);
-        assert!(OBSERVER_CAMERA_POSITION.distance(OBSERVER_CAMERA_TARGET) > 20.0);
+        let camera = Transform::from_translation(OBSERVER_CAMERA_POSITION);
+        let target = Transform::from_translation(OBSERVER_CAMERA_TARGET);
+
+        assert!(camera.translation.y > target.translation.y);
+        assert!(camera.translation.distance(target.translation) > 20.0);
     }
 
     #[test]
     fn ocean_surface_sits_below_the_island_interior() {
-        assert!(ISLAND_SHORE_POSITION.y - ISLAND_SHORE_SCALE.y < super::OCEAN_LEVEL);
-        assert!(super::OCEAN_LEVEL < ISLAND_INTERIOR_POSITION.y - ISLAND_INTERIOR_SCALE.y);
-        assert!(super::OCEAN_EXTENT > ISLAND_SHORE_SCALE.x * 10.0);
+        let shore = Transform::from_translation(ISLAND_SHORE_POSITION).with_scale(ISLAND_SHORE_SCALE);
+        let interior =
+            Transform::from_translation(ISLAND_INTERIOR_POSITION).with_scale(ISLAND_INTERIOR_SCALE);
+
+        assert!(shore.translation.y - shore.scale.y < super::OCEAN_LEVEL);
+        assert!(super::OCEAN_LEVEL < interior.translation.y - interior.scale.y);
+        assert!(super::OCEAN_EXTENT > shore.scale.x * 10.0);
     }
 
     #[test]
     fn sandy_shoreline_remains_visible_around_the_green_interior() {
-        assert!(ISLAND_SHORE_SCALE.x > ISLAND_INTERIOR_SCALE.x);
-        assert!(ISLAND_SHORE_SCALE.z > ISLAND_INTERIOR_SCALE.z);
-        assert!(ISLAND_SHORE_POSITION.y < ISLAND_INTERIOR_POSITION.y);
-        assert!(ISLAND_INTERIOR_SCALE.y < ISLAND_SHORE_SCALE.y);
+        let shore = Transform::from_translation(ISLAND_SHORE_POSITION).with_scale(ISLAND_SHORE_SCALE);
+        let interior =
+            Transform::from_translation(ISLAND_INTERIOR_POSITION).with_scale(ISLAND_INTERIOR_SCALE);
+
+        assert!(shore.scale.x > interior.scale.x);
+        assert!(shore.scale.z > interior.scale.z);
+        assert!(shore.translation.y < interior.translation.y);
+        assert!(interior.scale.y < shore.scale.y);
     }
 }
