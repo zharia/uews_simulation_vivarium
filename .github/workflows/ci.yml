@@ -64,7 +64,7 @@ jobs:
 
       - name: Run tests
         timeout-minutes: 10
-        run: cargo test --locked --workspace --all-targets -- --nocapture
+        run: cargo test --profile dev --locked --workspace --all-targets -- --nocapture
 
       - name: Smoke-test application startup
         run: bash scripts/smoke-launch.sh
@@ -109,7 +109,7 @@ jobs:
 
       - name: Run tests
         timeout-minutes: 10
-        run: cargo test --locked --workspace --all-targets -- --nocapture
+        run: cargo test --profile dev --locked --workspace --all-targets -- --nocapture
 
   msrv:
     name: Minimum supported Rust version (GitHub-hosted / prebuilt MSRV image)
