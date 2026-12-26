@@ -15,6 +15,14 @@ role = "Preferred procedural terrain, geology, coastal, water and biome-flora ge
 state = "preferred; Bevy compatibility proof pending"
 
 [[tool]]
+name = "sculta"
+repository = "https://github.com/wrong-nebula/sculta"
+revision = "6b63c235f32a2a57ebeb0b914f04cd6b4e669208"
+license = "GPL-3.0-or-later"
+role = "Designated offline hard-surface, parametric/polyhedral geometry and CSG production."
+state = "retained optional producer; use-case-specific; licence/distribution review required"
+
+[[tool]]
 name = "hullyeah"
 repository = "https://github.com/wrong-nebula/hullyeah"
 revision = "8f1f97c746dcc5f4b2a5a5c859e2705a7d86d4ec"
