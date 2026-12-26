@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Use Hullyeah only when a static candidate mesh has a demonstrated defect or runtime cost that conditioning can improve.
+Use Hullyeah only when an existing static candidate mesh has a demonstrated defect or runtime cost that conditioning can improve. Hullyeah is a conditioner, not a designed-geometry producer; use Sculta under RB-08 when the task is to create parametric or hard-surface geometry.
 
 ## Preconditions
 
@@ -10,6 +10,7 @@ Use Hullyeah only when a static candidate mesh has a demonstrated defect or runt
 - Source GLB, recipe, generator revision and source hash are recorded.
 - The active roadmap task authorises the operation.
 - Hullyeah revision matches the toolchain lock.
+- The candidate's geometry producer and provenance are recorded. Sculta-produced geometry is not required to pass through Hullyeah unless a separate, demonstrated conditioning need exists.
 
 Do not use this runbook as a mandatory stage for every RootCause export.
 
