@@ -288,7 +288,7 @@ A task is complete only when all applicable conditions hold:
 ## Current task pointer
 
 **Active milestone:** M0 — Establish a verified, reproducible baseline.  
-**Next task:** Complete CI run `51989377060` and CodeQL run `51989377019` on `ea0198f`; inspect job outcomes and logs, resolve any failures, and record the final results. macOS is not required. The lockfile workflow is complete. Do not begin M1 until M0's exit gate is satisfied.
+**Next task:** Complete CI run `51989377060` and CodeQL run `51989377019` on `ea0198f`; at the latest inspection Ubuntu/Windows quality, dependency policy and MSRV were executing, Actions CodeQL had passed, and Rust CodeQL was executing. Then verify the current documentation head `a2ef650` using CI run `51989490296` and CodeQL run `51989490315` (both queued/in progress at last inspection). Inspect job outcomes and logs, resolve any failures, and record final results. macOS is not required. The lockfile workflow is complete. Do not begin M1 until M0's exit gate is satisfied.
 
 Update this pointer whenever a task completes. Never leave agents to infer what "continue" means.
 
