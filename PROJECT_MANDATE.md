@@ -5,7 +5,7 @@
 
 ## 1. Purpose
 
-Vivarium is an ambient autonomous-world application: a living, persistent 3D environment that unfolds on its own, whether or not anyone is watching.
+Vivarium is an ambient autonomous-world application: a small, persistent 3D world that unfolds on its own, whether or not anyone is watching.
 
 Its primary product is a modern desktop screensaver / ambient-world experience. The first world is a tropical island ecosystem. The experience should evoke the quiet pleasure of discovering that a small world has continued to live, change and surprise while the observer was away.
 
@@ -98,9 +98,10 @@ Agents must:
 
 Agents must not:
 - Expand scope by inventing adjacent features or “future-proofing” abstractions.
-- silently add gameplay, player agency, editor tooling, scientific simulation or online features.
-- substitute technical ambition for product value.
-- weaken or bypass this mandate in subordinate instructions, prompts or documentation.
+- Silently add gameplay, player agency, editor tooling, scientific simulation or online features.
+- Substitute technical ambition for product value.
+- Weaken or bypass this mandate in subordinate instructions, prompts or documentation.
+- Create branches, pull requests or automated commits unless explicitly authorised by the maintainer.
 
 ## 9. Change authority
 
