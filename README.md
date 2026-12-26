@@ -117,7 +117,9 @@ Linux also requires Bevy native development packages:
 sudo apt-get install libasound2-dev libudev-dev pkg-config libx11-dev libxi-dev libxkbcommon-dev libxkbcommon-x11-dev libwayland-dev libvulkan1 mesa-vulkan-drivers
 ```
 
-`mesa-vulkan-drivers` supplies Mesa's software Vulkan renderer (lavapipe), useful on machines without a suitable hardware Vulkan driver. For normal desktop use, install the vendor's current Vulkan-capable graphics driver.\n\nConsult the [Bevy setup guide](https://bevy.org/learn/quick-start/getting-started/setup/) for platform-specific dependencies.
+`mesa-vulkan-drivers` supplies Mesa's software Vulkan renderer (lavapipe), useful on machines without a suitable hardware Vulkan driver. For normal desktop use, install the vendor's current Vulkan-capable graphics driver.
+
+Consult the [Bevy setup guide](https://bevy.org/learn/quick-start/getting-started/setup/) for platform-specific dependencies.
 
 ### Generate the dependency lockfile
 
