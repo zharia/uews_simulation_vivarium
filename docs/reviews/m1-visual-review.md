@@ -175,3 +175,26 @@ The follow-up hosted CI run is [52022587990](https://github.com/zharia/uews_simu
 A passing smoke test must establish all of the following: correct application window; exact 1280×720 dimensions; no shader or render-pipeline diagnostics; non-uniform pixels; and a scene-specific visual check that distinguishes sky, ocean, sandy coast and vegetated land. Numeric variance is a necessary blank-frame guard, not a sufficient visual acceptance criterion. The next capture must be inspected at native resolution before any M1 sign-off.
 
 **Disposition:** M1 ACTIVE / NOT ACCEPTED. M2 NOT STARTED. The present image is retained as a diagnostic failure, not a deliverable.
+
+
+## M1 visual diagnosis — 2026-12-27 — lighting isolation experiment
+
+The previously reviewed 1280×720 capture is now inspected directly from the uploaded PNG, not merely inferred from its image statistics. It shows a single broad, dark navy island silhouette. The ocean and atmospheric sky render, but the terrain's sand and vegetation colours are not visible. The image is rejected.
+
+### Controlled diagnostic now on main
+
+Commit `b72fe4d141cc8e8d99869029b23e4889af908eb3` sets only the two terrain `StandardMaterial` instances to `unlit: true`. The ocean, atmosphere, camera, geometry, transforms and daylight remain unchanged. This deliberately bypasses illumination for one test:
+
+- If sand and green return, geometry and material assignment are sound; the defect is in the lighting / shadow / exposure / atmosphere interaction.
+- If they do not return, the defect is upstream of lighting, and investigation moves to material binding, mesh visibility, depth and render ordering.
+
+This is a diagnostic state, not the intended final art direction. Do not retain unlit terrain as the final solution unless it is later reintroduced as a deliberate stylistic choice and accepted visually.
+
+### Validation status
+
+- Previous source candidate (commit `20d8f0a97e1122ad9c2232e2d79aa2137f964fe0`) had ordinary lit StandardMaterials; its CI run `52022585052` was cancelled by the next source push before validation completed.
+- Windows / Linux workflow timeout increase is committed at `c6e9781b3c7a76818961067a490df1aada64d760`.
+- Current diagnostic source commit: `b72fe4d141cc8e8d99869029b23e4889af908eb3`.
+- Current hosted CI: [run 52023102900](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52023102900), pending at documentation time. Paired CodeQL run: [52023102940](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52023102940), also pending.
+
+**Disposition:** M1 ACTIVE / NOT ACCEPTED. No new visual acceptance claim is made until the diagnostic run produces a fresh capture and that capture is inspected at native resolution. M2 NOT STARTED.
