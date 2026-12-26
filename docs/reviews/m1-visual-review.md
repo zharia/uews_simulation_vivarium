@@ -55,7 +55,7 @@ A regression test samples all 160 outer-ring vertices of the generated sandy mes
 
 ### 3.2 Materials and rendering
 
-Sand and vegetation use separate Bevy `ExtendedMaterial<StandardMaterial, NaturalTerrainExtension>` instances. The WESL fragment shader groups the lit response into three tonal regions, retains a continuous component of the PBR result, and applies Bevy's post-lighting processing. The shader uses the forward/deferred interface pattern documented in Bevy's [official Extended Material example](https://bevy.org/examples/shaders/extended-material/).
+Sand and vegetation use separate Bevy `ExtendedMaterial<StandardMaterial, NaturalTerrainExtension>` instances. The WESL fragment shader quantises the fully lit PBR colour into three tonal regions, blends 82% of that result with 18% of the original continuous lit colour, and then applies Bevy's post-lighting processing. The shader uses the forward/deferred interface pattern documented in Bevy's [official Extended Material example](https://bevy.org/examples/shaders/extended-material/).
 
 This is an implemented rendering candidate, not an accepted art direction. The image must determine whether the result is refined illustrated naturalism or merely a generic toon treatment. A compiling shader is not visual proof.
 
