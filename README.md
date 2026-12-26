@@ -93,9 +93,9 @@ Alternatively, the maintainer may manually run **Actions → Refresh Cargo.lock 
 ### Build and run
 
 ```sh
-cargo check --workspace --all-targets
-cargo test --workspace
-cargo run -p vivarium
+cargo check --locked --workspace --all-targets
+cargo test --locked --workspace
+cargo run --locked -p vivarium
 ```
 
 ### Full verification
