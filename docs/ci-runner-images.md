@@ -13,9 +13,16 @@ No workflow targets Kobus, any other self-hosted runner, or an external cluster.
 
 The image build workflow itself runs on GitHub-hosted `ubuntu-24.04` and publishes images to GHCR. BuildKit's GitHub Actions cache preserves reusable image layers between builds. Linux CI jobs run inside these images as GitHub Actions job containers; the underlying runner remains GitHub-hosted.
 
-The `:main` tag is the moving integration channel. The image workflow also publishes a unique run-number tag and reports the immutable digest. CI consumes immutable digest references, not the moving tag. Image updates are built only when image definitions change or when manually dispatched.
+The `:main` tag is the moving integration channel. The image workflow also publishes a unique run-number tag and reports the immutable digest. CI consumes immutable digest references, not the moving tag. The current CI pins are:
+
+- Stable: `ghcr.io/zharia/vivarium-ci-linux-stable@sha256:0aa2b3bc327aafceae0b54104dedd24246cb86c482ef46949eb7ef37beb10268`
+- MSRV: `ghcr.io/zharia/vivarium-ci-linux-msrv@sha256:bf1334f419f9887460d07f01603a62271312a13ed7bf5263b6681afc85a1b7b5`
+
+Image updates are built only when image definitions change or when manually dispatched.
 
 ## Dependency and compilation caches
+
+Standard GitHub-hosted runners are fresh VMs for each job. The GHCR job-container image is therefore pulled for each job; this avoids re-installing each OS package and toolchain individually, but it does not create a persistent VM-level image cache. GitHub-hosted custom VM images can prewarm that layer, but GitHub currently restricts custom images to larger runners available to organizations and enterprises on Team or Enterprise Cloud. This personal-account repository therefore uses standard hosted runners, GHCR job images and GitHub Actions' remote Cargo cache rather than self-hosted infrastructure.
 
 GitHub-hosted runners are ephemeral, so the workflows use `Swatinem/rust-cache` to persist Cargo data in GitHub Actions' remote cache between runner instances:
 
