@@ -353,6 +353,23 @@ mod tests {
     }
 
     #[test]
+    fn vegetated_upland_contains_a_visible_ridge_and_valley() {
+        let samples = [
+            upland_relief(0.25, 0.3, 0.0),
+            upland_relief(0.45, 0.5, 1.1),
+            upland_relief(0.65, 0.7, 2.3),
+            upland_relief(0.35, 0.4, 3.4),
+            upland_relief(0.55, 0.6, 4.8),
+        ];
+        let minimum = samples.iter().copied().fold(f32::INFINITY, f32::min);
+        let maximum = samples.iter().copied().fold(f32::NEG_INFINITY, f32::max);
+
+        assert!(maximum - minimum > 0.2);
+        assert!(maximum < 0.3);
+        assert!(minimum > -0.3);
+    }
+
+    #[test]
     fn vegetated_surface_is_inset_with_a_continuous_shared_transform() {
         let interior_fraction = std::hint::black_box(INTERIOR_FRACTION);
         assert!(interior_fraction > 0.5 && interior_fraction < 0.9);
