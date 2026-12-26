@@ -18,6 +18,16 @@ For each imported asset, record:
 | Date added | ISO date |
 | Review | Reviewer and date |
 
+## Per-asset records
+
+The manifest is the human-readable index. Each accepted runtime asset must have a sibling `<asset-name>.asset.json` sidecar conforming to [schemas/asset-metadata.schema.json](schemas/asset-metadata.schema.json). The sidecar is authoritative for the asset's provenance and technical metadata. The validator checks the sidecar's required fields, repository-contained paths, redistribution approval and SHA-256 digests:
+
+```sh
+python scripts/validate-assets.py
+```
+
+Keep recipes and other reproducibility inputs in the repository when redistribution is permitted. Record the exact generator release/commit, seed and complete parameter set. A generator's licence does not grant rights to its inputs or automatically settle the licence of generated outputs.
+
 ## Rules
 
 - Prefer original project-created assets.
