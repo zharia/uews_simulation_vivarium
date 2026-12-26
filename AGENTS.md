@@ -24,6 +24,7 @@ Read the following documents when relevant to the active task:
 - [Development standards](docs/development/standards.md)
 - [Procedural asset pipeline](docs/design/procedural-asset-pipeline.md)
 - [Simulation Methods and Practices Register](docs/design/simulation-methods-and-practices.md) when designing or changing simulation models, process scheduling, ecological behaviour, validation or performance methods.
+- [Weather and Environmental Systems Specification](docs/design/weather-and-environmental-systems.md) when working on atmospheric conditions, weather events, wind, rainfall, hydrology, environmental consequences or weather validation.
 - [Selective transfer from Hyperdimensional Boids](docs/design/selective-transfer-hyperdimensional-boids.md) when working on environmental signals, inhabitants or ecological behaviour.
 - [Release process](docs/development/release-process.md)
 
