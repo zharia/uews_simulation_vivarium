@@ -236,8 +236,9 @@ fn announce_startup() {
 #[cfg(test)]
 mod tests {
     use super::{
-        ISLAND_INTERIOR_POSITION, ISLAND_INTERIOR_SCALE, ISLAND_SHORE_POSITION, ISLAND_SHORE_SCALE,
-        OBSERVER_CAMERA_POSITION, OBSERVER_CAMERA_TARGET, island_radius,
+        INTERIOR_FRACTION, ISLAND_INTERIOR_POSITION, ISLAND_INTERIOR_SCALE, ISLAND_SHORE_POSITION,
+        ISLAND_SHORE_SCALE, OBSERVER_CAMERA_POSITION, OBSERVER_CAMERA_TARGET, coastal_height,
+        island_radius,
     };
     use bevy::prelude::{Transform, Vec3};
 
@@ -279,29 +280,22 @@ mod tests {
     }
 
     #[test]
-    fn ocean_surface_sits_below_the_island_interior() {
-        let shore_position = std::hint::black_box(ISLAND_SHORE_POSITION);
-        let shore_scale = std::hint::black_box(ISLAND_SHORE_SCALE);
-        let interior_position = std::hint::black_box(ISLAND_INTERIOR_POSITION);
-        let interior_scale = std::hint::black_box(ISLAND_INTERIOR_SCALE);
-        let ocean_level = std::hint::black_box(super::OCEAN_LEVEL);
-        let ocean_extent = std::hint::black_box(super::OCEAN_EXTENT);
-
-        assert!(shore_position.y - shore_scale.y < ocean_level);
-        assert!(ocean_level < interior_position.y - interior_scale.y);
-        assert!(ocean_extent > shore_scale.x * 10.0);
+    fn coastal_edge_meets_the_ocean_waterline() {
+        let edge_world_y = ISLAND_SHORE_POSITION.y + ISLAND_SHORE_SCALE.y * coastal_height(1.0, 0.0, 0.0);
+        assert!((edge_world_y - super::OCEAN_LEVEL).abs() < 0.02);
     }
 
     #[test]
-    fn sandy_shoreline_remains_visible_around_the_green_interior() {
-        let shore_position = std::hint::black_box(ISLAND_SHORE_POSITION);
-        let shore_scale = std::hint::black_box(ISLAND_SHORE_SCALE);
-        let interior_position = std::hint::black_box(ISLAND_INTERIOR_POSITION);
-        let interior_scale = std::hint::black_box(ISLAND_INTERIOR_SCALE);
+    fn central_upland_rises_above_the_coastal_shelf() {
+        let centre = coastal_height(0.0, 0.0, 1.0);
+        let coast = coastal_height(1.0, 0.0, 0.0);
+        assert!(centre - coast > 0.8);
+    }
 
-        assert!(shore_scale.x > interior_scale.x);
-        assert!(shore_scale.z > interior_scale.z);
-        assert!(shore_position.y < interior_position.y);
-        assert!(interior_scale.y < shore_scale.y);
+    #[test]
+    fn vegetated_surface_is_inset_with_a_continuous_shared_transform() {
+        assert!(INTERIOR_FRACTION > 0.5 && INTERIOR_FRACTION < 0.9);
+        assert_eq!(ISLAND_SHORE_POSITION, ISLAND_INTERIOR_POSITION);
+        assert_eq!(ISLAND_SHORE_SCALE, ISLAND_INTERIOR_SCALE);
     }
 }
