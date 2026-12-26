@@ -45,6 +45,9 @@ jobs:
         with:
           toolchain: stable
 
+      - name: Cache Cargo dependencies and release artefacts
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+
       - name: Build application
         run: cargo build --release --locked -p vivarium
 
