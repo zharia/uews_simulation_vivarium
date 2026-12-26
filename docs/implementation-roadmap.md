@@ -449,3 +449,9 @@ A deferred item is not a task. Do not start it without an explicit roadmap revis
 - The first hosted CI run for the irregular shoreline change, [51997701789](https://github.com/zharia/uews_simulation_vivarium/actions/runs/51997701789), immediately identified a rustfmt-only failure in the new helper expression and test import ordering. Compilation, Clippy and tests were skipped by the quality job after that gate failed; this was not a Rust compile failure.
 - Applied the exact rustfmt changes in source commit `9350ec965dbf8688c0de1d7d1c77cb376a24eebf`. The next CI run must verify formatting and proceed through compilation, tests, smoke launch and a fresh render artifact. The first failed run's artifact upload step correctly found no image because the smoke test was skipped.
 - This is a resolved formatting issue, not a reason to weaken CI. The source change remains pending all substantive verification and visual review.
+
+
+## M1 formatted-source verification queued — 2026-12-26
+
+- The rustfmt correction is committed on `main` as `9350ec965dbf8688c0de1d7d1c77cb376a24eebf`. It triggered fresh [CI run 51997783472](https://github.com/zharia/uews_simulation_vivarium/actions/runs/51997783472) and [CodeQL run 51997783605](https://github.com/zharia/uews_simulation_vivarium/actions/runs/51997783605), both targeting that exact source commit. At the latest poll both remained `pending` with no jobs created; no checks are claimed for this revision yet.
+- Documentation commits after the source change are intentionally excluded by the docs-only workflow filters. The source SHA tested by these runs therefore remains the same as the source on `main`; current branch head also includes the subsequent roadmap record.
