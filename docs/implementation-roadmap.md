@@ -122,6 +122,12 @@ Only one milestone may be **ACTIVE** at a time. Statuses are `DONE`, `ACTIVE`, `
 
 
 
+- Latest narrowed CI evidence, workflow commit [17cc95d9](https://github.com/zharia/uews_simulation_vivarium/commit/17cc95d9e83c1f6621c4f09552df9b1b3c756f83): run [51983468777](https://github.com/zharia/uews_simulation_vivarium/actions/runs/51983468777) has completed Ubuntu 24.04 quality successfully, including formatting, action-pin validation, compilation, Clippy, tests and the 20-second llvmpipe/Vulkan application-startup smoke test. Windows 2025 quality has also completed successfully: compilation, Clippy and tests passed. Its formatting/action-pin checks and startup smoke test are intentionally skipped on Windows; the Linux job owns those checks. Dependency policy passed in the same run.
+- In run [51983468777](https://github.com/zharia/uews_simulation_vivarium/actions/runs/51983468777), the independent Rust 1.97.1 MSRV job has installed the pinned toolchain and is still executing its compatibility check. Do not mark MSRV passed until the job concludes successfully.
+- CodeQL run [51983493004](https://github.com/zharia/uews_simulation_vivarium/actions/runs/51983493004) is against documentation head [a9c29c55](https://github.com/zharia/uews_simulation_vivarium/commit/a9c29c55e82072c16ef7766a0128cc8b73285e8b): Actions analysis passed; Rust analysis remains in progress. The earlier CodeQL run [51983468738](https://github.com/zharia/uews_simulation_vivarium/actions/runs/51983468738) on workflow head `17cc95d` shows the same state, with Actions passed and Rust analysis running.
+- Current documentation-head CI [run 51983492941](https://github.com/zharia/uews_simulation_vivarium/actions/runs/51983492941) remains pending with no allocated jobs. The workflow-head CI run above is valid for the workflow and application changes; the only later commit (`a9c29c55`) changes the roadmap documentation. Nevertheless, the exact latest-head run remains outstanding and must be checked after GitHub allocates it.
+- M0 remains ACTIVE. The substantive Linux and Windows quality jobs and dependency audit have passed, and the Linux application launch has been observed in CI. The MSRV check, Rust CodeQL analysis and latest-documentation-head CI confirmation remain outstanding. No M1 implementation has started.
+
 Tasks, in order:
 
 - [x] Inspect the current `main` tree and confirm workspace/app/core structure. The workspace, app and core layout were reviewed; no redesign was needed.
