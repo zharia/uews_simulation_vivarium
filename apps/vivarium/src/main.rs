@@ -111,7 +111,7 @@ fn build_coastal_surface(extent: f32, vegetated: f32) -> Mesh {
 
     let mut positions = Vec::with_capacity(1 + ANGULAR_SEGMENTS * RADIAL_SEGMENTS);
     let mut uvs = Vec::with_capacity(positions.capacity());
-    positions.push([0.0, coastal_height(0.0, 0.0, vegetated), 0.0]);
+    positions.push([0.0, coastal_height(0.0), 0.0]);
     uvs.push([0.5, 0.5]);
 
     for ring in 1..=RADIAL_SEGMENTS {
@@ -127,8 +127,8 @@ fn build_coastal_surface(extent: f32, vegetated: f32) -> Mesh {
             // Elevation follows the normalised ring, not the irregular
             // horizontal radius. This keeps every shoreline vertex on one
             // waterline while preserving the asymmetric coastline in X/Z.
-            let y = coastal_height(radial * extent)
-                + vegetated * upland_relief(radial, radius, angle);
+            let y =
+                coastal_height(radial * extent) + vegetated * upland_relief(radial, radius, angle);
             positions.push([x, y, z]);
             uvs.push([0.5 + x * 0.5, 0.5 + z * 0.5]);
         }
@@ -245,10 +245,13 @@ fn announce_startup() {
 mod tests {
     use super::{
         INTERIOR_FRACTION, ISLAND_INTERIOR_POSITION, ISLAND_INTERIOR_SCALE, ISLAND_SHORE_POSITION,
-        ISLAND_SHORE_SCALE, OBSERVER_CAMERA_POSITION, OBSERVER_CAMERA_TARGET, build_coastal_surface,
-        coastal_height, island_radius, upland_relief,
+        ISLAND_SHORE_SCALE, OBSERVER_CAMERA_POSITION, OBSERVER_CAMERA_TARGET,
+        build_coastal_surface, coastal_height, island_radius, upland_relief,
     };
-    use bevy::{mesh::VertexAttributeValues, prelude::{Mesh, Transform, Vec3}};
+    use bevy::{
+        mesh::VertexAttributeValues,
+        prelude::{Mesh, Transform, Vec3},
+    };
 
     #[test]
     fn island_shoreline_has_bounded_natural_variation() {
