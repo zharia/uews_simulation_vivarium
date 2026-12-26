@@ -13,6 +13,8 @@ Build the experience as a sequence of small, integrated, demonstrable vertical i
 
 **Simulation methodology:** [Simulation Methods and Practices Register](design/simulation-methods-and-practices.md) is the canonical reference for the model's composition, adopted methods, validation and verification practices, process scheduling, ecological feedback and conditional techniques. It distinguishes accepted policy from implemented capability and does not change milestone order or authorise early implementation.
 
+**Weather and environmental systems:** [Weather and Environmental Systems Specification](design/weather-and-environmental-systems.md) defines the dynamic tropical weather repertoire, atmospheric variables, spatial variation, causal ecological consequences, hydrology, persistence, validation and M2 exit criteria. It is design authority, not permission to start M2 early.
+
 **Visual identity:** [Visual Style Guide](style/visual-style-guide.md) is the canonical art direction and rendering standard, including stylised naturalism, material-aware cel-shading, palette, composition, animation and visual acceptance. It defines design intent but does not authorise work ahead of the active milestone.
 
 **Selective technique transfer:** [Hyperdimensional Boids transfer guidance](design/selective-transfer-hyperdimensional-boids.md) records the methods that may be applied at the milestone where they are directly useful. It does not change milestone order or authorise early implementation.
@@ -40,7 +42,7 @@ Only one milestone may be **ACTIVE** at a time. Statuses are `DONE`, `ACTIVE`, `
 |---|---|---|---|
 | M0 | Establish a verified, reproducible baseline | ACTIVE | Lockfile and workspace checks are reproducible; current app launches; CI results recorded |
 | M1 | First rendered tropical-island vertical slice | PENDING | App displays a coherent island, ocean, sky, lighting and fixed observer camera |
-| M2 | Environmental time, weather and wind | PENDING | Daylight, clouds/weather, sea response and wind evolve coherently without user input |
+| M2 | Dynamic weather and environmental systems | PENDING | Seeded, spatially varying weather evolves unattended across representative tropical conditions; wind, clouds, rain and ocean are coherent; rainfall has tested persistent hydrological consequences; transitions, causal tests and performance evidence are recorded |
 | M3 | Reproducible asset production and first accepted asset family | PENDING | GeoMeshy recipe produces reviewed GLB assets; provenance validates; assets render in app |
 | M4 | Vegetation and environmental motion | PENDING | Vegetation responds convincingly to shared wind; shader/kinematic baseline profiled |
 | M5 | First autonomous inhabitants | PENDING | A small set of inhabitants performs credible bounded behaviours in response to world conditions |
@@ -79,22 +81,27 @@ Tasks, in order:
 
 **Do not add:** fauna, complex vegetation, dynamic weather, procedural asset tooling integration, a user camera, controls beyond essential operation, or a general terrain framework.
 
-## M2 — Environmental time, weather and wind
+## M2 — Dynamic weather and environmental systems
 
-**Objective:** Make the environment visibly evolve without observer intervention.
+**Objective:** Make the tropical island's atmosphere and weather evolve autonomously, spatially and causally, with persistent consequences for the environment. Follow the [Weather and Environmental Systems Specification](design/weather-and-environmental-systems.md), which is authoritative for the weather model and acceptance criteria.
 
 Tasks, in order:
 
-- [ ] Add a world clock with logical time separated from render frame time.
-- [ ] Implement a gradual day/night lighting cycle with bounded update frequency.
-- [ ] Implement a small, coherent weather state model with gradual transitions (clear, overcast, rain/storm only if visually supported).
-- [ ] Implement one shared, low-cost wind field/signal consumed by ocean surface and later vegetation.
-- [ ] Add restrained cloud and ocean response using rendering techniques appropriate to the current scene.
-- [ ] Ensure weather actually changes during unattended observation; verify with an accelerated deterministic test and a normal-speed visual run.
-- [ ] Measure idle and active CPU/GPU cost; avoid continuous unnecessary updates.
-- [ ] Document state, timing and visual verification.
+- [ ] Add a world clock with logical time separated from render frame time, plus explicit seeded deterministic progression.
+- [ ] Implement gradual day/night lighting and a shared, spatially sampleable wind signal with prevailing flow, local exposure and bounded gusts.
+- [ ] Implement compact atmospheric state and continuous weather-regime transitions; avoid a finite sequence of cosmetic presets.
+- [ ] Develop cloud cover and formations with spatial variation, cloud shadows and coherent illumination changes.
+- [ ] Implement localised showers and heavy tropical rain with coherent presentation and precipitation accumulation.
+- [ ] Drive ocean surface response, squalls and storm conditions from shared wind/weather inputs.
+- [ ] Implement simplified hydrological consequences: rainfall accumulation, interception/infiltration approximations, soil moisture, bounded runoff/storage and gradual drying. Add deterministic causal tests.
+- [ ] Add thunderstorm events with event-driven lightning and distance-delayed thunder; add fog/mist and conditional rainbows where supported by the scene.
+- [ ] Verify representative calm, trade-wind, overcast, shower, heavy-rain and thunderstorm conditions; ensure seeded sequences are reproducible and spatially varied.
+- [ ] Run accelerated deterministic sequences and a normal-speed unattended visual observation; confirm weather does not repeat a short obvious cycle.
+- [ ] Measure idle/active CPU/GPU, memory, frame pacing and power; document state, scheduling, persistence implications and visual evidence.
 
-**Do not add:** meteorological realism, fluid simulation, a general climate engine, external weather services or arbitrary weather editors.
+**M2 exit gate:** Weather evolves without observer input; representative phenomena and local spatial variation are demonstrated; wind, cloud, lighting, precipitation and ocean response are causally coherent; rainfall produces tested persistent soil-moisture and bounded runoff/storage consequences; seeded tests cover transitions and event lifecycles; normal-speed observation demonstrates calm and unsettled periods; performance evidence is recorded.
+
+**Do not add:** full CFD or numerical weather prediction, detailed cloud microphysics, a general climate engine, operational cyclone forecasting, external weather services, a high-resolution global volumetric grid or arbitrary weather editors. M2 does not implement vegetation damage/recovery or inhabitant-specific weather behaviour ahead of M4/M5; it exposes the environmental conditions those milestones may consume.
 
 ## M3 — Reproducible asset production and first accepted asset family
 
