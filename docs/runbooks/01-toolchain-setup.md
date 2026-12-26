@@ -13,7 +13,7 @@ Install reproducible native CLI builds for the offline asset-production tools wi
 
 ## Checkout and build
 
-The following checks out the exact reviewed revisions. It does not install a floating latest release.
+The following checks out the exact reviewed revisions. It does not install a floating latest release. Sculta is an optional, separately licensed geometry producer; its GPL-3.0-or-later status is recorded in the toolchain lock and requires the rights review in RB-08/RB-06 when relevant.
 
 ```sh
 mkdir -p "$HOME/src/vivarium-tools"
@@ -22,6 +22,10 @@ cd "$HOME/src/vivarium-tools"
 git clone https://github.com/wrong-nebula/rootcause.git
 git -C rootcause checkout 3c993c50bb1ac86576d937660b1fc7a65131b9a1
 cargo build --release --manifest-path rootcause/Cargo.toml -p rootcause-cli
+
+git clone https://github.com/wrong-nebula/sculta.git
+git -C sculta checkout 6b63c235f32a2a57ebeb0b914f04cd6b4e669208
+cargo build --locked --release --manifest-path sculta/Cargo.toml -p sculta-cli
 
 git clone https://github.com/wrong-nebula/hullyeah.git
 git -C hullyeah checkout 8f1f97c746dcc5f4b2a5a5c859e2705a7d86d4ec
@@ -41,17 +45,19 @@ If a build fails, preserve the complete error output and tool revision. Do not s
 ## Add binaries to the current shell
 
 ```sh
-export PATH="$HOME/src/vivarium-tools/rootcause/target/release:$HOME/src/vivarium-tools/hullyeah/target/release:$HOME/src/vivarium-tools/bonedry/target/release:$HOME/src/vivarium-tools/jolteon/target/release:$PATH"
+export PATH="$HOME/src/vivarium-tools/rootcause/target/release:$HOME/src/vivarium-tools/sculta/target/release:$HOME/src/vivarium-tools/hullyeah/target/release:$HOME/src/vivarium-tools/bonedry/target/release:$HOME/src/vivarium-tools/jolteon/target/release:$PATH"
 ```
 
 Verify the expected binaries resolve to these checkouts:
 
 ```sh
 command -v rootcause
+command -v sculta
 command -v hullyeah
 command -v bonedry
 command -v jolteon
 rootcause --help
+sculta --help
 hullyeah --help
 bonedry --help
 jolteon --help
