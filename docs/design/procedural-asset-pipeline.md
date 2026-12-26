@@ -6,17 +6,18 @@
 
 ## Decision in brief
 
-Vivarium uses a reproducible, offline production pipeline. **RootCause is the preferred world/nature generator**; **Hullyeah** is the conditional static-mesh conditioner; **BoneDry** is the specialist rigging and animation authoring tool; **Jolteon** is an optional offline render/diagnostic tool. The production deliverable is a validated GLB (or a deliberately selected supported interchange format) with a complete `.asset.json` provenance sidecar.
+Vivarium uses a reproducible, offline production toolchain with complementary geometry producers. **RootCause is the preferred natural-world generator**; **Sculta is the designated hard-surface, parametric and CSG geometry producer**; **Hullyeah** is the conditional static-mesh conditioner; **BoneDry** is the specialist rigging and animation authoring tool; **Jolteon** is an optional offline render/diagnostic tool. The production deliverable is a validated GLB (or a deliberately selected supported interchange format) with a complete `.asset.json` provenance sidecar.
 
 The tools are separate native developer utilities. They are not Vivarium Cargo dependencies, shipped application components or runtime services. The pipeline is a chain of specialist responsibilities, not a requirement to pass every asset through every tool. Bevy is the final compatibility gate; Vivarium owns ecological, weather and behavioural truth.
 
 - [RootCause](https://github.com/wrong-nebula/rootcause) generates terrain, coastal landforms, geology, biome vegetation, water features and reproducible world assets. Its current catalogue includes tropical-moist, tropical-dry, mangrove and coastal-headland biomes, and tropical plant forms. This makes it the preferred generator to prove against the island brief, **not a turnkey guarantee that its output already matches the complete Vivarium island**.
+- [Sculta](https://github.com/wrong-nebula/sculta) produces designed hard-surface, parametric, polyhedral and CSG geometry: constructed props, architectural elements, fixtures, engineered structures and constrained assemblies. It complements RootCause rather than replacing it. Sculta is optional per asset, not excluded from the toolchain or superseded. Its GPL-3.0-or-later licence requires review of tool distribution, code incorporation and input/output rights for the intended deliverable; separate offline execution does not automatically relicense independently generated assets.
 - [Hullyeah](https://github.com/wrong-nebula/hullyeah) inspects and conditionally repairs, decimates, UV-packs, bakes maps and creates LOD/collision outputs for **static** meshes. Use only operations justified by a measured or observed defect.
 - [BoneDry](https://github.com/wrong-nebula/bonedry) authors articulated rigs, skinning, IK and baked animation. It complements geometry production; it does not own inhabitant behaviour or runtime ecological state.
 - [Jolteon](https://github.com/wrong-nebula/jolteon) renders offline diagnostic previews and path-traced references. It is not the final renderer or an oracle for Bevy compatibility.
 - [Goal Planner](https://github.com/wrong-nebula/planner) is an optional cross-tool DAG/cache orchestrator. It is not required for the initial pipeline; evaluate it only after direct CLI workflows are proven and repeated rebuilds justify orchestration.
 
-[Sculta](https://github.com/wrong-nebula/sculta) is not in the default toolchain. Its current repository is GPL-3.0 and its hard-surface/B-rep/CSG strengths do not materially improve the first natural-island asset families. Reconsider it only for a concrete authored geometry need after a separate licensing and distribution review. GeoMeshy is superseded as the preferred generator; do not begin new GeoMeshy recipes.
+Sculta is a retained, designated producer in the toolchain, but it is not a compulsory stage in every asset workflow. Use it when the asset calls for designed hard-surface, parametric, polyhedral or CSG geometry; do not force it into RootCause-led natural-world generation. Review GPL-3.0-or-later obligations for distributing Sculta itself or incorporating its code, and review the actual rights of recipe inputs and outputs. Do not assume that separate offline execution automatically relicenses independently generated outputs. GeoMeshy is superseded as the preferred natural-world generator; do not begin new GeoMeshy recipes.
 
 The reviewed immutable revisions, licence declarations and adoption states are recorded in the [toolchain register](../toolchain/README.md) and [toolchain lock](../toolchain/toolchain-lock.toml). These are review pins, not evidence that a tool has already been built or integrated successfully. Follow the [runbooks](../runbooks/README.md) for every production operation.
 
@@ -25,14 +26,16 @@ The reviewed immutable revisions, licence declarations and adoption states are r
 ## Pipeline
 
 ```text
-RootCause world recipe + fixed seed + explicit parameters
-                         |
-                         v
-       Terrain / geology / water / biome flora
-                         |
-                         v
-           Candidate world assets + manifest
-                         |
+RootCause world recipe + fixed seed       Sculta geometry recipe + parameters
+                 |                                           |
+                 v                                           v
+ Terrain / geology / water / biome flora          Designed / parametric geometry
+                 |                                           |
+                 +-------------------+-----------------------+
+                                     |
+                                     v
+                         Candidate assets + manifest
+                                     |
              static mesh only, if needed
                          v
              Hullyeah inspect / condition
