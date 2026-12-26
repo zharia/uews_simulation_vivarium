@@ -11,6 +11,8 @@ Deliver one beautiful, convincing, low-overhead tropical-island ambient world th
 
 Build the experience as a sequence of small, integrated, demonstrable vertical increments. Do not build a generic engine, framework, editor, physics simulator, asset platform or research project.
 
+**Simulation methodology:** [Simulation Methods and Practices Register](design/simulation-methods-and-practices.md) is the canonical reference for the model's composition, adopted methods, validation and verification practices, process scheduling, ecological feedback and conditional techniques. It distinguishes accepted policy from implemented capability and does not change milestone order or authorise early implementation.
+
 **Selective technique transfer:** [Hyperdimensional Boids transfer guidance](design/selective-transfer-hyperdimensional-boids.md) records the methods that may be applied at the milestone where they are directly useful. It does not change milestone order or authorise early implementation.
 
 ## Rules of execution
