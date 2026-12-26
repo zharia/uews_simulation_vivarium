@@ -59,3 +59,8 @@ M1 can be considered for acceptance only when:
 4. Any visual defects found are corrected in source, followed by another current-head CI run and fresh capture.
 
 Until all four conditions are met, M1 remains **ACTIVE** and M2 remains untouched.
+
+
+## CI test-profile refinement
+
+After the instrumented run reached both test steps, Cargo profile review identified a likely avoidable build-cost: standard `cargo test` uses the separate test profile and can rebuild the large Bevy dependency graph after the development-profile compile and Clippy gates. The workflow now runs the full test suite with `--profile dev`, reusing the validated development-profile dependencies while retaining the test harness, all targets, visible output and ten-minute timeout. This is a build-time optimisation only; no test was removed or weakened. Workflow commit: `f69b70235709125ebf4fa217de7ae9dcade251f0`.
