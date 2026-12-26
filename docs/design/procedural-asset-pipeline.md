@@ -57,7 +57,7 @@ RootCause world recipe + fixed seed       Sculta geometry recipe + parameters
            Vivarium scene and domain model
 ```
 
-The branches are conditional. Static rocks do not need BoneDry; a skinned inhabitant must not be blindly passed through static-mesh remeshing; a clean RootCause GLB need not be conditioned. Generation, rigging, baking and expensive diagnostics happen offline. Runtime loading must not invoke RootCause, Hullyeah, BoneDry, Jolteon, Goal Planner, external services or recipe interpreters. Bevy owns presentation and clip playback; Vivarium owns behaviour, weather and ecological state.
+The branches are conditional. Static rocks do not need BoneDry; a skinned inhabitant must not be blindly passed through static-mesh remeshing; a clean RootCause or Sculta GLB need not be conditioned. Sculta geometry can enter the candidate-asset path directly, or pass through Hullyeah only when a demonstrated static-mesh issue warrants it. Generation, rigging, baking and expensive diagnostics happen offline. Runtime loading must not invoke RootCause, Sculta, Hullyeah, BoneDry, Jolteon, Goal Planner, external services or recipe interpreters. Bevy owns presentation and clip playback; Vivarium owns behaviour, weather and ecological state.
 
 ## Asset families to build first
 
