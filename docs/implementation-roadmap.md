@@ -694,3 +694,18 @@ Corrective commits:
 - `b124327c02b3ad0954a96466f9ac95d121bd1e11`: added the isolated `scripts/capture-window.sh` helper with explicit startup, shader-error, window-selection, resolution and non-blank-image checks.
 
 The black capture is rejected and is not a visual baseline. The smoke harness now refuses to upload an image if Bevy reports shader compilation/pipeline errors or if the application-window capture is blank/uniform. A fresh render from the corrected source is required. Latest candidate [52013597341](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52013597341), head `b124327c02b3ad0954a96466f9ac95d121bd1e11`, is running on GitHub-hosted Linux and Windows runners. No result or new artifact is claimed yet. M1 remains ACTIVE; M2 remains NOT STARTED.
+
+
+## M1 current-head verification — 2026-12-26 — tests in progress
+
+The latest source candidate is `b124327c02b3ad0954a96466f9ac95d121bd1e11`. Hosted run [52013597341](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52013597341) is still in progress. At the latest inspection:
+
+- Linux formatting, asset-provenance validation, action-pin validation, workspace compilation and Clippy passed.
+- Windows workspace compilation and Clippy passed.
+- Rust 1.97.1 MSRV, dependency policy, and CodeQL analyses for Rust and GitHub Actions passed.
+- Linux and Windows all-target test suites remain in progress; neither is recorded as passed yet.
+- Linux smoke capture has not started. No render artifact exists for this run.
+
+The prior run [52004547499](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52004547499) reached Linux compilation and Clippy successfully but timed out after ten minutes while compiling the test-profile dependency graph. Its Windows tests were cancelled and it produced no capture. The current workflow has a 30-minute timeout for each platform's test step. The active run is the first evidence for whether that allowance is sufficient; no conclusion is drawn until it completes.
+
+**Disposition:** M1 remains ACTIVE. The corrected WESL shader and stricter application-window capture checks have not yet been exercised by a successful current-head smoke run. Do not accept the milestone or begin M2 until both platform test suites, runtime capture, and visual review are complete.
