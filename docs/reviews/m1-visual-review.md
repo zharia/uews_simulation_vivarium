@@ -140,6 +140,7 @@ This review distinguishes the geometric implementation from the image it actuall
 - Commit `40198446eeb95b84c451f9ef17372c86ec01a048`: increased the island's vertical scale and central elevation, strengthened broad upland ridge/valley relief and coastline harmonics, and reframed the fixed observer to give the landform greater visual presence.
 - Commit `085a11621cfb9377c013ed57be9d214edfe4d5e2`: introduced a Bevy `ExtendedMaterial<StandardMaterial, NaturalTerrainExtension>` and a WESL fragment shader that groups opaque terrain lighting into three restrained tonal regions while retaining a continuous PBR contribution. Sand and vegetation now use separate material instances and palette tokens.
 - Commit `0794ec400190a091393a03172302e94fc67af3e6`: added a regression test asserting that the vegetated upland's sampled ridge/valley relief has a meaningful bounded range.
+- Commit `7e2fe0dc5844f1fe39473b0e417e65c36adeb1c6`: explicitly configures Bevy's asset root as `../../assets` from the application crate, keeping the WESL shader in the repository's canonical `assets/shaders` tree rather than relying on an ambiguous working directory.
 
 The new source has not yet been verified or rendered. Current candidate [52008637357](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52008637357) is queued for the latest source head `0794ec400190a091393a03172302e94fc67af3e6`. The earlier run was superseded by these source commits; its unfinished Windows test step is not counted as a pass or a failure.
 
