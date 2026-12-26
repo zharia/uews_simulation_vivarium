@@ -180,8 +180,9 @@ Tasks, in order:
 
 - Added a broad, static tropical-ocean plane in [`286d208`](https://github.com/zharia/uews_simulation_vivarium/commit/286d20884021eb33009b138e3ace624d7290efb6), positioned below the island interior and extending well beyond the island footprint to establish the coastal setting.
 - Used a restrained blue-green material with moderate roughness and low metallic response. The surface is deliberately static: wave simulation, shoreline dynamics and animated water are not part of this first scene blockout.
+- Added a low-intensity, cool-tinted global ambient contribution alongside the directional daylight so shadowed surfaces retain readable colour without relying on extra lights. Refined the ocean-level regression assertion to derive its bounds from the island geometry rather than a detached magic threshold.
 - Added a regression test for water level relative to the island and for the plane's scale. This does not replace visual review of the actual rendered shoreline.
-- The scene now contains the fixed observer camera, sandy island body, inset green ground, broad water plane, one directional daylight source and a blue clear-colour background. The sky remains a simple background colour rather than a finished sky/atmosphere treatment.
+- The scene now contains the fixed observer camera, sandy island body, inset green ground, broad water plane, one directional daylight source, low-intensity cool ambient fill and a blue clear-colour background. The sky remains a simple background colour rather than a finished sky/atmosphere treatment.
 - CI/CodeQL for the landform commit and the current ocean implementation are in progress/queued. No compile, test, launch or visual acceptance result is claimed until the relevant jobs complete and a rendered capture is inspected.
 
 Tasks, in order:
