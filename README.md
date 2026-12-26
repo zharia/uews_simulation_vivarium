@@ -51,7 +51,7 @@ Applications live under `apps/`; reusable libraries live under `crates/`. Domain
 
 ## Visual identity
 
-Vivarium's visual identity is **refined stylised naturalism**: an illustrated tropical world with sculpted organic forms, material-aware cel-shading, painterly colour, atmospheric depth and restrained continuous animation. The [Visual Style Guide](docs/style/visual-style-guide.md) is the canonical design and rendering standard. It defines the palette, tonal treatment, material-specific shading, composition, lighting, animation language, asset review and visual acceptance criteria. The implementation roadmap determines when these standards are applied; the current M0 baseline task remains unchanged.
+Vivarium's visual identity is **refined stylised naturalism**: an illustrated tropical world with sculpted organic forms, material-aware cel-shading, painterly colour, atmospheric depth and restrained continuous animation. The [Visual Style Guide](docs/style/visual-style-guide.md) is the canonical design and rendering standard. It defines the palette, tonal treatment, material-specific shading, composition, lighting, animation language, asset review and visual acceptance criteria. The implementation roadmap determines when these standards are applied; M1 is currently building and verifying the first rendered island scene.
 
 ## Simulation methods and composition
 
@@ -164,7 +164,7 @@ The verification suite runs formatting, compilation, Clippy, tests, dependency p
 
 Linux quality, MSRV and dependency-policy jobs run on GitHub-hosted Ubuntu with immutable prebuilt GHCR job images and GitHub Actions Cargo caches; Windows quality runs on GitHub-hosted Windows. See the [CI runner image and cache guide](docs/ci-runner-images.md) for image contents, cache behaviour and refresh procedure.
 
-- Linux, Windows and macOS quality matrix.
+- Linux and Windows quality matrix; macOS release packaging remains a separate native build target.
 - Minimum supported Rust version check.
 - `cargo-deny` advisory, licence, source and dependency policy checks.
 - Dependency review on explicitly opened pull requests.
@@ -214,9 +214,9 @@ Read the [branching policy](docs/development/branching-policy.md). The [reposito
 
 ## Project status
 
-Vivarium is in its foundation stage. The repository establishes a multi-application Rust workspace, a Bevy desktop application entry point, an engine-independent core library, product and visual design constraints, agent instructions, CI and security/release workflows.
+Vivarium is in M1: the first rendered tropical-island vertical slice. The Bevy application now establishes a fixed observer camera, a low-poly island landform with a visible sandy shoreline, a broad still-ocean surface, Earth-like atmospheric scattering and directional daylight. The engine-independent core remains separate from the renderer. GitHub-hosted CI verifies Linux and Windows builds/tests, the Rust 1.97.1 MSRV and dependency policy; the Linux job also performs a real Vulkan/lavapipe startup and scene-capture smoke test.
 
-The tropical island, autonomous inhabitants, environmental systems, persistence and finished presentation remain design goals—not completed features. They will be developed incrementally within the mandate.
+This is an intentionally sparse first scene. Vegetation, inhabitants, dynamic weather, persistent ecology, and the finished illustrated-naturalism treatment are not yet implemented. M1 remains open until current-head hosted verification completes and its rendered capture has been inspected and visually accepted. The roadmap is authoritative for the next implementation task.
 
 ## License
 
