@@ -1,0 +1,13 @@
+[package]
+name = "vivarium"
+description = "The primary Vivarium autonomous-world desktop application"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+
+[dependencies]
+bevy.workspace = true
+vivarium-core.workspace = true
