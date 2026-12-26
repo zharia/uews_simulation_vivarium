@@ -287,7 +287,8 @@ mod tests {
 
     #[test]
     fn coastal_edge_meets_the_ocean_waterline() {
-        let edge_world_y = ISLAND_SHORE_POSITION.y + ISLAND_SHORE_SCALE.y * coastal_height(1.0, 0.0, 0.0);
+        let edge_world_y =
+            ISLAND_SHORE_POSITION.y + ISLAND_SHORE_SCALE.y * coastal_height(1.0, 0.0, 0.0);
         assert!((edge_world_y - super::OCEAN_LEVEL).abs() < 0.02);
     }
 
