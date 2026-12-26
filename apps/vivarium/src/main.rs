@@ -4,8 +4,8 @@ use bevy::{
     camera::Exposure,
     core_pipeline::tonemapping::Tonemapping,
     light::{
-        atmosphere::ScatteringMedium, light_consts::lux, Atmosphere,
-        AtmosphereEnvironmentMapLight, SunDisk,
+        Atmosphere, AtmosphereEnvironmentMapLight, SunDisk, atmosphere::ScatteringMedium,
+        light_consts::lux,
     },
     pbr::AtmosphereSettings,
     prelude::*,
@@ -136,11 +136,7 @@ fn spawn_atmosphere(
 /// One broad daylight source gives the first landform legible volume.
 fn spawn_daylight(mut commands: Commands) {
     commands.spawn((
-        DirectionalLight {
-            illuminance: lux::RAW_SUNLIGHT,
-            shadow_maps_enabled: true,
-            ..default()
-        },
+        DirectionalLight { illuminance: lux::RAW_SUNLIGHT, shadow_maps_enabled: true, ..default() },
         Transform::from_rotation(Quat::from_euler(EulerRot::XYZ, -PI / 4.0, PI / 8.0, 0.0)),
         SunDisk::EARTH,
         Name::new("Island daylight"),
