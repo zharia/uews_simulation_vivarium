@@ -8,6 +8,7 @@ Runbooks are the operational source of truth for repeatable development and asse
 |---|---|---|
 | RB-01 | [Prepare the offline toolchain](01-toolchain-setup.md) | First workstation setup or rebuilding the pinned tools |
 | RB-02 | [Generate natural-world assets](02-generate-natural-world-assets.md) | RootCause recipes, terrain, geology, coastal assets and vegetation candidates |
+| RB-08 | [Produce hard-surface geometry](08-produce-hard-surface-geometry.md) | Sculta parametric, polyhedral, CSG and designed-geometry assets |
 | RB-03 | [Condition static meshes](03-condition-static-meshes.md) | A static mesh has a demonstrated repair, topology, UV, LOD or size issue |
 | RB-04 | [Rig and animate inhabitants](04-rig-and-animate-inhabitants.md) | Producing an articulated inhabitant or a specifically justified flexible asset |
 | RB-05 | [Review assets](05-review-assets.md) | Offline diagnostics and final visual review |
@@ -38,6 +39,8 @@ When a workflow changes, update the runbook, the toolchain lock (if a revision c
 - Never overwrite an accepted asset without an explicit review and provenance update.
 - Never run an unpinned upstream `main` build for a production asset.
 - Never assume an upstream tool licence clears its input assets or outputs.
+- Keep geometry producers distinct: RootCause for natural-world generation; Sculta for designed hard-surface/parametric geometry; Hullyeah for conditional static-mesh conditioning. One tool's adoption state must not erase another tool's designated responsibility.
+- Sculta is GPL-3.0-or-later and remains an optional offline producer. Review redistribution of Sculta itself and the provenance/licences of inputs and outputs; do not infer automatic GPL relicensing of independently generated assets merely from separate-tool execution.
 - Never process a skinned/animated asset with static mesh conditioning unless a dedicated round-trip test proves preservation.
 - Never use RootCause weather or sky exports as the authoritative Vivarium M2 runtime weather system.
 - Never add external tools, MCP servers, WASM packages or the Goal Planner to the shipped application.
