@@ -190,13 +190,14 @@ mod tests {
 
     #[test]
     fn sandy_shoreline_remains_visible_around_the_green_interior() {
-        let shore = Transform::from_translation(ISLAND_SHORE_POSITION).with_scale(ISLAND_SHORE_SCALE);
-        let interior =
-            Transform::from_translation(ISLAND_INTERIOR_POSITION).with_scale(ISLAND_INTERIOR_SCALE);
+        let shore_position = std::hint::black_box(ISLAND_SHORE_POSITION);
+        let shore_scale = std::hint::black_box(ISLAND_SHORE_SCALE);
+        let interior_position = std::hint::black_box(ISLAND_INTERIOR_POSITION);
+        let interior_scale = std::hint::black_box(ISLAND_INTERIOR_SCALE);
 
-        assert!(shore.scale.x > interior.scale.x);
-        assert!(shore.scale.z > interior.scale.z);
-        assert!(shore.translation.y < interior.translation.y);
-        assert!(interior.scale.y < shore.scale.y);
+        assert!(shore_scale.x > interior_scale.x);
+        assert!(shore_scale.z > interior_scale.z);
+        assert!(shore_position.y < interior_position.y);
+        assert!(interior_scale.y < shore_scale.y);
     }
 }
