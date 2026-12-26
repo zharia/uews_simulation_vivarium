@@ -10,142 +10,154 @@ Imagine a tropical island seen from a quiet vantage point. The tide moves agains
 
 Vivarium is being built to make that feeling tangible: **not a game to play, but a living place to observe.**
 
-<details>
-<summary><strong>The idea</strong></summary>
-
-Most interactive worlds wait for an instruction. Vivarium should not.
-
-Its inhabitants are not actors following a performance for the observer. They exist within a bounded environment, respond to local conditions and one another, and follow simple, purposeful behavioural and ecological rules. Weather and time alter the conditions in which they live. Their activity creates the occasional unexpected moment worth noticing.
-
-The result should feel coherent rather than choreographed, alive rather than busy, and quietly absorbing rather than demanding.
-
-</details>
-
 ## The experience
 
-<details>
-<summary><strong>A place with its own rhythms</strong></summary>
+- **A place with its own rhythms:** a tropical island ecosystem with ocean, shoreline, vegetation, sky and atmosphere.
+- **Inhabitants, not game characters:** bounded autonomous behaviours that make creatures feel at home in their environment.
+- **Weather that changes the world:** coordinated changes in light, wind, foliage, rain and sea.
+- **Time that keeps passing:** day/night, tides, weather and slower ecological processes with persistent continuity.
+- **Discovery without demands:** occasional natural events that reward attention without asking for intervention.
 
-The first environment is a tropical island ecosystem. Land, shoreline, ocean, vegetation, sky and atmosphere form one continuous setting. The world is designed to be encountered over time, not completed.
+The product is deliberately not a game, general-purpose physics simulator, sandbox, world editor, scientific modelling platform or multiplayer world. Technical sophistication is subordinate to the ambient experience.
 
-</details>
+## Project mandate
 
-<details>
-<summary><strong>Inhabitants, not game characters</strong></summary>
+Vivarium exists to make a small world feel as though it has a life of its own. It must not become a game, laboratory or general-purpose platform.
 
-Creatures have needs and behaviours only to the extent required to make their lives convincing. They move, rest, forage, avoid, gather or interact as appropriate to their kind and surroundings. There are no quests, scores, inventories, combat systems or player progression.
+The [Project Mandate](PROJECT_MANDATE.md) is binding on maintainers, contributors and agents. Read it before proposing or implementing features.
 
-</details>
-
-<details>
-<summary><strong>Weather that changes the world</strong></summary>
-
-Weather is more than a visual filter. Wind affects foliage; cloud alters light; rain changes the atmosphere; the sea and shoreline keep their own rhythms. Environmental changes should be gradual, coordinated and perceptible.
-
-</details>
-
-<details>
-<summary><strong>Time that keeps passing</strong></summary>
-
-Day and night, tides, weather and longer-lived ecological processes operate at different timescales. The world is intended to retain meaningful continuity between visits, rather than reset to the beginning of a canned animation.
-
-</details>
-
-<details>
-<summary><strong>Discovery without demands</strong></summary>
-
-A flock passing in the distance, an animal emerging from cover, a sudden shower over the island: these moments are there to be noticed, never to be caught. Vivarium should remain satisfying when left unattended.
-
-</details>
-
-## What Vivarium is—and is not
-
-Vivarium is a **desktop ambient-world application and screensaver**. Its purpose is to present a beautiful, autonomous, persistent environment.
-
-It is deliberately not a video game, survival experience, general-purpose physics simulator, sandbox, world editor, scientific modelling platform, multiplayer world or extensible simulation framework. The project will use only the bounded models needed to create convincing environmental and ecological behaviour. Technical sophistication is subordinate to the experience.
-
-This boundary is intentional. It protects the project from feature creep and keeps the work focused on the quality of the world itself.
-
-The binding rules are in the [Project Mandate](PROJECT_MANDATE.md). All contributors and automated agents must follow it.
-
-## Design philosophy
-
-- **Autonomy over interaction:** the world does not need an operator.
-- **Coherence over complexity:** a small set of connected rules is better than an expansive simulation for its own sake.
-- **Atmosphere over spectacle:** light, weather, sound and movement should reward quiet attention.
-- **Continuity over scripted repetition:** the world should evolve rather than replay a visible loop.
-- **Craft over clutter:** every visual and audible element should support the sense of place.
-- **Efficiency over brute force:** the experience must be suitable for sustained, unattended operation.
-
-## Project status
-
-Vivarium is in its foundation stage. The repository now establishes a multi-application Rust workspace, a Bevy desktop application entry point, an engine-independent core library, development standards and CI.
-
-The tropical island, autonomous inhabitants, environmental systems, persistence and finished presentation are design goals—not completed features. They will be developed incrementally, with the mandate and design guides serving as acceptance constraints.
-
-## Project documentation
-
-| Document | Purpose |
-|---|---|
-| [Project Mandate](PROJECT_MANDATE.md) | Binding scope, prohibitions and agent constraints |
-| [Product Design Guide](docs/design/product-design-guide.md) | Observer experience, behaviour, audio and interaction |
-| [Visual Style Guide](docs/style/visual-style-guide.md) | Art direction, composition, colour, lighting and motion |
-| [Architecture](docs/architecture/README.md) | System boundaries and architectural invariants |
-| [Development Standards](docs/development/standards.md) | Rust, Bevy, testing, performance and asset standards |
-| [Agent Instructions](AGENTS.md) | Mandatory instructions for coding agents |
-| [Contributing](CONTRIBUTING.md) | Development workflow and quality gates |
-| [Security](SECURITY.md) | Vulnerability reporting |
-
-## Repository structure
+## Repository layout
 
 ```text
-apps/
-  vivarium/                  Primary desktop ambient-world application
-crates/
-  vivarium-core/              Engine-independent domain primitives
-docs/
-  architecture/               Architecture and decision records
-  design/                     Product experience guidance
-  development/                Engineering standards
-  style/                      Visual art direction
-.github/
-  workflows/                  Continuous integration
-AGENTS.md                     Instructions for coding agents
-PROJECT_MANDATE.md             Binding project boundary
+apps/vivarium/                 Primary Bevy desktop application
+crates/vivarium-core/          Engine-independent domain primitives
+assets/                        Asset provenance register
+docs/architecture/             Architecture and decision records
+docs/design/                   Product experience guidance
+docs/development/              Workflow, security and release policies
+docs/style/                    Visual art direction
+scripts/                       Reproducible local development commands
+.github/workflows/             CI, CodeQL, lockfile and release automation
+AGENTS.md                      Mandatory agent instructions
+PROJECT_MANDATE.md             Binding product boundary
 ```
 
-Applications live under `apps/`; reusable libraries live under `crates/`. Domain logic should remain independent of Bevy wherever practical. Additional applications or crates are introduced only when a concrete, in-scope responsibility warrants them.
+Applications live under `apps/`; reusable libraries live under `crates/`. Domain logic should remain independent of Bevy wherever practical. Additional applications or crates require a concrete, in-scope purpose.
 
 ## Getting started
 
 ### Requirements
 
-- Rust stable toolchain (minimum supported Rust version: 1.97.1).
-- Native development libraries required by Bevy for your operating system and enabled windowing/audio backends.
+- Rust stable toolchain; minimum supported version is 1.97.1.
+- Native development libraries required by Bevy for the operating system and enabled windowing/audio backends.
 - A graphics driver supporting the selected Bevy renderer.
 
-Install Rust using [rustup](https://rustup.rs/). Consult the [Bevy setup guide](https://bevy.org/learn/quick-start/getting-started/setup/) for platform-specific dependencies.
+Install Rust using [rustup](https://rustup.rs/).
+
+### Bootstrap
+
+Linux and macOS:
+
+```sh
+bash scripts/bootstrap.sh
+```
+
+Windows PowerShell:
+
+```powershell
+.\scripts\bootstrap.ps1
+```
+
+Linux also requires Bevy native development packages:
+
+```sh
+sudo apt-get install libasound2-dev libudev-dev pkg-config libx11-dev libxi-dev libxkbcommon-dev libwayland-dev
+```
+
+Consult the [Bevy setup guide](https://bevy.org/learn/quick-start/getting-started/setup/) for platform-specific dependencies.
+
+### Generate the dependency lockfile
+
+The workspace uses a committed `Cargo.lock`. Generate it deliberately:
+
+```sh
+bash scripts/refresh-lockfile.sh
+git status --short
+git add Cargo.lock
+git commit -m "build(deps): add Cargo.lock"
+git push origin main
+```
+
+Alternatively, the maintainer may manually run **Actions → Refresh Cargo.lock → Run workflow** on `main`. That workflow commits only `Cargo.lock` directly to `main`; it never creates a branch. Do not run it from any other ref.
 
 ### Build and run
 
 ```sh
-cargo check --workspace
+cargo check --workspace --all-targets
 cargo test --workspace
 cargo run -p vivarium
 ```
 
-### Workspace quality checks
+### Full verification
+
+Linux and macOS:
 
 ```sh
-cargo fmt --all -- --check
-cargo clippy --workspace --all-targets -- -D warnings
-cargo test --workspace --all-targets
-cargo check --workspace --all-targets
+bash scripts/verify.sh
 ```
 
-## Contributing
+Windows PowerShell:
 
-Read [AGENTS.md](AGENTS.md), the [Project Mandate](PROJECT_MANDATE.md), and the relevant design and engineering guides before making changes. A technically interesting feature is not automatically a Vivarium feature. Work must improve the autonomous ambient-world experience and remain within the mandate.
+```powershell
+.\scripts\verify.ps1
+```
+
+The verification suite runs formatting, compilation, Clippy, tests, dependency policy checks and GitHub Actions SHA-pin checks.
+
+## CI and security
+
+- Linux, Windows and macOS quality matrix.
+- Minimum supported Rust version check.
+- `cargo-deny` advisory, licence, source and dependency policy checks.
+- Dependency review on explicitly opened pull requests.
+- CodeQL analysis for Rust and GitHub Actions.
+- Manual, main-only lockfile refresh.
+- Maintainer-tagged cross-platform release packaging.
+- GitHub-native secret scanning and push protection, subject to repository settings.
+
+Third-party GitHub Actions are pinned to full commit SHAs. The CI pipeline checks this rule.
+
+## Branching: no automatic branches, ever
+
+`main` is the sole permanent working branch. All routine work is performed directly on `main`.
+
+**No agent, bot, workflow, script or dependency service may create a branch automatically.** Branches and pull requests require explicit, task-specific maintainer authorisation. Dependabot version-update automation has been removed because it creates branches and pull requests.
+
+Read the [branching policy](docs/development/branching-policy.md). The [repository settings guide](docs/development/repository-settings.md) identifies the remaining GitHub-side controls that require manual administrator action.
+
+## Documentation
+
+| Document | Purpose |
+|---|---|
+| [Project Mandate](PROJECT_MANDATE.md) | Binding scope, prohibitions and agent constraints |
+| [Agent Instructions](AGENTS.md) | Mandatory instructions for coding agents |
+| [Branching Policy](docs/development/branching-policy.md) | Single-main workflow and absolute no-auto-branch rule |
+| [Product Design Guide](docs/design/product-design-guide.md) | Observer experience, behaviour, audio and interaction |
+| [Visual Style Guide](docs/style/visual-style-guide.md) | Art direction, composition, colour, lighting and motion |
+| [Architecture](docs/architecture/README.md) | System boundaries and architectural invariants |
+| [Development Standards](docs/development/standards.md) | Rust, Bevy, testing, performance and asset standards |
+| [Repository Settings](docs/development/repository-settings.md) | GitHub administration and security checklist |
+| [Release Process](docs/development/release-process.md) | Versioning, changelog and packaging |
+| [Asset Manifest](assets/ASSET_MANIFEST.md) | Asset ownership, licensing and provenance |
+| [Changelog](CHANGELOG.md) | User-visible project history |
+| [Contributing](CONTRIBUTING.md) | Development workflow and quality gates |
+| [Security](SECURITY.md) | Vulnerability reporting and security controls |
+
+## Project status
+
+Vivarium is in its foundation stage. The repository establishes a multi-application Rust workspace, a Bevy desktop application entry point, an engine-independent core library, product and visual design constraints, agent instructions, CI and security/release workflows.
+
+The tropical island, autonomous inhabitants, environmental systems, persistence and finished presentation remain design goals—not completed features. They will be developed incrementally within the mandate.
 
 ## License
 
