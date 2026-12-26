@@ -107,14 +107,14 @@ The following values are the initial reference palette for art direction. They a
 
 | Token | Reference | Hex | Intended role |
 |---|---|---|---|
-| Deep mangrove | ![#102D2B](https://placehold.co/24x24/102D2B/102D2B.png) | `#102D2B` | Deep botanical shadow, dark foliage |
-| Canopy green | ![#286B50](https://placehold.co/24x24/286B50/286B50.png) | `#286B50` | Principal vegetation |
-| Sunlit foliage | ![#79A96B](https://placehold.co/24x24/79A96B/79A96B.png) | `#79A96B` | Illuminated leaves and grasses |
-| Limestone | ![#D9B982](https://placehold.co/24x24/D9B982/D9B982.png) | `#D9B982` | Sand, pale rock, warm earth |
-| Lagoon | ![#287C91](https://placehold.co/24x24/287C91/287C91.png) | `#287C91` | Sheltered and shallow water |
-| Deep ocean | ![#174B68](https://placehold.co/24x24/174B68/174B68.png) | `#174B68` | Open water and cool depth |
-| Golden light | ![#E7A66C](https://placehold.co/24x24/E7A66C/E7A66C.png) | `#E7A66C` | Warm sunlight and selective accents |
-| Cloud pearl | ![#DCE4D9](https://placehold.co/24x24/DCE4D9/DCE4D9.png) | `#DCE4D9` | Cloud light, mist and pale highlights |
+| Deep mangrove | `#102D2B` | Deep botanical shadow, dark foliage |
+| Canopy green | `#286B50` | Principal vegetation |
+| Sunlit foliage | `#79A96B` | Illuminated leaves and grasses |
+| Limestone | `#D9B982` | Sand, pale rock, warm earth |
+| Lagoon | `#287C91` | Sheltered and shallow water |
+| Deep ocean | `#174B68` | Open water and cool depth |
+| Golden light | `#E7A66C` | Warm sunlight and selective accents |
+| Cloud pearl | `#DCE4D9` | Cloud light, mist and pale highlights |
 
 ### 4.2 Colour rules
 
