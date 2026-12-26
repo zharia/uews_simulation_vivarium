@@ -1,4 +1,4 @@
-# ADR-0004: RootCause-led offline world-asset toolchain
+# ADR-0004: Complementary offline asset-production toolchain
 
 - **Status:** Accepted production direction; integration proof pending
 - **Date:** 2026-12-26
@@ -8,9 +8,9 @@
 
 Vivarium needs a coherent tropical-island environment and a small number of articulated inhabitants. A single heavyweight authoring application is not necessary if a small set of headless tools provides distinct, interoperable production stages. The toolchain must remain subordinate to the ambient-world product, avoid runtime cost and preserve exact asset provenance.
 
-Review of the current upstream repositories found complementary responsibilities: RootCause for procedural nature/world construction; Hullyeah for conditional static mesh conditioning; BoneDry for rigging and animation; Jolteon for offline render diagnostics; and Goal Planner for optional cross-tool orchestration. RootCause's catalogue includes tropical, mangrove and coastal biomes and relevant tropical flora, but the actual island-to-Bevy compatibility path remains unproven.
+Review of the current upstream repositories found complementary responsibilities: RootCause for procedural nature/world construction; Sculta for hard-surface, parametric and CSG geometry production; Hullyeah for conditional static mesh conditioning; BoneDry for rigging and animation; Jolteon for offline render diagnostics; and Goal Planner for optional cross-tool orchestration. RootCause's catalogue includes tropical, mangrove and coastal biomes and relevant tropical flora, but the actual island-to-Bevy compatibility path remains unproven.
 
-Sculta provides capable geometry/CAD operations, but its current repository declares GPL-3.0 and its hard-surface focus is not required for the initial natural environment. GeoMeshy is no longer the preferred generator.
+Sculta provides capable hard-surface, parametric, polyhedral and CAD/CSG operations. Its current repository declares GPL-3.0-or-later, requiring a separate licence/distribution review. That consideration does not erase its distinct geometry role, and the absence of a hard-surface requirement in the first natural environment does not make it redundant. GeoMeshy is no longer the preferred natural-world generator.
 
 ## Decision
 
@@ -19,7 +19,7 @@ Sculta provides capable geometry/CAD operations, but its current repository decl
 3. Retain BoneDry as the preferred offline rigging/skin/animation producer, with M4/M5 gates and actual Bevy playback validation.
 4. Adopt Jolteon as an optional offline diagnostic renderer. Its output is not final visual approval or a Bevy compatibility test.
 5. Defer Goal Planner as an optional orchestration layer until direct CLI workflows are proven and repeated multi-tool rebuilds justify its additional moving parts.
-6. Exclude Sculta from the default toolchain; reconsider only for a concrete hard-surface requirement after a separate licence/distribution review.
+6. Retain Sculta as the designated optional hard-surface and procedural-geometry producer. Use it for concrete designed/parametric geometry tasks; it is not a mandatory stage in natural-world generation. Review GPL-3.0-or-later distribution obligations and all input/output rights for each applicable deliverable. Sculta is not superseded by RootCause or Hullyeah.
 7. Keep all tools outside the Vivarium Cargo workspace and shipped runtime. Use native CLI builds from immutable source revisions. MCP is optional authoring convenience only.
 8. Keep Bevy as the final importer and renderer. Keep Vivarium authoritative for world time, weather, ecological state and behaviour.
 9. Require source recipes, exact tool revisions, deterministic seeds/parameters, input rights, output hashes and a sibling `.asset.json` sidecar for every accepted runtime asset.
@@ -28,7 +28,7 @@ Sculta provides capable geometry/CAD operations, but its current repository decl
 ## Alternatives considered
 
 - **GeoMeshy-first:** superseded because RootCause more directly covers terrain, geology, coastal, water and biome-flora requirements of the initial environment.
-- **Sculta as the primary natural-world generator:** rejected for this purpose; its CAD/B-rep strengths are not a better fit for organic island world construction, and its current GPL-3.0 licence adds a separate distribution review.
+- **Sculta as the primary natural-world generator:** rejected for this purpose; its CAD/B-rep strengths do not replace RootCause's organic terrain/biome generation. This does not reject Sculta for its intended hard-surface/parametric geometry role.
 - **Hullyeah on every asset:** rejected; unnecessary remeshing or decimation can damage natural silhouettes, foliage and material structure.
 - **BoneDry as a runtime solver:** rejected; Vivarium needs a small set of authored clips, not a general-purpose rigging/physics runtime.
 - **Jolteon as final renderer:** rejected; Bevy owns the actual product rendering and cel-shading identity.
@@ -37,10 +37,10 @@ Sculta provides capable geometry/CAD operations, but its current repository decl
 
 ## Consequences
 
-- M3's first asset-generation compatibility proof is RootCause-led, not GeoMeshy-led.
+- M3's first natural-world asset-generation compatibility proof is RootCause-led, not GeoMeshy-led. Sculta remains available for a separate designed-geometry task when authorised; it is not forced into the natural asset path.
 - M4 can use RootCause's tropical plant families but must still validate species suitability and the Vivarium visual style.
 - M5 uses BoneDry for the first inhabitant's rig-to-Bevy proof.
-- Hullyeah is conditional and must preserve the intended natural form.
+- Sculta produces designed geometry; Hullyeah conditionally conditions existing static meshes. These roles are distinct. Hullyeah must preserve the intended form and is not a substitute geometry authoring tool.
 - Jolteon can improve repeatable visual inspection but cannot replace Bevy review.
 - The repository gains a pinned toolchain register and operational runbooks. The pins are review baselines; successful local builds and Bevy integration remain unverified until evidence is recorded.
 - No external tool binary, Cargo dependency, MCP server, WASM runtime or workflow orchestrator is added to the Vivarium application.
@@ -48,6 +48,7 @@ Sculta provides capable geometry/CAD operations, but its current repository decl
 ## References
 
 - [RootCause](https://github.com/wrong-nebula/rootcause)
+- [Sculta](https://github.com/wrong-nebula/sculta)
 - [Hullyeah](https://github.com/wrong-nebula/hullyeah)
 - [BoneDry](https://github.com/wrong-nebula/bonedry)
 - [Jolteon](https://github.com/wrong-nebula/jolteon)
