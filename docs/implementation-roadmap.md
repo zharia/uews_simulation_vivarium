@@ -78,6 +78,12 @@ Only one milestone may be **ACTIVE** at a time. Statuses are `DONE`, `ACTIVE`, `
 - CodeQL [run 51973397223](https://github.com/zharia/uews_simulation_vivarium/actions/runs/51973397223) completed its Actions analysis successfully; Rust analysis was still running at last inspection.
 
 
+- Removed the stale `vivarium-core` dependency from the `vivarium` application package and synchronised the corresponding application package entry in `Cargo.lock`. The lockfile change is committed as [`778c9ce`](https://github.com/zharia/uews_simulation_vivarium/commit/778c9cef33cabe0ff14f669bcd0b389144d7e2ee); the core crate remains a workspace member.
+- A follow-up manifest validation caught that package-level `homepage.workspace = true` inheritance requires the root `workspace.package.homepage` field to remain present. Restored the root field in [`5b3c0e5`](https://github.com/zharia/uews_simulation_vivarium/commit/5b3c0e500041006841ceb419b3f3d97a70ebd6a3). The transient failure on head `778c9ce` is recorded in CI [run 51975118947](https://github.com/zharia/uews_simulation_vivarium/actions/runs/51975118947); do not use that failed MSRV job as evidence against the corrected manifest.
+- On corrected head `5b3c0e5`, CI [run 51975222046](https://github.com/zharia/uews_simulation_vivarium/actions/runs/51975222046) completed Ubuntu quality, Windows quality, Rust 1.97.1 MSRV and dependency policy successfully. Ubuntu logs show no compiler warnings and explicitly report the llvmpipe Vulkan adapter, the application startup marker, and survival through the full 20-second smoke-test window. Windows quality also passed. macOS quality remained queued at the time of this record.
+- CodeQL [run 51975221994](https://github.com/zharia/uews_simulation_vivarium/actions/runs/51975221994) completed Actions analysis successfully; Rust analysis remained in progress at last inspection.
+- The lockfile refresh workflow [run 51974216976](https://github.com/zharia/uews_simulation_vivarium/actions/runs/51974216976) was started against the earlier `ebfdd58` head and remained in progress; it is not evidence for the current head. A refresh run for the newer lockfile head is queued as [run 51975222048](https://github.com/zharia/uews_simulation_vivarium/actions/runs/51975222048). The locked build and dependency checks on `5b3c0e5` independently validate the committed lockfile contents.
+
 
 Tasks, in order:
 
