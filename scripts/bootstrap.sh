@@ -17,5 +17,6 @@ if ! command -v cargo-deny >/dev/null 2>&1 || ! cargo deny --version | grep -q '
 fi
 
 printf '\nVivarium development tools are ready.\n'
-printf 'Run ./scripts/verify.sh before committing.\n'
+printf 'Run bash scripts/verify.sh before committing.\n'
+printf 'Generate Cargo.lock with bash scripts/refresh-lockfile.sh if it is absent.\n'
 printf 'Linux users must also install the native Bevy development libraries listed in README.md.\n'
