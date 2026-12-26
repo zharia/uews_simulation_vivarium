@@ -149,3 +149,29 @@ The isolated window-capture script correctly selected the `vivarium` X11 client 
 Commit `30ca8e97c67d10951321279f2e39e45219d0ed67` first added a 15-second pixel-variance wait. Subsequent commits `5a1d399ecb5037dba0926353c103b9d093a2936c` and `981128ea27beda2d1d4ee6ce17c68b3fb8ea9aa6` extended the observation window to 30 seconds, the application lifetime to 45 seconds and the outer smoke timeout to 60 seconds. The script checks shader/render-pipeline diagnostics during the wait and requires a 1280×720 non-uniform image from the actual Vivarium window. A startup marker alone cannot produce a passing capture.
 
 Latest source-head CI is [52015991069](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52015991069), pending at the time of this update. The preceding 30-second-capture candidate was superseded before it reached full verification; no result is claimed. The previous images remain rejected. M1 remains ACTIVE; M2 remains NOT STARTED.
+
+
+## M1 visual diagnosis — 2026-12-27 — material pipeline isolated
+
+**Capture under review:** [CI run 52015991069](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52015991069), source head `981128ea27beda2d1d4ee6ce17c68b3fb8ea9aa6`, artifact [vivarium-m1-render / 17939462953](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52015991069/artifacts/17939462953). The 1280×720 capture is a genuine Vivarium application-window image from Mesa llvmpipe/Vulkan. It is non-blank and passes the current numeric capture guard, but it is **not a valid scene presentation**: the island appears as a nearly featureless dark navy silhouette against teal ocean and blue sky. Sand, vegetation, terrain relief and surface shading are not legible. This is a newly identified false acceptance in the capture criterion: pixel variance proves that something was drawn, not that the intended scene was rendered correctly.
+
+### Evidence from the same run
+
+- Linux formatting, asset validation, action-pin checks, workspace compilation and Clippy passed.
+- Linux all-target tests passed: 7 Vivarium tests and 2 vivarium-core tests.
+- Linux smoke launched the application, selected the correct 1280×720 window and uploaded the capture. The log reports mean 0.322914 and standard deviation 0.158085 after a 4-second wait; these statistics are insufficient as a visual acceptance test.
+- Rust 1.97.1 MSRV and dependency-policy jobs passed.
+- Windows compilation and Clippy passed, but its all-target test step timed out after 30 minutes while compiling the first test-profile Bevy dependency graph. The log shows compilation still progressing through Bevy crates; this is a timeout, not a failing test assertion. Windows tests are unverified.
+
+### Corrective experiment committed
+
+- `20d8f0a97e1122ad9c2232e2d79aa2137f964fe0`: temporarily removes the custom `ExtendedMaterial` / WESL terrain shader from the scene and returns both terrain surfaces to ordinary Bevy `StandardMaterial`. This is a controlled isolation step: if the next capture restores sand and vegetation colours, the custom fragment shader path is implicated; if not, the investigation moves to mesh winding/normals, lighting, exposure and atmosphere interaction. The shader asset remains in the repository but is no longer referenced by the application candidate.
+- `c6e9781b3c7a76818961067a490df1aada64d760`: raises the Linux and Windows all-target test-step timeout from 30 to 60 minutes. The complete test command and coverage remain unchanged.
+
+The follow-up hosted CI run is [52022587990](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52022587990), queued for combined source/workflow head `c6e9781b3c7a76818961067a490df1aada64d760`. No result is yet claimed.
+
+### Updated acceptance rule
+
+A passing smoke test must establish all of the following: correct application window; exact 1280×720 dimensions; no shader or render-pipeline diagnostics; non-uniform pixels; and a scene-specific visual check that distinguishes sky, ocean, sandy coast and vegetated land. Numeric variance is a necessary blank-frame guard, not a sufficient visual acceptance criterion. The next capture must be inspected at native resolution before any M1 sign-off.
+
+**Disposition:** M1 ACTIVE / NOT ACCEPTED. M2 NOT STARTED. The present image is retained as a diagnostic failure, not a deliverable.
