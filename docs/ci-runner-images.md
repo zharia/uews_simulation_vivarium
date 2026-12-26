@@ -13,7 +13,7 @@ No workflow targets Kobus, any other self-hosted runner, or an external cluster.
 
 The image build workflow itself runs on GitHub-hosted `ubuntu-24.04` and publishes images to GHCR. BuildKit's GitHub Actions cache preserves reusable image layers between builds. Linux CI jobs run inside these images as GitHub Actions job containers; the underlying runner remains GitHub-hosted.
 
-The `:main` tag is the moving integration channel. The image workflow also publishes a unique run-number tag and reports the immutable digest. Image updates are built only when image definitions change or when manually dispatched.
+The `:main` tag is the moving integration channel. The image workflow also publishes a unique run-number tag and reports the immutable digest. CI consumes immutable digest references, not the moving tag. Image updates are built only when image definitions change or when manually dispatched.
 
 ## Dependency and compilation caches
 
@@ -46,4 +46,4 @@ The cache action retains downloaded crate registry data, Git dependencies and co
 3. Confirm the image build succeeds and inspect the reported digest.
 4. The CI workflow consumes the updated `:main` image. Retain a known-good immutable tag for rollback if necessary.
 
-The container image avoids reinstalling the operating-system libraries and Rust toolchain on every job. The remote Cargo cache separately avoids repeatedly downloading and compiling dependencies. GitHub may evict cached entries under its cache-retention policy; correctness never depends on a cache being present.
+The container image avoids reinstalling the operating-system libraries and Rust toolchain on every job. The remote Cargo cache separately avoids repeatedly downloading and compiling dependencies. The lockfile-maintenance workflow also runs in the stable prebuilt image with the same stable cache; release builds retain platform-native GitHub-hosted runners and use the Rust cache. GitHub may evict cached entries under its cache-retention policy; correctness never depends on a cache being present.
