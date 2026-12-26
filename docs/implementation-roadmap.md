@@ -410,3 +410,11 @@ A deferred item is not a task. Do not start it without an explicit roadmap revis
 - Current-head CodeQL [run 51995020305](https://github.com/zharia/uews_simulation_vivarium/actions/runs/51995020305) completed successfully for both GitHub Actions and Rust.
 - Current-head lockfile refresh [run 51995020299](https://github.com/zharia/uews_simulation_vivarium/actions/runs/51995020299) remained in progress at the latest review; its locked refresh and cargo-deny stages are not yet verified.
 - No source or workflow defect was established by this review, so no speculative code change was made. The remaining M1 task is evidence-driven: finish the hosted test/smoke run, retrieve the render artifact, inspect the actual image, and correct any defect that the evidence reveals. M1 remains ACTIVE; M2 remains untouched.
+
+
+## README and M1 implementation consistency review — 2026-12-26
+
+- Re-read the actual application entry point and core crate. The implemented M1 scene consists of a fixed elevated observer camera, nested low-poly sandy shoreline/green interior landforms, a still ocean plane, Bevy Earth-like atmospheric scattering and one directional daylight source. Six unit tests cover camera orientation/placement, landform layering and ocean placement, and monotonic simulation ticks. This is the implemented baseline, not a claim that the island is visually accepted.
+- Corrected the README's stale statement that M0 remained active. It now identifies M1 as active and describes the implemented scene accurately, while explicitly distinguishing absent vegetation, inhabitants, dynamic weather, persistent ecology and finished visual treatment.
+- Corrected the CI summary in the README: quality checks are Linux and Windows; macOS remains a separate native release-packaging target, not a required quality-matrix job.
+- These changes are documentation-only and do not alter the running CI head. M1 remains ACTIVE pending current-head test completion, the Linux lavapipe startup/render capture, and visual inspection of that artifact. No M2 work was started.
