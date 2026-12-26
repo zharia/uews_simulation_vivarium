@@ -484,3 +484,12 @@ A deferred item is not a task. Do not start it without an explicit roadmap revis
 
 - The first hosted run for the independently sculpted shoreline/interior meshes identified one rustfmt-only difference in the new `layer_variation` expression. No compilation or test result was reached in that run because formatting is the first quality gate.
 - Applied the exact formatter layout in source commit `c0a503be079b98de49f757887d4463491d89e3b2`. A fresh CI and CodeQL run is now required against this formatted source before any render or visual claim is made. The previous run correctly produced no screenshot because its quality job stopped at formatting and never reached the smoke-render step.
+
+## M1 landform revision — current hosted verification checkpoint
+
+- Source head: `c0a503be079b98de49f757887d4463491d89e3b2`. The separate shoreline/interior mesh sculpting and expanded bounded-profile test are present on `main`.
+- CI [run 51998874079](https://github.com/zharia/uews_simulation_vivarium/actions/runs/51998874079) is the current source verification run. Linux formatting, action-pin validation, asset provenance, compilation and Clippy passed; the Rust 1.97.1 MSRV and dependency-policy jobs passed.
+- The Linux `cargo test --locked --workspace --all-targets` step remains active. Linux smoke launch and image upload are downstream of that step and have not run. Windows compilation remains active, with Clippy and tests pending. CodeQL Actions analysis passed; Rust analysis remains active.
+- Repeated job-state inspection confirms that GitHub has not yet published a render artifact. Attempts to retrieve live logs for the active Linux and Windows jobs returned GitHub's `BlobNotFound` response. This is an observability limitation, not evidence of a test or compilation failure.
+- The current source has been re-read. The remaining visual risk is structural: both layers are still deformed icospheres, so asymmetric radial variation may not be sufficient to escape the rejected “stacked oval platforms” appearance. The numerical shoreline test proves bounded variation only; it does not prove a convincing island.
+- No visual acceptance is claimed. The next acceptance action is to retrieve and inspect the fresh capture once the Linux test and smoke steps complete. If the image still reads as stacked ellipsoids, replace this blockout geometry with a more genuinely coastal landform rather than increasing harmonic noise. M1 remains ACTIVE; M2 remains untouched.
