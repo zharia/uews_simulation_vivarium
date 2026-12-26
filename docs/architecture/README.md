@@ -51,6 +51,10 @@ NeDO-Web-Sim is an upstream research reference, not part of the application arch
 
 Use the least expensive adequate technique, retain a simpler fallback, and avoid dispatching work for distant or inactive elements. No general-purpose deformable-body or rigid-body engine is planned. See the [bounded deformable-motion specification](../design/deformable-motion.md) and [ADR-0002](decisions/0002-bounded-deformable-motion.md).
 
+## Visual identity and rendering
+
+The [Visual Style Guide](../style/visual-style-guide.md) is the canonical art direction for stylised naturalism, material-aware cel-shading, palette, lighting, animation and visual acceptance. Rendering implementations must follow it while preserving the boundary between presentation and authoritative world state. Apply it only in the active roadmap milestone.
+
 ## Simulation methods and model composition
 
 The canonical [Simulation Methods and Practices Register](../design/simulation-methods-and-practices.md) describes the model's layers, adopted methods, validation approach, scheduling and randomness policies, ecological feedback, conditional techniques and milestone mapping. Read it before designing or extending a substantive environmental or ecological model. It distinguishes project policy from implemented capability; the roadmap alone authorises implementation order.
