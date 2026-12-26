@@ -563,3 +563,14 @@ The instrumented run [52002869987](https://github.com/zharia/uews_simulation_viv
 The CI test command is therefore changed to `cargo test --profile dev --locked --workspace --all-targets -- --nocapture` on Linux and Windows. This retains the complete test suite and test harness; it reuses the already-validated development profile rather than spending runner time rebuilding the same dependency graph under a separate profile. The ten-minute timeout remains as a hard bound, and test output remains visible. No tests have been removed or weakened.
 
 Workflow change: `f69b70235709125ebf4fa217de7ae9dcade251f0`. The resulting current-head CI run must still pass both test suites and produce the Linux lavapipe screenshot before visual review can proceed.
+
+
+## M1 shoreline geometry correction (2026-12-26)
+
+A deeper source review found that the original coastal elevation was evaluated using the horizontally distorted radius. Because the shoreline radius intentionally varies with angle, this could produce a varying shoreline elevation even though the waterline test passed at its single sampled point. The test therefore did not adequately validate the generated mesh.
+
+Corrected `build_coastal_surface` so elevation follows the normalised radial ring (`radial * extent`) while the asymmetric coastline profile affects horizontal X/Z placement. This preserves the same underlying elevation where the inset vegetation meets the sandy surface and puts every outer shoreline vertex on the same sea-level contour.
+
+Replaced the single-point waterline test with a generated-mesh test that inspects all 160 outer-ring vertices and checks their world-space elevation against the ocean plane. The inland-rise test was updated to the simplified one-argument elevation profile. No per-frame work was added.
+
+Source commit: `4c31eab2b496271d143956869b7a29130936823c`. This change is not considered verified until the current-head Linux and Windows test suites pass and the new rendered capture is inspected.
