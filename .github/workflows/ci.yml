@@ -36,31 +36,39 @@ jobs:
 
       - name: Validate asset provenance records
         run: python3 scripts/validate-assets.py
+        working-directory: ${{ github.workspace }}
 
       - name: Generate lockfile only for the initial bootstrap
         shell: bash
         run: |
+        working-directory: ${{ github.workspace }}
           if [ ! -f Cargo.lock ]; then
             cargo generate-lockfile
           fi
 
       - name: Check formatting
         run: cargo fmt --all -- --check
+        working-directory: ${{ github.workspace }}
 
       - name: Check action pins
         run: bash scripts/check-action-pins.sh
+        working-directory: ${{ github.workspace }}
 
       - name: Check compilation
         run: cargo check --locked --workspace --all-targets
+        working-directory: ${{ github.workspace }}
 
       - name: Run Clippy
         run: cargo clippy --locked --workspace --all-targets -- -D warnings
+        working-directory: ${{ github.workspace }}
 
       - name: Run tests
         run: cargo test --locked --workspace --all-targets
+        working-directory: ${{ github.workspace }}
 
       - name: Smoke-test application startup
         run: bash scripts/smoke-launch.sh
+        working-directory: ${{ github.workspace }}
 
       - name: Upload M1 rendered-scene capture
         if: always()
@@ -92,16 +100,20 @@ jobs:
       - name: Generate lockfile only for the initial bootstrap
         shell: pwsh
         run: |
+        working-directory: ${{ github.workspace }}
           if (-not (Test-Path Cargo.lock)) { cargo generate-lockfile }
 
       - name: Check compilation
         run: cargo check --locked --workspace --all-targets
+        working-directory: ${{ github.workspace }}
 
       - name: Run Clippy
         run: cargo clippy --locked --workspace --all-targets -- -D warnings
+        working-directory: ${{ github.workspace }}
 
       - name: Run tests
         run: cargo test --locked --workspace --all-targets
+        working-directory: ${{ github.workspace }}
 
   msrv:
     name: Minimum supported Rust version (GitHub-hosted / prebuilt MSRV image)
@@ -125,6 +137,7 @@ jobs:
       - name: Generate lockfile only for the initial bootstrap
         shell: bash
         run: |
+        working-directory: ${{ github.workspace }}
           if [ ! -f Cargo.lock ]; then
             cargo generate-lockfile
           fi
@@ -154,6 +167,7 @@ jobs:
       - name: Generate lockfile only for the initial bootstrap
         shell: bash
         run: |
+        working-directory: ${{ github.workspace }}
           if [ ! -f Cargo.lock ]; then
             cargo generate-lockfile
           fi
