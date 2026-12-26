@@ -15,7 +15,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Canonical Simulation Methods and Practices Register documenting model composition, adopted and milestone-gated methods, ODD descriptions, pattern-oriented modelling, verification/validation, fixed-step and multirate scheduling, seeded stochastic processes, ecological feedback, testing, provenance and established references. Explicitly separates policy from implemented/verified capability.
 - Selective transfer guidance from Hyperdimensional Boids: deterministic simulation practices, bounded spatial queries, separated inhabitant responsibilities, shared environmental signals, minimal resource accounting and causal-path verification—without importing its runtime or technology stack.
 - Binding linear implementation roadmap with milestone exit gates, a single active task pointer and a mandatory agent execution/tangent-control protocol.
-- RootCause-first offline world/nature production toolchain, conditional Hullyeah static-mesh conditioning, BoneDry rigging, optional Jolteon diagnostics, reviewed immutable tool revisions and standardised production runbooks; GeoMeshy is superseded and Sculta is excluded from the default toolchain.
+- Complementary offline asset-production toolchain: RootCause for natural-world generation, Sculta for optional hard-surface/parametric geometry, Hullyeah for conditional static-mesh conditioning, BoneDry for rigging, and optional Jolteon diagnostics; reviewed immutable revisions and standardised runbooks. GeoMeshy is superseded only as the preferred natural-world generator.
 - Machine-readable per-asset provenance schema and SHA-256 validation utility.
 - Bounded deformable-motion evaluation specification and ADR-0002, defining motion tiers, shader/kinematic baselines, a narrowly scoped WGSL candidate, fallback requirements and performance/power acceptance gates.
 - Initial multi-application Rust workspace with a Bevy desktop application and engine-independent core crate.
@@ -25,6 +25,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Asset provenance register and reproducible development scripts.
 
 ### Changed
+- Corrected Sculta's toolchain status: it remains the designated optional hard-surface/procedural geometry producer and is not superseded by RootCause or Hullyeah. Added its immutable review pin, setup instructions and dedicated production runbook; recorded GPL-3.0-or-later distribution review without implying automatic relicensing of independent outputs.
 - Repository documentation now defines the autonomous ambient-world product boundary and keeps GPU deformation subordinate to authoritative world simulation.
 - NeDO-Web-Sim remains research-only; no NeDO runtime, browser stack, general-purpose physics engine or new runtime dependency has been introduced.
 
