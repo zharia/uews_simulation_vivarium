@@ -16,24 +16,24 @@ concurrency:
 
 jobs:
   quality-linux:
-    name: Quality (Linux / cached stable image)
-    runs-on: [self-hosted, linux, x64]
-    env:
-      CARGO_TARGET_DIR: /workspace/target
+    name: Quality (GitHub-hosted Linux / prebuilt stable image)
+    runs-on: ubuntu-24.04
     container:
       image: ghcr.io/zharia/vivarium-ci-linux-stable:main
       credentials:
         username: ${{ github.actor }}
         password: ${{ secrets.GITHUB_TOKEN }}
       options: >-
-        --volume /var/cache/vivarium/cargo-stable/registry:/usr/local/cargo/registry
-        --volume /var/cache/vivarium/cargo-stable/git:/usr/local/cargo/git
-        --volume /var/cache/vivarium/target-stable:/workspace/target
     steps:
       - name: Checkout
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
           persist-credentials: false
+
+      - name: Cache Cargo dependencies and build artefacts
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          shared-key: linux-stable
 
       - name: Validate asset provenance records
         run: python3 scripts/validate-assets.py
@@ -105,24 +105,24 @@ jobs:
         run: cargo test --locked --workspace --all-targets
 
   msrv:
-    name: Minimum supported Rust version (cached image)
+    name: Minimum supported Rust version (GitHub-hosted / prebuilt MSRV image)
     runs-on: [self-hosted, linux, x64]
-    env:
-      CARGO_TARGET_DIR: /workspace/target
     container:
       image: ghcr.io/zharia/vivarium-ci-linux-msrv:main
       credentials:
         username: ${{ github.actor }}
         password: ${{ secrets.GITHUB_TOKEN }}
       options: >-
-        --volume /var/cache/vivarium/cargo-msrv/registry:/usr/local/cargo/registry
-        --volume /var/cache/vivarium/cargo-msrv/git:/usr/local/cargo/git
-        --volume /var/cache/vivarium/target-msrv:/workspace/target
     steps:
       - name: Checkout
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
           persist-credentials: false
+
+      - name: Cache MSRV Cargo dependencies and build artefacts
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          shared-key: linux-msrv-1.97.1
 
       - name: Generate lockfile only for the initial bootstrap
         shell: bash
@@ -135,21 +135,21 @@ jobs:
         run: cargo check --locked --workspace --all-targets
 
   dependency-audit:
-    name: Dependency policy (cached stable image)
+    name: Dependency policy (GitHub-hosted / prebuilt stable image)
     runs-on: [self-hosted, linux, x64]
-    env:
-      CARGO_TARGET_DIR: /workspace/target
     container:
       image: ghcr.io/zharia/vivarium-ci-linux-stable:main
       options: >-
-        --volume /var/cache/vivarium/cargo-stable/registry:/usr/local/cargo/registry
-        --volume /var/cache/vivarium/cargo-stable/git:/usr/local/cargo/git
-        --volume /var/cache/vivarium/target-stable:/workspace/target
     steps:
       - name: Checkout
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
           persist-credentials: false
+
+      - name: Cache Cargo dependencies and build artefacts
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          shared-key: linux-stable
 
       - name: Generate lockfile only for the initial bootstrap
         shell: bash
