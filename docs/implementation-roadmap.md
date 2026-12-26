@@ -595,3 +595,8 @@ A subsequent poll confirms the Rust 1.97.1 MSRV check and dependency-policy job 
 At the latest poll, run [52004547499](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52004547499) had been running for only a few minutes. Its Linux and Windows quality jobs were both executing `Check compilation`; the run had not yet advanced to Clippy, tests or the Linux smoke capture. GitHub does not expose downloadable logs for active jobs (`BlobNotFound`), and no artifact had been published at this point. This is an ordinary in-progress build checkpoint, not evidence of a stall, pass or source failure.
 
 Completed checks for this candidate: formatting, action-pin validation, Rust 1.97.1 MSRV and dependency-policy validation. Linux/Windows compilation, Clippy, tests and Linux smoke capture remain unverified. M1 remains ACTIVE; M2 remains NOT STARTED.
+
+
+## Linux quality-gate progress — 2026-12-26
+
+The current candidate run [52004547499](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52004547499) has advanced beyond the earlier compilation checkpoint. Linux workspace compilation and Clippy both completed successfully; Linux formatting and action-pin validation, MSRV and dependency-policy validation are also successful. The Linux all-target test command is now running. Windows remains in workspace compilation. The lavapipe startup/capture steps are downstream of Linux tests and have not started; no artifact is available yet. This validates Linux source compilation and linting, but does not yet validate tests, Windows or the rendered scene.
