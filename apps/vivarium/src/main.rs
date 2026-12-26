@@ -9,8 +9,10 @@ use bevy::{
         light_consts::lux,
     },
     mesh::{Indices, PrimitiveTopology},
-    pbr::AtmosphereSettings,
+    pbr::{AtmosphereSettings, ExtendedMaterial, MaterialExtension},
     prelude::*,
+    render::render_resource::AsBindGroup,
+    shader::ShaderRef,
 };
 use std::f32::consts::PI;
 
@@ -19,13 +21,13 @@ use std::f32::consts::PI;
 /// This is intentionally not user-controllable: Vivarium is an ambient world,
 /// not a game or scene editor. The values establish a calm elevated view over
 /// the initial scene origin and can be art-directed as the scene develops.
-const OBSERVER_CAMERA_POSITION: Vec3 = Vec3::new(0.0, 11.0, 27.0);
+const OBSERVER_CAMERA_POSITION: Vec3 = Vec3::new(0.0, 13.0, 24.0);
 /// Initial composition centre; the island and shoreline are laid out around it.
-const OBSERVER_CAMERA_TARGET: Vec3 = Vec3::new(0.0, 1.5, 0.0);
+const OBSERVER_CAMERA_TARGET: Vec3 = Vec3::new(0.0, 1.0, 0.0);
 
 /// Shared world transform for the continuous coastal landform.
-const ISLAND_SHORE_SCALE: Vec3 = Vec3::new(12.0, 1.45, 8.5);
-const ISLAND_SHORE_POSITION: Vec3 = Vec3::new(0.0, -0.35, 0.0);
+const ISLAND_SHORE_SCALE: Vec3 = Vec3::new(12.0, 1.85, 8.5);
+const ISLAND_SHORE_POSITION: Vec3 = Vec3::new(0.0, -0.1395, 0.0);
 /// The vegetated interior is a conforming inset surface, not a second ellipsoid.
 const ISLAND_INTERIOR_SCALE: Vec3 = ISLAND_SHORE_SCALE;
 const ISLAND_INTERIOR_POSITION: Vec3 = ISLAND_SHORE_POSITION;
@@ -33,9 +35,30 @@ const INTERIOR_FRACTION: f32 = 0.76;
 const OCEAN_LEVEL: f32 = -1.12;
 const OCEAN_EXTENT: f32 = 240.0;
 
+/// A material-aware three-band direct-light treatment for opaque island terrain.
+/// Ambient and atmospheric contributions remain continuous in the shader.
+#[derive(Asset, AsBindGroup, Reflect, Debug, Clone, Default)]
+struct NaturalTerrainExtension {
+    #[uniform(100)]
+    tonal_bands: u32,
+}
+
+impl MaterialExtension for NaturalTerrainExtension {
+    fn fragment_shader() -> ShaderRef {
+        "shaders/natural_terrain.wesl".into()
+    }
+
+    fn deferred_fragment_shader() -> ShaderRef {
+        "shaders/natural_terrain.wesl".into()
+    }
+}
+
 fn main() {
     App::new()
         .add_plugins(DefaultPlugins)
+        .add_plugins(MaterialPlugin::<
+            ExtendedMaterial<StandardMaterial, NaturalTerrainExtension>,
+        >::default())
         .insert_resource(ClearColor(Color::srgb(0.62, 0.79, 0.88)))
         .add_systems(
             Startup,
@@ -73,14 +96,17 @@ fn spawn_observer_camera(mut commands: Commands) {
 fn spawn_island_landform(
     mut commands: Commands,
     mut meshes: ResMut<Assets<Mesh>>,
-    mut materials: ResMut<Assets<StandardMaterial>>,
+    mut materials: ResMut<Assets<ExtendedMaterial<StandardMaterial, NaturalTerrainExtension>>>,
 ) {
     let shore_mesh = meshes.add(build_coastal_surface(1.0, 0.0));
     let interior_mesh = meshes.add(build_coastal_surface(INTERIOR_FRACTION, 1.0));
-    let shore_material = materials.add(StandardMaterial {
-        base_color: Color::srgb(0.78, 0.65, 0.43),
-        perceptual_roughness: 0.94,
-        ..default()
+    let shore_material = materials.add(ExtendedMaterial {
+        base: StandardMaterial {
+            base_color: Color::srgb_u8(217, 185, 130),
+            perceptual_roughness: 0.96,
+            ..default()
+        },
+        extension: NaturalTerrainExtension { tonal_bands: 3 },
     });
     commands.spawn((
         Mesh3d(shore_mesh),
@@ -89,10 +115,13 @@ fn spawn_island_landform(
         Name::new("Island — continuous sculpted sandy coast"),
     ));
 
-    let interior_material = materials.add(StandardMaterial {
-        base_color: Color::srgb(0.20, 0.39, 0.25),
-        perceptual_roughness: 1.0,
-        ..default()
+    let interior_material = materials.add(ExtendedMaterial {
+        base: StandardMaterial {
+            base_color: Color::srgb_u8(40, 107, 80),
+            perceptual_roughness: 1.0,
+            ..default()
+        },
+        extension: NaturalTerrainExtension { tonal_bands: 3 },
     });
     commands.spawn((
         Mesh3d(interior_mesh),
@@ -167,15 +196,15 @@ fn build_coastal_surface(extent: f32, vegetated: f32) -> Mesh {
 /// the centre, with asymmetric ridges and shallow valleys on vegetated land.
 fn coastal_height(normalised_radius: f32) -> f32 {
     let inland = (1.0 - normalised_radius.clamp(0.0, 1.0)).max(0.0);
-    -0.53 + 0.90 * inland.powf(0.82)
+    -0.53 + 1.65 * inland.powf(0.78)
 }
 
 /// Broad, low-frequency upland relief fades to zero at the vegetated boundary,
 /// so the green surface meets the underlying sandy terrain without a step.
 fn upland_relief(radial: f32, radius: f32, angle: f32) -> f32 {
-    let ridge = 0.075 * (1.35 * radius * angle.cos() + 0.72 * radius * angle.sin()).sin();
-    let cross_ridge = 0.045 * (2.1 * radius * (angle - 0.8).cos()).cos();
-    let valley = 0.025 * (3.0 * radius * (angle + 1.1).sin()).sin();
+    let ridge = 0.22 * (1.35 * radius * angle.cos() + 0.72 * radius * angle.sin()).sin();
+    let cross_ridge = 0.12 * (2.1 * radius * (angle - 0.8).cos()).cos();
+    let valley = 0.06 * (3.0 * radius * (angle + 1.1).sin()).sin();
     (ridge + cross_ridge + valley) * (1.0 - radial).max(0.0).powf(0.65)
 }
 
@@ -183,10 +212,10 @@ fn upland_relief(radial: f32, radius: f32, angle: f32) -> f32 {
 /// dominate, while weaker harmonics prevent a repeated scallop.
 fn island_radius(angle: f32, latitude: f32, layer: f32) -> f32 {
     let coastal_band = (1.0 - latitude.abs()).clamp(0.0, 1.0).powf(0.7);
-    let broad = 0.105 * (2.0 * angle + 0.42).sin()
-        + 0.052 * (3.0 * angle - 1.1).sin()
-        + 0.028 * (5.0 * angle + 0.8).cos();
-    let detail = 0.014 * (9.0 * angle - 0.3).sin();
+    let broad = 0.12 * (2.0 * angle + 0.42).sin()
+        + 0.06 * (3.0 * angle - 1.1).sin()
+        + 0.035 * (5.0 * angle + 0.8).cos();
+    let detail = 0.018 * (9.0 * angle - 0.3).sin();
     let layer_variation =
         layer * (0.035 * (4.0 * angle + 0.9).cos() + 0.018 * (7.0 * angle - 0.5).sin());
     1.0 + coastal_band * (broad + detail + layer_variation)
@@ -320,7 +349,7 @@ mod tests {
     fn central_upland_rises_above_the_coastal_shelf() {
         let centre = coastal_height(0.0);
         let coast = coastal_height(1.0);
-        assert!(centre - coast > 0.8);
+        assert!(centre - coast > 1.5);
     }
 
     #[test]
