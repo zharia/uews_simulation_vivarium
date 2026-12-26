@@ -11,4 +11,3 @@ authors.workspace = true
 
 [dependencies]
 bevy.workspace = true
-vivarium-core.workspace = true
