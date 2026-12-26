@@ -18,10 +18,13 @@ jobs:
   quality-linux:
     name: Quality (Linux / cached stable image)
     runs-on: [self-hosted, linux, x64]
+    env:
+      CARGO_TARGET_DIR: /workspace/target
     container:
-      image: ghcr.io/zharia/uews_simulation_vivarium/vivarium-ci-linux-stable:main
+      image: ghcr.io/zharia/vivarium-ci-linux-stable:main
       options: >-
-        --volume /var/cache/vivarium/cargo-stable:/usr/local/cargo
+        --volume /var/cache/vivarium/cargo-stable/registry:/usr/local/cargo/registry
+        --volume /var/cache/vivarium/cargo-stable/git:/usr/local/cargo/git
         --volume /var/cache/vivarium/target-stable:/workspace/target
     steps:
       - name: Checkout
@@ -102,9 +105,10 @@ jobs:
     name: Minimum supported Rust version (cached image)
     runs-on: [self-hosted, linux, x64]
     container:
-      image: ghcr.io/zharia/uews_simulation_vivarium/vivarium-ci-linux-msrv:main
+      image: ghcr.io/zharia/vivarium-ci-linux-msrv:main
       options: >-
-        --volume /var/cache/vivarium/cargo-msrv:/usr/local/cargo
+        --volume /var/cache/vivarium/cargo-msrv/registry:/usr/local/cargo/registry
+        --volume /var/cache/vivarium/cargo-msrv/git:/usr/local/cargo/git
         --volume /var/cache/vivarium/target-msrv:/workspace/target
     steps:
       - name: Checkout
@@ -126,9 +130,10 @@ jobs:
     name: Dependency policy (cached stable image)
     runs-on: [self-hosted, linux, x64]
     container:
-      image: ghcr.io/zharia/uews_simulation_vivarium/vivarium-ci-linux-stable:main
+      image: ghcr.io/zharia/vivarium-ci-linux-stable:main
       options: >-
-        --volume /var/cache/vivarium/cargo-stable:/usr/local/cargo
+        --volume /var/cache/vivarium/cargo-stable/registry:/usr/local/cargo/registry
+        --volume /var/cache/vivarium/cargo-stable/git:/usr/local/cargo/git
         --volume /var/cache/vivarium/target-stable:/workspace/target
     steps:
       - name: Checkout
