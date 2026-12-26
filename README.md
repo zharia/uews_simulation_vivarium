@@ -173,6 +173,7 @@ Read the [branching policy](docs/development/branching-policy.md). The [reposito
 | [Procedural Asset Pipeline](docs/design/procedural-asset-pipeline.md) | Offline generation, validation, optimisation and provenance |
 | [Asset Metadata Schema](assets/schemas/asset-metadata.schema.json) | Machine-readable per-asset record contract |
 | [Bounded Deformable Motion](docs/design/deformable-motion.md) | Motion tiers, NeDO evaluation and acceptance criteria |
+| [Selective Transfer from Hyperdimensional Boids](docs/design/selective-transfer-hyperdimensional-boids.md) | Reusable ecological simulation techniques and explicit exclusions |
 | [ADR-0001](docs/architecture/decisions/0001-procedural-assets-and-provenance.md) | Procedural asset tooling and provenance decision |
 | [ADR-0002](docs/architecture/decisions/0002-bounded-deformable-motion.md) | Bounded deformable-motion decision |
 | [Changelog](CHANGELOG.md) | User-visible project history |
