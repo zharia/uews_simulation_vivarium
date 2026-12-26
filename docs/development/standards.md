@@ -1,6 +1,12 @@
 # Development standards
 
-These standards apply to every application and library in the workspace.
+These standards apply to every application and library in the workspace. They are subordinate to the [Project Mandate](../../PROJECT_MANDATE.md), which defines what may be built.
+
+## Scope gate
+
+Before implementation, read the Project Mandate and the relevant product and visual guides. Every substantial change must improve a defined quality of the ambient-world experience, such as autonomous life, ecological coherence, temporal continuity, atmosphere, quiet discovery, visual craft or unobtrusive operation.
+
+Reject game mechanics, general-purpose physics, player-directed world manipulation, speculative frameworks and unrelated platform features. If scope is ambiguous or conflicts with the mandate, ask the maintainer before proceeding.
 
 ## Rust and Cargo
 
@@ -35,6 +41,7 @@ Tests should cover behaviour and invariants, not merely implementation lines. Pr
 - Use fixed or explicitly controlled simulation steps for deterministic processes.
 - Avoid unnecessary per-frame queries, allocations and asset churn.
 - Gate platform-specific integrations behind target-specific modules or features.
+- Do not introduce game-engine abstractions or general-purpose physics capabilities beyond the bounded needs of the world.
 
 ## Assets and licensing
 
@@ -47,6 +54,7 @@ Every imported asset must have a provenance record including source URL, creator
 - Never commit credentials, tokens, private keys, local environment files or personal data.
 - Treat downloaded assets and external content as untrusted inputs.
 - Review automated dependency updates rather than merging them blindly.
+- Reject dependencies that add broad capabilities without a concrete, in-scope requirement.
 
 ## Performance
 
@@ -55,7 +63,8 @@ Every imported asset must have a provenance record including source URL, creator
 - Avoid high-frequency polling when event-driven or lower-frequency work is sufficient.
 - Provide quality tiers and graceful fallbacks for differing hardware.
 - Preserve a low-overhead idle mode suitable for an ambient application.
+- Do not trade sustained efficiency for effects whose cost is disproportionate to their contribution to the experience.
 
 ## Documentation
 
-Update relevant READMEs, architecture notes, asset records and operational documentation when behaviour or structure changes. Record major architectural choices as ADRs.
+Update relevant READMEs, architecture notes, asset records and operational documentation when behaviour or structure changes. Record major architectural choices as ADRs. Substantial feature documentation must state the product rationale and performance implications.
