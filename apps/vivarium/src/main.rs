@@ -25,6 +25,11 @@ fn main() {
     App::new()
         .add_plugins(DefaultPlugins)
         .insert_resource(ClearColor(Color::srgb(0.62, 0.79, 0.88)))
+        .insert_resource(GlobalAmbientLight {
+            color: Color::srgb(0.74, 0.84, 0.88),
+            brightness: 115.0,
+            ..default()
+        })
         .add_systems(
             Startup,
             (
@@ -156,7 +161,7 @@ mod tests {
 
     #[test]
     fn ocean_surface_sits_below_the_island_interior() {
-        assert!(-1.5 < super::OCEAN_LEVEL);
+        assert!(ISLAND_SHORE_POSITION.y - ISLAND_SHORE_SCALE.y < super::OCEAN_LEVEL);
         assert!(super::OCEAN_LEVEL < ISLAND_INTERIOR_POSITION.y - ISLAND_INTERIOR_SCALE.y);
         assert!(super::OCEAN_EXTENT > ISLAND_SHORE_SCALE.x * 10.0);
     }
