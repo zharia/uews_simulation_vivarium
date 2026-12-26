@@ -6,6 +6,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Changed
+- Strengthened M1 island relief and coastline shaping, adjusted the fixed observer composition, and introduced material-aware three-band terrain shading using Bevy ExtendedMaterial/WESL; added a bounded relief regression test. The revised render remains subject to current-head CI and visual review.
+
 ### Fixed
 - Increased Linux and Windows CI test-step timeouts from 10 to 30 minutes after the first full test-harness dependency build exceeded the prior limit before test execution; corrected the documented Cargo profile/cache expectations. No tests were removed or weakened.
 
