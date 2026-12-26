@@ -3,19 +3,16 @@ import bevy_pbr::render::{
     pbr_functions::alpha_discard,
 };
 
-@if(PREPASS_PIPELINE) {
-    import bevy_pbr::{
-        prepass::io::{VertexOutput, FragmentOutput},
-        deferred::functions::deferred_output,
-    };
-}
-@else {
-    import bevy_pbr::render::{
-        forward_io::{VertexOutput, FragmentOutput},
-        pbr_functions::{apply_pbr_lighting, main_pass_post_lighting_processing},
-    };
-}
-
+@if(PREPASS_PIPELINE)
+import bevy_pbr::{
+    prepass::io::{VertexOutput, FragmentOutput},
+    deferred::functions::deferred_output,
+};
+@else
+import bevy_pbr::render::{
+    forward_io::{VertexOutput, FragmentOutput},
+    pbr_functions::{apply_pbr_lighting, main_pass_post_lighting_processing},
+};
 struct NaturalTerrainExtension {
     tonal_bands: u32,
 }
@@ -29,7 +26,6 @@ fn fragment(
     @builtin(front_facing) is_front: bool,
 ) -> FragmentOutput {
     var pbr_input = pbr_input_from_standard_material(in, is_front);
-
     pbr_input.material.base_color = alpha_discard(
         pbr_input.material.flags,
         pbr_input.material.alpha_cutoff,
@@ -39,13 +35,8 @@ fn fragment(
     var out: FragmentOutput;
     @if(PREPASS_PIPELINE) {
         out = deferred_output(in, pbr_input);
-    }
-    @else {
+    } @else {
         out.color = apply_pbr_lighting(pbr_input);
-
-        // Quantise the lit surface into a small number of material-aware
-        // tonal regions, while retaining a continuous contribution from
-        // the underlying PBR result to avoid harsh posterisation.
         let luminance = dot(out.color.rgb, vec3<f32>(0.2126, 0.7152, 0.0722));
         let band_count = max(f32(natural_terrain.tonal_bands), 1.0);
         let band_index = floor(clamp(luminance, 0.0, 1.0) * band_count);
@@ -53,9 +44,7 @@ fn fragment(
         let shade_scale = band_luminance / max(luminance, 0.08);
         let cel_colour = out.color.rgb * shade_scale;
         out.color = vec4<f32>(mix(out.color.rgb, cel_colour, 0.82), out.color.a);
-
         out.color = main_pass_post_lighting_processing(pbr_input, out.color);
     }
-
     return out;
 }
