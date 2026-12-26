@@ -43,25 +43,46 @@ jobs:
           sudo apt-get update
           sudo apt-get install --yes --no-install-recommends \
             libasound2-dev libudev-dev pkg-config libx11-dev libxi-dev \
-            libxkbcommon-dev libwayland-dev
+            libxkbcommon-dev libxkbcommon-x11-dev libwayland-dev
 
-      - name: Generate and validate lockfile
-        run: |
-          bash scripts/refresh-lockfile.sh
-          cargo check --locked --workspace --all-targets
-          cargo clippy --locked --workspace --all-targets -- -D warnings
-          cargo test --locked --workspace --all-targets
-          cargo install --locked cargo-deny --version 0.22.2
-          cargo deny check
+      - name: Install cargo-deny
+        run: cargo install --locked cargo-deny --version 0.22.2
 
-      - name: Commit lockfile directly to main
+      - name: Refresh, verify and publish current main lockfile
+        shell: bash
         run: |
-          if [ -z "$(git status --porcelain -- Cargo.lock)" ]; then
-            echo "Cargo.lock is already current."
-            exit 0
-          fi
+          set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add Cargo.lock
-          git commit -m "build(deps): refresh Cargo.lock"
-          git push origin HEAD:main
+
+          # A maintainer may push to main while this workflow is running.
+          # Always regenerate from the latest remote head; never publish a
+          # lockfile derived from a stale checkout.
+          for attempt in 1 2 3; do
+            echo "Lockfile refresh attempt $attempt/3"
+            git fetch origin main
+            git reset --hard origin/main
+
+            bash scripts/refresh-lockfile.sh
+            cargo check --locked --workspace --all-targets
+            cargo clippy --locked --workspace --all-targets -- -D warnings
+            cargo test --locked --workspace --all-targets
+            cargo deny check
+
+            if [ -z "$(git status --porcelain -- Cargo.lock)" ]; then
+              echo "Cargo.lock is already current on origin/main."
+              exit 0
+            fi
+
+            git add Cargo.lock
+            git commit -m "build(deps): refresh Cargo.lock"
+            if git push origin HEAD:main; then
+              echo "Updated Cargo.lock directly on main."
+              exit 0
+            fi
+
+            echo "main advanced during publication; retrying from its latest head."
+          done
+
+          echo "Could not publish Cargo.lock after three fresh-main attempts." >&2
+          exit 1
