@@ -459,3 +459,12 @@ A deferred item is not a task. Do not start it without an explicit roadmap revis
 - Linux stable compilation, Windows compilation and the Rust 1.97.1 MSRV check were still in progress at the latest poll. Clippy, test suites, Linux application smoke launch and the new render capture are downstream and have not yet run. CodeQL is also in progress.
 - CodeQL's GitHub Actions analysis has completed successfully; Rust analysis remains in progress. An attempt to retrieve live logs for active CI jobs returned GitHub's not-yet-available log blob response; no failure is inferred from that. Continue polling the job state and inspect completed logs if any gate fails.
 - The next acceptance decision remains dependent on the actual new 1280×720 render. The earlier image was visually rejected as an overly regular pair of oval platforms; the shoreline deformation is only a candidate correction until the new image is inspected. M1 remains ACTIVE; M2 remains untouched.
+
+
+## M1 formatted-source verification — hosted gate results update
+
+- Follow-up inspection of [CI run 51997783472](https://github.com/zharia/uews_simulation_vivarium/actions/runs/51997783472) confirms that the Rust 1.97.1 MSRV check has passed. On the stable Linux runner, formatting, action-pin validation, asset-provenance validation, compilation and Clippy have all passed.
+- The Linux workspace test command remains in progress. The Linux startup smoke test and render-capture upload are correctly gated behind it and have not run; the run currently has no render artifact. Windows compilation remains in progress, with Clippy and tests pending. CodeQL's Actions analysis passed; Rust analysis remains in progress.
+- A fresh attempt to retrieve the active Linux job log returned GitHub's BlobNotFound response, so there is no evidence of a test failure and no basis to alter the test gate. Continue to monitor the hosted job and inspect its completed log as soon as GitHub publishes it.
+- Source review confirms that the current island still consists of two scaled instances of one deformed ellipsoid. The angular profile is bounded and tested, but the silhouette remains the principal visual acceptance risk: the previous capture read as stacked oval platforms. Do not treat compilation or the shoreline unit test as visual acceptance.
+- Artifact availability was checked directly: run 51997783472 currently exposes no artifact. The earlier downloadable render is from the visually rejected predecessor and must not be presented as the new result. M1 remains ACTIVE; no M2 work has begun.
