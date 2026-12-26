@@ -206,9 +206,9 @@ mod tests {
         let minimum = radii.iter().copied().fold(f32::INFINITY, f32::min);
         let maximum = radii.iter().copied().fold(f32::NEG_INFINITY, f32::max);
 
-        assert!(minimum > 0.90);
-        assert!(maximum < 1.10);
-        assert!(maximum - minimum > 0.10);
+        assert!(minimum > 0.75);
+        assert!(maximum < 1.25);
+        assert!(maximum - minimum > 0.20);
         assert_eq!(island_radius(0.0, 1.0, 0.0), 1.0);
         assert_eq!(island_radius(0.0, -1.0, 0.0), 1.0);
     }
