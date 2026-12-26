@@ -8,19 +8,21 @@ on:
 
 permissions:
   contents: read
+  packages: read
 
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}-linux-windows
   cancel-in-progress: false
 
 jobs:
-  quality:
-    name: Quality (${{ matrix.os }})
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-24.04, windows-2025]
-    runs-on: ${{ matrix.os }}
+  quality-linux:
+    name: Quality (Linux / cached stable image)
+    runs-on: [self-hosted, linux, x64]
+    container:
+      image: ghcr.io/zharia/uews_simulation_vivarium/vivarium-ci-linux-stable:main
+      options: >-
+        --volume /var/cache/vivarium/cargo-stable:/usr/local/cargo
+        --volume /var/cache/vivarium/target-stable:/workspace/target
     steps:
       - name: Checkout
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
@@ -28,25 +30,7 @@ jobs:
           persist-credentials: false
 
       - name: Validate asset provenance records
-        run: python scripts/validate-assets.py
-
-      - name: Install Linux native dependencies
-        if: runner.os == 'Linux'
-        run: |
-          sudo apt-get update
-          sudo apt-get install --yes --no-install-recommends \
-            libasound2-dev libudev-dev pkg-config libx11-dev libxi-dev \
-            libxkbcommon-dev libxkbcommon-x11-dev libwayland-dev \
-            libvulkan1 mesa-vulkan-drivers vulkan-tools xvfb imagemagick x11-apps
-
-      - name: Install Rust toolchain
-        uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # 1.101.0
-        with:
-          toolchain: stable
-          components: rustfmt, clippy
-
-      - name: Cache Cargo
-        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        run: python3 scripts/validate-assets.py
 
       - name: Generate lockfile only for the initial bootstrap
         shell: bash
@@ -56,11 +40,9 @@ jobs:
           fi
 
       - name: Check formatting
-        if: runner.os == 'Linux'
         run: cargo fmt --all -- --check
 
       - name: Check action pins
-        if: runner.os == 'Linux'
         run: bash scripts/check-action-pins.sh
 
       - name: Check compilation
@@ -73,11 +55,10 @@ jobs:
         run: cargo test --locked --workspace --all-targets
 
       - name: Smoke-test application startup
-        if: runner.os == 'Linux'
         run: bash scripts/smoke-launch.sh
 
       - name: Upload M1 rendered-scene capture
-        if: always() && runner.os == 'Linux'
+        if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: vivarium-m1-render
@@ -85,39 +66,9 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
-  msrv:
-    name: Minimum supported Rust version
-    runs-on: ubuntu-24.04
-    steps:
-      - name: Checkout
-        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
-        with:
-          persist-credentials: false
-
-      - name: Install Rust 1.97.1
-        uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # pinned action revision
-        with:
-          toolchain: 1.97.1
-
-      - name: Install Linux native dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install --yes --no-install-recommends \
-            libasound2-dev libudev-dev pkg-config libx11-dev libxi-dev \
-            libxkbcommon-dev libxkbcommon-x11-dev libwayland-dev
-
-      - name: Generate lockfile only for the initial bootstrap
-        run: |
-          if [ ! -f Cargo.lock ]; then
-            cargo generate-lockfile
-          fi
-
-      - name: Check minimum supported version
-        run: cargo check --locked --workspace --all-targets
-
-  dependency-audit:
-    name: Dependency policy
-    runs-on: ubuntu-24.04
+  quality-windows:
+    name: Quality (Windows 2025)
+    runs-on: windows-2025
     steps:
       - name: Checkout
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
@@ -128,8 +79,65 @@ jobs:
         uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # 1.101.0
         with:
           toolchain: stable
+          components: rustfmt, clippy
+
+      - name: Cache Cargo
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
 
       - name: Generate lockfile only for the initial bootstrap
+        shell: pwsh
+        run: |
+          if (-not (Test-Path Cargo.lock)) { cargo generate-lockfile }
+
+      - name: Check compilation
+        run: cargo check --locked --workspace --all-targets
+
+      - name: Run Clippy
+        run: cargo clippy --locked --workspace --all-targets -- -D warnings
+
+      - name: Run tests
+        run: cargo test --locked --workspace --all-targets
+
+  msrv:
+    name: Minimum supported Rust version (cached image)
+    runs-on: [self-hosted, linux, x64]
+    container:
+      image: ghcr.io/zharia/uews_simulation_vivarium/vivarium-ci-linux-msrv:main
+      options: >-
+        --volume /var/cache/vivarium/cargo-msrv:/usr/local/cargo
+        --volume /var/cache/vivarium/target-msrv:/workspace/target
+    steps:
+      - name: Checkout
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+
+      - name: Generate lockfile only for the initial bootstrap
+        shell: bash
+        run: |
+          if [ ! -f Cargo.lock ]; then
+            cargo generate-lockfile
+          fi
+
+      - name: Check minimum supported version
+        run: cargo check --locked --workspace --all-targets
+
+  dependency-audit:
+    name: Dependency policy (cached stable image)
+    runs-on: [self-hosted, linux, x64]
+    container:
+      image: ghcr.io/zharia/uews_simulation_vivarium/vivarium-ci-linux-stable:main
+      options: >-
+        --volume /var/cache/vivarium/cargo-stable:/usr/local/cargo
+        --volume /var/cache/vivarium/target-stable:/workspace/target
+    steps:
+      - name: Checkout
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+
+      - name: Generate lockfile only for the initial bootstrap
+        shell: bash
         run: |
           if [ ! -f Cargo.lock ]; then
             cargo generate-lockfile
