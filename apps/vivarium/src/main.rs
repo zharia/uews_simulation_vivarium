@@ -124,7 +124,10 @@ fn build_coastal_surface(extent: f32, vegetated: f32) -> Mesh {
             let radius = radial * extent * coast;
             let x = angle.cos() * radius;
             let z = angle.sin() * radius;
-            let y = coastal_height(radius, angle, 0.0)
+            // Elevation follows the normalised ring, not the irregular
+            // horizontal radius. This keeps every shoreline vertex on one
+            // waterline while preserving the asymmetric coastline in X/Z.
+            let y = coastal_height(radial * extent)
                 + vegetated * upland_relief(radial, radius, angle);
             positions.push([x, y, z]);
             uvs.push([0.5 + x * 0.5, 0.5 + z * 0.5]);
@@ -162,8 +165,8 @@ fn build_coastal_surface(extent: f32, vegetated: f32) -> Mesh {
 
 /// Normalised elevation profile: a low coastal shelf rises continuously toward
 /// the centre, with asymmetric ridges and shallow valleys on vegetated land.
-fn coastal_height(radius: f32, _angle: f32, _vegetated: f32) -> f32 {
-    let inland = (1.0 - radius.clamp(0.0, 1.0)).max(0.0);
+fn coastal_height(normalised_radius: f32) -> f32 {
+    let inland = (1.0 - normalised_radius.clamp(0.0, 1.0)).max(0.0);
     -0.53 + 0.90 * inland.powf(0.82)
 }
 
@@ -242,10 +245,10 @@ fn announce_startup() {
 mod tests {
     use super::{
         INTERIOR_FRACTION, ISLAND_INTERIOR_POSITION, ISLAND_INTERIOR_SCALE, ISLAND_SHORE_POSITION,
-        ISLAND_SHORE_SCALE, OBSERVER_CAMERA_POSITION, OBSERVER_CAMERA_TARGET, coastal_height,
-        island_radius, upland_relief,
+        ISLAND_SHORE_SCALE, OBSERVER_CAMERA_POSITION, OBSERVER_CAMERA_TARGET, build_coastal_surface,
+        coastal_height, island_radius, upland_relief,
     };
-    use bevy::prelude::{Transform, Vec3};
+    use bevy::{mesh::VertexAttributeValues, prelude::{Mesh, Transform, Vec3}};
 
     #[test]
     fn island_shoreline_has_bounded_natural_variation() {
@@ -285,16 +288,35 @@ mod tests {
     }
 
     #[test]
-    fn coastal_edge_meets_the_ocean_waterline() {
-        let edge_world_y =
-            ISLAND_SHORE_POSITION.y + ISLAND_SHORE_SCALE.y * coastal_height(1.0, 0.0, 0.0);
-        assert!((edge_world_y - super::OCEAN_LEVEL).abs() < 0.02);
+    fn every_generated_shoreline_vertex_meets_the_ocean_waterline() {
+        const ANGULAR_SEGMENTS: usize = 160;
+        const RADIAL_SEGMENTS: usize = 32;
+        let mesh = build_coastal_surface(1.0, 0.0);
+        let Some(VertexAttributeValues::Float32x3(positions)) =
+            mesh.attribute(Mesh::ATTRIBUTE_POSITION)
+        else {
+            panic!("coastal mesh must expose float3 positions");
+        };
+        let shoreline_start = 1 + (RADIAL_SEGMENTS - 1) * ANGULAR_SEGMENTS;
+        let shoreline = &positions[shoreline_start..];
+
+        assert_eq!(shoreline.len(), ANGULAR_SEGMENTS);
+        for position in shoreline {
+            let edge_world_y = ISLAND_SHORE_POSITION.y + ISLAND_SHORE_SCALE.y * position[1];
+            assert!(
+                (edge_world_y - super::OCEAN_LEVEL).abs() < 0.02,
+                "shoreline vertex at ({}, {}) is {} above sea level",
+                position[0],
+                position[2],
+                edge_world_y - super::OCEAN_LEVEL
+            );
+        }
     }
 
     #[test]
     fn central_upland_rises_above_the_coastal_shelf() {
-        let centre = coastal_height(0.0, 0.0, 1.0);
-        let coast = coastal_height(1.0, 0.0, 0.0);
+        let centre = coastal_height(0.0);
+        let coast = coastal_height(1.0);
         assert!(centre - coast > 0.8);
     }
 
