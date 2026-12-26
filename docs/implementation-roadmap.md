@@ -182,8 +182,16 @@ Tasks, in order:
 - Used a restrained blue-green material with moderate roughness and low metallic response. The surface is deliberately static: wave simulation, shoreline dynamics and animated water are not part of this first scene blockout.
 - Added a low-intensity, cool-tinted global ambient contribution alongside the directional daylight so shadowed surfaces retain readable colour without relying on extra lights. Refined the ocean-level regression assertion to derive its bounds from the island geometry rather than a detached magic threshold.
 - Added a regression test for water level relative to the island and for the plane's scale. This does not replace visual review of the actual rendered shoreline.
-- The scene now contains the fixed observer camera, sandy island body, inset green ground, broad water plane, one directional daylight source, low-intensity cool ambient fill and a blue clear-colour background. The sky remains a simple background colour rather than a finished sky/atmosphere treatment.
+- The scene now contains the fixed observer camera, sandy island body, inset green ground, broad water plane, directional daylight and a Bevy atmospheric-scattering sky. The camera uses atmosphere-driven environment lighting, exposure and ACES tonemapping; the sun uses the matching Earth sun disk and raw solar illuminance. This replaces the earlier flat clear-colour-only sky blockout.
 - CI/CodeQL for the landform commit and the current ocean implementation are in progress/queued. No compile, test, launch or visual acceptance result is claimed until the relevant jobs complete and a rendered capture is inspected.
+
+
+### M1 progress — atmospheric sky and daylight
+
+- Added Bevy 0.20's built-in atmospheric scattering path in [`398f583`](https://github.com/zharia/uews_simulation_vivarium/commit/398f583c2bd6e12a709f6c2a393a83b0464ebb41): an Earth-like scattering medium, camera atmosphere settings, atmosphere-derived environment lighting, exposure and ACES tonemapping.
+- Matched the directional daylight to the atmosphere with Bevy's raw-sunlight illuminance and Earth sun disk. This supplies a real sky-rendering model rather than a static sky-coloured clear screen.
+- This is atmospheric rendering, not a weather system: no clouds, precipitation, wind, time-of-day cycle or dynamic climate state has been added. The sky remains a static daytime baseline for the M1 composition.
+- The implementation uses Bevy's built-in path and adds no third-party runtime dependency. GPU cost and visual quality still require CI launch evidence and an actual target-desktop capture; neither is claimed yet.
 
 ### M1 verification findings and corrections — 26 December 2026
 
