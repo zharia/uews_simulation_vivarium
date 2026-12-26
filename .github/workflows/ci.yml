@@ -63,7 +63,8 @@ jobs:
         run: cargo clippy --locked --workspace --all-targets -- -D warnings
 
       - name: Run tests
-        run: cargo test --locked --workspace --all-targets
+        timeout-minutes: 10
+        run: cargo test --locked --workspace --all-targets -- --nocapture
 
       - name: Smoke-test application startup
         run: bash scripts/smoke-launch.sh
@@ -107,7 +108,8 @@ jobs:
         run: cargo clippy --locked --workspace --all-targets -- -D warnings
 
       - name: Run tests
-        run: cargo test --locked --workspace --all-targets
+        timeout-minutes: 10
+        run: cargo test --locked --workspace --all-targets -- --nocapture
 
   msrv:
     name: Minimum supported Rust version (GitHub-hosted / prebuilt MSRV image)
