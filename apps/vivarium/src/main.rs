@@ -73,29 +73,15 @@ fn spawn_island_landform(
     mut meshes: ResMut<Assets<Mesh>>,
     mut materials: ResMut<Assets<StandardMaterial>>,
 ) {
-    let mut island_mesh = Sphere::new(1.0).mesh().ico(6).expect("valid island mesh");
-    if let Some(VertexAttributeValues::Float32x3(positions)) =
-        island_mesh.attribute_mut(Mesh::ATTRIBUTE_POSITION)
-    {
-        for position in positions {
-            let angle = position[2].atan2(position[0]);
-            let latitude = position[1].clamp(-1.0, 1.0);
-            let coastal_band = (1.0 - latitude.abs()).clamp(0.0, 1.0).powf(0.7);
-            let radial_scale = island_radius(angle, latitude);
-            position[0] *= radial_scale;
-            position[2] *= radial_scale;
-            position[1] *= 1.0 + coastal_band * 0.025 * (4.0 * angle + 0.7).cos();
-        }
-    }
-    island_mesh.compute_smooth_normals();
-    let island_mesh = meshes.add(island_mesh);
+    let shore_mesh = meshes.add(build_island_mesh(0.0, 0.0));
+    let interior_mesh = meshes.add(build_island_mesh(0.31, 0.62));
     let shore_material = materials.add(StandardMaterial {
         base_color: Color::srgb(0.78, 0.65, 0.43),
         perceptual_roughness: 0.94,
         ..default()
     });
     commands.spawn((
-        Mesh3d(island_mesh.clone()),
+        Mesh3d(shore_mesh),
         MeshMaterial3d(shore_material),
         Transform::from_translation(ISLAND_SHORE_POSITION).with_scale(ISLAND_SHORE_SCALE),
         Name::new("Island — warm sandy shoreline"),
@@ -107,17 +93,48 @@ fn spawn_island_landform(
         ..default()
     });
     commands.spawn((
-        Mesh3d(island_mesh),
+        Mesh3d(interior_mesh),
         MeshMaterial3d(interior_material),
         Transform::from_translation(ISLAND_INTERIOR_POSITION).with_scale(ISLAND_INTERIOR_SCALE),
         Name::new("Island — inset green ground"),
     ));
 }
 
-/// Deterministic radial profile for the island's irregular coastal silhouette.
-fn island_radius(angle: f32, latitude: f32) -> f32 {
+/// Construct a distinct, deterministic landform mesh for each island layer.
+fn build_island_mesh(layer: f32, relief: f32) -> Mesh {
+    let mut mesh = Sphere::new(1.0).mesh().ico(7).expect("valid island mesh");
+    if let Some(VertexAttributeValues::Float32x3(positions)) =
+        mesh.attribute_mut(Mesh::ATTRIBUTE_POSITION)
+    {
+        for position in positions {
+            let angle = position[2].atan2(position[0]);
+            let latitude = position[1].clamp(-1.0, 1.0);
+            let coastal_band = (1.0 - latitude.abs()).clamp(0.0, 1.0).powf(0.7);
+            let radius = island_radius(angle, latitude, layer);
+            position[0] *= radius;
+            position[2] *= radius;
+            let broad_ridge = (position[0] * 0.42 + position[2] * 0.27).sin();
+            let cross_ridge = (position[2] * 0.58 - position[0] * 0.19).cos();
+            position[1] += coastal_band * relief * (0.58 * broad_ridge + 0.42 * cross_ridge);
+            position[1] *= 1.0 + coastal_band * 0.018 * (4.0 * angle + 0.7).cos();
+        }
+    }
+    mesh.compute_smooth_normals();
+    mesh
+}
+
+/// Deterministic, asymmetric radial profile for the island's coastal silhouette.
+/// Broad bays and headlands dominate; smaller harmonics keep the edge from
+/// reading as a repeated scallop. Each landform layer has its own coastline.
+fn island_radius(angle: f32, latitude: f32, layer: f32) -> f32 {
     let coastal_band = (1.0 - latitude.abs()).clamp(0.0, 1.0).powf(0.7);
-    1.0 + coastal_band * (0.055 * (3.0 * angle + 0.35).sin() + 0.025 * (7.0 * angle - 0.8).sin())
+    let broad = 0.105 * (2.0 * angle + 0.42).sin()
+        + 0.052 * (3.0 * angle - 1.1).sin()
+        + 0.028 * (5.0 * angle + 0.8).cos();
+    let detail = 0.014 * (9.0 * angle - 0.3).sin();
+    let layer_variation = layer * (0.035 * (4.0 * angle + 0.9).cos()
+        + 0.018 * (7.0 * angle - 0.5).sin());
+    1.0 + coastal_band * (broad + detail + layer_variation)
 }
 
 /// A quiet, broad water plane establishes the island's coastal setting.
@@ -183,7 +200,7 @@ mod tests {
         let radii: Vec<f32> = (0..128)
             .map(|step| {
                 let angle = step as f32 / 128.0 * std::f32::consts::TAU;
-                island_radius(angle, 0.0)
+                island_radius(angle, 0.0, 0.0)
             })
             .collect();
         let minimum = radii.iter().copied().fold(f32::INFINITY, f32::min);
@@ -192,8 +209,8 @@ mod tests {
         assert!(minimum > 0.90);
         assert!(maximum < 1.10);
         assert!(maximum - minimum > 0.10);
-        assert_eq!(island_radius(0.0, 1.0), 1.0);
-        assert_eq!(island_radius(0.0, -1.0), 1.0);
+        assert_eq!(island_radius(0.0, 1.0, 0.0), 1.0);
+        assert_eq!(island_radius(0.0, -1.0, 0.0), 1.0);
     }
 
     #[test]
