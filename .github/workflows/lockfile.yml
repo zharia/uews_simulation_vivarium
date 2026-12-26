@@ -26,15 +26,28 @@ jobs:
         uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # 1.101.0
         with:
           toolchain: stable
+          components: rustfmt, clippy
+
+      - name: Install Linux native dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends \
+            libasound2-dev libudev-dev pkg-config libx11-dev libxi-dev \
+            libxkbcommon-dev libwayland-dev
 
       - name: Generate and validate lockfile
         run: |
           cargo generate-lockfile
           cargo metadata --locked --format-version 1 > /dev/null
+          cargo check --locked --workspace --all-targets
+          cargo clippy --locked --workspace --all-targets -- -D warnings
+          cargo test --locked --workspace --all-targets
+          cargo install --locked cargo-deny --version 0.22.2
+          cargo deny check
 
       - name: Commit lockfile directly to main
         run: |
-          if git diff --quiet -- Cargo.lock; then
+          if [ -z "$(git status --porcelain -- Cargo.lock)" ]; then
             echo "Cargo.lock is already current."
             exit 0
           fi
