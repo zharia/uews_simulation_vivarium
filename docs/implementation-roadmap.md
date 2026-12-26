@@ -135,6 +135,7 @@ Tasks, in order:
 - [ ] Profile and visually inspect close, medium and distant views.
 - [ ] Add a bounded kinematic alternative only if a named visual deficiency remains.
 - [ ] Compare shader and kinematic approaches under the same scene and wind input.
+- [ ] Evaluate BoneDry for one articulated vegetation asset only if shader/kinematic motion is insufficient; verify its exported GLB in Bevy before accepting it. Do not add per-plant runtime solver work by default.
 - [ ] Record CPU/GPU/frame-time and idle-cost measurements.
 
 **NeDO gate:** NeDO-Web-Sim remains research-only. A narrowly scoped WGSL compute experiment may be opened only if both shader and kinematic approaches fail a documented visual requirement. If either is convincing, stop and do not implement NeDO-derived compute. Any port requires exact source revision, file-level licence review, provenance, a fallback and measured benefit. No browser runtime, Three.js, general deformable-body engine or physics framework.
@@ -149,7 +150,8 @@ Tasks, in order:
 - [ ] Define its minimal state, needs/constraints and habitat relation in engine-independent domain code.
 - [ ] Implement a small set of bounded behaviours (e.g. move, forage, rest, avoid disturbance) with deterministic test inputs. Keep physical state, perception, drives/constraints, behaviour selection and locomotion distinct where this clarifies the executable behaviour; do not create a generic agent framework.
 - [ ] Connect behaviour to habitat and environmental conditions already present. Use shared environmental signals and localised ecological events only where a real producer and consumer exist.
-- [ ] Present motion and animation in Bevy without exposing debug state in the ordinary experience.
+- [ ] Evaluate BoneDry as the offline rigging/skin-binding/animation authoring tool for the first inhabitant; pin its revision and prove a strict-linted, independently validated GLB imports and plays correctly in the current Bevy application.
+- [ ] Present motion and animation in Bevy without exposing debug state in the ordinary experience; Vivarium behaviour selects clips and remains authoritative.
 - [ ] Account for only the resource/energy costs needed to make the selected behaviours causally credible; observe a long unattended run and remove obvious repetitive or implausible behaviour.
 - [ ] Add a second inhabitant only when the first is stable and the interaction materially improves the scene.
 
