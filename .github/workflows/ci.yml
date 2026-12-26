@@ -19,7 +19,7 @@ jobs:
     name: Quality (GitHub-hosted Linux / prebuilt stable image)
     runs-on: ubuntu-24.04
     container:
-      image: ghcr.io/zharia/vivarium-ci-linux-stable@sha256:0aa2b3bc327aafceae0b54104dedd24246cb86c482ef46949eb7ef37beb10268
+      image: ghcr.io/zharia/vivarium-ci-linux-stable@sha256:32e01ed328f0d975cd95796a83045f974511c8207cfd1b0195870e0c80c34bbe
       credentials:
         username: ${{ github.actor }}
         password: ${{ secrets.GITHUB_TOKEN }}
@@ -119,7 +119,7 @@ jobs:
     name: Minimum supported Rust version (GitHub-hosted / prebuilt MSRV image)
     runs-on: ubuntu-24.04
     container:
-      image: ghcr.io/zharia/vivarium-ci-linux-msrv@sha256:bf1334f419f9887460d07f01603a62271312a13ed7bf5263b6681afc85a1b7b5
+      image: ghcr.io/zharia/vivarium-ci-linux-msrv@sha256:3d439ea545d1e68a5d957f327c7cb98e061ee1354464cc683d4c290f2033a390
       credentials:
         username: ${{ github.actor }}
         password: ${{ secrets.GITHUB_TOKEN }}
