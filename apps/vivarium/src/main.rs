@@ -7,7 +7,8 @@ use bevy::{
         Atmosphere, AtmosphereEnvironmentMapLight, SunDisk, atmosphere::ScatteringMedium,
         light_consts::lux,
     },
-    mesh::VertexAttributeValues,
+    asset::RenderAssetUsages,
+    mesh::{Indices, PrimitiveTopology},
     pbr::AtmosphereSettings,
     prelude::*,
 };
@@ -22,12 +23,13 @@ const OBSERVER_CAMERA_POSITION: Vec3 = Vec3::new(0.0, 11.0, 27.0);
 /// Initial composition centre; the island and shoreline are laid out around it.
 const OBSERVER_CAMERA_TARGET: Vec3 = Vec3::new(0.0, 1.5, 0.0);
 
-/// Scale of the broad sandy landform beneath the island's vegetated interior.
+/// Shared world transform for the continuous coastal landform.
 const ISLAND_SHORE_SCALE: Vec3 = Vec3::new(12.0, 1.45, 8.5);
 const ISLAND_SHORE_POSITION: Vec3 = Vec3::new(0.0, -0.35, 0.0);
-/// The inset green ground leaves a visible sandy margin as a natural shoreline.
-const ISLAND_INTERIOR_SCALE: Vec3 = Vec3::new(9.1, 0.58, 6.15);
-const ISLAND_INTERIOR_POSITION: Vec3 = Vec3::new(-0.25, 0.88, 0.15);
+/// The vegetated interior is a conforming inset surface, not a second ellipsoid.
+const ISLAND_INTERIOR_SCALE: Vec3 = ISLAND_SHORE_SCALE;
+const ISLAND_INTERIOR_POSITION: Vec3 = ISLAND_SHORE_POSITION;
+const INTERIOR_FRACTION: f32 = 0.76;
 const OCEAN_LEVEL: f32 = -1.12;
 const OCEAN_EXTENT: f32 = 240.0;
 
@@ -62,19 +64,19 @@ fn spawn_observer_camera(mut commands: Commands) {
     ));
 }
 
-/// Build the first island silhouette from two gently irregular landform meshes.
+/// Build an organic coastal landform from a polar heightfield.
 ///
-/// A small, deterministic radial deformation breaks the mathematically perfect
-/// ellipse while preserving a smooth, inexpensive silhouette. The larger warm
-/// sand form remains visible around the inset green interior; this is deliberate
-/// art direction for the first scene, not a general terrain-generation system.
+/// The sandy terrain is one continuous surface from its low coastal shelf to
+/// the central upland. The green interior conforms to that same heightfield
+/// and terminates well inland, exposing an irregular beach rather than forming
+/// a second stacked ellipsoid. Geometry is deterministic and generated once.
 fn spawn_island_landform(
     mut commands: Commands,
     mut meshes: ResMut<Assets<Mesh>>,
     mut materials: ResMut<Assets<StandardMaterial>>,
 ) {
-    let shore_mesh = meshes.add(build_island_mesh(0.0, 0.0));
-    let interior_mesh = meshes.add(build_island_mesh(0.31, 0.62));
+    let shore_mesh = meshes.add(build_coastal_surface(1.0, 0.0));
+    let interior_mesh = meshes.add(build_coastal_surface(INTERIOR_FRACTION, 1.0));
     let shore_material = materials.add(StandardMaterial {
         base_color: Color::srgb(0.78, 0.65, 0.43),
         perceptual_roughness: 0.94,
@@ -84,7 +86,7 @@ fn spawn_island_landform(
         Mesh3d(shore_mesh),
         MeshMaterial3d(shore_material),
         Transform::from_translation(ISLAND_SHORE_POSITION).with_scale(ISLAND_SHORE_SCALE),
-        Name::new("Island — warm sandy shoreline"),
+        Name::new("Island — continuous sculpted sandy coast"),
     ));
 
     let interior_material = materials.add(StandardMaterial {
@@ -95,37 +97,82 @@ fn spawn_island_landform(
     commands.spawn((
         Mesh3d(interior_mesh),
         MeshMaterial3d(interior_material),
-        Transform::from_translation(ISLAND_INTERIOR_POSITION).with_scale(ISLAND_INTERIOR_SCALE),
-        Name::new("Island — inset green ground"),
+        Transform::from_translation(ISLAND_INTERIOR_POSITION)
+            .with_scale(ISLAND_INTERIOR_SCALE),
+        Name::new("Island — conforming vegetated upland"),
     ));
 }
 
-/// Construct a distinct, deterministic landform mesh for each island layer.
-fn build_island_mesh(layer: f32, relief: f32) -> Mesh {
-    let mut mesh = Sphere::new(1.0).mesh().ico(7).expect("valid island mesh");
-    if let Some(VertexAttributeValues::Float32x3(positions)) =
-        mesh.attribute_mut(Mesh::ATTRIBUTE_POSITION)
-    {
-        for position in positions {
-            let angle = position[2].atan2(position[0]);
-            let latitude = position[1].clamp(-1.0, 1.0);
-            let coastal_band = (1.0 - latitude.abs()).clamp(0.0, 1.0).powf(0.7);
-            let radius = island_radius(angle, latitude, layer);
-            position[0] *= radius;
-            position[2] *= radius;
-            let broad_ridge = (position[0] * 0.42 + position[2] * 0.27).sin();
-            let cross_ridge = (position[2] * 0.58 - position[0] * 0.19).cos();
-            position[1] += coastal_band * relief * (0.58 * broad_ridge + 0.42 * cross_ridge);
-            position[1] *= 1.0 + coastal_band * 0.018 * (4.0 * angle + 0.7).cos();
+/// Construct a radial terrain surface with an irregular coastline and broad
+/// inland relief. Extent controls radial coverage; vegetated adds the low-
+/// frequency upland shape while preserving beach elevation at its edge.
+fn build_coastal_surface(extent: f32, vegetated: f32) -> Mesh {
+    const ANGULAR_SEGMENTS: usize = 160;
+    const RADIAL_SEGMENTS: usize = 32;
+
+    let mut positions = Vec::with_capacity(1 + ANGULAR_SEGMENTS * RADIAL_SEGMENTS);
+    let mut uvs = Vec::with_capacity(positions.capacity());
+    positions.push([0.0, coastal_height(0.0, 0.0, vegetated), 0.0]);
+    uvs.push([0.5, 0.5]);
+
+    for ring in 1..=RADIAL_SEGMENTS {
+        let radial = ring as f32 / RADIAL_SEGMENTS as f32;
+        for segment in 0..ANGULAR_SEGMENTS {
+            let angle = segment as f32 / ANGULAR_SEGMENTS as f32 * std::f32::consts::TAU;
+            let coast = island_radius(angle, 0.0, 0.0);
+            let inland_radius = island_radius(angle, 0.0, 0.65);
+            let boundary = if vegetated > 0.5 { inland_radius } else { coast };
+            let radius = radial * extent * boundary;
+            let x = angle.cos() * radius;
+            let z = angle.sin() * radius;
+            let y = coastal_height(radius, angle, vegetated);
+            positions.push([x, y, z]);
+            uvs.push([0.5 + x * 0.5, 0.5 + z * 0.5]);
         }
     }
+
+    let mut indices = Vec::with_capacity(ANGULAR_SEGMENTS * RADIAL_SEGMENTS * 6);
+    for segment in 0..ANGULAR_SEGMENTS {
+        let next = (segment + 1) % ANGULAR_SEGMENTS;
+        indices.extend_from_slice(&[0, (1 + next) as u32, (1 + segment) as u32]);
+    }
+    for ring in 0..(RADIAL_SEGMENTS - 1) {
+        let inner_start = 1 + ring * ANGULAR_SEGMENTS;
+        let outer_start = inner_start + ANGULAR_SEGMENTS;
+        for segment in 0..ANGULAR_SEGMENTS {
+            let next = (segment + 1) % ANGULAR_SEGMENTS;
+            let a = (inner_start + segment) as u32;
+            let b = (inner_start + next) as u32;
+            let c = (outer_start + segment) as u32;
+            let d = (outer_start + next) as u32;
+            indices.extend_from_slice(&[a, b, c, b, d, c]);
+        }
+    }
+
+    let mut mesh = Mesh::new(
+        PrimitiveTopology::TriangleList,
+        RenderAssetUsages::MAIN_WORLD | RenderAssetUsages::RENDER_WORLD,
+    );
+    mesh.insert_attribute(Mesh::ATTRIBUTE_POSITION, positions);
+    mesh.insert_attribute(Mesh::ATTRIBUTE_UV_0, uvs);
+    mesh.insert_indices(Indices::U32(indices));
     mesh.compute_smooth_normals();
     mesh
 }
 
-/// Deterministic, asymmetric radial profile for the island's coastal silhouette.
-/// Broad bays and headlands dominate; smaller harmonics keep the edge from
-/// reading as a repeated scallop. Each landform layer has its own coastline.
+/// Normalised elevation profile: a low coastal shelf rises continuously toward
+/// the centre, with asymmetric ridges and shallow valleys on vegetated land.
+fn coastal_height(radius: f32, angle: f32, vegetated: f32) -> f32 {
+    let inland = (1.0 - radius.clamp(0.0, 1.0)).max(0.0);
+    let beach_and_upland = -0.53 + 0.90 * inland.powf(0.82);
+    let ridge = 0.075 * (1.35 * radius * angle.cos() + 0.72 * radius * angle.sin()).sin();
+    let cross_ridge = 0.045 * (2.1 * radius * (angle - 0.8).cos()).cos();
+    let valley = 0.025 * (3.0 * radius * (angle + 1.1).sin()).sin();
+    beach_and_upland + vegetated * (ridge + cross_ridge + valley) * inland.powf(0.35)
+}
+
+/// Deterministic asymmetric radial profile: broad headlands and embayments
+/// dominate, while weaker harmonics prevent a repeated scallop.
 fn island_radius(angle: f32, latitude: f32, layer: f32) -> f32 {
     let coastal_band = (1.0 - latitude.abs()).clamp(0.0, 1.0).powf(0.7);
     let broad = 0.105 * (2.0 * angle + 0.42).sin()
@@ -136,7 +183,6 @@ fn island_radius(angle: f32, latitude: f32, layer: f32) -> f32 {
         layer * (0.035 * (4.0 * angle + 0.9).cos() + 0.018 * (7.0 * angle - 0.5).sin());
     1.0 + coastal_band * (broad + detail + layer_variation)
 }
-
 /// A quiet, broad water plane establishes the island's coastal setting.
 ///
 /// This is intentionally a static first-pass surface: no wave simulation,
