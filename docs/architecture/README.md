@@ -63,6 +63,10 @@ Use the least expensive adequate technique, retain a simpler fallback, and avoid
 8. Idle CPU, GPU, memory and power use are first-class design constraints.
 9. The primary application can be built and tested independently.
 
+## Implementation sequence
+
+Architecture decisions are subordinate to the [Implementation Roadmap](../implementation-roadmap.md), which defines the only authorised implementation order and current task. Agents must follow the [Agent Execution Protocol](../development/agent-execution-protocol.md). Do not implement later-stage architecture merely because it is described here; build only what the active milestone requires.
+
 ## Architecture decisions
 
 Record consequential decisions as numbered records in `decisions/`. Include context, decision, alternatives, consequences and status. Supersede decisions rather than silently rewriting historical rationale.
