@@ -743,3 +743,10 @@ This candidate changes the smoke harness only: it waits up to 30 seconds for a n
 ### Capture-script static validation — 2026-12-27 00:20 SAST
 
 The revised `scripts/capture-window.sh` was independently checked with `bash -n` in the working environment and passed shell syntax validation. This establishes only that the shell parses; it does not validate X11 window selection, Vulkan startup, shader execution, rendered pixels or artifact upload. Those remain the responsibility of hosted run [52015991069](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52015991069), which was still running its Linux and Windows all-target tests at the time of this check. No render artifact was yet available.
+
+
+### 2026-12-27 — render-pipeline isolation and Windows test timeout
+
+Run [52015991069](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52015991069) completed. Linux formatting, compilation, Clippy, 9/9 all-target tests, smoke capture, MSRV and dependency policy passed. The new 1280×720 artifact (ID 17939462953) is the correct application window, but visual inspection shows only a dark island silhouette; the numeric non-uniformity guard was therefore too permissive. Windows compilation and Clippy passed; the first all-target test dependency build exceeded its 30-minute limit while compiling Bevy crates, so Windows tests remain unverified.
+
+Two controlled changes are now on `main`: `20d8f0a97e1122ad9c2232e2d79aa2137f964fe0` removes the custom WESL/ExtendedMaterial path temporarily and restores ordinary StandardMaterial for both terrain surfaces, isolating whether the custom fragment path is suppressing material colour. `c6e9781b3c7a76818961067a490df1aada64d760` raises both platform test-step limits to 60 minutes without changing test coverage. Follow-up run [52022587990](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52022587990) is queued. The capture rubric now explicitly requires visual distinction between sky, ocean, sand and vegetation; pixel variance alone cannot pass M1. M1 remains ACTIVE; M2 remains NOT STARTED.
