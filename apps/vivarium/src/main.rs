@@ -18,6 +18,8 @@ const ISLAND_SHORE_POSITION: Vec3 = Vec3::new(0.0, -0.35, 0.0);
 /// The inset green ground leaves a visible sandy margin as a natural shoreline.
 const ISLAND_INTERIOR_SCALE: Vec3 = Vec3::new(9.1, 0.58, 6.15);
 const ISLAND_INTERIOR_POSITION: Vec3 = Vec3::new(-0.25, 0.88, 0.15);
+const OCEAN_LEVEL: f32 = -1.12;
+const OCEAN_EXTENT: f32 = 240.0;
 
 fn main() {
     App::new()
@@ -28,6 +30,7 @@ fn main() {
             (
                 spawn_observer_camera,
                 spawn_island_landform,
+                spawn_ocean,
                 spawn_daylight,
                 announce_startup,
             ),
@@ -81,6 +84,30 @@ fn spawn_island_landform(
     ));
 }
 
+/// A quiet, broad water plane establishes the island's coastal setting.
+///
+/// This is intentionally a static first-pass surface: no wave simulation,
+/// shoreline dynamics or high-frequency animation is introduced at M1.
+fn spawn_ocean(
+    mut commands: Commands,
+    mut meshes: ResMut<Assets<Mesh>>,
+    mut materials: ResMut<Assets<StandardMaterial>>,
+) {
+    let ocean_mesh = meshes.add(Plane3d::default().mesh().size(OCEAN_EXTENT, OCEAN_EXTENT));
+    let ocean_material = materials.add(StandardMaterial {
+        base_color: Color::srgb(0.035, 0.27, 0.34),
+        perceptual_roughness: 0.32,
+        metallic: 0.08,
+        ..default()
+    });
+    commands.spawn((
+        Mesh3d(ocean_mesh),
+        MeshMaterial3d(ocean_material),
+        Transform::from_xyz(0.0, OCEAN_LEVEL, 0.0),
+        Name::new("Still tropical ocean"),
+    ));
+}
+
 /// One broad daylight source gives the first landform legible volume.
 fn spawn_daylight(mut commands: Commands) {
     commands.spawn((
@@ -125,6 +152,13 @@ mod tests {
     fn observer_camera_is_elevated_and_outside_the_scene_origin() {
         assert!(OBSERVER_CAMERA_POSITION.y > OBSERVER_CAMERA_TARGET.y);
         assert!(OBSERVER_CAMERA_POSITION.distance(OBSERVER_CAMERA_TARGET) > 20.0);
+    }
+
+    #[test]
+    fn ocean_surface_sits_below_the_island_interior() {
+        assert!(-1.5 < super::OCEAN_LEVEL);
+        assert!(super::OCEAN_LEVEL < ISLAND_INTERIOR_POSITION.y - ISLAND_INTERIOR_SCALE.y);
+        assert!(super::OCEAN_EXTENT > ISLAND_SHORE_SCALE.x * 10.0);
     }
 
     #[test]
