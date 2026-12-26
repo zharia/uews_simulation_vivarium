@@ -79,9 +79,11 @@ fn spawn_island_landform(
 ) {
     let shore_mesh = meshes.add(build_coastal_surface(1.0, 0.0));
     let interior_mesh = meshes.add(build_coastal_surface(INTERIOR_FRACTION, 1.0));
+    // Diagnostic M1 pass: bypass lighting to prove terrain geometry and
+    // material assignment independently of the daylight/atmosphere pipeline.
     let shore_material = materials.add(StandardMaterial {
         base_color: Color::srgb_u8(217, 185, 130),
-        perceptual_roughness: 0.96,
+        unlit: true,
         ..default()
     });
     commands.spawn((
@@ -93,7 +95,7 @@ fn spawn_island_landform(
 
     let interior_material = materials.add(StandardMaterial {
         base_color: Color::srgb_u8(40, 107, 80),
-        perceptual_roughness: 1.0,
+        unlit: true,
         ..default()
     });
     commands.spawn((
