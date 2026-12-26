@@ -12,7 +12,9 @@ Reject game mechanics, general-purpose physics, player-directed world manipulati
 
 - Use the workspace edition, MSRV, version, licence and repository metadata.
 - Keep shared dependency declarations at workspace level.
-- Commit `Cargo.lock` because this workspace contains applications.
+- Commit `Cargo.lock`; it is mandatory for this application workspace.
+- Generate lockfile updates deliberately and review the dependency diff.
+- Cargo resolver policy prefers dependency releases compatible with the declared Rust version.
 - Prefer small, cohesive crates with explicit public APIs.
 - Avoid wildcard dependency versions and unreviewed Git dependencies.
 - Document non-obvious invariants and public APIs.
@@ -21,13 +23,16 @@ Reject game mechanics, general-purpose physics, player-directed world manipulati
 
 ## Code quality
 
-Before integrating a change, run:
+Run `bash scripts/verify.sh` on Linux/macOS or `scripts/verify.ps1` on Windows. The suite covers formatting, compilation, Clippy, tests, cargo-deny and action pin validation.
+
+Individual commands:
 
 ```sh
 cargo fmt --all -- --check
-cargo clippy --workspace --all-targets -- -D warnings
-cargo test --workspace --all-targets
-cargo check --workspace --all-targets
+cargo check --locked --workspace --all-targets
+cargo clippy --locked --workspace --all-targets -- -D warnings
+cargo test --locked --workspace --all-targets
+cargo deny check
 ```
 
 Tests should cover behaviour and invariants, not merely implementation lines. Prefer deterministic tests; avoid wall-clock sleeps and GPU requirements in unit tests. Keep renderer/device integration tests separately identifiable.
@@ -45,15 +50,16 @@ Tests should cover behaviour and invariants, not merely implementation lines. Pr
 
 ## Assets and licensing
 
-Every imported asset must have a provenance record including source URL, creator, licence, attribution requirements, modifications and local path. Do not commit assets whose redistribution rights are unclear. Prefer documented, reproducible asset-processing steps.
+Every imported asset must have a provenance record in [ASSET_MANIFEST.md](../../assets/ASSET_MANIFEST.md), including source URL, creator, licence, attribution requirements, modifications and local path. Do not commit assets whose redistribution rights are unclear. Prefer documented, reproducible asset-processing steps.
 
 ## Dependencies and security
 
 - Review dependency purpose, maintenance, licence and feature footprint before adding it.
-- Run `cargo deny check` when the tool is installed and resolve actionable advisories.
+- Run `cargo deny check` and resolve actionable advisories.
+- Pin external GitHub Actions to full 40-character commit SHAs. CI enforces this.
 - Never commit credentials, tokens, private keys, local environment files or personal data.
 - Treat downloaded assets and external content as untrusted inputs.
-- Review automated dependency updates rather than merging them blindly.
+- Review dependency alerts manually; do not enable automatic dependency-update PRs or bots that create branches.
 - Reject dependencies that add broad capabilities without a concrete, in-scope requirement.
 
 ## Performance
@@ -65,6 +71,8 @@ Every imported asset must have a provenance record including source URL, creator
 - Preserve a low-overhead idle mode suitable for an ambient application.
 - Do not trade sustained efficiency for effects whose cost is disproportionate to their contribution to the experience.
 
-## Documentation
+## Documentation and releases
 
 Update relevant READMEs, architecture notes, asset records and operational documentation when behaviour or structure changes. Record major architectural choices as ADRs. Substantial feature documentation must state the product rationale and performance implications.
+
+Follow the [release process](release-process.md), maintain `CHANGELOG.md`, and use maintainer-created annotated version tags. No workflow may create branches or tags.
