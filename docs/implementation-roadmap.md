@@ -451,7 +451,10 @@ A deferred item is not a task. Do not start it without an explicit roadmap revis
 - This is a resolved formatting issue, not a reason to weaken CI. The source change remains pending all substantive verification and visual review.
 
 
-## M1 formatted-source verification queued — 2026-12-26
+## M1 formatted-source verification — 2026-12-26
 
-- The rustfmt correction is committed on `main` as `9350ec965dbf8688c0de1d7d1c77cb376a24eebf`. It triggered fresh [CI run 51997783472](https://github.com/zharia/uews_simulation_vivarium/actions/runs/51997783472) and [CodeQL run 51997783605](https://github.com/zharia/uews_simulation_vivarium/actions/runs/51997783605), both targeting that exact source commit. At the latest poll both remained `pending` with no jobs created; no checks are claimed for this revision yet.
-- Documentation commits after the source change are intentionally excluded by the docs-only workflow filters. The source SHA tested by these runs therefore remains the same as the source on `main`; current branch head also includes the subsequent roadmap record.
+- The rustfmt correction is committed on `main` as `9350ec965dbf8688c0de1d7d1c77cb376a24eebf`. Fresh GitHub-hosted [CI run 51997783472](https://github.com/zharia/uews_simulation_vivarium/actions/runs/51997783472) and [CodeQL run 51997783605](https://github.com/zharia/uews_simulation_vivarium/actions/runs/51997783605) target that exact source commit. Documentation commits after the source change are intentionally excluded by docs-only workflow filters.
+- CI has now started on GitHub-hosted Linux and Windows runners. The formatting gate, action-pin validation, asset-provenance validation and dependency-policy job have completed successfully. The dependency-policy job's licence, advisory, ban and source checks all passed.
+- Linux stable compilation, Windows compilation and the Rust 1.97.1 MSRV check were still in progress at the latest poll. Clippy, test suites, Linux application smoke launch and the new render capture are downstream and have not yet run. CodeQL is also in progress.
+- An attempt to retrieve live logs for the active jobs returned GitHub's not-yet-available log blob response; no failure is inferred from that. Continue polling the job state and inspect completed logs if any gate fails.
+- The next acceptance decision remains dependent on the actual new 1280×720 render. The earlier image was visually rejected as an overly regular pair of oval platforms; the shoreline deformation is only a candidate correction until the new image is inspected. M1 remains ACTIVE; M2 remains untouched.
