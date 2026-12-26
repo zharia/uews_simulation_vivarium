@@ -435,3 +435,10 @@ A deferred item is not a task. Do not start it without an explicit roadmap revis
 - Added a unit test for the shoreline profile's bounded variation and its return to the unmodified radius at the poles. The change is awaiting a fresh GitHub-hosted Linux/Windows compile, lint, test and render-capture run. No local Rust build is claimed.
 - The preceding Linux test suite, Linux application smoke launch and render upload all passed in run 51995020387. The Windows test step remained in progress at the latest poll; its logs were not yet available through the GitHub interface. The lockfile run 51995020299 completed successfully, and CodeQL run 51995020305 completed successfully for Rust and Actions.
 - The next visual decision must be based on the new capture. M1 remains ACTIVE; the irregular shoreline correction is not accepted until the new image is inspected. Do not begin M2.
+
+
+## M1 shoreline correction — hosted verification started
+
+- Source change `235085d7db6868e1266e713aaa9f6b274c651a44` is on `main`. The exact source commit triggered fresh GitHub-hosted [CI run 51997701789](https://github.com/zharia/uews_simulation_vivarium/actions/runs/51997701789) and [CodeQL run 51997701739](https://github.com/zharia/uews_simulation_vivarium/actions/runs/51997701739). Both were in progress at the latest poll; Linux stable, MSRV, dependency policy and Windows jobs were still initialising/installing their toolchains. No result is claimed yet.
+- The preceding run `51995020387` completed Linux tests, startup smoke test and render upload, but was superseded and its still-running Windows test job was cancelled when the new source commit arrived. It must not be described as a Windows test failure or pass.
+- Documentation follow-up: corrected the stale M0 pointer in the visual style guide so it now directs readers to the active M1 roadmap task. No later milestone was started.
