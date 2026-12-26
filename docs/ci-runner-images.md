@@ -8,15 +8,15 @@ No workflow targets Kobus, any other self-hosted runner, or an external cluster.
 
 | Image | Rust | Contents |
 |---|---|---|
-| `ghcr.io/zharia/vivarium-ci-linux-stable:main` | Stable, rustfmt, Clippy | Ubuntu 24.04, compiler/build tools, Bevy audio/udev/X11/Wayland development libraries, Vulkan loader, Mesa lavapipe, Xvfb, Vulkan diagnostics and render-capture utilities |
+| `ghcr.io/zharia/vivarium-ci-linux-stable:main` | Stable, rustfmt, Clippy, cargo-deny 0.22.2 | Ubuntu 24.04, compiler/build tools, Bevy audio/udev/X11/Wayland development libraries, Vulkan loader, Mesa lavapipe, Xvfb, Vulkan diagnostics and render-capture utilities |
 | `ghcr.io/zharia/vivarium-ci-linux-msrv:main` | 1.97.1 | Ubuntu 24.04, compiler/build tools and Bevy Linux development libraries |
 
 The image build workflow itself runs on GitHub-hosted `ubuntu-24.04` and publishes images to GHCR. BuildKit's GitHub Actions cache preserves reusable image layers between builds. Linux CI jobs run inside these images as GitHub Actions job containers; the underlying runner remains GitHub-hosted.
 
 The `:main` tag is the moving integration channel. The image workflow also publishes a unique run-number tag and reports the immutable digest. CI consumes immutable digest references, not the moving tag. The current CI pins are:
 
-- Stable: `ghcr.io/zharia/vivarium-ci-linux-stable@sha256:0aa2b3bc327aafceae0b54104dedd24246cb86c482ef46949eb7ef37beb10268`
-- MSRV: `ghcr.io/zharia/vivarium-ci-linux-msrv@sha256:bf1334f419f9887460d07f01603a62271312a13ed7bf5263b6681afc85a1b7b5`
+- Stable: `ghcr.io/zharia/vivarium-ci-linux-stable@sha256:32e01ed328f0d975cd95796a83045f974511c8207cfd1b0195870e0c80c34bbe`
+- MSRV: `ghcr.io/zharia/vivarium-ci-linux-msrv@sha256:3d439ea545d1e68a5d957f327c7cb98e061ee1354464cc683d4c290f2033a390`
 
 Image updates are built only when image definitions change or when manually dispatched.
 
@@ -53,4 +53,4 @@ The cache action retains downloaded crate registry data, Git dependencies and co
 3. Confirm the image build succeeds and inspect the reported digest.
 4. Update the pinned digest in `.github/workflows/ci.yml` and `.github/workflows/lockfile.yml` to the newly published digest; do not switch CI to the mutable `:main` tag. Retain the previous immutable digest for rollback.
 
-The container image avoids reinstalling the operating-system libraries and Rust toolchain on every job. The remote Cargo cache separately avoids repeatedly downloading and compiling dependencies. The lockfile-maintenance workflow also runs in the stable prebuilt image with the same stable cache; release builds retain platform-native GitHub-hosted runners and use the Rust cache. GitHub may evict cached entries under its cache-retention policy; correctness never depends on a cache being present.
+The container image avoids reinstalling the operating-system libraries and Rust toolchain on every job. The remote Cargo cache separately avoids repeatedly downloading and compiling dependencies. The lockfile-maintenance workflow also runs in the stable prebuilt image with the same stable cache. The stable image includes the pinned cargo-deny 0.22.2 binary, so dependency policy checks no longer build a separate Docker action image each run. Release builds retain platform-native GitHub-hosted runners and use the Rust cache. GitHub may evict cached entries under its cache-retention policy; correctness never depends on a cache being present.
