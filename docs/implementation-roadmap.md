@@ -11,6 +11,8 @@ Deliver one beautiful, convincing, low-overhead tropical-island ambient world th
 
 Build the experience as a sequence of small, integrated, demonstrable vertical increments. Do not build a generic engine, framework, editor, physics simulator, asset platform or research project.
 
+**Selective technique transfer:** [Hyperdimensional Boids transfer guidance](design/selective-transfer-hyperdimensional-boids.md) records the methods that may be applied at the milestone where they are directly useful. It does not change milestone order or authorise early implementation.
+
 ## Rules of execution
 
 1. Work on **only the first incomplete milestone** below. Do not start later milestones early.
@@ -132,13 +134,13 @@ Tasks, in order:
 
 - [ ] Select one visually legible, ecologically appropriate inhabitant for the island.
 - [ ] Define its minimal state, needs/constraints and habitat relation in engine-independent domain code.
-- [ ] Implement a small set of bounded behaviours (e.g. move, forage, rest, avoid disturbance) with deterministic test inputs.
-- [ ] Connect behaviour to habitat and environmental conditions already present.
+- [ ] Implement a small set of bounded behaviours (e.g. move, forage, rest, avoid disturbance) with deterministic test inputs. Keep physical state, perception, drives/constraints, behaviour selection and locomotion distinct where this clarifies the executable behaviour; do not create a generic agent framework.
+- [ ] Connect behaviour to habitat and environmental conditions already present. Use shared environmental signals and localised ecological events only where a real producer and consumer exist.
 - [ ] Present motion and animation in Bevy without exposing debug state in the ordinary experience.
-- [ ] Observe a long unattended run and remove obvious repetitive or implausible behaviour.
+- [ ] Account for only the resource/energy costs needed to make the selected behaviours causally credible; observe a long unattended run and remove obvious repetitive or implausible behaviour.
 - [ ] Add a second inhabitant only when the first is stable and the interaction materially improves the scene.
 
-**Do not add:** general-purpose agent frameworks, complex AI middleware, game-like needs meters, player commands, combat, population-management UI or arbitrary species authoring.
+**Do not add:** general-purpose agent frameworks, complex AI middleware, game-like needs meters, player commands, combat, population-management UI or arbitrary species authoring. Start with direct neighbour iteration; add a spatial grid/hash only if measured population/query cost justifies it. For each declared ecological interaction, identify its executable producer-to-consumer path and a test of its observable effect.
 
 ## M6 — Continuity and unattended operation
 
