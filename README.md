@@ -53,6 +53,12 @@ Applications live under `apps/`; reusable libraries live under `crates/`. Domain
 
 Vivarium's visual identity is **refined stylised naturalism**: an illustrated tropical world with sculpted organic forms, material-aware cel-shading, painterly colour, atmospheric depth and restrained continuous animation. The [Visual Style Guide](docs/style/visual-style-guide.md) is the canonical design and rendering standard. It defines the palette, tonal treatment, material-specific shading, composition, lighting, animation language, asset review and visual acceptance criteria. The implementation roadmap determines when these standards are applied; M1 is currently building and verifying the first rendered island scene.
 
+## Current milestone review
+
+**M1 — First rendered tropical-island vertical slice: ACTIVE.** The continuous coastal heightfield and conforming vegetated inset are implemented; the generated shoreline is covered by a full outer-ring waterline regression test. The latest candidate [CI run 52004547499](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52004547499) has passed Linux formatting, action-pin validation, compilation and Clippy, plus the Rust 1.97.1 MSRV and dependency-policy checks. Linux tests and Windows compilation are still running. A fresh render has not yet been produced or accepted, and the illustrated-naturalism material treatment remains an outstanding M1 requirement.
+
+The [M1 visual review dossier](docs/reviews/m1-visual-review.md) records the rejected baseline, current geometry, visual acceptance rubric, verification evidence and sign-off conditions. The [implementation roadmap](docs/implementation-roadmap.md) governs milestone order. M2 has not started.
+
 ## Simulation methods and composition
 
 The [Simulation Methods and Practices Register](docs/design/simulation-methods-and-practices.md) is the canonical guide to how Vivarium's world model is composed and which established simulation methods have been adopted, planned, conditionally accepted or rejected. It covers pattern-oriented modelling, ODD model descriptions, verification and validation, deterministic and seeded processes, fixed-step and multirate scheduling, spatial heterogeneity, ecological feedback, bounded organism behaviour, succession, disturbance and performance-conscious verification. It explicitly distinguishes accepted design policy from implemented and verified capability; consult the roadmap for the active implementation sequence.
