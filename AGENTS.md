@@ -23,6 +23,7 @@ Read the following documents when relevant to the active task:
 - [Architecture](docs/architecture/README.md)
 - [Development standards](docs/development/standards.md)
 - [Procedural asset pipeline](docs/design/procedural-asset-pipeline.md)
+- [Selective transfer from Hyperdimensional Boids](docs/design/selective-transfer-hyperdimensional-boids.md) when working on environmental signals, inhabitants or ecological behaviour.
 - [Release process](docs/development/release-process.md)
 
 Do not reread or reopen settled architectural research unless a concrete blocker or new contradictory evidence appears.
