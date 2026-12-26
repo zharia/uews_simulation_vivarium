@@ -304,6 +304,21 @@ These processes govern how simulation capability is introduced and maintained:
 
 The [Agent Execution Protocol](../development/agent-execution-protocol.md) and [Development Standards](../development/standards.md) govern execution and code quality.
 
+## Weather and environmental modelling
+
+Weather is a first-class environmental process in Vivarium, not a visual preset. The canonical [Weather and Environmental Systems Specification](weather-and-environmental-systems.md) defines its variables, event repertoire, causal structure, environmental consequences, persistence, verification and M2 acceptance.
+
+Accepted design policies for the weather model:
+- **Hybrid continuous/event model:** continuous atmospheric conditions and spatial fields coexist with bounded weather regimes and discrete local events.
+- **Spatial heterogeneity:** use low-resolution fields or local event regions where local variation is perceptible; avoid global high-resolution volumetrics.
+- **Causal environmental feedback:** rainfall accumulation affects simplified soil moisture/runoff/storage; wind influences ocean and later vegetation/inhabitants through shared signals.
+- **Seeded reproducibility:** authoritative weather progression and event generation are reproducible from explicit seeds and initial state.
+- **Multirate progression:** atmospheric, hydrological, ecological and presentation processes update at appropriate timescales.
+- **Presentation separation:** clouds, particles, lightning and audio project authoritative state but do not determine environmental outcomes.
+- **Pattern-oriented validation:** test event, local habitat, island-wide and longer-term patterns, not merely attractive effects.
+
+These are adopted design policies and milestone-gated plans, not claims that a weather runtime already exists. Simplified hydrology is part of M2's required causal minimum; vegetation-specific response and inhabitant behaviour remain M4/M5 work.
+
 ## 9. Conditional and rejected techniques
 
 ### Conditional: require a demonstrated need
