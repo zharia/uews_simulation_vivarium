@@ -539,3 +539,18 @@ A deferred item is not a task. Do not start it without an explicit roadmap revis
 
 - Visual-standard review against [the canonical visual style guide](style/visual-style-guide.md) identified a further explicit gap: the current land and ocean use basic Bevy `StandardMaterial` base colours; no material-aware cel-shading treatment is implemented yet. The review dossier now separates landform/composition assessment from rendering-signature acceptance. A generic PBR/low-poly appearance is not sufficient for M1 sign-off.
 - README project status now describes the continuous sculpted coastal heightfield accurately and links the visual-review dossier. Latest documentation commit: `f7c9ea3f529d0f8386f85ecd717a796542da0bc3`.
+
+
+## M1 verification — instrumented CI run in progress (2026-12-26)
+
+This checkpoint supersedes earlier statements that the workflow was still running compilation. In run [52002869987](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52002869987), Linux and Windows have now both passed formatting where applicable, workspace compilation and Clippy. The Linux dependency-policy job and Rust 1.97.1 MSRV job have also completed successfully.
+
+Both platform jobs are currently executing the instrumented workspace test command:
+`cargo test --locked --workspace --all-targets -- --nocapture`
+with a ten-minute step timeout. No test result has yet been reported. The Linux lavapipe smoke test and image capture are downstream of the Linux test step; the artifact list is still empty. The concurrent CodeQL analysis is also still running. These are active checks, not passes.
+
+The previous long-running test step is therefore now being bounded and made observable. If this run reaches its timeout, the next correction must be based on the actual test output and exit status; do not mask the issue by weakening or removing tests.
+
+The art-direction review also identified a distinct implementation gap: basic PBR base-colour materials do not yet meet the canonical material-aware cel-shading standard. The fresh render will establish the actual visual baseline, but M1 cannot receive visual sign-off while this gap remains evident.
+
+**Current disposition:** M1 ACTIVE; M2 NOT STARTED. No fresh render is available for examination yet.
