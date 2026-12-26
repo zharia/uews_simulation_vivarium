@@ -8,12 +8,12 @@ Runbooks are the operational source of truth for repeatable development and asse
 |---|---|---|
 | RB-01 | [Prepare the offline toolchain](01-toolchain-setup.md) | First workstation setup or rebuilding the pinned tools |
 | RB-02 | [Generate natural-world assets](02-generate-natural-world-assets.md) | RootCause recipes, terrain, geology, coastal assets and vegetation candidates |
-| RB-08 | [Produce hard-surface geometry](08-produce-hard-surface-geometry.md) | Sculta parametric, polyhedral, CSG and designed-geometry assets |
 | RB-03 | [Condition static meshes](03-condition-static-meshes.md) | A static mesh has a demonstrated repair, topology, UV, LOD or size issue |
 | RB-04 | [Rig and animate inhabitants](04-rig-and-animate-inhabitants.md) | Producing an articulated inhabitant or a specifically justified flexible asset |
 | RB-05 | [Review assets](05-review-assets.md) | Offline diagnostics and final visual review |
 | RB-06 | [Accept and integrate assets](06-accept-and-integrate-assets.md) | Moving a candidate into the runtime asset tree |
 | RB-07 | [Upgrade the toolchain](07-upgrade-toolchain.md) | Reviewing and changing a pinned upstream tool revision |
+| RB-08 | [Produce hard-surface geometry](08-produce-hard-surface-geometry.md) | Sculta parametric, polyhedral, CSG and designed-geometry assets |
 
 ## Standard workflow
 
