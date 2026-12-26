@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+# Compile before starting the observation window; the timeout measures runtime, not build time.
+cargo build --locked --package vivarium
+
 log_file="$(mktemp)"
 trap 'rm -f "$log_file"' EXIT
 
