@@ -24,6 +24,8 @@ Current CI workflow instrumentation: `a3ab6fd5f8d3c5b4492aa715e0cfa72b3352b5f0`
 
 The current terrain implementation uses a deterministic radial coastal heightfield (160 angular segments and 32 radial rings). The sandy shelf and inset vegetated surface share the same world transform. The interior is inset while its relief fades to zero at the boundary, avoiding a separate raised platform. Terrain is generated at startup; this geometry does not add per-frame terrain work.
 
+**Known art-direction gap:** the current scene uses ordinary Bevy `StandardMaterial` instances with simple base colours. The source does not yet implement the visual guide's material-aware cel-shading signature. The first render review must therefore distinguish landform/composition acceptance from full visual-identity acceptance. If the scene reads as generic PBR or low-poly rather than refined stylised naturalism, M1 remains open and the rendering treatment must be addressed before sign-off; the absence of a custom shader must not be concealed by calling the geometry itself stylised.
+
 ## Acceptance rubric
 
 | Dimension | Required visual evidence | Status |
@@ -35,6 +37,7 @@ The current terrain implementation uses a deterministic radial coastal heightfie
 | Ocean relationship | Waterline visually coherent around the full coast | Pending fresh capture |
 | Composition | Fixed observer frames the island with deliberate balance and useful negative space | Pending fresh capture |
 | Atmosphere and light | Daylight and atmospheric depth support form without obscuring it | Pending fresh capture |
+| Rendering signature | Initial scene reads as refined stylised naturalism; simple default PBR is insufficient | Known gap; inspect capture, then resolve if visually generic |
 | Render integrity | Fresh 1280×720 image from the current source; no stale artifact reuse | Pending CI capture |
 
 ## Verification record
