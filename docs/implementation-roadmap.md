@@ -385,11 +385,12 @@ These ideas are explicitly not implementation targets until a milestone requires
 A deferred item is not a task. Do not start it without an explicit roadmap revision authorised by the maintainer.
 
 
-## CI runner image migration — 2026-12-26
+## CI runner image migration — 2026-12-26 (corrected)
 
-- Added complete Ubuntu 24.04 runner image definitions for stable Rust (including rustfmt, Clippy, Bevy native development libraries, Vulkan/lavapipe, Xvfb and render-capture utilities) and Rust 1.97.1 MSRV.
-- Added a GHCR image build/publish workflow with BuildKit layer caching and immutable run-number tags.
-- Reworked Linux quality, MSRV and dependency-policy jobs to run in the prebuilt images on the self-hosted Linux runner. Windows native coverage remains on Windows 2025; pull-request dependency review remains on GitHub-hosted infrastructure.
-- Replaced repeated Linux apt package installation and Rust toolchain installation with the image. Added persistent host bind mounts for Cargo registry downloads, Git dependencies and compiled target artefacts, separated by toolchain. The mounts deliberately exclude `/usr/local/cargo/bin` so the image's installed Rust toolchain remains available.
-- Added [CI runner image and cache instructions](ci-runner-images.md), including Kobus requirements, cache paths, image update procedure and pre-pull guidance.
-- Verification is pending: the image build must publish successfully and the Kobus runner must have the standard `self-hosted/linux/x64` labels, Docker job-container support, GHCR read access and writable persistent cache storage. The CI workflow now targets those standard labels; no passing run is claimed until the image and runner execute the workflow.
+- Added complete Ubuntu 24.04 stable and Rust 1.97.1 MSRV job-container images, including required Bevy native libraries and the Linux render-capture stack.
+- Added a GHCR image build/publish workflow. It executes on GitHub-hosted Ubuntu and uses GitHub Actions BuildKit layer caching.
+- All project workflows execute on GitHub-hosted GitHub Actions runners. Linux quality, MSRV and dependency-policy jobs use `runs-on: ubuntu-24.04` with the prebuilt GHCR images as job containers. Windows remains on `windows-2025`; CodeQL, lockfile refresh, dependency review, release packaging and image publication also remain on GitHub-hosted runners.
+- Removed all self-hosted runner targeting, Kobus references, host bind mounts and external-cluster assumptions from the CI design.
+- Added `Swatinem/rust-cache` to Linux stable, Linux MSRV and Windows jobs so Cargo registry downloads, Git dependencies and compiled artefacts persist through GitHub Actions' remote cache between ephemeral hosted runners. Stable and MSRV caches are isolated.
+- Updated [GitHub-hosted CI image and cache documentation](ci-runner-images.md).
+- Verification remains pending on a successful image publication and fresh CI run. No passing result is claimed until those GitHub-hosted runs complete.
