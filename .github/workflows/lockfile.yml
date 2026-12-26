@@ -1,6 +1,16 @@
 name: Refresh Cargo.lock
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - Cargo.toml
+      - apps/**/Cargo.toml
+      - crates/**/Cargo.toml
+      - Cargo.lock
+      - rust-toolchain.toml
+      - scripts/refresh-lockfile.sh
+      - .github/workflows/lockfile.yml
   workflow_dispatch:
 
 permissions:
@@ -37,8 +47,7 @@ jobs:
 
       - name: Generate and validate lockfile
         run: |
-          cargo generate-lockfile
-          cargo metadata --locked --format-version 1 > /dev/null
+          bash scripts/refresh-lockfile.sh
           cargo check --locked --workspace --all-targets
           cargo clippy --locked --workspace --all-targets -- -D warnings
           cargo test --locked --workspace --all-targets
