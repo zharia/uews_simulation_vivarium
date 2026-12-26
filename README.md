@@ -24,7 +24,7 @@ The product is deliberately not a game, general-purpose physics simulator, sandb
 
 Vivarium exists to make a small world feel as though it has a life of its own. It must not become a game, laboratory or general-purpose platform.
 
-The [Project Mandate](PROJECT_MANDATE.md) is binding on maintainers, contributors and agents. Read it before proposing or implementing features.
+The [Project Mandate](PROJECT_MANDATE.md) is binding on maintainers, contributors and agents. Read it before proposing or implementing features. The [Implementation Roadmap](docs/implementation-roadmap.md) is the single source of truth for the next task and milestone order. Agents must follow the [Agent Execution Protocol](docs/development/agent-execution-protocol.md); they may not skip ahead, start tangents or create parallel workstreams.
 
 ## Repository layout
 
