@@ -180,7 +180,8 @@ mod tests {
 
     #[test]
     fn ocean_surface_sits_below_the_island_interior() {
-        let shore = Transform::from_translation(ISLAND_SHORE_POSITION).with_scale(ISLAND_SHORE_SCALE);
+        let shore =
+            Transform::from_translation(ISLAND_SHORE_POSITION).with_scale(ISLAND_SHORE_SCALE);
         let interior =
             Transform::from_translation(ISLAND_INTERIOR_POSITION).with_scale(ISLAND_INTERIOR_SCALE);
 
