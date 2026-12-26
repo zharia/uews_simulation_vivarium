@@ -24,7 +24,7 @@ Suggested topics: `vivarium`, `bevy`, `rust`, `screensaver`, `ambient-world`, `e
 - Keep Actions workflow permissions read-only by default. The manually dispatched lockfile workflow has a narrowly scoped `contents: write` permission because it commits only `Cargo.lock` directly to `main`.
 - Do not enable Dependabot version-update pull requests or security-update pull requests.
 
-**Legacy cleanup:** one Dependabot-generated branch, `dependabot/github_actions/actions/checkout-7`, and its pull request (#1) predated this policy. Pull request #1 has been closed and the Dependabot configuration removed. Delete that now-obsolete branch manually from the repository's Branches page; the available GitHub integration cannot delete refs.
+**Legacy cleanup:** the pre-existing Dependabot pull request (#1) has been closed, the Dependabot configuration has been removed, and the repository branch listing has been checked: only `main` remains.
 
 The exact branch rule is documented in [branching-policy.md](branching-policy.md). Never configure a rule that causes an agent or bot to create a branch.
 
@@ -53,7 +53,6 @@ The repository includes an advanced CodeQL workflow for Rust and GitHub Actions.
 
 ## Manual verification checklist
 
-- [ ] Delete the legacy `dependabot/github_actions/actions/checkout-7` branch (PR #1 is already closed).
 - [ ] Repository description and topics set.
 - [ ] Default branch is `main`.
 - [ ] `main` cannot be deleted or force-pushed.
