@@ -16,7 +16,7 @@ if ($LASTEXITCODE -ne 0) { throw "Tests failed." }
 cargo deny check
 if ($LASTEXITCODE -ne 0) { throw "Dependency policy check failed." }
 
-& (Join-Path $PSScriptRoot "check-action-pins.sh")
+& (Join-Path $PSScriptRoot "check-action-pins.ps1")
 if ($LASTEXITCODE -ne 0) { throw "Action pin check failed." }
 
 Write-Host "All local verification checks passed."
