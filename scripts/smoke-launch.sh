@@ -57,6 +57,11 @@ timeout --signal=TERM --kill-after=5s 35s xvfb-run -a -s "-screen 0 1280x720x24"
       exit 1
     fi
     sleep 3
+    if grep -Eiq 'failed to process shader error|shader validation error|failed to create render pipeline|could not compile shader' "$log_file"; then
+      cat "$log_file"
+      echo "Bevy reported a shader or render-pipeline failure; refusing to accept the capture." >&2
+      exit 1
+    fi
     # Capture the Bevy application window, not the X server root. Capturing
     # the root silently produced a valid but entirely black PNG in Xvfb.
     window_id="$(xwininfo -root -tree | awk '/"vivarium"/ { print $1; exit }')"
