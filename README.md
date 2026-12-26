@@ -69,7 +69,7 @@ See the [procedural asset pipeline](docs/design/procedural-asset-pipeline.md), [
 python scripts/validate-assets.py
 ```
 
-No generated production assets are claimed to exist yet; the pipeline and acceptance contract are established first.
+For articulated assets, [BoneDry](https://github.com/wrong-nebula/bonedry) is the preferred candidate for offline rigging, skinning, IK, procedural animation authoring and animated GLB export. Bevy plays accepted clips; Vivarium retains authority over behaviour. BoneDry is not a Cargo or runtime dependency, and its integration remains gated on a pinned build, independent GLB validation and an actual Bevy playback test. The [Character Rigging and Animation specification](docs/design/character-rigging-and-animation.md) defines the workflow.\n\nNo generated production assets are claimed to exist yet; the pipeline and acceptance contract are established first.
 
 ## Organic motion and NeDO research
 
@@ -183,7 +183,7 @@ Read the [branching policy](docs/development/branching-policy.md). The [reposito
 | [Repository Settings](docs/development/repository-settings.md) | GitHub administration and security checklist |
 | [Release Process](docs/development/release-process.md) | Versioning, changelog and packaging |
 | [Asset Manifest](assets/ASSET_MANIFEST.md) | Asset ownership, licensing and provenance |
-| [Procedural Asset Pipeline](docs/design/procedural-asset-pipeline.md) | Offline generation, validation, optimisation and provenance |
+| [Procedural Asset Pipeline](docs/design/procedural-asset-pipeline.md) | Offline generation, validation, optimisation and provenance |\n| [Character Rigging and Animation](docs/design/character-rigging-and-animation.md) | BoneDry, rigging, skinning, animation authoring, GLB/Bevy validation and provenance |
 | [Asset Metadata Schema](assets/schemas/asset-metadata.schema.json) | Machine-readable per-asset record contract |
 | [Bounded Deformable Motion](docs/design/deformable-motion.md) | Motion tiers, NeDO evaluation and acceptance criteria |
 | [Selective Transfer from Hyperdimensional Boids](docs/design/selective-transfer-hyperdimensional-boids.md) | Reusable ecological simulation techniques and explicit exclusions |
