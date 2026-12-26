@@ -4,6 +4,8 @@
 **Upstream reference:** [zharia/UEWS_experiments_hyperdimensional_boids](https://github.com/zharia/UEWS_experiments_hyperdimensional_boids)  
 **Boundary:** Transfer methods only when a concrete Vivarium milestone needs them. Do not import the upstream architecture, runtime or technology stack.
 
+**Methodology index:** The [Simulation Methods and Practices Register](simulation-methods-and-practices.md) is the canonical cross-project reference for these techniques, their status, verification and milestone mapping. This document retains the narrower source-specific transfer rationale.
+
 ## Decision
 
 Hyperdimensional Boids is a useful sibling-project reference for ecological simulation methods. Vivarium remains a native Rust/Bevy application with an engine-independent authoritative world model. There is no wholesale port, shared runtime, browser layer, TypeScript/Three.js dependency or new milestone.
