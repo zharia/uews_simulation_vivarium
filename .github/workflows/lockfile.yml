@@ -44,6 +44,7 @@ jobs:
 
       - name: Refresh, verify and publish current main lockfile
         shell: bash
+        working-directory: ${{ github.workspace }}
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
