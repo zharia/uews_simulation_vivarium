@@ -52,6 +52,12 @@ Tests should cover behaviour and invariants, not merely implementation lines. Pr
 
 Every imported asset must have a provenance record in [ASSET_MANIFEST.md](../../assets/ASSET_MANIFEST.md), including source URL, creator, licence, attribution requirements, modifications and local path. Do not commit assets whose redistribution rights are unclear. Prefer documented, reproducible asset-processing steps.
 
+## Procedural assets
+
+Follow the [procedural asset pipeline](../design/procedural-asset-pipeline.md). Every accepted runtime asset requires a schema-conforming `.asset.json` sidecar, reproducible recipe provenance, explicit redistribution approval and matching artifact/recipe hashes. Run `python scripts/validate-assets.py` locally. Never infer output rights from the generator's licence.
+
+GeoMeshy is an offline authoring tool, not a runtime dependency. NeDO-Web-Sim is a research reference, not a browser runtime or physics-engine dependency. Any isolated algorithm port requires a demonstrated visual need, a cheaper-alternative comparison and source-level licence review.
+
 ## Dependencies and security
 
 - Review dependency purpose, maintenance, licence and feature footprint before adding it.
