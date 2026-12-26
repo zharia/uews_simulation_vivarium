@@ -15,7 +15,7 @@ The image build workflow itself runs on GitHub-hosted `ubuntu-24.04` and publish
 
 The `:main` tag is the moving integration channel. The image workflow also publishes a unique run-number tag and reports the immutable digest. CI consumes immutable digest references, not the moving tag. The current CI pins are:
 
-- Stable: `ghcr.io/zharia/vivarium-ci-linux-stable@sha256:bff161545856e4f424c6411441a47951957387623b3960e14885d161c4a122d6`
+- Stable: `ghcr.io/zharia/vivarium-ci-linux-stable@sha256:e1b29bb4f0ff03eaca8fd27126351baf8ebcd9ca684d13d0b0563b69df262a03`
 - MSRV: `ghcr.io/zharia/vivarium-ci-linux-msrv@sha256:577e05f05ec3bccfdb5936f94cc98c317f625675e0b69a5099d50eafe5d634ad`
 
 Image updates are built only when image definitions change or when manually dispatched.
