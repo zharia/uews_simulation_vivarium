@@ -26,7 +26,7 @@ jobs:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     container:
-      image: ghcr.io/zharia/vivarium-ci-linux-stable@sha256:0aa2b3bc327aafceae0b54104dedd24246cb86c482ef46949eb7ef37beb10268
+      image: ghcr.io/zharia/vivarium-ci-linux-stable@sha256:32e01ed328f0d975cd95796a83045f974511c8207cfd1b0195870e0c80c34bbe
       credentials:
         username: ${{ github.actor }}
         password: ${{ secrets.GITHUB_TOKEN }}
