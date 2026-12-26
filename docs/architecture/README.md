@@ -51,6 +51,12 @@ NeDO-Web-Sim is an upstream research reference, not part of the application arch
 
 Use the least expensive adequate technique, retain a simpler fallback, and avoid dispatching work for distant or inactive elements. No general-purpose deformable-body or rigid-body engine is planned. See the [bounded deformable-motion specification](../design/deformable-motion.md) and [ADR-0002](decisions/0002-bounded-deformable-motion.md).
 
+## Ecological simulation techniques
+
+Use the [selective transfer guidance](../design/selective-transfer-hyperdimensional-boids.md) when implementing the first inhabitants and related environmental systems. Its useful methods include deterministic inputs, bounded local perception, separation of agent responsibilities, shared environmental signals and explicit causal/resource accounting. Apply them only when the active roadmap task needs them; they do not justify a new framework or dependency.
+
+A declared ecological relationship is not sufficient: identify its executable producer, state transition, consumer and observable consequence, then test that causal path. Begin with simple direct queries and introduce spatial indexing only after profiling demonstrates a need.
+
 ## Core invariants
 
 1. Simulation progression is independent of render frame rate.
