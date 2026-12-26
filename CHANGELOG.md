@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ## [Unreleased]
 
 ### Added
+- Foundational Visual Identity and Rendering Standard: stylised naturalism, material-aware cel-shading, palette, composition, lighting, animation language, asset review, performance constraints and visual acceptance criteria, with milestone-gated implementation guidance.
 - Canonical Simulation Methods and Practices Register documenting model composition, adopted and milestone-gated methods, ODD descriptions, pattern-oriented modelling, verification/validation, fixed-step and multirate scheduling, seeded stochastic processes, ecological feedback, testing, provenance and established references. Explicitly separates policy from implemented/verified capability.
 - Selective transfer guidance from Hyperdimensional Boids: deterministic simulation practices, bounded spatial queries, separated inhabitant responsibilities, shared environmental signals, minimal resource accounting and causal-path verification—without importing its runtime or technology stack.
 - Binding linear implementation roadmap with milestone exit gates, a single active task pointer and a mandatory agent execution/tangent-control protocol.
