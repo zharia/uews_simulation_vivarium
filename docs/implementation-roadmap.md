@@ -17,7 +17,7 @@ Build the experience as a sequence of small, integrated, demonstrable vertical i
 
 **Visual identity:** [Visual Style Guide](style/visual-style-guide.md) is the canonical art direction and rendering standard, including stylised naturalism, material-aware cel-shading, palette, composition, animation and visual acceptance. It defines design intent but does not authorise work ahead of the active milestone.
 
-**Selective technique transfer:** [Hyperdimensional Boids transfer guidance](design/selective-transfer-hyperdimensional-boids.md) records the methods that may be applied at the milestone where they are directly useful. It does not change milestone order or authorise early implementation.
+**Selective technique transfer:** [Hyperdimensional Boids transfer guidance](design/selective-transfer-hyperdimensional-boids.md) records the methods that may be applied at the milestone where they are directly useful. It does not change milestone order or authorise early implementation.\n\n**Rigging and animation:** [Character Rigging and Animation](design/character-rigging-and-animation.md) defines BoneDry's offline role, Bevy interchange gate, provenance requirements and M4/M5 application. It does not authorise tool integration during M0.
 
 ## Rules of execution
 
