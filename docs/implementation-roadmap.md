@@ -442,3 +442,10 @@ A deferred item is not a task. Do not start it without an explicit roadmap revis
 - Source change `235085d7db6868e1266e713aaa9f6b274c651a44` is on `main`. The exact source commit triggered fresh GitHub-hosted [CI run 51997701789](https://github.com/zharia/uews_simulation_vivarium/actions/runs/51997701789) and [CodeQL run 51997701739](https://github.com/zharia/uews_simulation_vivarium/actions/runs/51997701739). Both were in progress at the latest poll; Linux stable, MSRV, dependency policy and Windows jobs were still initialising/installing their toolchains. No result is claimed yet.
 - The preceding run `51995020387` completed Linux tests, startup smoke test and render upload, but was superseded and its still-running Windows test job was cancelled when the new source commit arrived. It must not be described as a Windows test failure or pass.
 - Documentation follow-up: corrected the stale M0 pointer in the visual style guide so it now directs readers to the active M1 roadmap task. No later milestone was started.
+
+
+## M1 shoreline correction — formatting finding and correction
+
+- The first hosted CI run for the irregular shoreline change, [51997701789](https://github.com/zharia/uews_simulation_vivarium/actions/runs/51997701789), immediately identified a rustfmt-only failure in the new helper expression and test import ordering. Compilation, Clippy and tests were skipped by the quality job after that gate failed; this was not a Rust compile failure.
+- Applied the exact rustfmt changes in source commit `9350ec965dbf8688c0de1d7d1c77cb376a24eebf`. The next CI run must verify formatting and proceed through compilation, tests, smoke launch and a fresh render artifact. The first failed run's artifact upload step correctly found no image because the smoke test was skipped.
+- This is a resolved formatting issue, not a reason to weaken CI. The source change remains pending all substantive verification and visual review.
