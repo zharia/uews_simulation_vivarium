@@ -8,7 +8,7 @@ No workflow targets Kobus, any other self-hosted runner, or an external cluster.
 
 | Image | Rust | Contents |
 |---|---|---|
-| `ghcr.io/zharia/vivarium-ci-linux-stable:main` | Stable, rustfmt, Clippy, cargo-deny 0.22.2 | Ubuntu 24.04, compiler/build tools, Bevy audio/udev/X11/Wayland development libraries, Vulkan loader, Mesa lavapipe, Xvfb, Vulkan diagnostics and render-capture utilities |
+| `ghcr.io/zharia/vivarium-ci-linux-stable:main` | Stable, rustfmt, Clippy, cargo-deny 0.22.2 | Ubuntu 24.04, compiler/build tools, Bevy audio/udev/X11/Wayland development libraries, Vulkan loader, Mesa lavapipe, Xvfb, Vulkan diagnostics, X11 window inspection and render-capture utilities |
 | `ghcr.io/zharia/vivarium-ci-linux-msrv:main` | 1.97.1 | Ubuntu 24.04, compiler/build tools and Bevy Linux development libraries |
 
 The image build workflow itself runs on GitHub-hosted `ubuntu-24.04` and publishes images to GHCR. BuildKit's GitHub Actions cache preserves reusable image layers between builds. Linux CI jobs run inside these images as GitHub Actions job containers; the underlying runner remains GitHub-hosted.
