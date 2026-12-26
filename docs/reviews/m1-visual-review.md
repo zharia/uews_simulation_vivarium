@@ -1,0 +1,58 @@
+# M1 visual review dossier
+
+**Product:** Vivarium  
+**Milestone:** M1 — fixed observer and first island scene  
+**Review state:** Awaiting fresh render from corrected source  
+**Last reviewed:** 2026-12-26
+
+## Decision
+
+M1 is **not visually accepted**. The current source replaces the rejected stacked-ellipsoid island with a continuous coastal heightfield, but the corrected geometry must be judged from a fresh rendered capture. Compilation and static inspection are not substitutes for visual review.
+
+## Scope of this review
+
+M1 is a deliberately sparse first scene. This review is limited to the fixed observer composition, island silhouette, sandy coastal shelf, vegetated interior, ocean relationship, atmospheric depth and daylight legibility. It does not authorise M2 work.
+
+## Rejected baseline
+
+The earlier 1280×720 capture from CI run [51995020387](https://github.com/zharia/uews_simulation_vivarium/actions/runs/51995020387) showed a smooth sandy oval platform with a smaller green oval platform. Although the renderer started and produced an image, the island read as two stacked geometric discs. That composition failed the natural-landform requirement and is explicitly not an acceptance image for the current source.
+
+## Corrected source under review
+
+Source: `2e44c40fe03aebde378e185df6b028592ad4416d`  
+Current CI workflow instrumentation: `a3ab6fd5f8d3c5b4492aa715e0cfa72b3352b5f0`
+
+The current terrain implementation uses a deterministic radial coastal heightfield (160 angular segments and 32 radial rings). The sandy shelf and inset vegetated surface share the same world transform. The interior is inset while its relief fades to zero at the boundary, avoiding a separate raised platform. Terrain is generated at startup; this geometry does not add per-frame terrain work.
+
+## Acceptance rubric
+
+| Dimension | Required visual evidence | Status |
+|---|---|---|
+| Island silhouette | Asymmetric, naturally irregular coastline; no obvious ellipse/disc | Pending fresh capture |
+| Coastal shelf | Continuous sandy margin meeting the ocean without a detached rim | Pending fresh capture |
+| Interior transition | Vegetation reads as terrain cover, not a second stacked platform | Pending fresh capture |
+| Landform | Broad, legible inland rise and subdued valleys; no lumpy procedural noise | Pending fresh capture |
+| Ocean relationship | Waterline visually coherent around the full coast | Pending fresh capture |
+| Composition | Fixed observer frames the island with deliberate balance and useful negative space | Pending fresh capture |
+| Atmosphere and light | Daylight and atmospheric depth support form without obscuring it | Pending fresh capture |
+| Render integrity | Fresh 1280×720 image from the current source; no stale artifact reuse | Pending CI capture |
+
+## Verification record
+
+The corrected source has passed formatting, workspace compilation and Clippy on Linux and Windows. The Rust 1.97.1 MSRV check, dependency-policy check and CodeQL analysis have also passed.
+
+The first corrected-source CI attempt left both platform test steps active without emitting a result. Because the test suite contains six small application tests and two core tests, this was treated as an anomalous execution state, not as a successful test result. The CI workflow has now been changed so both platform test steps:
+- have a ten-minute step timeout; and
+- use `-- --nocapture`, exposing each test's output as it runs.
+
+The instrumented workflow is running against the same source revision; its result and a new Linux lavapipe render capture are still required. See [CI run 52002869987](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52002869987).
+
+## Sign-off conditions
+
+M1 can be considered for acceptance only when:
+1. Linux and Windows test suites complete successfully.
+2. Linux lavapipe startup and the capture step complete successfully.
+3. The fresh capture is inspected at native resolution against the rubric above.
+4. Any visual defects found are corrected in source, followed by another current-head CI run and fresh capture.
+
+Until all four conditions are met, M1 remains **ACTIVE** and M2 remains untouched.
