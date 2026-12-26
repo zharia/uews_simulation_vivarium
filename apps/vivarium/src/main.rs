@@ -1,20 +1,37 @@
 //! Vivarium desktop application entry point.
 
 use bevy::prelude::*;
+use std::f32::consts::PI;
 
 /// Fixed observer position for the first island composition.
 ///
 /// This is intentionally not user-controllable: Vivarium is an ambient world,
 /// not a game or scene editor. The values establish a calm elevated view over
-/// the initial scene origin and can be art-directed once the landform exists.
+/// the initial scene origin and can be art-directed as the scene develops.
 const OBSERVER_CAMERA_POSITION: Vec3 = Vec3::new(0.0, 11.0, 27.0);
 /// Initial composition centre; the island and shoreline are laid out around it.
 const OBSERVER_CAMERA_TARGET: Vec3 = Vec3::new(0.0, 1.5, 0.0);
 
+/// Scale of the broad sandy landform beneath the island's vegetated interior.
+const ISLAND_SHORE_SCALE: Vec3 = Vec3::new(12.0, 1.45, 8.5);
+const ISLAND_SHORE_POSITION: Vec3 = Vec3::new(0.0, -0.35, 0.0);
+/// The inset green ground leaves a visible sandy margin as a natural shoreline.
+const ISLAND_INTERIOR_SCALE: Vec3 = Vec3::new(9.1, 0.58, 6.15);
+const ISLAND_INTERIOR_POSITION: Vec3 = Vec3::new(-0.25, 0.88, 0.15);
+
 fn main() {
     App::new()
         .add_plugins(DefaultPlugins)
-        .add_systems(Startup, (spawn_observer_camera, announce_startup))
+        .insert_resource(ClearColor(Color::srgb(0.62, 0.79, 0.88)))
+        .add_systems(
+            Startup,
+            (
+                spawn_observer_camera,
+                spawn_island_landform,
+                spawn_daylight,
+                announce_startup,
+            ),
+        )
         .run();
 }
 
@@ -27,13 +44,71 @@ fn spawn_observer_camera(mut commands: Commands) {
     ));
 }
 
+/// Build the first island silhouette from two low-cost, smooth ellipsoids.
+///
+/// The larger warm sand form remains visible around the smaller green interior,
+/// establishing a readable beach/shoreline without introducing a terrain
+/// framework, procedural asset dependency or vegetation system.
+fn spawn_island_landform(
+    mut commands: Commands,
+    mut meshes: ResMut<Assets<Mesh>>,
+    mut materials: ResMut<Assets<StandardMaterial>>,
+) {
+    let island_mesh = meshes.add(Sphere::new(1.0).mesh().ico(5).expect("valid island mesh"));
+    let shore_material = materials.add(StandardMaterial {
+        base_color: Color::srgb(0.78, 0.65, 0.43),
+        perceptual_roughness: 0.94,
+        ..default()
+    });
+    commands.spawn((
+        Mesh3d(island_mesh.clone()),
+        MeshMaterial3d(shore_material),
+        Transform::from_translation(ISLAND_SHORE_POSITION).with_scale(ISLAND_SHORE_SCALE),
+        Name::new("Island — warm sandy shoreline"),
+    ));
+
+    let interior_material = materials.add(StandardMaterial {
+        base_color: Color::srgb(0.20, 0.39, 0.25),
+        perceptual_roughness: 1.0,
+        ..default()
+    });
+    commands.spawn((
+        Mesh3d(island_mesh),
+        MeshMaterial3d(interior_material),
+        Transform::from_translation(ISLAND_INTERIOR_POSITION)
+            .with_scale(ISLAND_INTERIOR_SCALE),
+        Name::new("Island — inset green ground"),
+    ));
+}
+
+/// One broad daylight source gives the first landform legible volume.
+fn spawn_daylight(mut commands: Commands) {
+    commands.spawn((
+        DirectionalLight {
+            illuminance: 12_000.0,
+            shadows_enabled: true,
+            ..default()
+        },
+        Transform::from_rotation(Quat::from_euler(
+            EulerRot::XYZ,
+            -PI / 4.0,
+            PI / 8.0,
+            0.0,
+        )),
+        Name::new("Island daylight"),
+    ));
+}
+
 fn announce_startup() {
     info!("Vivarium is starting — life, unfolding.");
 }
 
 #[cfg(test)]
 mod tests {
-    use super::{OBSERVER_CAMERA_POSITION, OBSERVER_CAMERA_TARGET};
+    use super::{
+        ISLAND_INTERIOR_POSITION, ISLAND_INTERIOR_SCALE, ISLAND_SHORE_POSITION,
+        ISLAND_SHORE_SCALE, OBSERVER_CAMERA_POSITION, OBSERVER_CAMERA_TARGET,
+    };
     use bevy::prelude::{Transform, Vec3};
 
     #[test]
@@ -50,5 +125,13 @@ mod tests {
     fn observer_camera_is_elevated_and_outside_the_scene_origin() {
         assert!(OBSERVER_CAMERA_POSITION.y > OBSERVER_CAMERA_TARGET.y);
         assert!(OBSERVER_CAMERA_POSITION.distance(OBSERVER_CAMERA_TARGET) > 20.0);
+    }
+
+    #[test]
+    fn sandy_shoreline_remains_visible_around_the_green_interior() {
+        assert!(ISLAND_SHORE_SCALE.x > ISLAND_INTERIOR_SCALE.x);
+        assert!(ISLAND_SHORE_SCALE.z > ISLAND_INTERIOR_SCALE.z);
+        assert!(ISLAND_SHORE_POSITION.y < ISLAND_INTERIOR_POSITION.y);
+        assert!(ISLAND_INTERIOR_SCALE.y < ISLAND_SHORE_SCALE.y);
     }
 }
