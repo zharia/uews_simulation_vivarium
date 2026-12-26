@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ## [Unreleased]
 
 ### Added
+- Selective transfer guidance from Hyperdimensional Boids: deterministic simulation practices, bounded spatial queries, separated inhabitant responsibilities, shared environmental signals, minimal resource accounting and causal-path verification—without importing its runtime or technology stack.
 - Binding linear implementation roadmap with milestone exit gates, a single active task pointer and a mandatory agent execution/tangent-control protocol.
 - Offline procedural asset-production workflow, GeoMeshy evaluation guidance and an accepted tooling/provenance architecture decision.
 - Machine-readable per-asset provenance schema and SHA-256 validation utility.
