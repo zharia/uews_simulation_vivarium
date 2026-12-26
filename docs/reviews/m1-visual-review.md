@@ -198,3 +198,13 @@ This is a diagnostic state, not the intended final art direction. Do not retain 
 - Current hosted CI: [run 52023102900](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52023102900), pending at documentation time. Paired CodeQL run: [52023102940](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52023102940), also pending.
 
 **Disposition:** M1 ACTIVE / NOT ACCEPTED. No new visual acceptance claim is made until the diagnostic run produces a fresh capture and that capture is inspected at native resolution. M2 NOT STARTED.
+
+## 2026-12-27 — inspected unlit diagnostic and exposure isolation
+
+The current-head diagnostic capture from CI run [52023102900](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52023102900), artifact 17941567641, was downloaded and inspected at native 1280×720 resolution. It shows the expected blue sky and teal ocean, a clearly visible sandy perimeter, and a green inset upland. This is decisive evidence that the terrain meshes render, their material assignments are active, and the prior dark silhouette is caused by the lit rendering path rather than absent terrain geometry or missing material bindings. The diagnostic image is retained as diagnostic evidence only; its flat unlit appearance is not accepted art direction.
+
+The same run completed successfully across all four quality jobs: Linux quality, Windows quality, Rust 1.97.1 MSRV and dependency policy. Linux and Windows all-target test steps both completed successfully. CodeQL run [52023102940](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52023102940) also completed successfully.
+
+Follow-up commit `e5af46d461a64477199dafea8b0103bb3341ef8b` restores lit StandardMaterials and changes only camera exposure from EV100 13 to EV100 0 as a controlled diagnostic. Directional daylight, atmosphere, terrain geometry, normals, ocean and camera composition remain unchanged. This intentionally tests whether the exposure setting suppresses the lit terrain. It is not a proposed final exposure value. Current hosted validation is [CI run 52028176313](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52028176313); its render must be inspected before drawing a conclusion.
+
+**Current decision:** M1 remains ACTIVE / NOT ACCEPTED. The next capture must demonstrate readable, naturally shaded sand and vegetation with discernible terrain relief, while retaining a coherent ocean and sky. The unlit diagnostic is rejected as a final scene; the EV100 0 candidate is also provisional pending render inspection. M2 remains NOT STARTED.
