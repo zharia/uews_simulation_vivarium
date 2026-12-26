@@ -117,9 +117,7 @@ fn spawn_island_landform(
 /// Deterministic radial profile for the island's irregular coastal silhouette.
 fn island_radius(angle: f32, latitude: f32) -> f32 {
     let coastal_band = (1.0 - latitude.abs()).clamp(0.0, 1.0).powf(0.7);
-    1.0
-        + coastal_band
-            * (0.055 * (3.0 * angle + 0.35).sin() + 0.025 * (7.0 * angle - 0.8).sin())
+    1.0 + coastal_band * (0.055 * (3.0 * angle + 0.35).sin() + 0.025 * (7.0 * angle - 0.8).sin())
 }
 
 /// A quiet, broad water plane establishes the island's coastal setting.
@@ -175,8 +173,8 @@ fn announce_startup() {
 #[cfg(test)]
 mod tests {
     use super::{
-        island_radius, ISLAND_INTERIOR_POSITION, ISLAND_INTERIOR_SCALE, ISLAND_SHORE_POSITION,
-        ISLAND_SHORE_SCALE, OBSERVER_CAMERA_POSITION, OBSERVER_CAMERA_TARGET,
+        ISLAND_INTERIOR_POSITION, ISLAND_INTERIOR_SCALE, ISLAND_SHORE_POSITION, ISLAND_SHORE_SCALE,
+        OBSERVER_CAMERA_POSITION, OBSERVER_CAMERA_TARGET, island_radius,
     };
     use bevy::prelude::{Transform, Vec3};
 
