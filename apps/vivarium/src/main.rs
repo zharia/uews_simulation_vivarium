@@ -115,7 +115,7 @@ fn spawn_ocean(
 /// One broad daylight source gives the first landform legible volume.
 fn spawn_daylight(mut commands: Commands) {
     commands.spawn((
-        DirectionalLight { illuminance: 12_000.0, shadows_enabled: true, ..default() },
+        DirectionalLight { illuminance: 12_000.0, shadow_maps_enabled: true, ..default() },
         Transform::from_rotation(Quat::from_euler(EulerRot::XYZ, -PI / 4.0, PI / 8.0, 0.0)),
         Name::new("Island daylight"),
     ));
