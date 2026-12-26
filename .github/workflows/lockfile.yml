@@ -47,6 +47,9 @@ jobs:
         working-directory: ${{ github.workspace }}
         run: |
           set -euo pipefail
+          cd "$GITHUB_WORKSPACE"
+          echo "Repository workspace: $(pwd)"
+          git rev-parse --show-toplevel
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
