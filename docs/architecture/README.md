@@ -22,7 +22,7 @@ crates/*
 
 Keep domain logic independent of Bevy wherever practical. Bevy-facing adapters belong in application or integration crates, not in the domain core. Avoid creating abstractions before a concrete, in-scope use case justifies them.
 
-## Planned application boundaries
+## Offline asset-production toolchain\n\nThe asset pipeline may compose specialist offline tools: GeoMeshy/Sculta for geometry, Hullyeah for optional mesh conditioning, and [BoneDry](https://github.com/wrong-nebula/bonedry) for rigging, skinning, IK and animation authoring. BoneDry exports are validated GLB assets consumed by Bevy; it is not a runtime dependency. Vivarium owns behaviour and ecological state. See [Procedural Asset Production and Provenance](../design/procedural-asset-pipeline.md) and [Character Rigging and Animation](../design/character-rigging-and-animation.md). Tool adoption remains milestone-gated and unverified until an exported asset is validated in the actual application.\n\n## Planned application boundaries
 
 - `apps/vivarium`: primary ambient autonomous-world application and screensaver host.
 - Developer-only utilities may be added when they directly support the creation, profiling or validation of Vivarium. They must remain subordinate tooling, not user-facing product expansion.
