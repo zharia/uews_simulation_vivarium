@@ -554,3 +554,12 @@ The previous long-running test step is therefore now being bounded and made obse
 The art-direction review also identified a distinct implementation gap: basic PBR base-colour materials do not yet meet the canonical material-aware cel-shading standard. The fresh render will establish the actual visual baseline, but M1 cannot receive visual sign-off while this gap remains evident.
 
 **Current disposition:** M1 ACTIVE; M2 NOT STARTED. No fresh render is available for examination yet.
+
+
+## M1 CI build-cost refinement (2026-12-26)
+
+The instrumented run [52002869987](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52002869987) reached the test step on both platforms after passing formatting, compilation and Clippy. Review of the workspace profiles showed that the ordinary `cargo test` command selects Cargo's separate `test` profile, which can trigger a second full code-generation build of Bevy after the `dev`-profile compilation and Clippy gates have already built the dependency graph.
+
+The CI test command is therefore changed to `cargo test --profile dev --locked --workspace --all-targets -- --nocapture` on Linux and Windows. This retains the complete test suite and test harness; it reuses the already-validated development profile rather than spending runner time rebuilding the same dependency graph under a separate profile. The ten-minute timeout remains as a hard bound, and test output remains visible. No tests have been removed or weakened.
+
+Workflow change: `f69b70235709125ebf4fa217de7ae9dcade251f0`. The resulting current-head CI run must still pass both test suites and produce the Linux lavapipe screenshot before visual review can proceed.
