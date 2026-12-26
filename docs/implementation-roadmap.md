@@ -731,3 +731,10 @@ The capture harness had been taking one screenshot shortly after the startup mar
 Current hosted verification: [run 52015991069](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52015991069). At the last inspection, MSRV and dependency policy had passed; Linux compilation and Windows compilation were still running; Linux/Windows Clippy, tests and smoke capture were pending. No artifact had been produced yet. The previous source candidate's CodeQL analyses passed in [run 52013597266](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52013597266).
 
 **Disposition:** M1 remains ACTIVE. If the longer polling window still yields a uniform frame, investigate camera/scene visibility and the Bevy render/atmosphere state rather than extending the timeout indefinitely. Do not accept the milestone or begin M2 without a valid current-head render and visual inspection.
+
+
+## M1 capture-wait candidate — 2026-12-27 00:16 SAST
+
+Source candidate `981128ea27beda2d1d4ee6ce17c68b3fb8ea9aa6` is under GitHub-hosted verification in [run 52015991069](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52015991069). At the latest API inspection, the Rust 1.97.1 MSRV and dependency-policy jobs had passed. Linux and Windows all-target test steps were both still running; Linux smoke capture remained downstream of Linux tests. No artifact had been published. The paired CodeQL run [52015991096](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52015991096) had completed Actions analysis and was still running Rust analysis.
+
+This candidate changes the smoke harness only: it waits up to 30 seconds for a non-uniform 1280×720 frame from the actual application window, permits the application to run for 45 seconds, and extends the outer Xvfb timeout to 60 seconds. It preserves shader-diagnostic rejection and the non-uniformity threshold. The preceding candidate's Linux tests passed 9/9, but its first-frame capture was uniform beige and was correctly rejected. No visual acceptance is claimed for either candidate. M1 remains ACTIVE; M2 remains NOT STARTED.
