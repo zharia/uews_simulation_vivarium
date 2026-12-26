@@ -8,7 +8,7 @@
 
 Vivarium will maintain a reproducible, offline asset-production pipeline. Procedural source recipes and their parameters are the editable source of truth; validated, optimised GLB files are the runtime deliverables; a machine-readable `.asset.json` sidecar records provenance and technical metadata.
 
-[GeoMeshy](https://github.com/LucasLuchetta/GeoMeshy) is the preferred first tool to evaluate for procedural mesh generation. It is an external production tool, not a Cargo dependency and not part of the shipped application. Its declarative `.geo` descriptions and Rhai `.rhai` recipes, deterministic seeded generation, mesh inspection and GLB export are a useful match for repeatable environment-asset families. Pin the exact GeoMeshy release or commit used by each production recipe.
+[GeoMeshy](https://github.com/LucasLuchetta/GeoMeshy) remains the first tool to evaluate for the initial shoreline-geometry task. [Sculta](https://github.com/wrong-nebula/sculta) is an additional candidate for procedural geometry where its B-rep/CSG and export capabilities provide a concrete advantage. Neither is a Cargo dependency or part of the shipped application; pin and validate the exact version before production use.\n\n[BoneDry](https://github.com/wrong-nebula/bonedry) is the preferred candidate for offline rigging, skin binding, IK, procedural animation authoring, animation linting and animated GLB export. It complements geometry tools rather than replacing them. Invoke its native CLI as a production tool; do not link its crates into Vivarium or ship its CLI, WASM, MCP or browser tooling. Its MIT licence is declared by the upstream repository, but the pinned revision and all input-asset rights still require review. The exact workflow is specified in [Character Rigging and Animation](character-rigging-and-animation.md).\n\n[Hullyeah](https://github.com/wrong-nebula/hullyeah) may be used as an optional mesh-conditioning stage when repair, retopology, UV work or LOD generation is actually required. Do not force every asset through every tool.
 
 [NeDO-Web-Sim](https://github.com/scottstts/NeDO-Web-Sim) is a research reference for GPU deformable-body techniques. It is a JavaScript/TypeScript and WGSL WebGPU project, not a direct dependency for this Rust/Bevy desktop application. Do not add its browser runtime or a second renderer. Consider porting an isolated algorithm only when a visible requirement cannot be met more cheaply with Bevy animation, shader deformation or a bounded kinematic model.
 
@@ -41,7 +41,7 @@ Procedural recipe (.geo / .rhai) + seed + parameters
        Vivarium world presentation and behaviour
 ```
 
-The pipeline is a production process, not a new user-facing application. Generation and expensive validation happen offline. Runtime loading must not invoke GeoMeshy, NeDO, external services or recipe interpreters.
+The pipeline is a production process, not a new user-facing application. Generation, rigging, animation baking and expensive validation happen offline. Runtime loading must not invoke GeoMeshy, Sculta, Hullyeah, BoneDry, NeDO, external services or recipe interpreters. Bevy owns runtime playback; Vivarium owns behaviour and ecological state.
 
 ## Asset families to build first
 
@@ -112,7 +112,7 @@ Before an asset is accepted, review:
 
 Do not add an asset to the runtime collection until both technical and provenance review are complete. Keep rejected candidates outside the runtime asset tree.
 
-## NeDO-Web-Sim: narrow research use
+## BoneDry: offline rigging and animation\n\nBoneDry is the preferred candidate for the M4/M5 rigging tasks defined in [Character Rigging and Animation](character-rigging-and-animation.md). Its upstream documentation describes native/WASM execution, skin binding, IK, procedural motion, XPBD cloth/hair, strict animation lint and glTF 2.0 export. These are upstream capability claims, not yet verified Vivarium integration.\n\nUse it selectively: rig an inhabitant when a skeleton and reusable clips improve the scene; evaluate articulated vegetation only if shader-first motion is insufficient. Prefer baked GLB clips played by Bevy. Do not run a general BoneDry solver for every creature each frame. Validate skeleton attributes, animation channels, coordinate conventions, loop behaviour and actual Bevy playback before accepting an asset. Record exact version, recipe, licence, hashes and independent validation in the sidecar.\n\n## NeDO-Web-Sim: narrow research use
 
 NeDO-Web-Sim demonstrates GPU-oriented deformable and rigid-body techniques, but its real-time path depends on WebGPU and its CPU reference path is intended for testing and very small meshes, not production real-time simulation. Its renderer integrations are JavaScript/Three.js-oriented.
 
