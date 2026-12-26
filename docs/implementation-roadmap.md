@@ -55,14 +55,26 @@ Only one milestone may be **ACTIVE** at a time. Statuses are `DONE`, `ACTIVE`, `
 
 **Objective:** Prove the existing workspace can be built, tested and launched before adding world features.
 
+
+### M0 progress record — 2026-12-26
+
+- Reviewed the current workspace, application entry point, lockfile refresh script and CI workflows. The workspace structure was retained unchanged.
+- Corrected dependency policy in `deny.toml` to accept Bevy's MIT-0 licence and marked the desktop app package `publish = false`, avoiding a wildcard path-dependency publication-policy violation.
+- Added a main-branch manifest-change trigger to the lockfile workflow. The workflow uses the repository's existing `scripts/refresh-lockfile.sh`, validates the generated lockfile, checks the workspace, runs Clippy and tests, runs cargo-deny, and commits only `Cargo.lock` directly to `main`.
+- Lockfile workflow [run 51958865988](https://github.com/zharia/uews_simulation_vivarium/actions/runs/51958865988) completed successfully. Its checks passed: `cargo metadata --locked` (inside the refresh script), `cargo check --locked --workspace --all-targets`, `cargo clippy --locked --workspace --all-targets -- -D warnings`, `cargo test --locked --workspace --all-targets`, and `cargo deny check`. Cargo-deny reported advisories, bans, licences and sources all OK. It emitted duplicate Windows-target lock-entry warnings; these are not failures and arise from distinct dependency versions.
+- The resulting lockfile is committed at [`2bbcc67`](https://github.com/zharia/uews_simulation_vivarium/commit/2bbcc67ed8db957019b639e61b28abea35eb5d7b).
+- The earlier CI run [51958865997](https://github.com/zharia/uews_simulation_vivarium/actions/runs/51958865997) ran against `ce91f83`, not the lockfile commit. Ubuntu quality, Windows quality, MSRV and dependency policy passed; macOS was cancelled. CodeQL [run 51958865954](https://github.com/zharia/uews_simulation_vivarium/actions/runs/51958865954) passed. A fresh CI run against the lockfile head is still required; the bot-authored lockfile push did not trigger a second workflow run.
+- Local execution remains unavailable in this environment (no installed Cargo/Rust toolchain and no network access). The app has not yet been launched or visually observed. Do not infer a successful launch from compilation or source inspection.
+
+
 Tasks, in order:
 
-- [ ] Inspect the current `main` tree and confirm workspace/app/core structure. Do not redesign it.
-- [ ] Generate and commit the workspace `Cargo.lock` using the existing documented workflow. Do not create a branch.
-- [ ] Run formatting, workspace check, Clippy and tests using the repository verification script; resolve only failures that prevent this baseline.
-- [ ] Launch the current Bevy application on the available development host and record the actual result. If the app currently has no visible window/scene, record that accurately.
-- [ ] Confirm CI for the resulting commit and record workflow links/status.
-- [ ] Update this milestone with the exact commit, commands and observed results.
+- [x] Inspect the current `main` tree and confirm workspace/app/core structure. The workspace, app and core layout were reviewed; no redesign was needed.
+- [x] Generate and commit the workspace `Cargo.lock` using the existing documented workflow. The refresh workflow generated and validated the lockfile, then committed it directly to `main` as `2bbcc67ed8db957019b639e61b28abea35eb5d7b` (6,561 inserted lines). No branch was created.
+- [x] Run formatting, workspace check, Clippy and tests; resolve only failures that prevent this baseline. The lockfile workflow ran `cargo check --locked --workspace --all-targets`, `cargo clippy --locked --workspace --all-targets -- -D warnings`, `cargo test --locked --workspace --all-targets`, and `cargo deny check`; all passed. The preceding CI run also passed Linux formatting/action-pin checks, Ubuntu checks, Windows checks and Rust 1.97.1 MSRV check.
+- [ ] Launch the current Bevy application and record the actual result. Not yet observed: this execution environment has no Rust toolchain, network access or usable local launch path. The source currently creates `DefaultPlugins` and logs `Vivarium is starting — life, unfolding.`; source inspection is not launch evidence.
+- [ ] Confirm the complete CI matrix for the lockfile commit and record workflow links/status. The earlier CI run was on `ce91f831`; Ubuntu, Windows, MSRV and dependency-policy jobs passed, but macOS was cancelled. The lockfile bot commit did not itself trigger another CI run, so a fresh run against the current head remains required.
+- [x] Update this milestone with the exact lockfile commit, verification commands and observed results; application launch and a fresh full CI result remain outstanding.
 
 **Exit gate:** a reproducible locked build and passing local quality checks, plus an observed application launch result. Do not begin M1 until the exit gate is met. Do not add new features in M0.
 
@@ -204,7 +216,7 @@ A task is complete only when all applicable conditions hold:
 ## Current task pointer
 
 **Active milestone:** M0 — Establish a verified, reproducible baseline.  
-**Next task:** Inspect the current main-branch workspace, generate/commit `Cargo.lock` using the existing script, then run the existing verification suite. Do not begin M1 until M0's exit gate is satisfied.
+**Next task:** Obtain an observed launch of the current Bevy app and a fresh complete CI result on the lockfile commit (or later documentation commit). Do not begin M1 until M0's exit gate is satisfied.
 
 Update this pointer whenever a task completes. Never leave agents to infer what "continue" means.
 
