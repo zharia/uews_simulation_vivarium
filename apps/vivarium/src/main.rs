@@ -7,6 +7,7 @@ use bevy::{
         Atmosphere, AtmosphereEnvironmentMapLight, SunDisk, atmosphere::ScatteringMedium,
         light_consts::lux,
     },
+    mesh::VertexAttributeValues,
     pbr::AtmosphereSettings,
     prelude::*,
 };
@@ -61,17 +62,33 @@ fn spawn_observer_camera(mut commands: Commands) {
     ));
 }
 
-/// Build the first island silhouette from two low-cost, smooth ellipsoids.
+/// Build the first island silhouette from two gently irregular landform meshes.
 ///
-/// The larger warm sand form remains visible around the smaller green interior,
-/// establishing a readable beach/shoreline without introducing a terrain
-/// framework, procedural asset dependency or vegetation system.
+/// A small, deterministic radial deformation breaks the mathematically perfect
+/// ellipse while preserving a smooth, inexpensive silhouette. The larger warm
+/// sand form remains visible around the inset green interior; this is deliberate
+/// art direction for the first scene, not a general terrain-generation system.
 fn spawn_island_landform(
     mut commands: Commands,
     mut meshes: ResMut<Assets<Mesh>>,
     mut materials: ResMut<Assets<StandardMaterial>>,
 ) {
-    let island_mesh = meshes.add(Sphere::new(1.0).mesh().ico(5).expect("valid island mesh"));
+    let mut island_mesh = Sphere::new(1.0).mesh().ico(6).expect("valid island mesh");
+    if let Some(VertexAttributeValues::Float32x3(positions)) =
+        island_mesh.attribute_mut(Mesh::ATTRIBUTE_POSITION)
+    {
+        for position in positions {
+            let angle = position[2].atan2(position[0]);
+            let latitude = position[1].clamp(-1.0, 1.0);
+            let coastal_band = (1.0 - latitude.abs()).clamp(0.0, 1.0).powf(0.7);
+            let radial_scale = island_radius(angle, latitude);
+            position[0] *= radial_scale;
+            position[2] *= radial_scale;
+            position[1] *= 1.0 + coastal_band * 0.025 * (4.0 * angle + 0.7).cos();
+        }
+    }
+    island_mesh.compute_smooth_normals();
+    let island_mesh = meshes.add(island_mesh);
     let shore_material = materials.add(StandardMaterial {
         base_color: Color::srgb(0.78, 0.65, 0.43),
         perceptual_roughness: 0.94,
@@ -95,6 +112,14 @@ fn spawn_island_landform(
         Transform::from_translation(ISLAND_INTERIOR_POSITION).with_scale(ISLAND_INTERIOR_SCALE),
         Name::new("Island — inset green ground"),
     ));
+}
+
+/// Deterministic radial profile for the island's irregular coastal silhouette.
+fn island_radius(angle: f32, latitude: f32) -> f32 {
+    let coastal_band = (1.0 - latitude.abs()).clamp(0.0, 1.0).powf(0.7);
+    1.0
+        + coastal_band
+            * (0.055 * (3.0 * angle + 0.35).sin() + 0.025 * (7.0 * angle - 0.8).sin())
 }
 
 /// A quiet, broad water plane establishes the island's coastal setting.
@@ -150,10 +175,28 @@ fn announce_startup() {
 #[cfg(test)]
 mod tests {
     use super::{
-        ISLAND_INTERIOR_POSITION, ISLAND_INTERIOR_SCALE, ISLAND_SHORE_POSITION, ISLAND_SHORE_SCALE,
-        OBSERVER_CAMERA_POSITION, OBSERVER_CAMERA_TARGET,
+        island_radius, ISLAND_INTERIOR_POSITION, ISLAND_INTERIOR_SCALE, ISLAND_SHORE_POSITION,
+        ISLAND_SHORE_SCALE, OBSERVER_CAMERA_POSITION, OBSERVER_CAMERA_TARGET,
     };
     use bevy::prelude::{Transform, Vec3};
+
+    #[test]
+    fn island_shoreline_has_bounded_natural_variation() {
+        let radii: Vec<f32> = (0..128)
+            .map(|step| {
+                let angle = step as f32 / 128.0 * std::f32::consts::TAU;
+                island_radius(angle, 0.0)
+            })
+            .collect();
+        let minimum = radii.iter().copied().fold(f32::INFINITY, f32::min);
+        let maximum = radii.iter().copied().fold(f32::NEG_INFINITY, f32::max);
+
+        assert!(minimum > 0.90);
+        assert!(maximum < 1.10);
+        assert!(maximum - minimum > 0.10);
+        assert_eq!(island_radius(0.0, 1.0), 1.0);
+        assert_eq!(island_radius(0.0, -1.0), 1.0);
+    }
 
     #[test]
     fn observer_camera_faces_the_initial_composition_centre() {
