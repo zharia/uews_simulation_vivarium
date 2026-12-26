@@ -99,7 +99,7 @@ Only one milestone may be **ACTIVE** at a time. Statuses are `DONE`, `ACTIVE`, `
 - The smoke-test logs include expected ALSA diagnostics because the Xvfb runner has no physical audio device. They did not prevent Bevy initialisation or the 20-second runtime observation. The test proves headless renderer/application startup on Mesa llvmpipe; it is not a maintainer-machine visual review or physical-GPU validation.
 
 - Review of the latest baseline commit `791d6b9` found that the README's Linux dependency paragraph contained literal backslash-n sequences instead of Markdown paragraph breaks; corrected the rendered text. The same review confirmed the minimal Bevy startup scaffold and engine-independent tick primitive remain intentionally unchanged, the asset provenance validator and schema are wired into CI, and no runtime asset is registered yet. No feature work was started.
-- CI scheduling review found that `.github/workflows/ci.yml` used `cancel-in-progress: true` for all pushes to `main`. This allowed a documentation-only commit to cancel a still-running or queued platform matrix, defeating the purpose of waiting for full verification. Changed it to `false`: subsequent main pushes will no longer cancel an existing CI run. The current-head workflow must verify this scheduling correction.
+- CI scheduling review found that `.github/workflows/ci.yml` used `cancel-in-progress: true`, allowing a newer main push to cancel an active CI matrix. Changed it to `false` so a newer push does not cancel an already-running matrix. GitHub concurrency still permits only one pending run per group, so a newer pending run can supersede an older pending run; do not mistake a pending run for an active matrix. The current-head workflow must verify this scheduling correction.
 
 - Re-audit on 2026-12-26 against exact current `main` head `c643f317006c2e438a8c849f7bdb84a98ef58d4e`. CI [run 51980681784](https://github.com/zharia/uews_simulation_vivarium/actions/runs/51980681784): Ubuntu quality (including the Mesa llvmpipe Vulkan startup smoke test), Windows quality, Rust 1.97.1 MSRV and dependency policy all passed. The macOS-15 job is still queued and has not started; therefore the cross-platform matrix is not complete and no macOS result is claimed.
 - CodeQL [run 51980681844](https://github.com/zharia/uews_simulation_vivarium/actions/runs/51980681844): Actions analysis passed; Rust analysis remains in progress at the Perform CodeQL analysis step. No complete CodeQL result is claimed.
@@ -262,7 +262,7 @@ A task is complete only when all applicable conditions hold:
 ## Current task pointer
 
 **Active milestone:** M0 — Establish a verified, reproducible baseline.  
-**Next task:** Verify CI run 51982274807 and CodeQL run 51982274855 on current `main` head `895c292`, including the full macOS-15 job and Rust CodeQL analysis. The lockfile workflow is complete. Do not begin M1 until M0's exit gate is satisfied.
+**Next task:** Verify the CI and CodeQL runs triggered by the latest documentation/workflow commit on `main`. The CI matrix must complete Linux, Windows, macOS-15 and MSRV; CodeQL must complete Rust and Actions analysis. The lockfile workflow is complete. Do not begin M1 until M0's exit gate is satisfied.
 
 Update this pointer whenever a task completes. Never leave agents to infer what "continue" means.
 
