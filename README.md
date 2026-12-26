@@ -162,7 +162,7 @@ The verification suite runs formatting, compilation, Clippy, tests, dependency p
 
 ## CI and security
 
-Linux quality, MSRV and dependency-policy jobs use prebuilt GHCR runner images with persistent Cargo download and build caches on Kobus. See the [CI runner image and cache guide](docs/ci-runner-images.md) for image contents, cache mounts and refresh procedure.
+Linux quality, MSRV and dependency-policy jobs run on GitHub-hosted Ubuntu with immutable prebuilt GHCR job images and GitHub Actions Cargo caches; Windows quality runs on GitHub-hosted Windows. See the [CI runner image and cache guide](docs/ci-runner-images.md) for image contents, cache behaviour and refresh procedure.
 
 - Linux, Windows and macOS quality matrix.
 - Minimum supported Rust version check.
