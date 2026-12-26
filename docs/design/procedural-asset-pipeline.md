@@ -54,6 +54,14 @@ Start with a small coherent family rather than a large catalogue:
 
 Use parameterised families with explicit ranges and deterministic seeds. Variation should be restrained and ecologically coherent: dimensions, curvature, branching density, weathering, clustering and orientation should remain plausible for the same species or material family.
 
+## Repository layout
+
+- `assets/procedural/recipes/`: reviewable source recipes, including GeoMeshy `.geo` and `.rhai` files where applicable.
+- `assets/procedural/inputs/`: permitted source meshes, textures or other recipe inputs.
+- `assets/runtime/<family>/`: accepted runtime deliverables and their sibling `.asset.json` records.
+
+Do not add temporary previews or unreviewed candidates to the runtime tree. See the [procedural source directory](../../assets/procedural/README.md) and [runtime asset directory](../../assets/runtime/README.md).
+
 ## Recipe and reproducibility rules
 
 - Keep human-reviewable source recipes in the repository when their licence permits.
