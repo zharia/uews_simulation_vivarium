@@ -192,6 +192,7 @@ Read the [branching policy](docs/development/branching-policy.md). The [reposito
 | [Branching Policy](docs/development/branching-policy.md) | Single-main workflow and absolute no-auto-branch rule |
 | [Product Design Guide](docs/design/product-design-guide.md) | Observer experience, behaviour, audio and interaction |
 | [Visual Style Guide](docs/style/visual-style-guide.md) | Art direction, composition, colour, lighting and motion |
+| [M1 Visual Review Dossier](docs/reviews/m1-visual-review.md) | Current render review, rejected baseline, visual acceptance rubric and sign-off conditions |
 | [Weather and Environmental Systems](docs/design/weather-and-environmental-systems.md) | Atmospheric model, weather phenomena, environmental consequences, hydrology and validation |
 | [Architecture](docs/architecture/README.md) | System boundaries and architectural invariants |
 | [Development Standards](docs/development/standards.md) | Rust, Bevy, testing, performance and asset standards |
