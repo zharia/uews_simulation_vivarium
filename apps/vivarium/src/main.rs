@@ -125,7 +125,8 @@ fn build_coastal_surface(extent: f32, vegetated: f32) -> Mesh {
             let radius = radial * extent * boundary;
             let x = angle.cos() * radius;
             let z = angle.sin() * radius;
-            let y = coastal_height(radius, angle, vegetated);
+            let y = coastal_height(radius, angle, 0.0)
+                + vegetated * upland_relief(radial, radius, angle);
             positions.push([x, y, z]);
             uvs.push([0.5 + x * 0.5, 0.5 + z * 0.5]);
         }
@@ -162,13 +163,18 @@ fn build_coastal_surface(extent: f32, vegetated: f32) -> Mesh {
 
 /// Normalised elevation profile: a low coastal shelf rises continuously toward
 /// the centre, with asymmetric ridges and shallow valleys on vegetated land.
-fn coastal_height(radius: f32, angle: f32, vegetated: f32) -> f32 {
+fn coastal_height(radius: f32, _angle: f32, _vegetated: f32) -> f32 {
     let inland = (1.0 - radius.clamp(0.0, 1.0)).max(0.0);
-    let beach_and_upland = -0.53 + 0.90 * inland.powf(0.82);
+    -0.53 + 0.90 * inland.powf(0.82)
+}
+
+/// Broad, low-frequency upland relief fades to zero at the vegetated boundary,
+/// so the green surface meets the underlying sandy terrain without a step.
+fn upland_relief(radial: f32, radius: f32, angle: f32) -> f32 {
     let ridge = 0.075 * (1.35 * radius * angle.cos() + 0.72 * radius * angle.sin()).sin();
     let cross_ridge = 0.045 * (2.1 * radius * (angle - 0.8).cos()).cos();
     let valley = 0.025 * (3.0 * radius * (angle + 1.1).sin()).sin();
-    beach_and_upland + vegetated * (ridge + cross_ridge + valley) * inland.powf(0.35)
+    (ridge + cross_ridge + valley) * (1.0 - radial).max(0.0).powf(0.65)
 }
 
 /// Deterministic asymmetric radial profile: broad headlands and embayments
@@ -238,7 +244,7 @@ mod tests {
     use super::{
         INTERIOR_FRACTION, ISLAND_INTERIOR_POSITION, ISLAND_INTERIOR_SCALE, ISLAND_SHORE_POSITION,
         ISLAND_SHORE_SCALE, OBSERVER_CAMERA_POSITION, OBSERVER_CAMERA_TARGET, coastal_height,
-        island_radius,
+        island_radius, upland_relief,
     };
     use bevy::prelude::{Transform, Vec3};
 
@@ -295,6 +301,7 @@ mod tests {
     #[test]
     fn vegetated_surface_is_inset_with_a_continuous_shared_transform() {
         assert!(INTERIOR_FRACTION > 0.5 && INTERIOR_FRACTION < 0.9);
+        assert!(upland_relief(1.0, INTERIOR_FRACTION, 0.7).abs() < 1.0e-6);
         assert_eq!(ISLAND_SHORE_POSITION, ISLAND_INTERIOR_POSITION);
         assert_eq!(ISLAND_SHORE_SCALE, ISLAND_INTERIOR_SCALE);
     }
