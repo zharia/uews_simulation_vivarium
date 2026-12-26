@@ -104,6 +104,8 @@ jobs:
   msrv:
     name: Minimum supported Rust version (cached image)
     runs-on: [self-hosted, linux, x64]
+    env:
+      CARGO_TARGET_DIR: /workspace/target
     container:
       image: ghcr.io/zharia/vivarium-ci-linux-msrv:main
       options: >-
@@ -129,6 +131,8 @@ jobs:
   dependency-audit:
     name: Dependency policy (cached stable image)
     runs-on: [self-hosted, linux, x64]
+    env:
+      CARGO_TARGET_DIR: /workspace/target
     container:
       image: ghcr.io/zharia/vivarium-ci-linux-stable:main
       options: >-
