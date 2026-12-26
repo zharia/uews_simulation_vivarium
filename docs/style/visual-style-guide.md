@@ -189,6 +189,22 @@ Water is a major visual signature of the first environment. It should have layer
 - Weather transitions should evolve rather than snap between unrelated visual presets.
 - Rain and storms should alter the atmosphere and surfaces without becoming constant spectacle.
 
+## 7.1 Weather as a visual system
+
+Weather presentation is governed by the [Weather and Environmental Systems Specification](../design/weather-and-environmental-systems.md). Visual effects must reflect shared authoritative conditions and remain coherent across the island.
+
+- Build a varied sky through evolving cloud forms, spatial cloud cover, moving shadows and atmospheric depth; avoid global sky-preset swaps.
+- Give showers and storms a readable spatial footprint, rain direction and relationship to wind.
+- Let overcast, rain and cloud shadows alter illumination without flattening the cel-shaded material language.
+- Differentiate mist, haze and rain by depth, density and scale; preserve legibility.
+- Make lightning event-driven, brief and compositionally controlled; avoid repeated full-frame white flashes.
+- Let ocean roughness, wave scale and direction respond to the same wind/storm inputs used elsewhere.
+- Show aftermath: wet surfaces, runoff, lingering pools, mist and gradual clearing should outlast the precipitation effect.
+- Reserve rainbows for suitable sun/rain geometry and use them sparingly.
+- Weather audio should be restrained, spatially coherent and subordinate to the visual environment.
+
+Weather must remain beautiful in calm conditions. Dramatic effects are occasional accents, not the default atmosphere.
+
 ## 8. Shape language and asset design
 
 ### 8.1 Organic form
