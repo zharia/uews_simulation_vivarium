@@ -161,6 +161,9 @@ Read the [branching policy](docs/development/branching-policy.md). The [reposito
 | [Repository Settings](docs/development/repository-settings.md) | GitHub administration and security checklist |
 | [Release Process](docs/development/release-process.md) | Versioning, changelog and packaging |
 | [Asset Manifest](assets/ASSET_MANIFEST.md) | Asset ownership, licensing and provenance |
+| [Procedural Asset Pipeline](docs/design/procedural-asset-pipeline.md) | Offline generation, validation, optimisation and provenance |
+| [Asset Metadata Schema](assets/schemas/asset-metadata.schema.json) | Machine-readable per-asset record contract |
+| [ADR-0001](docs/architecture/decisions/0001-procedural-assets-and-provenance.md) | Procedural asset tooling and provenance decision |
 | [Changelog](CHANGELOG.md) | User-visible project history |
 | [Contributing](CONTRIBUTING.md) | Development workflow and quality gates |
 | [Security](SECURITY.md) | Vulnerability reporting and security controls |
