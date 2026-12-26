@@ -1,13 +1,13 @@
 //! Vivarium desktop application entry point.
 
 use bevy::{
+    asset::RenderAssetUsages,
     camera::Exposure,
     core_pipeline::tonemapping::Tonemapping,
     light::{
         Atmosphere, AtmosphereEnvironmentMapLight, SunDisk, atmosphere::ScatteringMedium,
         light_consts::lux,
     },
-    asset::RenderAssetUsages,
     mesh::{Indices, PrimitiveTopology},
     pbr::AtmosphereSettings,
     prelude::*,
@@ -97,8 +97,7 @@ fn spawn_island_landform(
     commands.spawn((
         Mesh3d(interior_mesh),
         MeshMaterial3d(interior_material),
-        Transform::from_translation(ISLAND_INTERIOR_POSITION)
-            .with_scale(ISLAND_INTERIOR_SCALE),
+        Transform::from_translation(ISLAND_INTERIOR_POSITION).with_scale(ISLAND_INTERIOR_SCALE),
         Name::new("Island — conforming vegetated upland"),
     ));
 }
@@ -301,7 +300,8 @@ mod tests {
 
     #[test]
     fn vegetated_surface_is_inset_with_a_continuous_shared_transform() {
-        assert!(INTERIOR_FRACTION > 0.5 && INTERIOR_FRACTION < 0.9);
+        let interior_fraction = std::hint::black_box(INTERIOR_FRACTION);
+        assert!(interior_fraction > 0.5 && interior_fraction < 0.9);
         assert!(upland_relief(1.0, INTERIOR_FRACTION, 0.7).abs() < 1.0e-6);
         assert_eq!(ISLAND_SHORE_POSITION, ISLAND_INTERIOR_POSITION);
         assert_eq!(ISLAND_SHORE_SCALE, ISLAND_INTERIOR_SCALE);
