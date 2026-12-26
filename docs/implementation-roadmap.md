@@ -657,3 +657,28 @@ The new source has not yet been verified or rendered. Current candidate [5200863
 The first hosted check of the new material/asset-root source, run [52008723785](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52008723785), stopped at `cargo fmt --all -- --check`. Rustfmt requested a compact layout for the `DefaultPlugins.set(AssetPlugin { ... })` and `MaterialPlugin` builder calls. Commit `57ad5a2966d41069d8fe6246d9b8c2f0c7489acb` corrected the first layout, but follow-up run [52008856113](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52008856113) identified a second wrapping requirement around the long generic `MaterialPlugin::default` expression. That second formatting-only issue was corrected in commit `0423f74a3bc3609f68a77431ee9c4e4410140388`. Neither formatting-only run reached compilation, tests or shader loading; neither produced a render.
 
 The current verification run is [52009020395](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52009020395), for the twice-formatted source head. Formatting, asset-provenance validation, MSRV and dependency policy have passed. Linux workspace compilation and Clippy have passed; the Linux all-target test suite is running. Windows compilation and Clippy have also passed, and the Windows all-target test suite is running. The WESL shader has not yet been exercised by the runtime capture step. The next gate is shader loading and a fresh capture. M1 remains ACTIVE; M2 remains NOT STARTED.
+
+
+## M1 render-pipeline audit — 2026-12-26 — acceptance blocked
+
+The latest capture from run [52009020395](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52009020395), artifact [vivarium-m1-render](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52009020395/artifacts/17936986581), was downloaded and inspected at native 1280×720. It is a completely black, 1-bit grayscale image (295-byte PNG). It is **not** a rendered scene and is rejected.
+
+The run's Linux compiler, Clippy, all-target tests, MSRV and dependency-policy checks passed. Its smoke step nevertheless returned success for an invalid capture. Inspection of the job log exposed the actual defect: the Bevy renderer emitted WESL parse errors at `shaders/natural_terrain.wesl:7` because conditional imports were nested inside braces. The shader pipeline therefore failed while the application process continued. The old smoke script only watched for the startup marker and captured the X server root window; it neither checked shader diagnostics nor verified that the image contained rendered content. Consequently, the green smoke status was a false positive. This is a CI acceptance defect, not evidence that the shader worked.
+
+### Corrective changes now committed
+
+- `84be64ebb47bb4f89b6d1e28f4064424d3cf44de`: rewrote conditional imports to match Bevy 0.20 WESL module syntax, following the official ExtendedMaterial example.
+- `12882278ad678f28cd8d8bc06b27ba022a113a8d`: changed capture from the X server root to the actual `vivarium` application window; requires exact 1280×720 dimensions and rejects effectively uniform/blank images using measured mean and standard deviation.
+- `ef3492448c529495bc7c301a8d2fe6141739279f`: added explicit smoke failure when Bevy logs shader parsing, shader validation, or render-pipeline creation errors.
+
+These changes have triggered current-head CI [52012021586](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52012021586) (and its associated workflow run [52012021497](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52012021497)). At the time of this review they were queued; no result is claimed. The preceding Windows test job was cancelled by the newer source commits while compiling its test harness. Windows tests are therefore not counted as passed.
+
+### Mandatory next acceptance evidence
+
+1. Current-head Linux and Windows all-target tests pass; MSRV and dependency policy pass.
+2. Runtime smoke produces no shader or pipeline diagnostics.
+3. Capture is sourced from the application window, 1280×720, non-blank and visually inspectable.
+4. Inspect the fresh capture for terrain relief, coastline, materials, atmosphere and composition; record pass/fail against the rubric.
+5. Only then decide whether the Illustrated Naturalism target is met. M1 remains ACTIVE; M2 remains NOT STARTED.
+
+The rejected 295-byte black capture is retained as a test-harness failure record, not as a visual baseline or deliverable.
