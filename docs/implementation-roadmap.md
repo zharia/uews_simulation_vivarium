@@ -180,7 +180,7 @@ Tasks, in order:
 
 - Added a broad, static tropical-ocean plane in [`286d208`](https://github.com/zharia/uews_simulation_vivarium/commit/286d20884021eb33009b138e3ace624d7290efb6), positioned below the island interior and extending well beyond the island footprint to establish the coastal setting.
 - Used a restrained blue-green material with moderate roughness and low metallic response. The surface is deliberately static: wave simulation, shoreline dynamics and animated water are not part of this first scene blockout.
-- Added a low-intensity, cool-tinted global ambient contribution alongside the directional daylight so shadowed surfaces retain readable colour without relying on extra lights. Refined the ocean-level regression assertion to derive its bounds from the island geometry rather than a detached magic threshold.
+- Refined the ocean-level regression assertion to derive its bounds from the island geometry rather than a detached magic threshold. The current source has one directional daylight source plus atmosphere-derived environment lighting; it does not configure a separate global `AmbientLight` resource.
 - Added a regression test for water level relative to the island and for the plane's scale. This does not replace visual review of the actual rendered shoreline.
 - The scene now contains the fixed observer camera, sandy island body, inset green ground, broad water plane, directional daylight and a Bevy atmospheric-scattering sky. The camera uses atmosphere-driven environment lighting, exposure and ACES tonemapping; the sun uses the matching Earth sun disk and raw solar illuminance. This replaces the earlier flat clear-colour-only sky blockout.
 - CI/CodeQL for the landform commit and the current ocean implementation are in progress/queued. No compile, test, launch or visual acceptance result is claimed until the relevant jobs complete and a rendered capture is inspected.
@@ -203,6 +203,8 @@ A source-to-roadmap review of `apps/vivarium/src/main.rs` confirms that the firs
 - Bevy Earth-like atmospheric scattering, atmosphere-derived environment lighting, exposure and ACES tonemapping.
 - One directional daylight source matched to the Earth sun disk and raw-sunlight illuminance.
 - Four source-level regression tests cover camera orientation, camera elevation/distance, shoreline proportions and ocean placement/extent.
+
+A further documentation/source cross-check found that the older ocean progress note overstated the lighting setup: no separate global `AmbientLight` resource exists in the current source. That claim has been removed; the scene uses its directional daylight and atmosphere-derived environment lighting.
 
 The implementation is deliberately a blockout. The ellipsoidal island is not yet a naturally irregular coastal silhouette; the water is static; there is no cloud/weather state; and the scene has not yet been visually inspected at the intended display aspect ratio. Source inspection and unit-test definitions do not establish visual acceptance.
 
