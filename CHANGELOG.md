@@ -9,7 +9,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Added
 - Offline procedural asset-production workflow, GeoMeshy evaluation guidance and an accepted tooling/provenance architecture decision.
 - Machine-readable per-asset provenance schema and SHA-256 validation utility.
-- Explicit NeDO-Web-Sim research-only guidance; no additional runtime or physics-engine dependency.
+- Bounded deformable-motion evaluation specification and ADR-0002, defining motion tiers, shader/kinematic baselines, a narrowly scoped WGSL candidate, fallback requirements and performance/power acceptance gates.
 - Initial multi-application Rust workspace with a Bevy desktop application and engine-independent core crate.
 - Binding project mandate, product design guide and visual style guide.
 - Agent instructions and strict single-main branching policy.
@@ -17,7 +17,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Asset provenance register and reproducible development scripts.
 
 ### Changed
-- Repository documentation now defines the autonomous ambient-world product boundary.
+- Repository documentation now defines the autonomous ambient-world product boundary and keeps GPU deformation subordinate to authoritative world simulation.
+- NeDO-Web-Sim remains research-only; no NeDO runtime, browser stack, general-purpose physics engine or new runtime dependency has been introduced.
 
 ### Security
 - Dependency and code-scanning workflows added; GitHub repository-level secret protection settings require maintainer verification.
