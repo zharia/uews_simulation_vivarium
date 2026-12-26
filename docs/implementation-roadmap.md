@@ -168,6 +168,14 @@ Tasks, in order:
 - Added two unit tests for camera orientation and elevated composition geometry. These tests, formatting, compilation, Clippy and the existing launch smoke test are awaiting CI on the implementation commit; this task is not marked complete until those checks pass.
 - The camera constants are deliberately centralised for later composition tuning once the island landform and shoreline exist. No placeholder terrain, asset pipeline, weather, vegetation or inhabitants have been introduced.
 
+### M1 progress — first island landform and shoreline
+
+- Implemented in [`4832c0d`](https://github.com/zharia/uews_simulation_vivarium/commit/4832c0d8bf0a06000f938cc4ef3ce6adf535f799): the application now creates a broad sandy island body and an inset green ground surface. Their overlapping ellipsoidal forms leave a visible sand margin that reads as a first shoreline.
+- Added a single directional daylight source and a restrained blue sky-coloured clear background so the new forms have basic readable illumination. This is a first scene blockout, not the finished ocean, sky, atmospheric system or final art direction.
+- Reused one icosphere mesh for both landform layers. No terrain framework, external asset, vegetation, weather, inhabitant or procedural-generation dependency was introduced.
+- Added a regression test asserting the relative shore/interior dimensions and vertical placement. The two camera tests remain in place.
+- Formatting, compile, Clippy, all tests, CodeQL and the existing 20-second headless startup smoke test are awaiting the implementation commit's CI. Neither visual acceptance nor M1 completion is claimed before an actual rendered capture can be reviewed.
+
 Tasks, in order:
 
 - [ ] Establish a fixed, calm observer camera and a clear composition. No free-fly camera or editor controls.
