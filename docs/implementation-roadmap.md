@@ -609,3 +609,10 @@ Hosted CI run [52004547499](https://github.com/zharia/uews_simulation_vivarium/a
 The diagnosis corrects the previous profile-refinement assumption: `cargo check` and Clippy do not generate the fully code-generated artefacts required by `cargo test`. Selecting `--profile dev` aligns profile settings but does not eliminate the first test-harness dependency build. The workflow now grants 30 minutes to both Linux and Windows test steps. This preserves the complete test command and output; it does not weaken coverage. Workflow correction: `d70731451e461f899067d460b5a3412d9ffba186`.
 
 **Next gate:** inspect the fresh CI run triggered by that workflow commit. Require both platform test suites to complete, then Linux lavapipe startup and capture. The 30-minute allowance is a pragmatic first-build bound, not evidence that tests pass. M1 remains ACTIVE; M2 remains NOT STARTED.
+
+
+## M1 current verification — extended test-build allowance (2026-12-26)
+
+The follow-up hosted CI run [52006253074](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52006253074) is executing the 30-minute test-step configuration from workflow commit `d70731451e461f899067d460b5a3412d9ffba186`. At this checkpoint, Linux formatting, action-pin validation, workspace compilation and Clippy have passed; the Linux full test suite is running. The Windows quality job is still compiling. Rust 1.97.1 MSRV and dependency-policy checks have passed. Linux smoke startup and render capture remain downstream of tests; no artifact has yet been published.
+
+This is an intermediate checkpoint only. No test pass, Windows pass, smoke pass or visual acceptance is inferred. M1 remains ACTIVE; M2 remains NOT STARTED.
