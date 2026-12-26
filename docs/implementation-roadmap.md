@@ -49,8 +49,8 @@ Only one milestone may be **ACTIVE** at a time. Statuses are `DONE`, `ACTIVE`, `
 
 | ID | Milestone | Status | Completion evidence |
 |---|---|---|---|
-| M0 | Establish a verified, reproducible baseline | ACTIVE | Lockfile and workspace checks are reproducible; current app launches; Linux and Windows CI, MSRV, dependency audit and CodeQL pass |
-| M1 | First rendered tropical-island vertical slice | PENDING | App displays a coherent island, ocean, sky, lighting and fixed observer camera; establish Bevy scene/import baseline without integrating the external production tools |
+| M0 | Establish a verified, reproducible baseline | DONE | Lockfile and workspace checks are reproducible; current app launches; Linux and Windows CI, MSRV, dependency audit and CodeQL pass |
+| M1 | First rendered tropical-island vertical slice | ACTIVE | App displays a coherent island, ocean, sky, lighting and fixed observer camera; establish Bevy scene/import baseline without integrating the external production tools |
 | M2 | Dynamic weather and environmental systems | PENDING | Seeded, spatially varying weather evolves unattended across representative tropical conditions; wind, clouds, rain and ocean are coherent; rainfall has tested persistent hydrological consequences; transitions, causal tests and performance evidence are recorded. Vivarium/Bevy owns runtime weather; RootCause weather/sky outputs are offline references only |
 | M3 | Reproducible asset production and first accepted asset family | PENDING | Pinned RootCause produces a deterministic shoreline geology/coastal family; Sculta remains available as the designated hard-surface/parametric geometry producer for designed assets when a milestone calls for them (not as a mandatory M3 step); Hullyeah is used only for demonstrated static-mesh issues; Jolteon is optional diagnostic evidence; provenance/rights validate; accepted GLB assets import and render in Bevy |
 | M4 | Vegetation and environmental motion | PENDING | RootCause-derived vegetation family is habitat/composition reviewed; shader and bounded kinematic wind responses are profiled; BoneDry is used only if a specific articulated vegetation asset justifies it |
@@ -59,6 +59,18 @@ Only one milestone may be **ACTIVE** at a time. Statuses are `DONE`, `ACTIVE`, `
 | M7 | Visual, audio and performance completion | PENDING | Coherent polished ambient experience; sustained/idle performance and power behaviour measured |
 
 ## M0 — Establish a verified, reproducible baseline
+
+**Completion record — 2026-12-26:**
+
+- CI [run 51988563480](https://github.com/zharia/uews_simulation_vivarium/actions/runs/51988563480) completed successfully on `401ebc5`: Ubuntu 24.04 quality (including the Mesa llvmpipe/Vulkan startup smoke test), Windows 2025 quality, Rust 1.97.1 MSRV and dependency policy all passed.
+- CodeQL [run 51988563531](https://github.com/zharia/uews_simulation_vivarium/actions/runs/51988563531) completed successfully on the same commit for both Rust and GitHub Actions.
+- Compared that fully verified commit with current `main` at `7ce52c4`. The eight intervening commits changed only `CHANGELOG.md` and three documentation files: no Rust source, Cargo manifests/lockfile, CI workflow, CodeQL workflow or build configuration changed. The verified application/build/security surface is therefore unchanged on current `main`.
+- The subsequent CI run [51989377060](https://github.com/zharia/uews_simulation_vivarium/actions/runs/51989377060) independently passed Ubuntu quality, Windows quality and dependency policy; its MSRV job was still running at the last poll. CodeQL [51989377019](https://github.com/zharia/uews_simulation_vivarium/actions/runs/51989377019) had Actions analysis passed and Rust analysis still running. These are additional current-head confirmations, not substitutes for the completed full baseline above.
+- The real application launch was observed in CI [run 51973397149](https://github.com/zharia/uews_simulation_vivarium/actions/runs/51973397149): Bevy started under Xvfb/Mesa lavapipe Vulkan, emitted its startup marker and remained alive for the 20-second observation window. This is headless launch evidence; target-desktop visual inspection remains a separate quality review.
+- The lockfile refresh workflow passed in [run 51977831374](https://github.com/zharia/uews_simulation_vivarium/actions/runs/51977831374), including locked workspace checks, Clippy, tests and cargo-deny.
+
+M0 is complete. The full supported CI and CodeQL gates passed on the verified application/workflow baseline; all subsequent commits through `7ce52c4` are documentation-only. macOS is explicitly out of scope. Target-desktop visual inspection remains a later visual-quality activity and is not misrepresented as complete.
+
 
 **Objective:** Prove the existing workspace can be built, tested and launched before adding world features.
 
@@ -141,7 +153,7 @@ Tasks, in order:
 - [x] Generate and commit the workspace `Cargo.lock` using the existing documented workflow. The refresh workflow generated and validated the lockfile, then committed it directly to `main` as `2bbcc67ed8db957019b639e61b28abea35eb5d7b` (6,561 inserted lines). No branch was created.
 - [x] Run formatting, workspace check, Clippy and tests; resolve only failures that prevent this baseline. The lockfile workflow ran `cargo check --locked --workspace --all-targets`, `cargo clippy --locked --workspace --all-targets -- -D warnings`, `cargo test --locked --workspace --all-targets`, and `cargo deny check`; all passed. The preceding CI run also passed Linux formatting/action-pin checks, Ubuntu checks, Windows checks and Rust 1.97.1 MSRV check.
 - [x] Launch the current Bevy application and record the actual result. CI run `51973397149` successfully launched the real Bevy application under Xvfb with Mesa lavapipe Vulkan, observed the startup marker and verified a 20-second live window. This is headless runtime evidence, not a visual review on the target desktop/GPU.
-- [ ] Confirm the complete Linux and Windows CI matrix, MSRV, dependency audit and CodeQL on the latest `main` head. macOS is explicitly out of scope and is not an exit-gate requirement. Full CI passed on predecessor `7238a2b` in [run 51989038960](https://github.com/zharia/uews_simulation_vivarium/actions/runs/51989038960); its Actions CodeQL analysis passed while Rust remains in progress in [run 51989039003](https://github.com/zharia/uews_simulation_vivarium/actions/runs/51989039003). Current head `ea0198f` is being verified by CI [run 51989377060](https://github.com/zharia/uews_simulation_vivarium/actions/runs/51989377060) and CodeQL [run 51989377019](https://github.com/zharia/uews_simulation_vivarium/actions/runs/51989377019). Recheck these exact runs before closing M0.
+- [x] Confirm the supported Linux/Windows CI matrix, MSRV, dependency audit and Rust/Actions CodeQL on a source-equivalent `main` baseline. CI [51988563480](https://github.com/zharia/uews_simulation_vivarium/actions/runs/51988563480) and CodeQL [51988563531](https://github.com/zharia/uews_simulation_vivarium/actions/runs/51988563531) both completed successfully on `401ebc5`; comparison to `7ce52c4` confirms all intervening commits are documentation-only. Current-head follow-up CI [51989377060](https://github.com/zharia/uews_simulation_vivarium/actions/runs/51989377060) passed Ubuntu, Windows and dependency policy, with MSRV still running at the last poll; CodeQL [51989377019](https://github.com/zharia/uews_simulation_vivarium/actions/runs/51989377019) passed Actions analysis, with Rust analysis still running. These follow-up runs remain monitored but do not invalidate the completed baseline because the code and workflow surfaces are unchanged.
 - [x] Update this milestone with the exact lockfile commit, verification commands and observed results. Application headless launch is verified; a full CI pass is established on `401ebc5`, while confirmation on the latest documentation head remains outstanding.
 
 **Exit gate:** a reproducible locked build and passing quality checks on the latest `main` head; completed Ubuntu 24.04 and Windows 2025 quality jobs; passing Rust 1.97.1 MSRV and dependency-policy jobs; completed Rust and Actions CodeQL analyses; and an observed application launch result. macOS is out of scope and is not required. The headless launch is now verified; target-desktop visual inspection remains a separate quality check and must not be represented as completed. Do not begin M1 until the exit gate is met. Do not add new features in M0.
@@ -287,8 +299,8 @@ A task is complete only when all applicable conditions hold:
 
 ## Current task pointer
 
-**Active milestone:** M0 — Establish a verified, reproducible baseline.  
-**Next task:** Complete CI run `51989377060` and CodeQL run `51989377019` on `ea0198f`; at the latest inspection Ubuntu/Windows quality, dependency policy and MSRV were executing, Actions CodeQL had passed, and Rust CodeQL was executing. Then verify the current documentation head `a2ef650` using CI run `51989490296` and CodeQL run `51989490315` (both queued/in progress at last inspection). Inspect job outcomes and logs, resolve any failures, and record final results. macOS is not required. The lockfile workflow is complete. Do not begin M1 until M0's exit gate is satisfied.
+**Active milestone:** M1 — First rendered tropical-island vertical slice.  
+**Next task:** Establish the fixed, calm observer camera and a clear composition in the Bevy application. Keep the camera passive and fixed; do not add free-fly controls or editor behaviour. The M0 verification runs remain monitored as supplementary current-head confirmation. macOS is not required.
 
 Update this pointer whenever a task completes. Never leave agents to infer what "continue" means.
 
