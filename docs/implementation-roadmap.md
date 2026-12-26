@@ -227,7 +227,7 @@ Tasks, in order:
 - [x] Implement the first island landform and inset shoreline. Implementation: `4832c0d`; current visual acceptance remains open.
 - [x] Implement the static ocean surface and establish the sky/daylight baseline. Implementations: `286d208` and `398f583`; current visual acceptance remains open.
 - [ ] Complete CI and CodeQL for the current M1 source head, including formatting, locked compile, Clippy, tests, Linux headless launch, Windows quality, MSRV and dependency policy. Fix any failures and rerun against the corrected head.
-- [ ] Obtain a rendered capture at the intended display aspect ratio and inspect the actual composition, horizon, atmosphere, shoreline, waterline, material response and exposure. A successful headless startup alone is not visual evidence.
+- [ ] Obtain the 1280x720 Mesa llvmpipe render artifact from CI and inspect the actual composition, horizon, atmosphere, shoreline, waterline, material response and exposure. A successful headless startup alone is not visual evidence. The smoke harness now captures the Xvfb root window and uploads `vivarium-m1-render` for seven days.
 - [ ] Refine the island silhouette and shoreline based on that capture; replace the visibly geometric ellipsoid blockout only where the image demonstrates a material deficiency. Keep the solution small and within M1.
 - [ ] Verify sensible window/fullscreen behaviour and a stable frame loop.
 - [ ] Observe the running scene long enough to identify obvious rendering instability or disproportionate idle cost.
