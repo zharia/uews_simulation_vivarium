@@ -6,7 +6,7 @@ Vivarium is a desktop ambient-world experience and screensaver. It presents a pe
 
 The experience is contemplative, quietly captivating and self-sufficient. It should feel less like operating software and more like looking through a window into a world that was already there and will continue after the window closes.
 
-This guide is subordinate to [the Project Mandate](../../PROJECT_MANDATE.md), which defines the hard scope boundary.
+This guide is subordinate to [the Project Mandate](../../PROJECT_MANDATE.md), which defines the hard scope boundary. Its visual presentation requirements are specified by the canonical [Visual Style Guide](../style/visual-style-guide.md), which governs the illustrated-naturalism art direction, cel-shading, palette, composition and motion language.
 
 ## Experience principles
 
