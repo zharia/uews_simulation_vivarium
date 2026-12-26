@@ -55,13 +55,12 @@ impl MaterialExtension for NaturalTerrainExtension {
 
 fn main() {
     App::new()
-        .add_plugins(DefaultPlugins.set(AssetPlugin {
-            file_path: "../../assets".to_string(),
-            ..default()
-        }))
-        .add_plugins(MaterialPlugin::<
-            ExtendedMaterial<StandardMaterial, NaturalTerrainExtension>,
-        >::default())
+        .add_plugins(
+            DefaultPlugins.set(AssetPlugin { file_path: "../../assets".to_string(), ..default() }),
+        )
+        .add_plugins(
+            MaterialPlugin::<ExtendedMaterial<StandardMaterial, NaturalTerrainExtension>>::default(),
+        )
         .insert_resource(ClearColor(Color::srgb(0.62, 0.79, 0.88)))
         .add_systems(
             Startup,
