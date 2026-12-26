@@ -517,3 +517,12 @@ A deferred item is not a task. Do not start it without an explicit roadmap revis
 - The Windows compiler had already accepted the continuous coastal mesh. This is useful compile evidence, but not a green quality gate: Windows Clippy failed and Linux formatting failed. MSRV and dependency-policy jobs passed.
 - A fresh CI run is required against the corrected source. Its acceptance sequence remains: format, compile, Clippy, complete Linux and Windows tests, Linux lavapipe startup, capture upload, then direct visual inspection. No M1 visual acceptance or milestone completion is claimed.
 - Review note: the current landform is a deterministic 160-segment / 32-ring radial heightfield, not the earlier ellipsoid pair. It has no per-frame terrain cost. The actual screenshot remains the decisive test of whether the silhouette, beach shelf and inland relief read convincingly.
+
+
+## M1 coastal terrain — corrected-source verification in progress
+
+- Corrected source is committed on `main` as `2e44c40fe03aebde378e185df6b028592ad4416d`; the CI evidence belongs to [run 52001444246](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52001444246), which checks out that exact source commit.
+- The new run has passed Linux formatting, action-pin validation, asset-provenance validation, Rust 1.97.1 MSRV compilation and dependency-policy checks.
+- Linux and Windows stable workspace compilation are still running. Clippy, both test suites, Linux lavapipe startup and the rendered-scene capture are downstream and therefore not yet evidenced. No test or visual result is claimed.
+- The preceding run `52000151474` is closed as a genuine quality-gate failure: Linux rustfmt and Windows Clippy both failed, as recorded above. The corrections are now in the source under verification; that failed run is not used as acceptance evidence.
+- Current decision: retain M1 as ACTIVE. Do not begin M2. Once the current quality jobs complete, inspect any failed logs, resolve the smallest in-scope defect, and obtain the fresh render artifact. Visual acceptance still requires a single coherent island mass, a readable beach shelf, conforming inland relief, and no floating or disconnected geometry.
