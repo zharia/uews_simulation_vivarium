@@ -215,9 +215,9 @@ Read the [branching policy](docs/development/branching-policy.md). The [reposito
 
 ## Project status
 
-Vivarium is in M1: the first rendered tropical-island vertical slice. The Bevy application now establishes a fixed observer camera, a low-poly island landform with a visible sandy shoreline, a broad still-ocean surface, Earth-like atmospheric scattering and directional daylight. The engine-independent core remains separate from the renderer. GitHub-hosted CI verifies Linux and Windows builds/tests, the Rust 1.97.1 MSRV and dependency policy; the Linux job also performs a real Vulkan/lavapipe startup and scene-capture smoke test.
+Vivarium is in M1: the first rendered tropical-island vertical slice. The Bevy application now establishes a fixed observer camera, a continuous procedurally sculpted coastal landform with an irregular sandy shoreline and inset vegetated upland, a broad still-ocean surface, Earth-like atmospheric scattering and directional daylight. The engine-independent core remains separate from the renderer. GitHub-hosted CI verifies Linux and Windows builds/tests, the Rust 1.97.1 MSRV and dependency policy; the Linux job also performs a real Vulkan/lavapipe startup and scene-capture smoke test.
 
-This is an intentionally sparse first scene. Vegetation, inhabitants, dynamic weather, persistent ecology, and the finished illustrated-naturalism treatment are not yet implemented. M1 remains open until current-head hosted verification completes and its rendered capture has been inspected and visually accepted. The roadmap is authoritative for the next implementation task.
+This is an intentionally sparse first scene. Vegetation, inhabitants, dynamic weather, persistent ecology, and the finished illustrated-naturalism treatment are not yet implemented. M1 remains open until current-head hosted verification completes and its fresh rendered capture has been inspected against the [M1 visual review dossier](docs/reviews/m1-visual-review.md). The current material treatment is still basic Bevy PBR; the dossier explicitly records the gap against the refined stylised-naturalism art direction. The roadmap is authoritative for the next implementation task.
 
 ## License
 
