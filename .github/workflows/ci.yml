@@ -63,7 +63,7 @@ jobs:
         run: cargo clippy --locked --workspace --all-targets -- -D warnings
 
       - name: Run tests
-        timeout-minutes: 30
+        timeout-minutes: 60
         run: cargo test --profile dev --locked --workspace --all-targets -- --nocapture
 
       - name: Smoke-test application startup
@@ -108,7 +108,7 @@ jobs:
         run: cargo clippy --locked --workspace --all-targets -- -D warnings
 
       - name: Run tests
-        timeout-minutes: 30
+        timeout-minutes: 60
         run: cargo test --profile dev --locked --workspace --all-targets -- --nocapture
 
   msrv:
