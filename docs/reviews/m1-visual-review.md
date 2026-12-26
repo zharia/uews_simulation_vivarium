@@ -130,3 +130,14 @@ Until then, M1 remains **ACTIVE** and M2 remains **NOT STARTED**.
 | 2026-12-26 | Run 52004547499 | Test dependency compilation exceeded 10-minute timeout | Inconclusive tests; timeout raised to 30 minutes |
 | 2026-12-26 | Run 52013597266 | CodeQL Rust and Actions analyses passed | Passed |
 | 2026-12-26 | Run 52013597341 | Current Linux/Windows compilation and Clippy passed; tests still running at last inspection | In progress; no render yet |
+
+
+## M1 capture timing correction — 2026-12-26
+
+Current candidate [52013597341](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52013597341) has passed Linux formatting, compilation, Clippy and all 9 workspace tests; MSRV, dependency policy and CodeQL also passed. Windows compilation and Clippy passed; its all-target tests were still running when the next correction was committed, so no Windows test pass is claimed for that run.
+
+The isolated window-capture script correctly selected the `vivarium` X11 client window and rejected its contents. The 1280×720 PNG was not black, but was nearly uniform X11 window background (mean 0.718373, standard deviation 0.00189012). The capture occurred approximately four seconds after the startup marker, which is emitted before the first completed render. The software Vulkan path was still preparing the scene; the image is therefore a failed capture, not a scene render. No shader parse/validation error was reported in the application log.
+
+Commit `30ca8e97c67d10951321279f2e39e45219d0ed67` changes `scripts/capture-window.sh` to poll the actual application window for up to 15 seconds, requiring a 1280×720 image with non-trivial pixel variance before acceptance. It records the selected X11 window ID and geometry, and checks shader/render-pipeline diagnostics after the observation period. A window that never produces rendered content fails the smoke step; a startup marker alone can no longer produce a passing capture.
+
+Latest source-head CI is [52015850473](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52015850473), queued at the time of this note. The previous image and capture remain rejected. M1 remains ACTIVE; M2 remains NOT STARTED.
