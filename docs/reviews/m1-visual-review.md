@@ -104,3 +104,10 @@ Run [52004547499](https://github.com/zharia/uews_simulation_vivarium/actions/run
 The workflow now gives both test steps 30 minutes. The profile-selection rationale above has been corrected: `--profile dev` does not cause Cargo to reuse check/Clippy artefacts as linked test dependencies. The next run must prove both suites execute to completion and must produce a new capture before visual review can proceed. Workflow correction: `d70731451e461f899067d460b5a3412d9ffba186`.
 
 **Current disposition:** M1 ACTIVE; M2 NOT STARTED. No passing test suite or fresh render is claimed.
+
+
+## M1 current verification — extended test-build allowance (2026-12-26)
+
+The follow-up hosted CI run [52006253074](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52006253074) is executing the 30-minute test-step configuration from workflow commit `d70731451e461f899067d460b5a3412d9ffba186`. At this checkpoint, Linux formatting, action-pin validation, workspace compilation and Clippy have passed; the Linux full test suite is running. The Windows quality job is still compiling. Rust 1.97.1 MSRV and dependency-policy checks have passed. Linux smoke startup and render capture remain downstream of tests; no artifact has yet been published.
+
+This is an intermediate checkpoint only. No test pass, Windows pass, smoke pass or visual acceptance is inferred. M1 remains ACTIVE; M2 remains NOT STARTED.
