@@ -185,6 +185,13 @@ Tasks, in order:
 - The scene now contains the fixed observer camera, sandy island body, inset green ground, broad water plane, one directional daylight source, low-intensity cool ambient fill and a blue clear-colour background. The sky remains a simple background colour rather than a finished sky/atmosphere treatment.
 - CI/CodeQL for the landform commit and the current ocean implementation are in progress/queued. No compile, test, launch or visual acceptance result is claimed until the relevant jobs complete and a rendered capture is inspected.
 
+### M1 verification findings and corrections — 26 December 2026
+
+- CI [run 51989966156](https://github.com/zharia/uews_simulation_vivarium/actions/runs/51989966156) exposed two implementation issues on the initial landform commit: Ubuntu's formatting gate rejected rustfmt differences, and Windows compilation identified the Bevy 0.20 light field as `shadow_maps_enabled` rather than `shadows_enabled`.
+- Applied the formatter's reported layout corrections in [`78a9e95`](https://github.com/zharia/uews_simulation_vivarium/commit/78a9e9548eb382e3e9f0c670c611583d8bca243e), then corrected the directional-light field in [`4d48431`](https://github.com/zharia/uews_simulation_vivarium/commit/4d48431a1c9c61ded76368175f1ab5b8a7f3583a).
+- The failed run did not reach application tests or the launch smoke test on Ubuntu; its Windows compile failed at the invalid field. These failures are being treated as actionable implementation feedback, not ignored or waived.
+- Fresh CI and CodeQL runs for the corrected source are required. Do not mark camera, landform, ocean or M1 complete until compilation, Clippy, tests, MSRV, dependency policy, CodeQL and the headless startup smoke test pass, and a rendered capture has been visually reviewed.
+
 Tasks, in order:
 
 - [ ] Establish a fixed, calm observer camera and a clear composition. No free-fly camera or editor controls.
