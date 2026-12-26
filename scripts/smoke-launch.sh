@@ -57,9 +57,30 @@ timeout --signal=TERM --kill-after=5s 35s xvfb-run -a -s "-screen 0 1280x720x24"
       exit 1
     fi
     sleep 3
-    xwd -root -silent -out "$xwd_file"
+    # Capture the Bevy application window, not the X server root. Capturing
+    # the root silently produced a valid but entirely black PNG in Xvfb.
+    window_id="$(xwininfo -root -tree | awk '/"vivarium"/ { print $1; exit }')"
+    if [[ -z "$window_id" ]]; then
+      xwininfo -root -tree
+      echo "Could not locate the Vivarium application window." >&2
+      exit 1
+    fi
+    xwd -id "$window_id" -silent -out "$xwd_file"
     convert "$xwd_file" "$screenshot_file"
     test -s "$screenshot_file"
+    dimensions="$(identify -format '%wx%h' "$screenshot_file")"
+    if [[ "$dimensions" != "1280x720" ]]; then
+      echo "Unexpected application-window capture dimensions: $dimensions" >&2
+      exit 1
+    fi
+    statistics="$(identify -format '%[fx:mean] %[fx:standard_deviation]' "$screenshot_file")"
+    read -r mean deviation <<<"$statistics"
+    if awk -v mean="$mean" -v deviation="$deviation" 'BEGIN { exit !(mean > 0.01 && deviation > 0.01) }'; then
+      echo "Verified non-blank application-window render (mean=$mean, standard_deviation=$deviation)."
+    else
+      echo "Captured application window is blank or effectively uniform (mean=$mean, standard_deviation=$deviation)." >&2
+      exit 1
+    fi
     echo "Captured rendered scene: $screenshot_file"
     set +e
     wait "$app_pid"
@@ -84,4 +105,4 @@ if [[ ! -s "$screenshot_file" ]]; then
   exit 1
 fi
 
-echo "Vivarium initialised on Mesa llvmpipe Vulkan, remained running for 22 seconds, and produced a 1280x720 render capture."
+echo "Vivarium initialised on Mesa llvmpipe Vulkan, remained running for 22 seconds, and produced a verified non-blank 1280x720 application-window render capture."
