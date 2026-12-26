@@ -527,3 +527,12 @@ A deferred item is not a task. Do not start it without an explicit roadmap revis
 - Linux smoke startup and the rendered-scene upload are downstream of the Linux tests. No screenshot has been produced by this run yet, and no visual acceptance is claimed.
 - The geometry review confirms the scene uses a single continuous sandy radial heightfield and a conforming inset green surface, both generated once at startup. The remaining art-direction decision is visual: confirm the beach shelf, island silhouette and inland relief in the actual 1280×720 render.
 - M1 remains ACTIVE; M2 remains untouched. The next gate is completion of both test suites, followed by the lavapipe capture and direct image inspection. Any failing test or startup log must be resolved before visual sign-off.
+
+
+## M1 coastal terrain — test observability and visual-review dossier
+
+- The corrected-source run [52001444246](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52001444246) passed Linux and Windows compilation and Clippy, plus MSRV and dependency-policy checks. CodeQL run [52001444221](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52001444221) completed successfully. The two platform test steps in the CI run remained active without a reported result; this is not recorded as a pass.
+- Reviewed the test inventory: six focused application tests cover shoreline variation, observer-camera direction and elevation, coastal waterline, inland rise and inset-surface conformity; two core tests cover monotonic and saturating simulation ticks. No test is intended to launch the renderer.
+- Corrected the CI test observability: both Linux and Windows test steps now have a ten-minute timeout and run with `-- --nocapture`, so a stalled test cannot occupy a runner indefinitely and completed test names/output are visible. Workflow commit: `a3ab6fd5f8d3c5b4492aa715e0cfa72b3352b5f0`. Current CI run: [52002869987](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52002869987).
+- Added the [M1 visual review dossier](reviews/m1-visual-review.md). It records why the earlier stacked-oval render was rejected, the corrected geometry under review, the acceptance rubric and the precise sign-off conditions. The dossier deliberately labels all visual criteria pending until the new capture is inspected.
+- M1 remains ACTIVE; M2 remains untouched. The next gate is a clean result from both instrumented test steps, then Linux lavapipe startup, artifact upload and direct inspection of the fresh 1280×720 capture. No visual acceptance is claimed.
