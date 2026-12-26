@@ -61,8 +61,10 @@ timeout --signal=TERM --kill-after=5s 35s xvfb-run -a -s "-screen 0 1280x720x24"
     convert "$xwd_file" "$screenshot_file"
     test -s "$screenshot_file"
     echo "Captured rendered scene: $screenshot_file"
+    set +e
     wait "$app_pid"
     status=$?
+    set -e
     if [[ "$status" -ne 124 && "$status" -ne 137 ]]; then
       echo "Vivarium did not remain running for the full observation window (exit: $status)." >&2
       exit 1
