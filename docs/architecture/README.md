@@ -59,6 +59,10 @@ The [Visual Style Guide](../style/visual-style-guide.md) is the canonical art di
 
 The canonical [Simulation Methods and Practices Register](../design/simulation-methods-and-practices.md) describes the model's layers, adopted methods, validation approach, scheduling and randomness policies, ecological feedback, conditional techniques and milestone mapping. Read it before designing or extending a substantive environmental or ecological model. It distinguishes project policy from implemented capability; the roadmap alone authorises implementation order.
 
+## Weather and environmental systems
+
+The [Weather and Environmental Systems Specification](../design/weather-and-environmental-systems.md) is the canonical design for atmospheric conditions, weather events, spatial variation, shared wind, simplified hydrology, ecological consequences, persistence and validation. Keep authoritative weather/environment state separate from Bevy presentation. Weather is a causal process, not a collection of independent visual effects. Implement only when the M2 roadmap task becomes active.
+
 ## Ecological simulation techniques
 
 Use the [selective transfer guidance](../design/selective-transfer-hyperdimensional-boids.md) when implementing the first inhabitants and related environmental systems. Its useful methods include deterministic inputs, bounded local perception, separation of agent responsibilities, shared environmental signals and explicit causal/resource accounting. Apply them only when the active roadmap task needs them; they do not justify a new framework or dependency.
