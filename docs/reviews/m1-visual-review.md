@@ -2,7 +2,7 @@
 
 **Product:** Vivarium  
 **Milestone:** M1 — fixed observer and first island scene  
-**Review state:** Awaiting fresh render from corrected source  
+**Review state:** Corrected material candidate awaiting current-head CI and fresh render  
 **Last reviewed:** 2026-12-26
 
 ## Decision
@@ -19,12 +19,13 @@ The earlier 1280×720 capture from CI run [51995020387](https://github.com/zhari
 
 ## Corrected source under review
 
-Source under current CI review: `4484b4305d284c10c84fc325d48a860d152b6400`  
-Current CI workflow instrumentation: `a3ab6fd5f8d3c5b4492aa715e0cfa72b3352b5f0`
+Source under current CI review: `b124327c02b3ad0954a96466f9ac95d121bd1e11`  
+Current hosted verification: [CI run 52013597341](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52013597341)  
+The earlier shoreline correction is recorded at `4484b4305d284c10c84fc325d48a860d152b6400`; the current candidate includes subsequent landform, material and capture-harness revisions.
 
 The current terrain implementation uses a deterministic radial coastal heightfield (160 angular segments and 32 radial rings). The sandy shelf and inset vegetated surface share the same world transform. The interior is inset while its relief fades to zero at the boundary, avoiding a separate raised platform. Terrain is generated at startup; this geometry does not add per-frame terrain work.
 
-**Known art-direction gap:** the current scene uses ordinary Bevy `StandardMaterial` instances with simple base colours. The source does not yet implement the visual guide's material-aware cel-shading signature. The first render review must therefore distinguish landform/composition acceptance from full visual-identity acceptance. If the scene reads as generic PBR or low-poly rather than refined stylised naturalism, M1 remains open and the rendering treatment must be addressed before sign-off; the absence of a custom shader must not be concealed by calling the geometry itself stylised.
+**Rendering treatment under review:** the current source wraps `StandardMaterial` in Bevy `ExtendedMaterial` and applies a WESL fragment shader that groups direct-light response into three restrained tonal bands while retaining continuous PBR and atmospheric contributions. Sand and vegetation have separate material instances. This is an implemented candidate, not a visually accepted result. The render must establish whether the treatment reads as refined, material-aware stylised naturalism rather than a generic toon filter; shader compilation and a non-blank screenshot alone do not satisfy that criterion.
 
 ## Acceptance rubric
 
