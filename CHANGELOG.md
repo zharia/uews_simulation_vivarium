@@ -6,6 +6,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Fixed
+- Increased Linux and Windows CI test-step timeouts from 10 to 30 minutes after the first full test-harness dependency build exceeded the prior limit before test execution; corrected the documented Cargo profile/cache expectations. No tests were removed or weakened.
+
 ### Added
 - Character Rigging and Animation specification: BoneDry is the preferred candidate for offline rigging, skinning, IK, procedural clip authoring and animated GLB export; Bevy remains the runtime player and Vivarium retains behavioural authority. Added milestone-gated M4/M5 evaluation, independent GLB/Bevy compatibility checks, provenance and licensing requirements.
 - Integrated BoneDry into the offline procedural asset pipeline as a specialist production stage; no Cargo dependency, shipped binary, WASM/MCP runtime or per-frame solver is introduced.
