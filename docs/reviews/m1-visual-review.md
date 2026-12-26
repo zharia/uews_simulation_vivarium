@@ -38,7 +38,7 @@ The current terrain implementation uses a deterministic radial coastal heightfie
 | Ocean relationship | Waterline visually coherent around the full coast | Pending fresh capture |
 | Composition | Fixed observer frames the island with deliberate balance and useful negative space | Pending fresh capture |
 | Atmosphere and light | Daylight and atmospheric depth support form without obscuring it | Pending fresh capture |
-| Rendering signature | Initial scene reads as refined stylised naturalism; simple default PBR is insufficient | Known gap; inspect capture, then resolve if visually generic |
+| Rendering signature | Initial scene reads as refined stylised naturalism; simple default PBR is insufficient | Three-band WESL candidate implemented; pending visual review |
 | Render integrity | Fresh 1280×720 image from the current source; no stale artifact reuse | Pending CI capture |
 
 ## Verification record
