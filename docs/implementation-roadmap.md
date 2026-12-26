@@ -98,6 +98,12 @@ Only one milestone may be **ACTIVE** at a time. Statuses are `DONE`, `ACTIVE`, `
 - CodeQL [run 51975880974](https://github.com/zharia/uews_simulation_vivarium/actions/runs/51975880974) completed Actions analysis successfully; Rust analysis was still in progress at last inspection. Its result must be checked against the final current head.
 - The smoke-test logs include expected ALSA diagnostics because the Xvfb runner has no physical audio device. They did not prevent Bevy initialisation or the 20-second runtime observation. The test proves headless renderer/application startup on Mesa llvmpipe; it is not a maintainer-machine visual review or physical-GPU validation.
 
+- Latest-head verification on `0b54220`: CI [run 51977846481](https://github.com/zharia/uews_simulation_vivarium/actions/runs/51977846481) has passed Ubuntu quality (including the llvmpipe Vulkan startup smoke test), Windows quality, Rust 1.97.1 MSRV and dependency policy. The macOS job has passed compilation and Clippy; its test step remains in progress, so the complete cross-platform matrix is not yet green. No macOS pass is claimed.
+- CodeQL [run 51977846437](https://github.com/zharia/uews_simulation_vivarium/actions/runs/51977846437) completed both Rust and Actions analyses successfully on `0b54220`.
+- The corrected lockfile workflow [run 51977831374](https://github.com/zharia/uews_simulation_vivarium/actions/runs/51977831374) is still running. Its trigger event references `83bc71e`, but the workflow explicitly fetches and hard-resets to the latest `origin/main` before regenerating and verifying `Cargo.lock`; the refresh step has not yet completed, and neither publication nor cargo-deny success is claimed.
+- Reviewed the application and test surface again: the app remains a deliberately minimal Bevy startup scaffold, while the only current domain tests exercise `SimulationTick`. No island scene, ecosystem feature or M1 implementation has been introduced. M0 remains the only active milestone.
+
+
 
 Tasks, in order:
 
@@ -105,7 +111,7 @@ Tasks, in order:
 - [x] Generate and commit the workspace `Cargo.lock` using the existing documented workflow. The refresh workflow generated and validated the lockfile, then committed it directly to `main` as `2bbcc67ed8db957019b639e61b28abea35eb5d7b` (6,561 inserted lines). No branch was created.
 - [x] Run formatting, workspace check, Clippy and tests; resolve only failures that prevent this baseline. The lockfile workflow ran `cargo check --locked --workspace --all-targets`, `cargo clippy --locked --workspace --all-targets -- -D warnings`, `cargo test --locked --workspace --all-targets`, and `cargo deny check`; all passed. The preceding CI run also passed Linux formatting/action-pin checks, Ubuntu checks, Windows checks and Rust 1.97.1 MSRV check.
 - [x] Launch the current Bevy application and record the actual result. CI run `51973397149` successfully launched the real Bevy application under Xvfb with Mesa lavapipe Vulkan, observed the startup marker and verified a 20-second live window. This is headless runtime evidence, not a visual review on the target desktop/GPU.
-- [ ] Confirm the complete CI matrix for the latest `main` head and record workflow links/status. On `5488cdf`, Ubuntu, Windows, Rust 1.97.1 MSRV and dependency policy passed; macOS remained queued. The unused dependency cleanup is now committed at `ebfdd58`, so all required checks must be confirmed again on that exact head.
+- [ ] Confirm the complete CI matrix for the latest `main` head and record workflow links/status. On `0b54220`, Ubuntu quality (including renderer smoke), Windows quality, Rust 1.97.1 MSRV and dependency policy have passed; macOS compilation and Clippy have passed but its test step remains in progress. CodeQL is green. The current lockfile refresh also remains in progress.
 - [x] Update this milestone with the exact lockfile commit, verification commands and observed results; application launch and a fresh full CI result remain outstanding.
 
 **Exit gate:** a reproducible locked build and passing quality checks on the latest `main` head, a completed cross-platform CI matrix, and an observed application launch result. The headless launch is now verified; target-desktop visual inspection remains a separate quality check and must not be represented as completed. Do not begin M1 until the exit gate is met. Do not add new features in M0.
@@ -248,7 +254,7 @@ A task is complete only when all applicable conditions hold:
 ## Current task pointer
 
 **Active milestone:** M0 — Establish a verified, reproducible baseline.  
-**Next task:** Verify the new Xvfb/lavapipe Vulkan application-startup smoke test and complete CI matrix on the current `main` head; then record the result and decide whether a separate target-desktop visual launch remains necessary for M0. Do not begin M1 until M0's exit gate is satisfied.
+**Next task:** Close the macOS test/smoke stages and the current-head lockfile refresh; verify the resulting current `main` head, record the final CI and cargo-deny outcomes, then decide whether a separate target-desktop visual launch remains necessary for M0. Do not begin M1 until M0's exit gate is satisfied.
 
 Update this pointer whenever a task completes. Never leave agents to infer what "continue" means.
 
