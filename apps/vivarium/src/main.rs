@@ -120,9 +120,9 @@ fn build_coastal_surface(extent: f32, vegetated: f32) -> Mesh {
         for segment in 0..ANGULAR_SEGMENTS {
             let angle = segment as f32 / ANGULAR_SEGMENTS as f32 * std::f32::consts::TAU;
             let coast = island_radius(angle, 0.0, 0.0);
-            let inland_radius = island_radius(angle, 0.0, 0.65);
-            let boundary = if vegetated > 0.5 { inland_radius } else { coast };
-            let radius = radial * extent * boundary;
+            // Both meshes share the exact same angular boundary profile; the
+            // interior is simply a smaller, conforming radial domain.
+            let radius = radial * extent * coast;
             let x = angle.cos() * radius;
             let z = angle.sin() * radius;
             let y = coastal_height(radius, angle, 0.0)
