@@ -78,3 +78,8 @@ The hosted run [52003947809](https://github.com/zharia/uews_simulation_vivarium/
 Corrected the centre vertex to use the one-argument normalised-radius function and applied the exact rustfmt layout reported by CI, including grouped imports. Source fix committed directly to `main` as `448b4305d284c10c84fc325d48a860d152b6400`. The failed run did not produce a render: its upload step explicitly reported that `/home/runner/work/_temp/vivarium-m1.png` did not exist. The apparent upload-step success was therefore not an image artifact and must not be represented as one.
 
 The next current-head CI run must establish formatting, Rust 1.97.1 compilation, stable Linux/Windows compilation and Clippy, full tests, and a real lavapipe application capture. The shoreline vertex test remains the intended regression guard. No visual acceptance is claimed; M1 remains ACTIVE and M2 remains untouched.
+
+
+## Current candidate update — CI run 52004547499
+
+A subsequent poll confirms the Rust 1.97.1 MSRV check and dependency-policy job have completed successfully. On Linux, formatting and action-pin validation have passed; compilation is still running. Windows compilation is also still running. No Clippy, test-suite, startup-smoke or render-artifact result is claimed yet. This is a live verification candidate, not M1 acceptance.
