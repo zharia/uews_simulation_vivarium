@@ -25,20 +25,27 @@ Keep changes scoped and explain the in-scope product outcome. For material archi
 
 ## Required checks
 
-Run the full local verification suite:
+Linux and macOS:
 
 ```sh
-./scripts/verify.sh
+bash scripts/verify.sh
+```
+
+Windows PowerShell:
+
+```powershell
+.\scripts\verify.ps1
 ```
 
 The equivalent individual commands are:
 
 ```sh
 cargo fmt --all -- --check
-cargo check --workspace --all-targets
-cargo clippy --workspace --all-targets -- -D warnings
-cargo test --workspace --all-targets
+cargo check --locked --workspace --all-targets
+cargo clippy --locked --workspace --all-targets -- -D warnings
+cargo test --locked --workspace --all-targets
 cargo deny check
+bash scripts/check-action-pins.sh
 ```
 
 Changes must not introduce secrets, unexplained unsafe code, unlicensed assets or unrelated generated files.
@@ -49,4 +56,4 @@ Changes must not introduce secrets, unexplained unsafe code, unlicensed assets o
 - Include source, tests and documentation together when they form one change.
 - Do not commit build output, machine-specific configuration or credentials.
 - Preserve existing licence and attribution notices.
-- Commit `Cargo.lock`; refresh it deliberately with `./scripts/refresh-lockfile.sh`.
+- Commit `Cargo.lock`; refresh it deliberately with `bash scripts/refresh-lockfile.sh`.
