@@ -119,7 +119,7 @@ Tasks, in order:
 - [x] Generate and commit the workspace `Cargo.lock` using the existing documented workflow. The refresh workflow generated and validated the lockfile, then committed it directly to `main` as `2bbcc67ed8db957019b639e61b28abea35eb5d7b` (6,561 inserted lines). No branch was created.
 - [x] Run formatting, workspace check, Clippy and tests; resolve only failures that prevent this baseline. The lockfile workflow ran `cargo check --locked --workspace --all-targets`, `cargo clippy --locked --workspace --all-targets -- -D warnings`, `cargo test --locked --workspace --all-targets`, and `cargo deny check`; all passed. The preceding CI run also passed Linux formatting/action-pin checks, Ubuntu checks, Windows checks and Rust 1.97.1 MSRV check.
 - [x] Launch the current Bevy application and record the actual result. CI run `51973397149` successfully launched the real Bevy application under Xvfb with Mesa lavapipe Vulkan, observed the startup marker and verified a 20-second live window. This is headless runtime evidence, not a visual review on the target desktop/GPU.
-- [ ] Confirm the complete CI matrix and CodeQL on the latest `main` head. On `c643f31`, Ubuntu quality (including renderer smoke), Windows quality, Rust 1.97.1 MSRV and dependency policy passed; macOS-15 is queued and has not started. CodeQL Actions passed; CodeQL Rust remains in progress. The corrected lockfile refresh workflow completed successfully in run 51977831374.
+- [ ] Confirm the complete CI matrix and CodeQL on the latest `main` head. On `c643f31`, Ubuntu quality (including renderer smoke), Windows quality and dependency policy passed; the MSRV job was still running when the run was superseded, and macOS-15 remained queued. CodeQL Actions passed; CodeQL Rust remained in progress. The current verification head is now `895c292`; CI [run 51982274807](https://github.com/zharia/uews_simulation_vivarium/actions/runs/51982274807) is pending and CodeQL [run 51982274855](https://github.com/zharia/uews_simulation_vivarium/actions/runs/51982274855) is running.
 - [x] Update this milestone with the exact lockfile commit, verification commands and observed results; application launch and a fresh full CI result remain outstanding.
 
 **Exit gate:** a reproducible locked build and passing quality checks on the latest `main` head, a completed cross-platform CI matrix, and an observed application launch result. The headless launch is now verified; target-desktop visual inspection remains a separate quality check and must not be represented as completed. Do not begin M1 until the exit gate is met. Do not add new features in M0.
@@ -262,7 +262,7 @@ A task is complete only when all applicable conditions hold:
 ## Current task pointer
 
 **Active milestone:** M0 — Establish a verified, reproducible baseline.  
-**Next task:** Obtain a macOS-15 runner for CI run 51980681784 and allow CodeQL Rust run 51980681844 to finish; then record the results on the exact current `main` head. The lockfile workflow is complete. Do not begin M1 until M0's exit gate is satisfied.
+**Next task:** Verify CI run 51982274807 and CodeQL run 51982274855 on current `main` head `895c292`, including the full macOS-15 job and Rust CodeQL analysis. The lockfile workflow is complete. Do not begin M1 until M0's exit gate is satisfied.
 
 Update this pointer whenever a task completes. Never leave agents to infer what "continue" means.
 
