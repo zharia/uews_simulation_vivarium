@@ -42,7 +42,7 @@ Only one milestone may be **ACTIVE** at a time. Statuses are `DONE`, `ACTIVE`, `
 
 | ID | Milestone | Status | Completion evidence |
 |---|---|---|---|
-| M0 | Establish a verified, reproducible baseline | ACTIVE | Lockfile and workspace checks are reproducible; current app launches; CI results recorded |
+| M0 | Establish a verified, reproducible baseline | ACTIVE | Lockfile and workspace checks are reproducible; current app launches; Linux and Windows CI, MSRV, dependency audit and CodeQL pass |
 | M1 | First rendered tropical-island vertical slice | PENDING | App displays a coherent island, ocean, sky, lighting and fixed observer camera |
 | M2 | Dynamic weather and environmental systems | PENDING | Seeded, spatially varying weather evolves unattended across representative tropical conditions; wind, clouds, rain and ocean are coherent; rainfall has tested persistent hydrological consequences; transitions, causal tests and performance evidence are recorded |
 | M3 | Reproducible asset production and first accepted asset family | PENDING | RootCause produces a reviewed tropical/coastal asset family; optional Hullyeah conditioning is justified; provenance validates; assets import and render in Bevy |
@@ -117,6 +117,9 @@ Only one milestone may be **ACTIVE** at a time. Statuses are `DONE`, `ACTIVE`, `
 - CodeQL [run 51982786252](https://github.com/zharia/uews_simulation_vivarium/actions/runs/51982786252), also on `22bc818`: Actions analysis completed successfully; Rust analysis has completed checkout and initialisation and remains in progress at `Perform CodeQL analysis`. Full CodeQL completion is not yet established.
 - Re-reviewed the workflow definitions directly. CI still defines Ubuntu 24.04, Windows 2025 and macOS 15 quality jobs, a separate Rust 1.97.1 MSRV job and dependency-policy audit; its concurrency setting is `cancel-in-progress: false`. CodeQL still covers Rust and Actions. The pending CI state has no allocated jobs and does not establish a workflow configuration defect; do not make speculative workflow edits or create commits merely to provoke another queue attempt.
 - Rechecked the README after the prior correction: Linux dependency instructions render as ordinary Markdown paragraphs, without literal escaped newline sequences. The app remains the minimal Bevy startup scaffold and the core crate remains minimal. No island, ecosystem or M1 implementation has been started.
+- Maintainer scope decision: macOS support is not required for this project. Removed `macos-15` from the CI quality matrix; the supported verification matrix is Ubuntu 24.04 and Windows 2025, alongside the independent Rust 1.97.1 MSRV and dependency-policy jobs. This is an intentional reduction of the acceptance gate, not a claim that macOS was tested or passed.
+- Changed the CI concurrency group suffix to `-linux-windows`. This separates the new, deliberately narrower workflow from the obsolete queued macOS matrix, so a stale workflow holding the former concurrency group cannot indefinitely block the replacement run. No runtime or application code was changed.
+
 
 
 Tasks, in order:
@@ -125,10 +128,10 @@ Tasks, in order:
 - [x] Generate and commit the workspace `Cargo.lock` using the existing documented workflow. The refresh workflow generated and validated the lockfile, then committed it directly to `main` as `2bbcc67ed8db957019b639e61b28abea35eb5d7b` (6,561 inserted lines). No branch was created.
 - [x] Run formatting, workspace check, Clippy and tests; resolve only failures that prevent this baseline. The lockfile workflow ran `cargo check --locked --workspace --all-targets`, `cargo clippy --locked --workspace --all-targets -- -D warnings`, `cargo test --locked --workspace --all-targets`, and `cargo deny check`; all passed. The preceding CI run also passed Linux formatting/action-pin checks, Ubuntu checks, Windows checks and Rust 1.97.1 MSRV check.
 - [x] Launch the current Bevy application and record the actual result. CI run `51973397149` successfully launched the real Bevy application under Xvfb with Mesa lavapipe Vulkan, observed the startup marker and verified a 20-second live window. This is headless runtime evidence, not a visual review on the target desktop/GPU.
-- [ ] Confirm the complete CI matrix and CodeQL on the latest `main` head. Current head `22bc8181ac58664fc8a03a7e871b8b4ba3295dac`: CI [run 51982786274](https://github.com/zharia/uews_simulation_vivarium/actions/runs/51982786274) is pending with no jobs allocated; CodeQL [run 51982786252](https://github.com/zharia/uews_simulation_vivarium/actions/runs/51982786252) has Actions analysis passed and Rust analysis in progress. Do not substitute results from older heads.
+- [ ] Confirm the complete Linux and Windows CI matrix, MSRV, dependency audit and CodeQL on the latest `main` head. macOS is explicitly out of scope and is not an exit-gate requirement. The former CI run [51982786274](https://github.com/zharia/uews_simulation_vivarium/actions/runs/51982786274) was blocked behind its obsolete macOS matrix and is superseded by the narrowed workflow.
 - [x] Update this milestone with the exact lockfile commit, verification commands and observed results; application launch and a fresh full CI result remain outstanding.
 
-**Exit gate:** a reproducible locked build and passing quality checks on the latest `main` head, a completed cross-platform CI matrix, and an observed application launch result. The headless launch is now verified; target-desktop visual inspection remains a separate quality check and must not be represented as completed. Do not begin M1 until the exit gate is met. Do not add new features in M0.
+**Exit gate:** a reproducible locked build and passing quality checks on the latest `main` head; completed Ubuntu 24.04 and Windows 2025 quality jobs; passing Rust 1.97.1 MSRV and dependency-policy jobs; completed Rust and Actions CodeQL analyses; and an observed application launch result. macOS is out of scope and is not required. The headless launch is now verified; target-desktop visual inspection remains a separate quality check and must not be represented as completed. Do not begin M1 until the exit gate is met. Do not add new features in M0.
 
 ## M1 — First rendered tropical-island vertical slice
 
@@ -268,7 +271,7 @@ A task is complete only when all applicable conditions hold:
 ## Current task pointer
 
 **Active milestone:** M0 — Establish a verified, reproducible baseline.  
-**Next task:** Continue monitoring the current-head CI run `51982786274` until its Linux, Windows, macOS-15 and MSRV jobs are allocated and complete; monitor CodeQL run `51982786252` until Rust analysis completes. Record actual job outcomes and logs. The lockfile workflow is complete. Do not begin M1 until M0's exit gate is satisfied.
+**Next task:** Verify the narrowed Linux/Windows CI workflow on the new `main` head, including MSRV and dependency audit; complete CodeQL Rust and Actions analysis on that head. macOS is not required. Record actual job outcomes and logs. The lockfile workflow is complete. Do not begin M1 until M0's exit gate is satisfied.
 
 Update this pointer whenever a task completes. Never leave agents to infer what "continue" means.
 
