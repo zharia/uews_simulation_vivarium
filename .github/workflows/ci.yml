@@ -27,6 +27,9 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Validate asset provenance records
+        run: python scripts/validate-assets.py
+
       - name: Install Linux native dependencies
         if: runner.os == 'Linux'
         run: |
