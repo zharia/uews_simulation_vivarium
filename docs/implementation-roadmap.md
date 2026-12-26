@@ -68,6 +68,8 @@ Only one milestone may be **ACTIVE** at a time. Statuses are `DONE`, `ACTIVE`, `
 - Added `scripts/smoke-launch.sh`, which explicitly builds the app before starting its timed observation window, then runs the actual Bevy app under Xvfb with Mesa software rendering, requires the app's startup log marker, and verifies it remains alive for a 20-second observation window. Integrated this into the Linux CI quality job and added `xvfb` to its native dependencies. This is a headless startup smoke test, not a visual review or a test on the maintainer's physical GPU. Its first execution is pending in the fresh CI run.
 - CI run [51972331157](https://github.com/zharia/uews_simulation_vivarium/actions/runs/51972331157) exposed a missing `libxkbcommon-x11.so` runtime library: the app panicked before its startup marker. Added `libxkbcommon-x11-dev` to both Linux CI dependency lists (`a20f0c2`) and to the README's Linux setup command (`5000a1f`). The failure and corrective action are recorded here; successful startup remains unverified pending the current CI run.
 - The smoke-test timing was tightened so compilation occurs before the 20-second observation window. The latest `main` head now includes that correction; assess CI on that exact head. Earlier in-progress run [51971989933](https://github.com/zharia/uews_simulation_vivarium/actions/runs/51971989933) is superseded by subsequent commits and must not be used as final evidence.
+- CI run [51973048099](https://github.com/zharia/uews_simulation_vivarium/actions/runs/51973048099) confirmed that the X11 keyboard dependency correction worked: the app reached Bevy renderer initialisation, but the headless runner exposed no usable GPU and Bevy panicked with `Unable to find a GPU`. Formatting, compilation, Clippy, the two core tests and dependency policy passed; the Linux startup smoke test did not. This is an environment provisioning failure, not a successful launch.
+- Corrected the smoke-test design to use Mesa's explicit Vulkan software device (lavapipe/llvmpipe), rather than relying on an OpenGL software context that did not provide a WGPU adapter in this runner. The script now discovers the lavapipe ICD, runs `vulkaninfo --summary`, requires an llvmpipe device to be present, then launches Bevy with `WGPU_BACKEND=vulkan` under Xvfb and observes it for 20 seconds. CI installs `libvulkan1`, `mesa-vulkan-drivers` and `vulkan-tools`; the README documents the Mesa Vulkan fallback. This correction is committed in `dd3a1f5`, `a18a4a0` and `ec353c8`. The corrected test has not yet passed; await a fresh run on the resulting documentation head.
 
 
 Tasks, in order:
@@ -219,7 +221,7 @@ A task is complete only when all applicable conditions hold:
 ## Current task pointer
 
 **Active milestone:** M0 — Establish a verified, reproducible baseline.  
-**Next task:** Verify the new Xvfb/Mesa application-startup smoke test and complete CI matrix on the current `main` head; then record the result and decide whether a separate target-desktop visual launch remains necessary for M0. Do not begin M1 until M0's exit gate is satisfied.
+**Next task:** Verify the new Xvfb/lavapipe Vulkan application-startup smoke test and complete CI matrix on the current `main` head; then record the result and decide whether a separate target-desktop visual launch remains necessary for M0. Do not begin M1 until M0's exit gate is satisfied.
 
 Update this pointer whenever a task completes. Never leave agents to infer what "continue" means.
 
