@@ -10,6 +10,7 @@ Also follow:
 - [Visual style guide](docs/style/visual-style-guide.md)
 - [Architecture](docs/architecture/README.md)
 - [Development standards](docs/development/standards.md)
+- [Procedural asset pipeline](docs/design/procedural-asset-pipeline.md)
 - [Release process](docs/development/release-process.md)
 
 ## Absolute branch rule
