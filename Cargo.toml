@@ -8,12 +8,10 @@ edition = "2024"
 rust-version = "1.97.1"
 license = "Apache-2.0"
 repository = "https://github.com/zharia/uews_simulation_vivarium"
-homepage = "https://github.com/zharia/uews_simulation_vivarium"
 authors = ["Zharia contributors"]
 
 [workspace.dependencies]
 bevy = "0.20.1"
-vivarium-core = { path = "crates/vivarium-core" }
 
 [profile.dev]
 opt-level = 1
