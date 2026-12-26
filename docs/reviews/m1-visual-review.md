@@ -19,7 +19,7 @@ The earlier 1280×720 capture from CI run [51995020387](https://github.com/zhari
 
 ## Corrected source under review
 
-Source: `2e44c40fe03aebde378e185df6b028592ad4416d`  
+Source under current CI review: `4484b4305d284c10c84fc325d48a860d152b6400`  
 Current CI workflow instrumentation: `a3ab6fd5f8d3c5b4492aa715e0cfa72b3352b5f0`
 
 The current terrain implementation uses a deterministic radial coastal heightfield (160 angular segments and 32 radial rings). The sandy shelf and inset vegetated surface share the same world transform. The interior is inset while its relief fades to zero at the boundary, avoiding a separate raised platform. Terrain is generated at startup; this geometry does not add per-frame terrain work.
