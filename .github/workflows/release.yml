@@ -52,15 +52,19 @@ jobs:
         if: runner.os != 'Windows'
         shell: bash
         run: |
-          mkdir -p dist
-          tar -czf "dist/vivarium-${{ matrix.platform }}-${GITHUB_REF_NAME}.tar.gz" -C target/release vivarium
+          mkdir -p dist/stage
+          cp target/release/vivarium LICENSE README.md dist/stage/
+          tar -czf "dist/vivarium-${{ matrix.platform }}-${GITHUB_REF_NAME}.tar.gz" -C dist/stage .
+          rm -rf dist/stage
 
       - name: Package Windows executable
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
-          New-Item -ItemType Directory -Force -Path dist | Out-Null
-          Compress-Archive -Path target/release/vivarium.exe -DestinationPath "dist/vivarium-${{ matrix.platform }}-$env:GITHUB_REF_NAME.zip"
+          New-Item -ItemType Directory -Force -Path dist/stage | Out-Null
+          Copy-Item target/release/vivarium.exe, LICENSE, README.md -Destination dist/stage/
+          Compress-Archive -Path dist/stage/* -DestinationPath "dist/vivarium-${{ matrix.platform }}-$env:GITHUB_REF_NAME.zip"
+          Remove-Item -Recurse -Force dist/stage
 
       - name: Upload package
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
