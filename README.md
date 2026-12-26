@@ -44,6 +44,18 @@ PROJECT_MANDATE.md             Binding product boundary
 
 Applications live under `apps/`; reusable libraries live under `crates/`. Domain logic should remain independent of Bevy wherever practical. Additional applications or crates require a concrete, in-scope purpose.
 
+## Procedural assets
+
+Vivarium uses an offline, reproducible asset-production pipeline. GeoMeshy is the preferred procedural mesh-generation tool to evaluate; it is not a runtime dependency. Accepted assets carry a machine-readable `.asset.json` provenance sidecar, including source recipe, generator version, seed, parameters, licence and SHA-256 hashes.
+
+See the [procedural asset pipeline](docs/design/procedural-asset-pipeline.md), [asset metadata schema](assets/schemas/asset-metadata.schema.json) and [asset provenance register](assets/ASSET_MANIFEST.md). Validate records locally with:
+
+```sh
+python scripts/validate-assets.py
+```
+
+No generated production assets are claimed to exist yet; the pipeline and acceptance contract are established first.
+
 ## Getting started
 
 ### Requirements
