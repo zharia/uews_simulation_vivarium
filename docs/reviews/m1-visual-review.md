@@ -48,7 +48,7 @@ The first corrected-source CI attempt left both platform test steps active witho
 - have a ten-minute step timeout; and
 - use `-- --nocapture`, exposing each test's output as it runs.
 
-The instrumented workflow is running against the same source revision; its result and a new Linux lavapipe render capture are still required. See [CI run 52002869987](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52002869987).
+The instrumented workflow [52002869987](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52002869987) has since passed Linux and Windows compilation and Clippy, plus MSRV and dependency-policy checks. Both platform test steps are currently active with a ten-minute timeout and uncaptured test output enabled. The Linux smoke test is still downstream; the run has not yet produced a render artifact. The concurrent CodeQL analysis is also active. No test or render result is claimed.
 
 ## Sign-off conditions
 
