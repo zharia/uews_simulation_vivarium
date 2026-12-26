@@ -41,6 +41,12 @@ Create a crate only when a capability has a stable responsibility and is reused 
 
 These are candidate boundaries, not a mandate to create empty crates now. Each must have a concrete purpose within the Project Mandate.
 
+## Asset production boundary
+
+Procedural asset generation is an offline production workflow, not a runtime subsystem. GeoMeshy may produce candidate meshes and GLB deliverables; Bevy owns runtime loading and presentation. Accepted assets carry per-asset provenance sidecars and are validated before inclusion. See the [procedural asset pipeline](../design/procedural-asset-pipeline.md) and [ADR-0001](decisions/0001-procedural-assets-and-provenance.md).
+
+NeDO-Web-Sim is not part of the application architecture. Its deformable simulation techniques may inform a narrowly scoped implementation only when a visible requirement justifies it.
+
 ## Core invariants
 
 1. Simulation progression is independent of render frame rate.
