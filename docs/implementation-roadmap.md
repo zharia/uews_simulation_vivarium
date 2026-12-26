@@ -43,11 +43,11 @@ Only one milestone may be **ACTIVE** at a time. Statuses are `DONE`, `ACTIVE`, `
 | ID | Milestone | Status | Completion evidence |
 |---|---|---|---|
 | M0 | Establish a verified, reproducible baseline | ACTIVE | Lockfile and workspace checks are reproducible; current app launches; Linux and Windows CI, MSRV, dependency audit and CodeQL pass |
-| M1 | First rendered tropical-island vertical slice | PENDING | App displays a coherent island, ocean, sky, lighting and fixed observer camera |
-| M2 | Dynamic weather and environmental systems | PENDING | Seeded, spatially varying weather evolves unattended across representative tropical conditions; wind, clouds, rain and ocean are coherent; rainfall has tested persistent hydrological consequences; transitions, causal tests and performance evidence are recorded |
-| M3 | Reproducible asset production and first accepted asset family | PENDING | RootCause produces a reviewed tropical/coastal asset family; optional Hullyeah conditioning is justified; provenance validates; assets import and render in Bevy |
-| M4 | Vegetation and environmental motion | PENDING | Vegetation responds convincingly to shared wind; shader/kinematic baseline profiled |
-| M5 | First autonomous inhabitants | PENDING | A small set of inhabitants performs credible bounded behaviours in response to world conditions |
+| M1 | First rendered tropical-island vertical slice | PENDING | App displays a coherent island, ocean, sky, lighting and fixed observer camera; establish Bevy scene/import baseline without integrating the external production tools |
+| M2 | Dynamic weather and environmental systems | PENDING | Seeded, spatially varying weather evolves unattended across representative tropical conditions; wind, clouds, rain and ocean are coherent; rainfall has tested persistent hydrological consequences; transitions, causal tests and performance evidence are recorded. Vivarium/Bevy owns runtime weather; RootCause weather/sky outputs are offline references only |
+| M3 | Reproducible asset production and first accepted asset family | PENDING | Pinned RootCause produces a deterministic shoreline geology/coastal family; Hullyeah is used only for demonstrated static-mesh issues; Jolteon is optional diagnostic evidence; provenance/rights validate; accepted GLB assets import and render in Bevy |
+| M4 | Vegetation and environmental motion | PENDING | RootCause-derived vegetation family is habitat/composition reviewed; shader and bounded kinematic wind responses are profiled; BoneDry is used only if a specific articulated vegetation asset justifies it |
+| M5 | First autonomous inhabitants | PENDING | First inhabitant has an accepted BoneDry-rigged/skinned and baked-animation asset that imports and plays in Bevy; Vivarium retains authority over behaviour and clip selection |
 | M6 | Continuity and unattended operation | PENDING | World continuity survives restart; screensaver lifecycle, pause/resume and display handling work |
 | M7 | Visual, audio and performance completion | PENDING | Coherent polished ambient experience; sustained/idle performance and power behaviour measured |
 
@@ -154,7 +154,7 @@ Tasks, in order:
 - [ ] Verify the scene is visually coherent at a glance and remains stable when left running.
 - [ ] Update documentation and mark M1 complete only after the running application demonstrates the scene.
 
-**Do not add:** fauna, complex vegetation, dynamic weather, procedural asset tooling integration, a user camera, controls beyond essential operation, or a general terrain framework.
+**Do not add:** fauna, complex vegetation, dynamic weather, procedural asset tooling integration, a user camera, controls beyond essential operation, or a general terrain framework. M1 establishes the Bevy scene and asset-import baseline only; RootCause/Hullyeah/BoneDry/Jolteon production workflows begin at their explicitly authorised later milestones.
 
 ## M2 — Dynamic weather and environmental systems
 
@@ -176,7 +176,7 @@ Tasks, in order:
 
 **M2 exit gate:** Weather evolves without observer input; representative phenomena and local spatial variation are demonstrated; wind, cloud, lighting, precipitation and ocean response are causally coherent; rainfall produces tested persistent soil-moisture and bounded runoff/storage consequences; seeded tests cover transitions and event lifecycles; normal-speed observation demonstrates calm and unsettled periods; performance evidence is recorded.
 
-**Do not add:** full CFD or numerical weather prediction, detailed cloud microphysics, a general climate engine, operational cyclone forecasting, external weather services, a high-resolution global volumetric grid or arbitrary weather editors. M2 does not implement vegetation damage/recovery or inhabitant-specific weather behaviour ahead of M4/M5; it exposes the environmental conditions those milestones may consume.
+**External-tool boundary:** RootCause weather, sky and cloud outputs may be generated offline as visual/reference material, but they do not become runtime weather, replace the M2 causal model, or introduce RootCause into the Bevy application. Vivarium's own seeded environmental state remains authoritative.\n\n**Do not add:** full CFD or numerical weather prediction, detailed cloud microphysics, a general climate engine, operational cyclone forecasting, external weather services, a high-resolution global volumetric grid or arbitrary weather editors. M2 does not implement vegetation damage/recovery or inhabitant-specific weather behaviour ahead of M4/M5; it exposes the environmental conditions those milestones may consume.
 
 ## M3 — Reproducible asset production and first accepted asset family
 
@@ -190,7 +190,7 @@ Tasks, in order:
 - [ ] Generate candidate GLB/world outputs and a manifest/look-development preview from the same recipe.
 - [ ] Inspect outputs for coherent island context, scale, axis/origin, normals, topology, materials, hierarchy and Bevy interchange. Confirm deterministic reproduction.
 - [ ] Use Hullyeah only if inspection identifies a concrete static-mesh defect or optimisation need; record exact operations and before/after evidence.
-- [ ] Validate the candidate in the actual Bevy application. RootCause's non-Bevy engine kits and shaders do not count as compatibility evidence.
+- [ ] Use Jolteon only as an optional offline diagnostic: produce reproducible stills/contact sheets or material/geometry inspection where they answer a concrete review question. Its renderer is not a Bevy compatibility test, a substitute for Vivarium's cel-shading, or final visual approval.\n- [ ] Validate the candidate in the actual Bevy application. RootCause's non-Bevy engine kits and shaders do not count as compatibility evidence.
 - [ ] Add per-asset provenance sidecars; validate hashes, licences, inputs and redistribution paths.
 - [ ] Record exact tool revisions, recipe, seed, parameters, output hashes, licence review, diagnostics and Bevy screenshots.
 - [ ] Only after the first family passes, decide whether a second family is necessary for the current scene.
@@ -226,7 +226,7 @@ Tasks, in order:
 - [ ] Define its minimal state, needs/constraints and habitat relation in engine-independent domain code.
 - [ ] Implement a small set of bounded behaviours (e.g. move, forage, rest, avoid disturbance) with deterministic test inputs. Keep physical state, perception, drives/constraints, behaviour selection and locomotion distinct where this clarifies the executable behaviour; do not create a generic agent framework.
 - [ ] Connect behaviour to habitat and environmental conditions already present. Use shared environmental signals and localised ecological events only where a real producer and consumer exist.
-- [ ] Use the pinned BoneDry offline rigging/skin-binding/animation workflow for the first inhabitant; follow Runbook 04 and prove a strict-linted, independently validated GLB imports and plays correctly in the current Bevy application.
+- [ ] Use the pinned BoneDry offline rigging/skin-binding/animation workflow for the first inhabitant; author/bake the required clips offline, follow Runbook 04 and prove a strict-linted, independently validated GLB imports and plays correctly in the current Bevy application. BoneDry supplies the articulated asset and clips; Vivarium's simulation chooses behaviour and animation state at runtime.
 - [ ] Present motion and animation in Bevy without exposing debug state in the ordinary experience; Vivarium behaviour selects clips and remains authoritative.
 - [ ] Account for only the resource/energy costs needed to make the selected behaviours causally credible; observe a long unattended run and remove obvious repetitive or implausible behaviour.
 - [ ] Add a second inhabitant only when the first is stable and the interaction materially improves the scene.
