@@ -41,14 +41,10 @@ if ! grep -Fq "Vivarium is starting — life, unfolding." "$log_file"; then
   exit 1
 fi
 
-sleep 3
-if grep -Eiq "failed to process shader error|shader validation error|failed to create render pipeline|could not compile shader|shader compilation failed" "$log_file"; then
-  cat "$log_file"
-  echo "Bevy reported a shader or render-pipeline failure; refusing to accept the capture." >&2
-  exit 1
-fi
-
-# Capture the Bevy application window, not the X server root.
+# The Bevy startup marker precedes its first completed render. On a
+# software Vulkan device the atmosphere and material pipelines can take
+# several seconds to compile, so poll the actual client window until pixels
+# prove that a scene has been drawn.
 window_id="$(xwininfo -root -tree | awk '/"vivarium"/ { print $1; exit }')"
 if [[ -z "$window_id" ]]; then
   xwininfo -root -tree
@@ -56,22 +52,41 @@ if [[ -z "$window_id" ]]; then
   exit 1
 fi
 
-xwd -id "$window_id" -silent -out "$xwd_file"
-convert "$xwd_file" "$screenshot_file"
-test -s "$screenshot_file"
+echo "Capturing Vivarium X11 window: $window_id"
+xwininfo -id "$window_id" | sed -n '1,12p'
 
-dimensions="$(identify -format '%wx%h' "$screenshot_file")"
-if [[ "$dimensions" != "1280x720" ]]; then
-  echo "Unexpected application-window capture dimensions: $dimensions" >&2
+render_verified=false
+for attempt in $(seq 1 15); do
+  xwd -id "$window_id" -silent -out "$xwd_file"
+  convert "$xwd_file" "$screenshot_file"
+  test -s "$screenshot_file"
+
+  dimensions="$(identify -format '%wx%h' "$screenshot_file")"
+  if [[ "$dimensions" != "1280x720" ]]; then
+    echo "Unexpected application-window capture dimensions: $dimensions" >&2
+    exit 1
+  fi
+
+  statistics="$(identify -format '%[fx:mean] %[fx:standard_deviation]' "$screenshot_file")"
+  read -r mean deviation <<<"$statistics"
+  if awk -v mean="$mean" -v deviation="$deviation" 'BEGIN { exit !(mean > 0.01 && deviation > 0.01) }'; then
+    echo "Verified non-blank application-window render on attempt $attempt (mean=$mean, standard_deviation=$deviation)."
+    render_verified=true
+    break
+  fi
+
+  echo "Waiting for first rendered frame ($attempt/15; mean=$mean, standard_deviation=$deviation)." >&2
+  sleep 1
+done
+
+if [[ "$render_verified" != true ]]; then
+  echo "Vivarium window remained blank after 15 seconds; refusing to accept the capture." >&2
   exit 1
 fi
 
-statistics="$(identify -format '%[fx:mean] %[fx:standard_deviation]' "$screenshot_file")"
-read -r mean deviation <<<"$statistics"
-if awk -v mean="$mean" -v deviation="$deviation" 'BEGIN { exit !(mean > 0.01 && deviation > 0.01) }'; then
-  echo "Verified non-blank application-window render (mean=$mean, standard_deviation=$deviation)."
-else
-  echo "Captured application window is blank or effectively uniform (mean=$mean, standard_deviation=$deviation)." >&2
+if grep -Eiq "failed to process shader error|shader validation error|failed to create render pipeline|could not compile shader|shader compilation failed" "$log_file"; then
+  cat "$log_file"
+  echo "Bevy reported a shader or render-pipeline failure; refusing to accept the capture." >&2
   exit 1
 fi
 
