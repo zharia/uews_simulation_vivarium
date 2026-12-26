@@ -26,6 +26,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Changed
 - Corrected Sculta's toolchain status: it remains the designated optional hard-surface/procedural geometry producer and is not superseded by RootCause or Hullyeah. Added its immutable review pin, setup instructions and dedicated production runbook; recorded GPL-3.0-or-later distribution review without implying automatic relicensing of independent outputs.
+- Reconciled the canonical procedural asset pipeline with Sculta's designated role, including its separate geometry-producer path and explicit runtime boundary. Tightened RB-08 to use Sculta's `--scene` export for multi-part assets (otherwise only the last-modified part is exported) and its strict critique option.
 - Repository documentation now defines the autonomous ambient-world product boundary and keeps GPU deformation subordinate to authoritative world simulation.
 - NeDO-Web-Sim remains research-only; no NeDO runtime, browser stack, general-purpose physics engine or new runtime dependency has been introduced.
 
