@@ -176,7 +176,9 @@ Tasks, in order:
 
 **M2 exit gate:** Weather evolves without observer input; representative phenomena and local spatial variation are demonstrated; wind, cloud, lighting, precipitation and ocean response are causally coherent; rainfall produces tested persistent soil-moisture and bounded runoff/storage consequences; seeded tests cover transitions and event lifecycles; normal-speed observation demonstrates calm and unsettled periods; performance evidence is recorded.
 
-**External-tool boundary:** RootCause weather, sky and cloud outputs may be generated offline as visual/reference material, but they do not become runtime weather, replace the M2 causal model, or introduce RootCause into the Bevy application. Vivarium's own seeded environmental state remains authoritative.\n\n**Do not add:** full CFD or numerical weather prediction, detailed cloud microphysics, a general climate engine, operational cyclone forecasting, external weather services, a high-resolution global volumetric grid or arbitrary weather editors. M2 does not implement vegetation damage/recovery or inhabitant-specific weather behaviour ahead of M4/M5; it exposes the environmental conditions those milestones may consume.
+**External-tool boundary:** RootCause weather, sky and cloud outputs may be generated offline as visual/reference material, but they do not become runtime weather, replace the M2 causal model, or introduce RootCause into the Bevy application. Vivarium's own seeded environmental state remains authoritative.
+
+**Do not add:** full CFD or numerical weather prediction, detailed cloud microphysics, a general climate engine, operational cyclone forecasting, external weather services, a high-resolution global volumetric grid or arbitrary weather editors. M2 does not implement vegetation damage/recovery or inhabitant-specific weather behaviour ahead of M4/M5; it exposes the environmental conditions those milestones may consume.
 
 ## M3 — Reproducible asset production and first accepted asset family
 
@@ -190,7 +192,8 @@ Tasks, in order:
 - [ ] Generate candidate GLB/world outputs and a manifest/look-development preview from the same recipe.
 - [ ] Inspect outputs for coherent island context, scale, axis/origin, normals, topology, materials, hierarchy and Bevy interchange. Confirm deterministic reproduction.
 - [ ] Use Hullyeah only if inspection identifies a concrete static-mesh defect or optimisation need; record exact operations and before/after evidence.
-- [ ] Use Jolteon only as an optional offline diagnostic: produce reproducible stills/contact sheets or material/geometry inspection where they answer a concrete review question. Its renderer is not a Bevy compatibility test, a substitute for Vivarium's cel-shading, or final visual approval.\n- [ ] Validate the candidate in the actual Bevy application. RootCause's non-Bevy engine kits and shaders do not count as compatibility evidence.
+- [ ] Use Jolteon only as an optional offline diagnostic: produce reproducible stills/contact sheets or material/geometry inspection where they answer a concrete review question. Its renderer is not a Bevy compatibility test, a substitute for Vivarium's cel-shading, or final visual approval.
+- [ ] Validate the candidate in the actual Bevy application. RootCause's non-Bevy engine kits and shaders do not count as compatibility evidence.
 - [ ] Add per-asset provenance sidecars; validate hashes, licences, inputs and redistribution paths.
 - [ ] Record exact tool revisions, recipe, seed, parameters, output hashes, licence review, diagnostics and Bevy screenshots.
 - [ ] Only after the first family passes, decide whether a second family is necessary for the current scene.
