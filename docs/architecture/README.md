@@ -45,7 +45,11 @@ These are candidate boundaries, not a mandate to create empty crates now. Each m
 
 Procedural asset generation is an offline production workflow, not a runtime subsystem. GeoMeshy may produce candidate meshes and GLB deliverables; Bevy owns runtime loading and presentation. Accepted assets carry per-asset provenance sidecars and are validated before inclusion. See the [procedural asset pipeline](../design/procedural-asset-pipeline.md) and [ADR-0001](decisions/0001-procedural-assets-and-provenance.md).
 
-NeDO-Web-Sim is not part of the application architecture. Its deformable simulation techniques may inform a narrowly scoped implementation only when a visible requirement justifies it.
+## Deformation and presentation boundary
+
+NeDO-Web-Sim is an upstream research reference, not part of the application architecture or dependency graph. If a concrete close-up visual requirement warrants more than shader or kinematic motion, a small WGSL technique may be evaluated inside the existing Bevy rendering architecture. It must remain a presentation effect: authoritative ecological state, world time and persistence stay in Vivarium's CPU-side world model.
+
+Use the least expensive adequate technique, retain a simpler fallback, and avoid dispatching work for distant or inactive elements. No general-purpose deformable-body or rigid-body engine is planned. See the [bounded deformable-motion specification](../design/deformable-motion.md) and [ADR-0002](decisions/0002-bounded-deformable-motion.md).
 
 ## Core invariants
 
@@ -62,5 +66,8 @@ NeDO-Web-Sim is not part of the application architecture. Its deformable simulat
 ## Architecture decisions
 
 Record consequential decisions as numbered records in `decisions/`. Include context, decision, alternatives, consequences and status. Supersede decisions rather than silently rewriting historical rationale.
+
+- [ADR-0001: Offline procedural assets and verifiable provenance](decisions/0001-procedural-assets-and-provenance.md)
+- [ADR-0002: Bounded deformable motion](decisions/0002-bounded-deformable-motion.md)
 
 Before accepting an architectural proposal, identify the in-scope product quality it improves and verify that it does not broaden Vivarium beyond the Project Mandate.
