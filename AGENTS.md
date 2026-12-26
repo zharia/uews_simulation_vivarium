@@ -4,7 +4,19 @@ Before inspecting, planning or changing this repository, read [PROJECT_MANDATE.m
 
 The mandate is binding. Vivarium is an ambient autonomous-world desktop application / screensaver, not a game, general-purpose physics simulator, sandbox, editor, research platform or online world. Do not expand the product beyond that boundary.
 
-Also follow:
+## Mandatory execution order
+
+1. Read [Implementation Roadmap](docs/implementation-roadmap.md). It is the single source of truth for milestone order, current status and the next task.
+2. Read [Agent Execution Protocol](docs/development/agent-execution-protocol.md).
+3. Work only on the first incomplete milestone and its next unchecked task. Do not skip ahead or create parallel workstreams.
+4. Complete that task end-to-end: implementation, relevant tests/visual verification, documentation, roadmap update and commit.
+5. Report the exact next task from the roadmap. Do not invent a new direction.
+
+The roadmap is binding. Do not change its sequence, scope, acceptance criteria or active task without explicit maintainer approval. A request to "continue" means continue the current task pointer, not explore adjacent ideas.
+
+## Required project context
+
+Read the following documents when relevant to the active task:
 - [Branching policy](docs/development/branching-policy.md)
 - [Product design guide](docs/design/product-design-guide.md)
 - [Visual style guide](docs/style/visual-style-guide.md)
@@ -12,6 +24,8 @@ Also follow:
 - [Development standards](docs/development/standards.md)
 - [Procedural asset pipeline](docs/design/procedural-asset-pipeline.md)
 - [Release process](docs/development/release-process.md)
+
+Do not reread or reopen settled architectural research unless a concrete blocker or new contradictory evidence appears.
 
 ## Absolute branch rule
 
@@ -21,8 +35,33 @@ Use the existing `main` branch directly unless the maintainer explicitly authori
 
 The only branch creation authority is an explicit instruction from the maintainer. If work cannot proceed on `main` and no such instruction exists, stop and ask.
 
-## Scope and implementation
+## Scope and tangent control
 
-For every substantial feature, identify the in-scope ambient-world quality it improves, assess idle resource cost, and prefer the smallest adequate implementation. If a request conflicts with the mandate or materially broadens scope, stop and ask the maintainer before proceeding.
+For every substantial feature, identify the in-scope ambient-world quality it improves and assess idle resource cost. Prefer the smallest adequate implementation.
 
-Update documentation with meaningful implementation changes. Do not claim tests or validation passed unless they were actually run and their results were observed. Never commit secrets, generated build output or assets without provenance and redistribution rights.
+Do not:
+- start optional enhancements, speculative research or adjacent features;
+- add dependencies, crates, tools, services, workflows or abstractions without a requirement in the active task;
+- redesign settled architecture or perform opportunistic refactors;
+- turn a bounded requirement into a general-purpose framework;
+- replace a blocked task with unrelated work;
+- claim a scaffold, plan or document means the feature is implemented.
+
+When an adjacent idea appears, defer it in one concise roadmap entry and return to the active task. When genuinely blocked, record the exact blocker and stop rather than changing direction.
+
+If a request conflicts with the mandate or requires changing roadmap scope, stop and ask the maintainer before proceeding.
+
+## Verification and reporting
+
+Run the checks required by the active milestone. For visual work, launch the application and inspect the rendered result; compilation alone is not visual verification. For performance work, record comparable baseline and changed measurements. Report CI states accurately; queued or pending is not passing.
+
+Update documentation with meaningful implementation changes. Tick only completed roadmap tasks, record commit and verification evidence, and move the task pointer to the next unchecked task.
+
+Every completion report must contain:
+- **Task:** exact roadmap task completed.
+- **Result:** what now works and relevant paths.
+- **Verification:** commands/results or precise blocker.
+- **Commit:** SHA on `main`.
+- **Next task:** exact next roadmap task.
+
+Never commit secrets, generated build output or assets without provenance and redistribution rights.
