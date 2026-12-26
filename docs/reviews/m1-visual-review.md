@@ -83,3 +83,10 @@ The next current-head CI run must establish formatting, Rust 1.97.1 compilation,
 ## Current candidate update — CI run 52004547499
 
 A subsequent poll confirms the Rust 1.97.1 MSRV check and dependency-policy job have completed successfully. On Linux, formatting and action-pin validation have passed; compilation is still running. Windows compilation is also still running. No Clippy, test-suite, startup-smoke or render-artifact result is claimed yet. This is a live verification candidate, not M1 acceptance.
+
+
+## Verification stall — 2026-12-26
+
+A later check of run [52004547499](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52004547499) found that its Linux and Windows quality jobs were still marked in progress, both on the `Check compilation` step, despite the run having started at 20:31 UTC. The run's top-level `updated_at` remained 20:31:09 UTC across subsequent polls. GitHub's job-log endpoint returned `BlobNotFound` for both active jobs, and the artifact listing remained empty. This is an observability/verification stall: it is neither a build pass nor evidence of a source failure. No render exists to inspect.
+
+The completed checks remain valid for this candidate: formatting, action-pin validation, Rust 1.97.1 MSRV and dependency-policy validation. Linux/Windows compilation, Clippy, tests and Linux smoke capture remain unverified. The next verification attempt must be bounded so a stalled compile cannot leave the milestone indefinitely ambiguous. M1 remains ACTIVE; M2 remains NOT STARTED.
