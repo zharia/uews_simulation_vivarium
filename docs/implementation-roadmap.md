@@ -26,7 +26,7 @@ Build the experience as a sequence of small, integrated, demonstrable vertical i
 - Re-audited the Sculta correction across the README, toolchain register and lock, ADR-0004, procedural asset pipeline, M3 roadmap gate, setup instructions, runbook catalogue and changelog.
 - Found and corrected the remaining stale exclusion in the canonical [procedural asset pipeline](design/procedural-asset-pipeline.md). Sculta now has its own geometry-producer branch alongside RootCause; the document explicitly states that Sculta is optional per asset, not excluded or superseded, and remains an offline tool rather than a runtime dependency.
 - Reviewed the pinned Sculta source at `6b63c235f32a2a57ebeb0b914f04cd6b4e669208`. Confirmed the `sculta-cli` package and native `sculta` binary, and verified the CLI's `--scene` semantics: multi-part exports otherwise contain only the last-modified part. RB-08 now uses `--strict --critique --scene` and explains the multi-part export rule.
-- These are documentation and procedure corrections only. They do not represent a Sculta build, generated asset, Bevy import, or permission to begin M3 work early. M0 remains active and M1 has not started.
+- These are documentation and procedure corrections only. They do not represent a Sculta build, generated asset, Bevy import, or permission to begin M3 work early. M0 was already closed before this review; M1 is the active milestone. The later M1 progress and verification record below is authoritative.
 
 ## Rules of execution
 
@@ -193,6 +193,25 @@ Tasks, in order:
 - This is atmospheric rendering, not a weather system: no clouds, precipitation, wind, time-of-day cycle or dynamic climate state has been added. The sky remains a static daytime baseline for the M1 composition.
 - The implementation uses Bevy's built-in path and adds no third-party runtime dependency. GPU cost and visual quality still require CI launch evidence and an actual target-desktop capture; neither is claimed yet.
 
+### M1 implementation review and current verification state — 26 December 2026
+
+A source-to-roadmap review of `apps/vivarium/src/main.rs` confirms that the first scene blockout is implemented on `main`:
+
+- Fixed elevated observer camera aimed at the composition centre.
+- Sandy island ellipsoid with an inset green interior and visible relative shoreline margin.
+- Broad static ocean plane beneath the landform.
+- Bevy Earth-like atmospheric scattering, atmosphere-derived environment lighting, exposure and ACES tonemapping.
+- One directional daylight source matched to the Earth sun disk and raw-sunlight illuminance.
+- Four source-level regression tests cover camera orientation, camera elevation/distance, shoreline proportions and ocean placement/extent.
+
+The implementation is deliberately a blockout. The ellipsoidal island is not yet a naturally irregular coastal silhouette; the water is static; there is no cloud/weather state; and the scene has not yet been visually inspected at the intended display aspect ratio. Source inspection and unit-test definitions do not establish visual acceptance.
+
+**Current-head evidence:** CI run [51990399577](https://github.com/zharia/uews_simulation_vivarium/actions/runs/51990399577) and CodeQL run [51990399539](https://github.com/zharia/uews_simulation_vivarium/actions/runs/51990399539) target `209055196f936c12ab51b0781e61886dcef6452f`. At this review they were still queued/in progress; no pass is claimed. The Windows quality job had started, while Ubuntu, MSRV, dependency policy and both CodeQL analyses remained queued. The run's head SHA matches `main` at the time of inspection.
+
+The earlier landform CI attempt exposed rustfmt and a Bevy directional-light field error. Both were corrected in `78a9e95` and `4d48431`; the corrected head still requires its own completed CI evidence. The local environment has no Rust toolchain, so no local formatting, compilation, test or launch result is claimed. The previously successful M0 headless launch applies to the M0 baseline, not this changed M1 scene.
+
+**Acceptance distinction:** implementation of the initial camera/landform/ocean/sky/daylight blockout is present; its current-head automated verification and visual acceptance remain open. Do not advance to M2 or claim M1 complete.
+
 ### M1 verification findings and corrections — 26 December 2026
 
 - CI [run 51989966156](https://github.com/zharia/uews_simulation_vivarium/actions/runs/51989966156) exposed two implementation issues on the initial landform commit: Ubuntu's formatting gate rejected rustfmt differences, and Windows compilation identified the Bevy 0.20 light field as `shadow_maps_enabled` rather than `shadows_enabled`.
@@ -202,15 +221,17 @@ Tasks, in order:
 
 Tasks, in order:
 
-- [ ] Establish a fixed, calm observer camera and a clear composition. No free-fly camera or editor controls.
-- [ ] Render a simple island landform and shoreline, using the smallest practical geometry approach.
-- [ ] Render ocean and a convincing sky/background.
-- [ ] Add a single coherent daylight setup, horizon, fog/atmospheric depth and restrained colour grading if supported by the current renderer path.
-- [ ] Ensure sensible window/fullscreen behaviour and a stable frame loop.
-- [ ] Capture and review screenshots at the intended display aspect ratio.
-- [ ] Verify the scene is visually coherent at a glance and remains stable when left running.
-- [ ] Update documentation and mark M1 complete only after the running application demonstrates the scene.
+- [x] Implement the fixed, calm observer camera and composition target. Implementation: `6e18cc5`; automated and visual acceptance remain part of the current verification gate below.
+- [x] Implement the first island landform and inset shoreline. Implementation: `4832c0d`; current visual acceptance remains open.
+- [x] Implement the static ocean surface and establish the sky/daylight baseline. Implementations: `286d208` and `398f583`; current visual acceptance remains open.
+- [ ] Complete CI and CodeQL for the current M1 source head, including formatting, locked compile, Clippy, tests, Linux headless launch, Windows quality, MSRV and dependency policy. Fix any failures and rerun against the corrected head.
+- [ ] Obtain a rendered capture at the intended display aspect ratio and inspect the actual composition, horizon, atmosphere, shoreline, waterline, material response and exposure. A successful headless startup alone is not visual evidence.
+- [ ] Refine the island silhouette and shoreline based on that capture; replace the visibly geometric ellipsoid blockout only where the image demonstrates a material deficiency. Keep the solution small and within M1.
+- [ ] Verify sensible window/fullscreen behaviour and a stable frame loop.
+- [ ] Observe the running scene long enough to identify obvious rendering instability or disproportionate idle cost.
+- [ ] Update documentation and mark M1 complete only after the running application demonstrates the accepted scene and all exit evidence is recorded.
 
+**Immediate next task:** finish current-head CI/CodeQL verification, then capture and inspect the rendered scene. Do not add vegetation, fauna, dynamic weather, external asset tooling or M2 systems while this acceptance work is outstanding.
 **Do not add:** fauna, complex vegetation, dynamic weather, procedural asset tooling integration, a user camera, controls beyond essential operation, or a general terrain framework. M1 establishes the Bevy scene and asset-import baseline only; RootCause, Sculta, Hullyeah, BoneDry and Jolteon production workflows begin only at their explicitly authorised later milestones.
 
 ## M2 — Dynamic weather and environmental systems
@@ -338,7 +359,7 @@ A task is complete only when all applicable conditions hold:
 ## Current task pointer
 
 **Active milestone:** M1 — First rendered tropical-island vertical slice.  
-**Next task:** Establish the fixed, calm observer camera and a clear composition in the Bevy application. Keep the camera passive and fixed; do not add free-fly controls or editor behaviour. The M0 verification runs remain monitored as supplementary current-head confirmation. macOS is not required.
+**Next task:** Verify the implemented M1 camera/landform/ocean/atmosphere scene on the current source head, resolve CI findings, then capture and inspect the actual rendered composition. The camera remains fixed and passive. Do not begin M2 or external asset-tool integration. macOS is out of scope.
 
 Update this pointer whenever a task completes. Never leave agents to infer what "continue" means.
 
