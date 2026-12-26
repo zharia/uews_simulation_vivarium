@@ -755,3 +755,11 @@ Two controlled changes are now on `main`: `20d8f0a97e1122ad9c2232e2d79aa2137f964
 ### 2026-12-27 — direct image inspection and unlit terrain diagnostic
 
 The actual uploaded 1280×720 image was opened and inspected. It is a dark navy island silhouette; sand and vegetation are not rendered legibly. The non-uniformity guard is insufficient and this image is rejected. Commit `b72fe4d141cc8e8d99869029b23e4889af908eb3` sets only the two terrain StandardMaterials to `unlit: true` as a controlled diagnostic, holding camera, geometry, ocean, atmosphere and daylight constant. A colour-restored capture will implicate the lighting/shadow/exposure/atmosphere interaction; continued darkness will move the investigation upstream to material assignment, mesh visibility, depth or render ordering. This unlit state is diagnostic only. Hosted CI [52023102900](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52023102900) and CodeQL [52023102940](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52023102940) were pending at this checkpoint. M1 remains ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
+
+### 2026-12-27 — visual diagnostic resolved to the lighting pipeline
+
+Inspected the actual 1280×720 unlit diagnostic artifact from CI run 52023102900 (artifact 17941567641). Sand, green upland, ocean and sky are all present. This narrows the previous dark-silhouette failure to the lit rendering path; geometry/material assignment is no longer the leading hypothesis. CI run 52023102900 passed Linux and Windows quality, all-target tests, MSRV and dependency-policy gates; CodeQL run 52023102940 passed.
+
+Committed `e5af46d461a64477199dafea8b0103bb3341ef8b`: restore lit terrain materials and change camera exposure alone from EV100 13 to EV100 0, leaving daylight, atmosphere, geometry, normals, ocean and camera fixed. This is a controlled exposure diagnostic, not a final art-direction setting. Hosted validation: [52028176313](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52028176313).
+
+M1 remains ACTIVE / NOT ACCEPTED. Inspect the new render and then correct the actual lighting cause; do not accept unlit flat colour or infer visual success from a passing smoke test. M2 remains NOT STARTED.
