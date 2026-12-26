@@ -4,8 +4,8 @@
 **Milestone:** M1 — fixed observer and first island scene  
 **Review date:** 2026-12-26  
 **Review status:** **NOT ACCEPTED — current render evidence outstanding**  
-**Source candidate:** `b124327c02b3ad0954a96466f9ac95d121bd1e11`  
-**Current CI:** [Run 52013597341](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52013597341)  
+**Source candidate:** `981128ea27beda2d1d4ee6ce17c68b3fb8ea9aa6`  
+**Current CI:** [Run 52015991069](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52015991069)  
 **Companion record:** [Implementation roadmap](../implementation-roadmap.md)
 
 ---
@@ -34,14 +34,14 @@ The current source candidate is `b124327c02b3ad0954a96466f9ac95d121bd1e11`. The 
 | Rust 1.97.1 MSRV | PASS | Current run 52013597341 |
 | Dependency policy | PASS | Current run 52013597341 |
 | CodeQL — Rust and Actions | PASS | Run 52013597266 |
-| Linux all-target tests | IN PROGRESS | Current run 52013597341 |
-| Windows all-target tests | IN PROGRESS | Current run 52013597341 |
-| Linux runtime / shader smoke test | NOT RUN | Blocked on Linux tests |
-| Fresh 1280×720 capture | NOT AVAILABLE | No artifact published |
+| Linux all-target tests | IN PROGRESS | Current run 52015991069; previous candidate passed 9/9 in run 52013597341 |
+| Windows all-target tests | IN PROGRESS | Current run 52015991069; previous run cancelled after Linux smoke failure |
+| Linux runtime / shader smoke test | PENDING | Current run 52015991069; previous capture rejected as uniform |
+| Fresh 1280×720 capture | PENDING | Previous artifact 17937328880 rejected; current run pending |
 | Native-resolution visual review | NOT STARTED | Requires fresh capture |
 | M1 acceptance | **NOT ACCEPTED** | Required evidence incomplete |
 
-The current workflow grants each platform's test step 30 minutes. This is a deliberate response to the preceding attempt, which reached Linux compilation and Clippy but exhausted a 10-minute test-step limit while Cargo was still compiling the test-harness dependency graph. That earlier run did not demonstrate a failing test assertion.
+The current workflow grants each platform's test step 30 minutes. The preceding Linux test suite eventually passed all 9 tests, but its smoke capture was a nearly uniform beige frame (mean 0.718373, standard deviation 0.00189012). The uploaded image is [artifact 17937328880](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52013597341/artifacts/17937328880); it is explicitly rejected as visual evidence. The current capture harness polls the application window for up to 30 seconds, gives the app 45 seconds of runtime, and retains the non-uniformity threshold. The current run will also rerun Windows tests, which were cancelled after the prior Linux job failed.
 
 ## 3. Implemented scene
 
@@ -98,10 +98,17 @@ The corrective work now in the current source:
 - Selected the Vivarium application window rather than the X server root.
 - Made shader and render-pipeline diagnostics fatal to the smoke test.
 - Required a 1280×720 capture and rejected blank or effectively uniform images.
+- Increased the application observation window to 30 seconds and runtime allowance to 45 seconds so llvmpipe can complete initial rendering; the smoke wrapper now allows 60 seconds overall.
 
 The black image is retained only as a record of the harness defect. It is not a visual baseline.
 
-### 5.3 Test-build timeout
+### 5.3 Uniform beige frame
+
+The next candidate [run 52013597341](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52013597341) passed all 9 Linux tests (7 application geometry/camera tests and 2 core tests). The runtime smoke test started the application on Mesa llvmpipe, found the correct 1280×720 application window and rejected the image at mean 0.718373 / standard deviation 0.00189012. Native inspection confirmed a nearly uniform beige frame with no discernible island, ocean or horizon. The shader/pipeline diagnostic filter found no matching error. This is a genuine runtime-render/capture failure, not a test assertion failure. The image is retained as [artifact 17937328880](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52013597341/artifacts/17937328880) for diagnosis only.
+
+The latest harness change waits for a non-uniform frame rather than taking a single early screenshot. If the new run still produces a uniform frame, the next investigation must target camera/scene visibility and Bevy's render/atmosphere state, not simply extend the wait indefinitely.
+
+### 5.4 Test-build timeout
 
 [Run 52004547499](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52004547499) passed Linux compilation and Clippy but timed out during test-profile dependency compilation under a 10-minute limit. Windows tests were cancelled after the run had already failed; they are not counted as a Windows test failure. The current workflow uses a 30-minute limit for both platform test steps. The active run must establish whether that is sufficient.
 
@@ -129,7 +136,8 @@ Until then, M1 remains **ACTIVE** and M2 remains **NOT STARTED**.
 | 2026-12-26 | Run 52009020395 | Black image caused by WESL parse failure and inadequate capture validation | Rejected; shader and harness corrected |
 | 2026-12-26 | Run 52004547499 | Test dependency compilation exceeded 10-minute timeout | Inconclusive tests; timeout raised to 30 minutes |
 | 2026-12-26 | Run 52013597266 | CodeQL Rust and Actions analyses passed | Passed |
-| 2026-12-26 | Run 52013597341 | Current Linux/Windows compilation and Clippy passed; tests still running at last inspection | In progress; no render yet |
+| 2026-12-26 | Run 52013597341 | Linux tests passed 9/9; smoke capture was a uniform beige frame; Windows tests cancelled | Capture rejected; harness observation window extended |
+| 2026-12-26 | Run 52015991069 | Current capture-harness revision; Linux and Windows verification rerunning | In progress; no current artifact yet |
 
 
 ## M1 capture timing correction — 2026-12-26
