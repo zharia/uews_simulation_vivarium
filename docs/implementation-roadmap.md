@@ -383,3 +383,13 @@ These ideas are explicitly not implementation targets until a milestone requires
 - Any feature whose value is primarily technical novelty rather than the ambient experience.
 
 A deferred item is not a task. Do not start it without an explicit roadmap revision authorised by the maintainer.
+
+
+## CI runner image migration — 2026-12-26
+
+- Added complete Ubuntu 24.04 runner image definitions for stable Rust (including rustfmt, Clippy, Bevy native development libraries, Vulkan/lavapipe, Xvfb and render-capture utilities) and Rust 1.97.1 MSRV.
+- Added a GHCR image build/publish workflow with BuildKit layer caching and immutable run-number tags.
+- Reworked Linux quality, MSRV and dependency-policy jobs to run in the prebuilt images on the self-hosted Linux runner. Windows native coverage remains on Windows 2025; pull-request dependency review remains on GitHub-hosted infrastructure.
+- Replaced repeated Linux apt package installation and Rust toolchain installation with the image. Added persistent host bind mounts for Cargo registry downloads, Git dependencies and compiled target artefacts, separated by toolchain. The mounts deliberately exclude `/usr/local/cargo/bin` so the image's installed Rust toolchain remains available.
+- Added [CI runner image and cache instructions](ci-runner-images.md), including Kobus requirements, cache paths, image update procedure and pre-pull guidance.
+- Verification is pending: the image build must publish successfully and the Kobus runner must have the standard `self-hosted/linux/x64` labels, Docker job-container support, GHCR read access and writable persistent cache storage. The CI workflow now targets those standard labels; no passing run is claimed until the image and runner execute the workflow.
