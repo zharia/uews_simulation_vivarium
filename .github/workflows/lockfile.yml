@@ -25,6 +25,11 @@ jobs:
     name: Refresh lockfile on main
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
+    container:
+      image: ghcr.io/zharia/vivarium-ci-linux-stable@sha256:28d94215ad2cfcea66c3a3edb1654cef84398084fef1a35c005ab53ef9564298
+      credentials:
+        username: ${{ github.actor }}
+        password: ${{ secrets.GITHUB_TOKEN }}
     steps:
       - name: Checkout main
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
@@ -32,18 +37,10 @@ jobs:
           ref: main
           persist-credentials: true
 
-      - name: Install Rust
-        uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # 1.101.0
+      - name: Restore Cargo dependency cache
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
-          toolchain: stable
-          components: rustfmt, clippy
-
-      - name: Install Linux native dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install --yes --no-install-recommends \
-            libasound2-dev libudev-dev pkg-config libx11-dev libxi-dev \
-            libxkbcommon-dev libxkbcommon-x11-dev libwayland-dev
+          shared-key: linux-stable
 
       - name: Refresh, verify and publish current main lockfile
         shell: bash
