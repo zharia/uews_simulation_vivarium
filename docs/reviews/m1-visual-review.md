@@ -145,3 +145,10 @@ This review distinguishes the geometric implementation from the image it actuall
 The new source has not yet been verified or rendered. Current candidate [52008637357](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52008637357) is queued for the latest source head `0794ec400190a091393a03172302e94fc67af3e6`. The earlier run was superseded by these source commits; its unfinished Windows test step is not counted as a pass or a failure.
 
 **Next review gate:** obtain the fresh capture from the latest source, inspect whether the island now reads as a sculpted landform and whether the material treatment survives the real renderer, then correct any shader/runtime defects revealed by CI. M1 remains ACTIVE; M2 remains NOT STARTED.
+
+
+## M1 formatting correction — 2026-12-26
+
+The first hosted check of the new material/asset-root source, run [52008723785](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52008723785), stopped at `cargo fmt --all -- --check`. Rustfmt requested a compact layout for the `DefaultPlugins.set(AssetPlugin { ... })` and `MaterialPlugin` builder calls. This was a formatting-only failure; compilation, tests and shader loading were not reached, and no render was produced. Applied the exact rustfmt layout in commit `57ad5a2966d41069d8fe6246d9b8c2f0c7489acb`.
+
+The current verification run is [52008856113](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52008856113), for that corrected source head. Its hosted jobs have started; no result is claimed yet. The next meaningful evidence is successful formatting, compilation and runtime shader loading followed by a fresh render. M1 remains ACTIVE; M2 remains NOT STARTED.
