@@ -1,45 +1,49 @@
-# CI runner images and persistent caches
+# GitHub-hosted CI images and dependency caches
 
-Vivarium CI uses prebuilt Linux environments published to GHCR. The Linux jobs target the project's persistent self-hosted runner (Kobus); Windows remains on a Windows-hosted runner because a Linux OCI image cannot provide native Windows/MSVC coverage.
+**Execution location:** Every Vivarium GitHub Actions workflow runs on GitHub-hosted runners. Linux jobs use GitHub-hosted `ubuntu-24.04` runners with prebuilt job-container images pulled from GHCR. Windows jobs use GitHub-hosted `windows-2025` runners. CodeQL, lockfile maintenance, releases and image publication also execute on GitHub-hosted runners.
 
-## Images
+No workflow targets Kobus, any other self-hosted runner, or an external cluster.
+
+## Prebuilt Linux environments
 
 | Image | Rust | Contents |
 |---|---|---|
-| `ghcr.io/zharia/vivarium-ci-linux-stable:main` | Stable, rustfmt, Clippy | Ubuntu 24.04, compiler/build tools, Bevy audio/udev/X11/Wayland libraries, Vulkan loader, Mesa lavapipe, Xvfb, Vulkan diagnostics and capture tools |
+| `ghcr.io/zharia/vivarium-ci-linux-stable:main` | Stable, rustfmt, Clippy | Ubuntu 24.04, compiler/build tools, Bevy audio/udev/X11/Wayland development libraries, Vulkan loader, Mesa lavapipe, Xvfb, Vulkan diagnostics and render-capture utilities |
 | `ghcr.io/zharia/vivarium-ci-linux-msrv:main` | 1.97.1 | Ubuntu 24.04, compiler/build tools and Bevy Linux development libraries |
 
-The image workflow builds only when image definitions change or is manually dispatched. BuildKit layer caching avoids rebuilding unchanged layers. `:main` is the deployment channel; runner deployments should use the immutable run-number tag and digest emitted by the image build.
+The image build workflow itself runs on GitHub-hosted `ubuntu-24.04` and publishes images to GHCR. BuildKit's GitHub Actions cache preserves reusable image layers between builds. Linux CI jobs run inside these images as GitHub Actions job containers; the underlying runner remains GitHub-hosted.
 
-## Runner requirements
+The `:main` tag is the moving integration channel. The image workflow also publishes a unique run-number tag and reports the immutable digest. Image updates are built only when image definitions change or when manually dispatched.
 
-- Linux self-hosted runner labels: `self-hosted`, `linux`, `x64`.
-- Docker-compatible GitHub Actions job-container support.
-- GHCR package read access.
-- Persistent host directory `/var/cache/vivarium`, writable by the runner/container user.
-- Pre-pull the selected image onto each Kobus node and retain its layers in the node's container runtime cache.
+## Dependency and compilation caches
 
-## Persistent cache mounts
+GitHub-hosted runners are ephemeral, so the workflows use `Swatinem/rust-cache` to persist Cargo data in GitHub Actions' remote cache between runner instances:
 
-Stable and MSRV caches are deliberately separate:
+- Stable Linux: shared cache key `linux-stable`.
+- MSRV Linux: isolated cache key `linux-msrv-1.97.1`.
+- Windows: its own platform-specific Rust cache.
 
-| Host path | Container path | Purpose |
-|---|---|---|
-| `/var/cache/vivarium/cargo-stable/registry` | `/usr/local/cargo/registry` | Stable crate registry cache |
-| `/var/cache/vivarium/cargo-stable/git` | `/usr/local/cargo/git` | Stable Git dependency cache |
-| `/var/cache/vivarium/target-stable` | `/workspace/target` | Stable compiled dependencies and build artefacts |
-| `/var/cache/vivarium/cargo-msrv/registry` | `/usr/local/cargo/registry` | MSRV crate registry cache |
-| `/var/cache/vivarium/cargo-msrv/git` | `/usr/local/cargo/git` | MSRV Git dependency cache |
-| `/var/cache/vivarium/target-msrv` | `/workspace/target` | MSRV compiled dependencies and build artefacts |
+The cache action retains downloaded crate registry data, Git dependencies and compiled target artefacts. Cache keys are scoped by platform/toolchain and Cargo inputs; a cache miss rebuilds safely on the GitHub-hosted runner. No host bind mounts or persistent external storage are required.
 
-Create these host directories and grant the runner access before enabling CI. Never share a mutable target directory between stable and MSRV or between concurrent builds.
+## Workflow execution matrix
 
-## Updating
+| Workflow/job | GitHub-hosted execution |
+|---|---|
+| Linux quality, tests and render smoke | `ubuntu-24.04` + stable GHCR job image |
+| MSRV check | `ubuntu-24.04` + MSRV GHCR job image |
+| Dependency policy | `ubuntu-24.04` + stable GHCR job image |
+| Windows quality | `windows-2025` |
+| Dependency review | `ubuntu-24.04` |
+| CodeQL | `ubuntu-24.04` |
+| Lockfile refresh | `ubuntu-24.04` |
+| Release packaging | GitHub-hosted Ubuntu, Windows and macOS runners |
+| CI image publication | `ubuntu-24.04` |
 
-1. Change the relevant Dockerfile and push to `main`.
-2. Wait for the image build to publish successfully.
-3. Pin the newly published immutable tag/digest in CI and the Kobus deployment.
-4. Pre-pull the image on Kobus nodes; retain the prior digest for rollback.
-5. Verify the workflow mounts persistent caches.
+## Updating the images
 
-The image caches the OS and toolchain. The bind-mounted Cargo home and target directory separately cache downloaded crates and compiled dependencies.
+1. Change the relevant Dockerfile under `ci/images/`.
+2. Push to `main`; the image workflow builds and publishes the updated image from a GitHub-hosted runner.
+3. Confirm the image build succeeds and inspect the reported digest.
+4. The CI workflow consumes the updated `:main` image. Retain a known-good immutable tag for rollback if necessary.
+
+The container image avoids reinstalling the operating-system libraries and Rust toolchain on every job. The remote Cargo cache separately avoids repeatedly downloading and compiling dependencies. GitHub may evict cached entries under its cache-retention policy; correctness never depends on a cache being present.
