@@ -13,6 +13,8 @@ Build the experience as a sequence of small, integrated, demonstrable vertical i
 
 **Simulation methodology:** [Simulation Methods and Practices Register](design/simulation-methods-and-practices.md) is the canonical reference for the model's composition, adopted methods, validation and verification practices, process scheduling, ecological feedback and conditional techniques. It distinguishes accepted policy from implemented capability and does not change milestone order or authorise early implementation.
 
+**Visual identity:** [Visual Style Guide](style/visual-style-guide.md) is the canonical art direction and rendering standard, including stylised naturalism, material-aware cel-shading, palette, composition, animation and visual acceptance. It defines design intent but does not authorise work ahead of the active milestone.
+
 **Selective technique transfer:** [Hyperdimensional Boids transfer guidance](design/selective-transfer-hyperdimensional-boids.md) records the methods that may be applied at the milestone where they are directly useful. It does not change milestone order or authorise early implementation.
 
 ## Rules of execution
