@@ -478,3 +478,9 @@ A deferred item is not a task. Do not start it without an explicit roadmap revis
 - Updated the shoreline-profile test bounds to reflect the intentionally larger silhouette variation. A numerical sampling check over 128 angular positions gives a radial range of approximately 0.825–1.165 for the shore profile; this is a calculation of the authored function, not a substitute for rendered visual inspection.
 - Source commits `37ff15de6c7591fc66d63b0a828b83c103f69792` and `926af7aab671ad93cb9aa201a361cac240873fa9` are on `main`. GitHub-hosted [CI run 51998791561](https://github.com/zharia/uews_simulation_vivarium/actions/runs/51998791561) and [CodeQL run 51998791597](https://github.com/zharia/uews_simulation_vivarium/actions/runs/51998791597) have started against the latest source. Their final results and the resulting render must be inspected before accepting this revision.
 - The previous run's Linux tests remained in progress for an unusually long period and GitHub did not publish a readable live log. The new source has its own fresh hosted run; no test result is claimed until that run completes. M1 remains ACTIVE and M2 remains untouched.
+
+
+## M1 landform sculpting — formatting correction
+
+- The first hosted run for the independently sculpted shoreline/interior meshes identified one rustfmt-only difference in the new `layer_variation` expression. No compilation or test result was reached in that run because formatting is the first quality gate.
+- Applied the exact formatter layout in source commit `c0a503be079b98de49f757887d4463491d89e3b2`. A fresh CI and CodeQL run is now required against this formatted source before any render or visual claim is made. The previous run correctly produced no screenshot because its quality job stopped at formatting and never reached the smoke-render step.
