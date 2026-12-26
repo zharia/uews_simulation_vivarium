@@ -47,7 +47,7 @@ PROJECT_MANDATE.md             Binding product boundary
 
 Applications live under `apps/`; reusable libraries live under `crates/`. Domain logic should remain independent of Bevy wherever practical. Additional applications or crates require a concrete, in-scope purpose.
 
-## Procedural assets
+## Procedural assets and provenance
 
 Vivarium uses an offline, reproducible asset-production pipeline. GeoMeshy is the preferred procedural mesh-generation tool to evaluate; it is not a runtime dependency. Accepted assets carry a machine-readable `.asset.json` provenance sidecar, including source recipe, generator version, seed, parameters, licence and SHA-256 hashes.
 
@@ -58,6 +58,12 @@ python scripts/validate-assets.py
 ```
 
 No generated production assets are claimed to exist yet; the pipeline and acceptance contract are established first.
+
+## Organic motion and NeDO research
+
+NeDO-Web-Sim is retained as a research reference, not a runtime dependency. Vivarium's motion strategy is tiered: static presentation, shader deformation, bounded kinematic animation, and only then a narrowly scoped WGSL compute technique if a demonstrated close-up visual requirement warrants it. The world model remains authoritative; GPU deformation is presentation only.
+
+The [bounded deformable-motion specification](docs/design/deformable-motion.md) defines the first vegetation experiment, comparative baselines, profiling requirements, fallback behaviour and stop conditions. [ADR-0002](docs/architecture/decisions/0002-bounded-deformable-motion.md) records the architectural decision. No NeDO runtime, browser stack or general-purpose physics engine is included.
 
 ## Getting started
 
@@ -166,7 +172,9 @@ Read the [branching policy](docs/development/branching-policy.md). The [reposito
 | [Asset Manifest](assets/ASSET_MANIFEST.md) | Asset ownership, licensing and provenance |
 | [Procedural Asset Pipeline](docs/design/procedural-asset-pipeline.md) | Offline generation, validation, optimisation and provenance |
 | [Asset Metadata Schema](assets/schemas/asset-metadata.schema.json) | Machine-readable per-asset record contract |
+| [Bounded Deformable Motion](docs/design/deformable-motion.md) | Motion tiers, NeDO evaluation and acceptance criteria |
 | [ADR-0001](docs/architecture/decisions/0001-procedural-assets-and-provenance.md) | Procedural asset tooling and provenance decision |
+| [ADR-0002](docs/architecture/decisions/0002-bounded-deformable-motion.md) | Bounded deformable-motion decision |
 | [Changelog](CHANGELOG.md) | User-visible project history |
 | [Contributing](CONTRIBUTING.md) | Development workflow and quality gates |
 | [Security](SECURITY.md) | Vulnerability reporting and security controls |
