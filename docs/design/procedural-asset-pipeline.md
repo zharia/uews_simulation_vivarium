@@ -19,24 +19,25 @@ Vivarium will maintain a reproducible, offline asset-production pipeline. Proced
 ## Pipeline
 
 ```text
-Procedural recipe (.geo / .rhai) + seed + parameters
+Procedural recipe + seed + parameters
                     |
                     v
-          GeoMeshy (offline generation)
+      Geometry tool (GeoMeshy / Sculta)
                     |
                     v
-       Candidate mesh / GLB + preview renders
+        Candidate mesh / GLB
                     |
                     v
-    Validation: geometry, scale, bounds, normals,
-      materials, topology, visual review, licence
+       Optional Hullyeah conditioning
                     |
                     v
-       Optimisation: mesh simplification, LOD,
-       texture/material budgets, collision proxy
+     Optional BoneDry rig / skin / clips
                     |
                     v
-      Runtime asset (.glb) + .asset.json sidecar
+   Strict lint + independent GLB validation
+                    |
+                    v
+      Runtime asset (.glb) + .asset.json
                     |
                     v
              Bevy asset loading
