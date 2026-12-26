@@ -55,6 +55,10 @@ Vivarium's visual identity is **refined stylised naturalism**: an illustrated tr
 
 The [Simulation Methods and Practices Register](docs/design/simulation-methods-and-practices.md) is the canonical guide to how Vivarium's world model is composed and which established simulation methods have been adopted, planned, conditionally accepted or rejected. It covers pattern-oriented modelling, ODD model descriptions, verification and validation, deterministic and seeded processes, fixed-step and multirate scheduling, spatial heterogeneity, ecological feedback, bounded organism behaviour, succession, disturbance and performance-conscious verification. It explicitly distinguishes accepted design policy from implemented and verified capability; consult the roadmap for the active implementation sequence.
 
+## Dynamic weather and environmental systems
+
+Weather is a first-class part of Vivarium's living world, not a cosmetic sky preset. Its design covers evolving atmospheric conditions, spatially localised tropical phenomena, shared wind, clouds, showers, thunderstorms, fog, seasonal tendencies and persistent consequences for rainfall, soil moisture, runoff, ocean conditions, vegetation and inhabitants. The [Weather and Environmental Systems Specification](docs/design/weather-and-environmental-systems.md) is the canonical design authority. These are design goals, not claims of completed runtime implementation; the roadmap governs delivery.
+
 ## Procedural assets and provenance
 
 Vivarium uses an offline, reproducible asset-production pipeline. GeoMeshy is the preferred procedural mesh-generation tool to evaluate; it is not a runtime dependency. Accepted assets carry a machine-readable `.asset.json` provenance sidecar, including source recipe, generator version, seed, parameters, licence and SHA-256 hashes.
@@ -173,6 +177,7 @@ Read the [branching policy](docs/development/branching-policy.md). The [reposito
 | [Branching Policy](docs/development/branching-policy.md) | Single-main workflow and absolute no-auto-branch rule |
 | [Product Design Guide](docs/design/product-design-guide.md) | Observer experience, behaviour, audio and interaction |
 | [Visual Style Guide](docs/style/visual-style-guide.md) | Art direction, composition, colour, lighting and motion |
+| [Weather and Environmental Systems](docs/design/weather-and-environmental-systems.md) | Atmospheric model, weather phenomena, environmental consequences, hydrology and validation |
 | [Architecture](docs/architecture/README.md) | System boundaries and architectural invariants |
 | [Development Standards](docs/development/standards.md) | Rust, Bevy, testing, performance and asset standards |
 | [Repository Settings](docs/development/repository-settings.md) | GitHub administration and security checklist |
