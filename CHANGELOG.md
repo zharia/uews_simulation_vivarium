@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ## [Unreleased]
 
 ### Added
+- Binding linear implementation roadmap with milestone exit gates, a single active task pointer and a mandatory agent execution/tangent-control protocol.
 - Offline procedural asset-production workflow, GeoMeshy evaluation guidance and an accepted tooling/provenance architecture decision.
 - Machine-readable per-asset provenance schema and SHA-256 validation utility.
 - Bounded deformable-motion evaluation specification and ADR-0002, defining motion tiers, shader/kinematic baselines, a narrowly scoped WGSL candidate, fallback requirements and performance/power acceptance gates.
