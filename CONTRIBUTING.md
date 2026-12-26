@@ -2,16 +2,20 @@
 
 Thank you for contributing to Vivarium.
 
-## Before changing code
+## Read before working
 
-1. Read the [architecture overview](docs/architecture/README.md) and [development standards](docs/development/standards.md).
-2. Check existing code and open work to avoid duplicating or contradicting current direction.
-3. Keep changes scoped and explain the user-visible or architectural outcome.
-4. For material architectural choices, add or update an ADR.
+1. Read [AGENTS.md](AGENTS.md) and the binding [Project Mandate](PROJECT_MANDATE.md).
+2. Read the [product design guide](docs/design/product-design-guide.md) and [visual style guide](docs/style/visual-style-guide.md) for experience or presentation work.
+3. Read the [architecture overview](docs/architecture/README.md) and [development standards](docs/development/standards.md).
+4. Check existing code and open work to avoid duplicating or contradicting current direction.
+
+Vivarium is an ambient autonomous-world application and screensaver. It is not a game, general-purpose physics simulator, sandbox or simulation platform. Do not propose or implement features that cross the mandate boundary. If a request appears to conflict with it, ask the maintainer before proceeding.
 
 ## Development workflow
 
 Work directly on the authorised branch for the task. Do not create branches or pull requests without maintainer direction.
+
+Keep changes scoped and explain the in-scope product outcome. For material architectural choices, add or update an ADR.
 
 Use conventional commit messages where practical: `feat`, `fix`, `docs`, `refactor`, `test`, `build` and `ci`, followed by a scope and imperative summary.
 
