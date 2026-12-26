@@ -42,13 +42,13 @@ The current terrain implementation uses a deterministic radial coastal heightfie
 
 ## Verification record
 
-The corrected source has passed formatting, workspace compilation and Clippy on Linux and Windows. The Rust 1.97.1 MSRV check, dependency-policy check and CodeQL analysis have also passed.
+Historical CI run [52001444246](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52001444246) passed the earlier revision's formatting, Linux/Windows compilation and Clippy, plus the MSRV and dependency-policy checks. Its test steps did not complete with a recorded result, so it is not evidence of a passing test suite or a current-source render.
 
-The first corrected-source CI attempt left both platform test steps active without emitting a result. Because the test suite contains six small application tests and two core tests, this was treated as an anomalous execution state, not as a successful test result. The CI workflow has now been changed so both platform test steps:
-- have a ten-minute step timeout; and
-- use `-- --nocapture`, exposing each test's output as it runs.
+The workflow was then instrumented with ten-minute test-step timeouts and `-- --nocapture` to expose test output. A subsequent profile refinement uses `cargo test --profile dev` to reuse the dependency artefacts produced by the development-profile compile and Clippy gates; it retains the full test harness, all targets and timeout. This changes build reuse, not test coverage. The associated historical commits are `a3ab6fd5f8d3c5b4492aa715e0cfa72b3352b5f0` and `f69b70235709125ebf4fa217de7ae9dcade251f0`.
 
-The instrumented workflow [52002869987](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52002869987) has since passed Linux and Windows compilation and Clippy, plus MSRV and dependency-policy checks. Both platform test steps are currently active with a ten-minute timeout and uncaptured test output enabled. The Linux smoke test is still downstream; the run has not yet produced a render artifact. The concurrent CodeQL analysis is also active. No test or render result is claimed.
+The later corrected-source run [52003947809](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52003947809) failed for two real reasons: the centre vertex still called the simplified elevation helper with three arguments, and rustfmt reported import/layout differences. The failure analysis and exact correction are recorded below. That run did not create a screenshot: the artifact uploader reported that its expected PNG file did not exist.
+
+The current verification candidate is [52004547499](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52004547499), for source commit `4484b4305d284c10c84fc325d48a860d152b6400`. At the last inspection, Linux formatting and action-pin checks had passed and compilation was running; MSRV, Windows quality, tests and lavapipe capture were still in progress or queued. No passing result is inferred from an in-progress step. The next review update must record the final job conclusions and inspect the artifact if one is produced.
 
 ## Sign-off conditions
 
