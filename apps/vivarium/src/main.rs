@@ -9,10 +9,8 @@ use bevy::{
         light_consts::lux,
     },
     mesh::{Indices, PrimitiveTopology},
-    pbr::{AtmosphereSettings, ExtendedMaterial, MaterialExtension},
+    pbr::AtmosphereSettings,
     prelude::*,
-    render::render_resource::AsBindGroup,
-    shader::ShaderRef,
 };
 use std::f32::consts::PI;
 
@@ -35,32 +33,10 @@ const INTERIOR_FRACTION: f32 = 0.76;
 const OCEAN_LEVEL: f32 = -1.12;
 const OCEAN_EXTENT: f32 = 240.0;
 
-/// A material-aware three-band direct-light treatment for opaque island terrain.
-/// Ambient and atmospheric contributions remain continuous in the shader.
-#[derive(Asset, AsBindGroup, Reflect, Debug, Clone, Default)]
-struct NaturalTerrainExtension {
-    #[uniform(100)]
-    tonal_bands: u32,
-}
-
-impl MaterialExtension for NaturalTerrainExtension {
-    fn fragment_shader() -> ShaderRef {
-        "shaders/natural_terrain.wesl".into()
-    }
-
-    fn deferred_fragment_shader() -> ShaderRef {
-        "shaders/natural_terrain.wesl".into()
-    }
-}
-
 fn main() {
     App::new()
         .add_plugins(
             DefaultPlugins.set(AssetPlugin { file_path: "../../assets".to_string(), ..default() }),
-        )
-        .add_plugins(
-            MaterialPlugin::<ExtendedMaterial<StandardMaterial, NaturalTerrainExtension>>::default(
-            ),
         )
         .insert_resource(ClearColor(Color::srgb(0.62, 0.79, 0.88)))
         .add_systems(
@@ -99,17 +75,14 @@ fn spawn_observer_camera(mut commands: Commands) {
 fn spawn_island_landform(
     mut commands: Commands,
     mut meshes: ResMut<Assets<Mesh>>,
-    mut materials: ResMut<Assets<ExtendedMaterial<StandardMaterial, NaturalTerrainExtension>>>,
+    mut materials: ResMut<Assets<StandardMaterial>>,
 ) {
     let shore_mesh = meshes.add(build_coastal_surface(1.0, 0.0));
     let interior_mesh = meshes.add(build_coastal_surface(INTERIOR_FRACTION, 1.0));
-    let shore_material = materials.add(ExtendedMaterial {
-        base: StandardMaterial {
-            base_color: Color::srgb_u8(217, 185, 130),
-            perceptual_roughness: 0.96,
-            ..default()
-        },
-        extension: NaturalTerrainExtension { tonal_bands: 3 },
+    let shore_material = materials.add(StandardMaterial {
+        base_color: Color::srgb_u8(217, 185, 130),
+        perceptual_roughness: 0.96,
+        ..default()
     });
     commands.spawn((
         Mesh3d(shore_mesh),
@@ -118,13 +91,10 @@ fn spawn_island_landform(
         Name::new("Island — continuous sculpted sandy coast"),
     ));
 
-    let interior_material = materials.add(ExtendedMaterial {
-        base: StandardMaterial {
-            base_color: Color::srgb_u8(40, 107, 80),
-            perceptual_roughness: 1.0,
-            ..default()
-        },
-        extension: NaturalTerrainExtension { tonal_bands: 3 },
+    let interior_material = materials.add(StandardMaterial {
+        base_color: Color::srgb_u8(40, 107, 80),
+        perceptual_roughness: 1.0,
+        ..default()
     });
     commands.spawn((
         Mesh3d(interior_mesh),
