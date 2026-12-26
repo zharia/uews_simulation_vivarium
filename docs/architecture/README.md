@@ -24,7 +24,7 @@ Keep domain logic independent of Bevy wherever practical. Bevy-facing adapters b
 
 ## Offline asset-production toolchain
 
-The asset pipeline may compose specialist offline tools: GeoMeshy/Sculta for geometry, Hullyeah for optional mesh conditioning, and [BoneDry](https://github.com/wrong-nebula/bonedry) for rigging, skinning, IK and animation authoring. BoneDry exports are validated GLB assets consumed by Bevy; it is not a runtime dependency. Vivarium owns behaviour and ecological state. See [Procedural Asset Production and Provenance](../design/procedural-asset-pipeline.md) and [Character Rigging and Animation](../design/character-rigging-and-animation.md). Tool adoption remains milestone-gated and unverified until an exported asset is validated in the actual application.
+The asset pipeline may compose specialist offline tools: GeoMeshy/Sculta for geometry, Hullyeah for optional mesh conditioning, and [BoneDry](https://github.com/wrong-nebula/bonedry) for rigging, skinning, IK and animation authoring. BoneDry exports are validated GLB assets consumed by Bevy; it is not a runtime dependency. Vivarium owns behaviour and ecological state. See [Procedural Asset Production and Provenance](../design/procedural-asset-pipeline.md), [Character Rigging and Animation](../design/character-rigging-and-animation.md) and [ADR-0003](decisions/0003-offline-rigging-and-animation.md). Tool adoption remains milestone-gated and unverified until an exported asset is validated in the actual application.
 
 ## Planned application boundaries
 
