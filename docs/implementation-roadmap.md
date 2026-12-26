@@ -19,7 +19,7 @@ Build the experience as a sequence of small, integrated, demonstrable vertical i
 
 **Selective technique transfer:** [Hyperdimensional Boids transfer guidance](design/selective-transfer-hyperdimensional-boids.md) records the methods that may be applied at the milestone where they are directly useful. It does not change milestone order or authorise early implementation.
 
-**Production toolchain:** [Toolchain Register](toolchain/README.md), [Toolchain Lock](toolchain/toolchain-lock.toml) and [Runbooks](runbooks/README.md) define the RootCause → optional Hullyeah → optional BoneDry → optional Jolteon → Bevy workflow. They standardise offline production only and do not authorise tool execution before its milestone.
+**Production toolchain:** [Toolchain Register](toolchain/README.md), [Toolchain Lock](toolchain/toolchain-lock.toml) and [Runbooks](runbooks/README.md) define complementary offline producers and processors: RootCause for natural-world assets; Sculta for hard-surface/parametric geometry; Hullyeah for conditional static-mesh conditioning; BoneDry for rigging/animation; and Jolteon for optional diagnostics, followed by Bevy validation. They standardise offline production only and do not authorise tool execution before its milestone.
 
 ## Rules of execution
 
@@ -45,7 +45,7 @@ Only one milestone may be **ACTIVE** at a time. Statuses are `DONE`, `ACTIVE`, `
 | M0 | Establish a verified, reproducible baseline | ACTIVE | Lockfile and workspace checks are reproducible; current app launches; Linux and Windows CI, MSRV, dependency audit and CodeQL pass |
 | M1 | First rendered tropical-island vertical slice | PENDING | App displays a coherent island, ocean, sky, lighting and fixed observer camera; establish Bevy scene/import baseline without integrating the external production tools |
 | M2 | Dynamic weather and environmental systems | PENDING | Seeded, spatially varying weather evolves unattended across representative tropical conditions; wind, clouds, rain and ocean are coherent; rainfall has tested persistent hydrological consequences; transitions, causal tests and performance evidence are recorded. Vivarium/Bevy owns runtime weather; RootCause weather/sky outputs are offline references only |
-| M3 | Reproducible asset production and first accepted asset family | PENDING | Pinned RootCause produces a deterministic shoreline geology/coastal family; Hullyeah is used only for demonstrated static-mesh issues; Jolteon is optional diagnostic evidence; provenance/rights validate; accepted GLB assets import and render in Bevy |
+| M3 | Reproducible asset production and first accepted asset family | PENDING | Pinned RootCause produces a deterministic shoreline geology/coastal family; Sculta remains available as the designated hard-surface/parametric geometry producer for designed assets when a milestone calls for them (not as a mandatory M3 step); Hullyeah is used only for demonstrated static-mesh issues; Jolteon is optional diagnostic evidence; provenance/rights validate; accepted GLB assets import and render in Bevy |
 | M4 | Vegetation and environmental motion | PENDING | RootCause-derived vegetation family is habitat/composition reviewed; shader and bounded kinematic wind responses are profiled; BoneDry is used only if a specific articulated vegetation asset justifies it |
 | M5 | First autonomous inhabitants | PENDING | First inhabitant has an accepted BoneDry-rigged/skinned and baked-animation asset that imports and plays in Bevy; Vivarium retains authority over behaviour and clip selection |
 | M6 | Continuity and unattended operation | PENDING | World continuity survives restart; screensaver lifecycle, pause/resume and display handling work |
@@ -154,7 +154,7 @@ Tasks, in order:
 - [ ] Verify the scene is visually coherent at a glance and remains stable when left running.
 - [ ] Update documentation and mark M1 complete only after the running application demonstrates the scene.
 
-**Do not add:** fauna, complex vegetation, dynamic weather, procedural asset tooling integration, a user camera, controls beyond essential operation, or a general terrain framework. M1 establishes the Bevy scene and asset-import baseline only; RootCause/Hullyeah/BoneDry/Jolteon production workflows begin at their explicitly authorised later milestones.
+**Do not add:** fauna, complex vegetation, dynamic weather, procedural asset tooling integration, a user camera, controls beyond essential operation, or a general terrain framework. M1 establishes the Bevy scene and asset-import baseline only; RootCause, Sculta, Hullyeah, BoneDry and Jolteon production workflows begin only at their explicitly authorised later milestones.
 
 ## M2 — Dynamic weather and environmental systems
 
@@ -191,6 +191,7 @@ Tasks, in order:
 - [ ] Create one small, reviewable `.rcp` recipe for the first shoreline geology/coastal-landform family, with fixed seed, units and explicit parameters.
 - [ ] Generate candidate GLB/world outputs and a manifest/look-development preview from the same recipe.
 - [ ] Inspect outputs for coherent island context, scale, axis/origin, normals, topology, materials, hierarchy and Bevy interchange. Confirm deterministic reproduction.
+- [ ] Use Sculta for a designed/hard-surface asset only if the active asset task actually requires parametric, CSG or engineered geometry; follow Runbook 08 and record its GPL-3.0-or-later rights review. It is not needed for the natural shoreline family merely because it is in the toolchain.
 - [ ] Use Hullyeah only if inspection identifies a concrete static-mesh defect or optimisation need; record exact operations and before/after evidence.
 - [ ] Use Jolteon only as an optional offline diagnostic: produce reproducible stills/contact sheets or material/geometry inspection where they answer a concrete review question. Its renderer is not a Bevy compatibility test, a substitute for Vivarium's cel-shading, or final visual approval.
 - [ ] Validate the candidate in the actual Bevy application. RootCause's non-Bevy engine kits and shaders do not count as compatibility evidence.
@@ -198,7 +199,7 @@ Tasks, in order:
 - [ ] Record exact tool revisions, recipe, seed, parameters, output hashes, licence review, diagnostics and Bevy screenshots.
 - [ ] Only after the first family passes, decide whether a second family is necessary for the current scene.
 
-Follow [Runbook 02](runbooks/02-generate-natural-world-assets.md), [Runbook 03](runbooks/03-condition-static-meshes.md), [Runbook 05](runbooks/05-review-assets.md) and [Runbook 06](runbooks/06-accept-and-integrate-assets.md).
+Follow [Runbook 02](runbooks/02-generate-natural-world-assets.md), [Runbook 08](runbooks/08-produce-hard-surface-geometry.md) when a designed-geometry task is authorised, [Runbook 03](runbooks/03-condition-static-meshes.md), [Runbook 05](runbooks/05-review-assets.md) and [Runbook 06](runbooks/06-accept-and-integrate-assets.md).
 
 **Do not add:** a generic asset manager, asset editor, large catalogue, online asset service or an automated agent asset marketplace. Specialist tools are offline production utilities only.
 
