@@ -32,7 +32,7 @@ jobs:
         shell: bash
         run: |
           echo "date_tag=$(date -u +%Y%m%d)" >> "$GITHUB_OUTPUT"
-          echo "image=ghcr.io/${GITHUB_REPOSITORY,,}/vivarium-ci-${{ matrix.image }}" >> "$GITHUB_OUTPUT"
+          echo "image=ghcr.io/zharia/vivarium-ci-${{ matrix.image }}" >> "$GITHUB_OUTPUT"
       - name: Log in to GHCR
         uses: docker/login-action@9780b0c442fbb1117ed29e0efdff1e18412f7567 # v3.4.0
         with:
