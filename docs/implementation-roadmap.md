@@ -671,7 +671,7 @@ The run's Linux compiler, Clippy, all-target tests, MSRV and dependency-policy c
 - `12882278ad678f28cd8d8bc06b27ba022a113a8d`: changed capture from the X server root to the actual `vivarium` application window; requires exact 1280×720 dimensions and rejects effectively uniform/blank images using measured mean and standard deviation.
 - `ef3492448c529495bc7c301a8d2fe6141739279f`: added explicit smoke failure when Bevy logs shader parsing, shader validation, or render-pipeline creation errors.
 
-These changes have triggered current-head CI [52012021586](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52012021586) (and its associated workflow run [52012021497](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52012021497)). At the time of this review they were queued; no result is claimed. The preceding Windows test job was cancelled by the newer source commits while compiling its test harness. Windows tests are therefore not counted as passed.
+The Linux stable CI image was rebuilt successfully with `x11-utils` and published as `ghcr.io/zharia/vivarium-ci-linux-stable@sha256:e1b29bb4f0ff03eaca8fd27126351baf8ebcd9ca684d13d0b0563b69df262a03`. Both `.github/workflows/ci.yml` and `.github/workflows/lockfile.yml` now pin this immutable digest. The latest full CI candidate is [52012519133](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52012519133), on the digest-pinned main head; it was pending at the time of this update. No result is claimed. The previous Windows test job was cancelled by the newer source commits while compiling its test harness; Windows tests are therefore not counted as passed.
 
 ### Mandatory next acceptance evidence
 
