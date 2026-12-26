@@ -389,12 +389,15 @@ A deferred item is not a task. Do not start it without an explicit roadmap revis
 
 - Added complete Ubuntu 24.04 stable and Rust 1.97.1 MSRV job-container images, including Bevy native libraries, Vulkan/lavapipe and the Linux render-capture stack.
 - Published both images successfully from GitHub-hosted Ubuntu in [image build run 51992596796](https://github.com/zharia/uews_simulation_vivarium/actions/runs/51992596796). Verified published immutable digests from the build logs:
-  - Stable: `sha256:0aa2b3bc327aafceae0b54104dedd24246cb86c482ef46949eb7ef37beb10268`
-  - MSRV 1.97.1: `sha256:bf1334f419f9887460d07f01603a62271312a13ed7bf5263b6681afc85a1b7b5`
+  - Stable: `sha256:32e01ed328f0d975cd95796a83045f974511c8207cfd1b0195870e0c80c34bbe`
+  - MSRV 1.97.1: `sha256:3d439ea545d1e68a5d957f327c7cb98e061ee1354464cc683d4c290f2033a390`
 - Linux quality, MSRV and dependency-policy jobs use GitHub-hosted `ubuntu-24.04` with those immutable GHCR image digests. Windows quality uses GitHub-hosted `windows-2025`. No self-hosted runner or Kobus dependency remains.
 - Lockfile maintenance now also uses the stable prebuilt image and the stable Cargo cache, eliminating repeated apt package and Rust toolchain installation in that workflow.
 - Release packaging remains on GitHub-hosted native Ubuntu, Windows and macOS runners; Rust dependency/build caching is enabled without substituting a Linux container for native platform builds.
 - Added `Swatinem/rust-cache` to Linux stable, Linux MSRV, Windows, lockfile maintenance and release builds. Stable and MSRV Linux cache scopes are isolated; correctness does not depend on cache retention.
+- Added pinned cargo-deny 0.22.2 to the stable image and replaced the per-job Docker action with the preinstalled binary. The image build completed successfully in [run 51994257950](https://github.com/zharia/uews_simulation_vivarium/actions/runs/51994257950).
+- Corrected the lockfile job's Git safe-directory handling after its first container execution exposed ownership protection on the mounted workspace. The job now explicitly trusts `$GITHUB_WORKSPACE` before invoking Git and pins the stable image digest.
+- Added documentation-only path filters to CI and CodeQL, and supersession concurrency to avoid spending runner slots on obsolete commits. Removed the stale Kobus reference from the README.
 - CI image publication uses BuildKit's GitHub Actions layer cache and emits exact immutable image references in the run summary. Standard GitHub-hosted VMs are fresh per job, so GHCR job images are pulled per job; persistent prewarmed custom VM images are restricted to GitHub larger runners for Team/Enterprise Cloud organisations. This personal-account repository remains on standard GitHub-hosted runners, with remote Cargo caching.
 - Updated [GitHub-hosted CI image and cache documentation](ci-runner-images.md).
-- The image publication succeeded. The current-head quality workflow has not yet completed; M1 verification and visual acceptance remain open until the hosted CI run passes and its render artifact is inspected.
+- The image publication succeeded. The latest quality run [51994721281](https://github.com/zharia/uews_simulation_vivarium/actions/runs/51994721281) is queued; the lockfile maintenance run is still executing. M1 verification and visual acceptance remain open until the current-head hosted CI run passes and its render artifact is inspected.
