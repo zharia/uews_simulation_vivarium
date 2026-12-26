@@ -165,7 +165,7 @@ jobs:
           fi
 
       - name: Check licences, advisories, bans and sources
-        run: cargo deny check --all-features
+        run: cargo deny --all-features check
 
   dependency-review:
     name: Pull request dependency review
