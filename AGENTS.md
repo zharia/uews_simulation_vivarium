@@ -23,6 +23,7 @@ Read the following documents when relevant to the active task:
 - [Architecture](docs/architecture/README.md)
 - [Development standards](docs/development/standards.md)
 - [Procedural asset pipeline](docs/design/procedural-asset-pipeline.md)
+- [Simulation Methods and Practices Register](docs/design/simulation-methods-and-practices.md) when designing or changing simulation models, process scheduling, ecological behaviour, validation or performance methods.
 - [Selective transfer from Hyperdimensional Boids](docs/design/selective-transfer-hyperdimensional-boids.md) when working on environmental signals, inhabitants or ecological behaviour.
 - [Release process](docs/development/release-process.md)
 
