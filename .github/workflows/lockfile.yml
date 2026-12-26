@@ -85,9 +85,5 @@ jobs:
           exit 1
 
       - name: Check licences, advisories, bans and sources
-        uses: EmbarkStudios/cargo-deny-action@bb119f768ea239e765aeaef5769558d4f21213aa # v2.1.5
-        with:
-          command: check
-          arguments: --all-features
-          rust-version: 1.97.1
-
+        run: cargo deny check --all-features
+        working-directory: ${{ github.workspace }}
