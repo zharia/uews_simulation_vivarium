@@ -44,7 +44,7 @@ The current terrain implementation uses a deterministic radial coastal heightfie
 
 Historical CI run [52001444246](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52001444246) passed the earlier revision's formatting, Linux/Windows compilation and Clippy, plus the MSRV and dependency-policy checks. Its test steps did not complete with a recorded result, so it is not evidence of a passing test suite or a current-source render.
 
-The workflow was then instrumented with ten-minute test-step timeouts and `-- --nocapture` to expose test output. A subsequent profile refinement uses `cargo test --profile dev` to reuse the dependency artefacts produced by the development-profile compile and Clippy gates; it retains the full test harness, all targets and timeout. This changes build reuse, not test coverage. The associated historical commits are `a3ab6fd5f8d3c5b4492aa715e0cfa72b3352b5f0` and `f69b70235709125ebf4fa217de7ae9dcade251f0`.
+The workflow was instrumented with bounded test steps and `-- --nocapture` to expose test output. It later selected `cargo test --profile dev`; this aligns the test command with the development profile but does not reuse fully code-generated artefacts from `cargo check` or Clippy. The current run demonstrated that Cargo still needed to compile a substantial test-harness dependency graph. The test step timed out before executing tests. The original instrumentation and profile-selection commits are `a3ab6fd5f8d3c5b4492aa715e0cfa72b3352b5f0` and `f69b70235709125ebf4fa217de7ae9dcade251f0`.
 
 The later corrected-source run [52003947809](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52003947809) failed for two real reasons: the centre vertex still called the simplified elevation helper with three arguments, and rustfmt reported import/layout differences. The failure analysis and exact correction are recorded below. That run did not create a screenshot: the artifact uploader reported that its expected PNG file did not exist.
 
@@ -63,7 +63,7 @@ Until all four conditions are met, M1 remains **ACTIVE** and M2 remains untouche
 
 ## CI test-profile refinement
 
-After the instrumented run reached both test steps, Cargo profile review identified a likely avoidable build-cost: standard `cargo test` uses the separate test profile and can rebuild the large Bevy dependency graph after the development-profile compile and Clippy gates. The workflow now runs the full test suite with `--profile dev`, reusing the validated development-profile dependencies while retaining the test harness, all targets, visible output and ten-minute timeout. This is a build-time optimisation only; no test was removed or weakened. Workflow commit: `f69b70235709125ebf4fa217de7ae9dcade251f0`.
+Cargo profile review motivated `cargo test --profile dev` to align test compilation settings with the development checks. The assumption that this would reuse fully code-generated dependency artefacts was incorrect: `cargo check`/Clippy artefacts are not equivalent to the linked artefacts required by the test harness. Run `52004547499` confirms the initial test build exceeded ten minutes while still compiling dependencies; it did not reach test execution. The correction raises Linux and Windows test-step timeouts to 30 minutes while preserving all targets, the complete harness and visible output. Workflow correction commit: `d70731451e461f899067d460b5a3412d9ffba186`.
 
 
 ## Shoreline elevation correction
@@ -95,3 +95,12 @@ Completed checks for this candidate: formatting, action-pin validation, Rust 1.9
 ## Linux quality-gate progress — 2026-12-26
 
 The current candidate run [52004547499](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52004547499) has advanced beyond the earlier compilation checkpoint. Linux workspace compilation and Clippy both completed successfully; Linux formatting and action-pin validation, MSRV and dependency-policy validation are also successful. The Linux all-target test command is now running. Windows remains in workspace compilation. The lavapipe startup/capture steps are downstream of Linux tests and have not started; no artifact is available yet. This validates Linux source compilation and linting, but does not yet validate tests, Windows or the rendered scene.
+
+
+## Test-build timeout review — 2026-12-26
+
+Run [52004547499](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52004547499) verified Linux formatting, action pins, compilation and Clippy, plus the Rust 1.97.1 MSRV and dependency-policy jobs. Linux tests did not fail an assertion: the ten-minute step limit terminated Cargo while it was still compiling the test-harness dependency graph. The log explicitly records the timeout and the absence of the expected PNG; the startup/capture step was skipped. Windows compilation and Clippy passed; its test step was cancelled as the run was already failing. It is not a Windows test failure.
+
+The workflow now gives both test steps 30 minutes. The profile-selection rationale above has been corrected: `--profile dev` does not cause Cargo to reuse check/Clippy artefacts as linked test dependencies. The next run must prove both suites execute to completion and must produce a new capture before visual review can proceed. Workflow correction: `d70731451e461f899067d460b5a3412d9ffba186`.
+
+**Current disposition:** M1 ACTIVE; M2 NOT STARTED. No passing test suite or fresh render is claimed.
