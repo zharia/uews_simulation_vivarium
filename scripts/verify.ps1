@@ -4,13 +4,13 @@ Set-Location (Join-Path $PSScriptRoot "..")
 cargo fmt --all -- --check
 if ($LASTEXITCODE -ne 0) { throw "Formatting check failed." }
 
-cargo check --workspace --all-targets
+cargo check --locked --workspace --all-targets
 if ($LASTEXITCODE -ne 0) { throw "Compilation check failed." }
 
-cargo clippy --workspace --all-targets -- -D warnings
+cargo clippy --locked --workspace --all-targets -- -D warnings
 if ($LASTEXITCODE -ne 0) { throw "Clippy failed." }
 
-cargo test --workspace --all-targets
+cargo test --locked --workspace --all-targets
 if ($LASTEXITCODE -ne 0) { throw "Tests failed." }
 
 cargo deny check
