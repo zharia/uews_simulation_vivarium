@@ -105,8 +105,8 @@ The palette is botanical, coastal, mineral and sun-warmed. It should feel rich w
 
 The following values are the initial reference palette for art direction. They are starting tokens, not immutable per-pixel constraints. Lighting, weather, material and time of day may move colours naturally.
 
-| Token | Reference | Hex | Intended role |
-|---|---|---|---|
+| Token | Hex | Intended role |
+|---|---|---|
 | Deep mangrove | `#102D2B` | Deep botanical shadow, dark foliage |
 | Canopy green | `#286B50` | Principal vegetation |
 | Sunlit foliage | `#79A96B` | Illuminated leaves and grasses |
