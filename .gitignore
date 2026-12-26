@@ -1,0 +1,14 @@
+/target/
+/dist/
+/build/
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*.tmp
+*.log
+.env
+.env.*
+!.env.example
+.idea/
+.vscode/
