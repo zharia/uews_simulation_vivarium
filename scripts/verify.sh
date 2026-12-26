@@ -9,6 +9,6 @@ cargo check --workspace --all-targets
 cargo clippy --workspace --all-targets -- -D warnings
 cargo test --workspace --all-targets
 cargo deny check
-./scripts/check-action-pins.sh
+bash ./scripts/check-action-pins.sh
 
 printf '\nAll local verification checks passed.\n'
