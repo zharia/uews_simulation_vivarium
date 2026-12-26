@@ -192,6 +192,7 @@ Read the [branching policy](docs/development/branching-policy.md). The [reposito
 | [Selective Transfer from Hyperdimensional Boids](docs/design/selective-transfer-hyperdimensional-boids.md) | Reusable ecological simulation techniques and explicit exclusions |
 | [ADR-0001](docs/architecture/decisions/0001-procedural-assets-and-provenance.md) | Procedural asset tooling and provenance decision |
 | [ADR-0002](docs/architecture/decisions/0002-bounded-deformable-motion.md) | Bounded deformable-motion decision |
+| [ADR-0003](docs/architecture/decisions/0003-offline-rigging-and-animation.md) | BoneDry as the offline rigging and animation production tool |
 | [Changelog](CHANGELOG.md) | User-visible project history |
 | [Contributing](CONTRIBUTING.md) | Development workflow and quality gates |
 | [Security](SECURITY.md) | Vulnerability reporting and security controls |
