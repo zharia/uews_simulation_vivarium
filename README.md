@@ -31,7 +31,10 @@ The [Project Mandate](PROJECT_MANDATE.md) is binding on maintainers, contributor
 ```text
 apps/vivarium/                 Primary Bevy desktop application
 crates/vivarium-core/          Engine-independent domain primitives
-assets/                        Asset provenance register
+assets/procedural/            Reproducible source recipes and permitted inputs
+assets/runtime/                Accepted Bevy runtime assets and provenance sidecars
+assets/schemas/                Machine-readable asset metadata contracts
+assets/ASSET_MANIFEST.md       Human-readable asset provenance register
 docs/architecture/             Architecture and decision records
 docs/design/                   Product experience guidance
 docs/development/              Workflow, security and release policies
