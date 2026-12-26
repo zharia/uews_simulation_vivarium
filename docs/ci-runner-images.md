@@ -44,6 +44,6 @@ The cache action retains downloaded crate registry data, Git dependencies and co
 1. Change the relevant Dockerfile under `ci/images/`.
 2. Push to `main`; the image workflow builds and publishes the updated image from a GitHub-hosted runner.
 3. Confirm the image build succeeds and inspect the reported digest.
-4. The CI workflow consumes the updated `:main` image. Retain a known-good immutable tag for rollback if necessary.
+4. Update the pinned digest in `.github/workflows/ci.yml` and `.github/workflows/lockfile.yml` to the newly published digest; do not switch CI to the mutable `:main` tag. Retain the previous immutable digest for rollback.
 
 The container image avoids reinstalling the operating-system libraries and Rust toolchain on every job. The remote Cargo cache separately avoids repeatedly downloading and compiling dependencies. The lockfile-maintenance workflow also runs in the stable prebuilt image with the same stable cache; release builds retain platform-native GitHub-hosted runners and use the Rust cache. GitHub may evict cached entries under its cache-retention policy; correctness never depends on a cache being present.
