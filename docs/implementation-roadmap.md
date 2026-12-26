@@ -574,3 +574,12 @@ Corrected `build_coastal_surface` so elevation follows the normalised radial rin
 Replaced the single-point waterline test with a generated-mesh test that inspects all 160 outer-ring vertices and checks their world-space elevation against the ocean plane. The inland-rise test was updated to the simplified one-argument elevation profile. No per-frame work was added.
 
 Source commit: `4c31eab2b496271d143956869b7a29130936823c`. This change is not considered verified until the current-head Linux and Windows test suites pass and the new rendered capture is inspected.
+
+
+## CI failure analysis and source correction — 2026-12-26
+
+The hosted run [52003947809](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52003947809) exposed a missed call site after the shoreline elevation helper was simplified: the mesh centre vertex still passed the former three-argument signature. This caused the stable Linux compile gate and Rust 1.97.1 MSRV gate to fail. The same run also reported rustfmt differences in the changed source. These were genuine source-quality failures; neither gate is treated as an environmental false positive.
+
+Corrected the centre vertex to use the one-argument normalised-radius function and applied the exact rustfmt layout reported by CI, including grouped imports. Source fix committed directly to `main` as `448b4305d284c10c84fc325d48a860d152b6400`. The failed run did not produce a render: its upload step explicitly reported that `/home/runner/work/_temp/vivarium-m1.png` did not exist. The apparent upload-step success was therefore not an image artifact and must not be represented as one.
+
+The next current-head CI run must establish formatting, Rust 1.97.1 compilation, stable Linux/Windows compilation and Clippy, full tests, and a real lavapipe application capture. The shoreline vertex test remains the intended regression guard. No visual acceptance is claimed; M1 remains ACTIVE and M2 remains untouched.
