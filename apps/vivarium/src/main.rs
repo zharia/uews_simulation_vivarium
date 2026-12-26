@@ -83,8 +83,7 @@ fn spawn_island_landform(
     commands.spawn((
         Mesh3d(island_mesh),
         MeshMaterial3d(interior_material),
-        Transform::from_translation(ISLAND_INTERIOR_POSITION)
-            .with_scale(ISLAND_INTERIOR_SCALE),
+        Transform::from_translation(ISLAND_INTERIOR_POSITION).with_scale(ISLAND_INTERIOR_SCALE),
         Name::new("Island — inset green ground"),
     ));
 }
@@ -116,17 +115,8 @@ fn spawn_ocean(
 /// One broad daylight source gives the first landform legible volume.
 fn spawn_daylight(mut commands: Commands) {
     commands.spawn((
-        DirectionalLight {
-            illuminance: 12_000.0,
-            shadows_enabled: true,
-            ..default()
-        },
-        Transform::from_rotation(Quat::from_euler(
-            EulerRot::XYZ,
-            -PI / 4.0,
-            PI / 8.0,
-            0.0,
-        )),
+        DirectionalLight { illuminance: 12_000.0, shadows_enabled: true, ..default() },
+        Transform::from_rotation(Quat::from_euler(EulerRot::XYZ, -PI / 4.0, PI / 8.0, 0.0)),
         Name::new("Island daylight"),
     ));
 }
@@ -138,8 +128,8 @@ fn announce_startup() {
 #[cfg(test)]
 mod tests {
     use super::{
-        ISLAND_INTERIOR_POSITION, ISLAND_INTERIOR_SCALE, ISLAND_SHORE_POSITION,
-        ISLAND_SHORE_SCALE, OBSERVER_CAMERA_POSITION, OBSERVER_CAMERA_TARGET,
+        ISLAND_INTERIOR_POSITION, ISLAND_INTERIOR_SCALE, ISLAND_SHORE_POSITION, ISLAND_SHORE_SCALE,
+        OBSERVER_CAMERA_POSITION, OBSERVER_CAMERA_TARGET,
     };
     use bevy::prelude::{Transform, Vec3};
 
