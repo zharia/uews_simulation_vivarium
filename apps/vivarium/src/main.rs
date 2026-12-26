@@ -167,23 +167,25 @@ mod tests {
 
     #[test]
     fn observer_camera_is_elevated_and_outside_the_scene_origin() {
-        let camera = Transform::from_translation(OBSERVER_CAMERA_POSITION);
-        let target = Transform::from_translation(OBSERVER_CAMERA_TARGET);
+        let camera_position = std::hint::black_box(OBSERVER_CAMERA_POSITION);
+        let target_position = std::hint::black_box(OBSERVER_CAMERA_TARGET);
 
-        assert!(camera.translation.y > target.translation.y);
-        assert!(camera.translation.distance(target.translation) > 20.0);
+        assert!(camera_position.y > target_position.y);
+        assert!(camera_position.distance(target_position) > 20.0);
     }
 
     #[test]
     fn ocean_surface_sits_below_the_island_interior() {
-        let shore =
-            Transform::from_translation(ISLAND_SHORE_POSITION).with_scale(ISLAND_SHORE_SCALE);
-        let interior =
-            Transform::from_translation(ISLAND_INTERIOR_POSITION).with_scale(ISLAND_INTERIOR_SCALE);
+        let shore_position = std::hint::black_box(ISLAND_SHORE_POSITION);
+        let shore_scale = std::hint::black_box(ISLAND_SHORE_SCALE);
+        let interior_position = std::hint::black_box(ISLAND_INTERIOR_POSITION);
+        let interior_scale = std::hint::black_box(ISLAND_INTERIOR_SCALE);
+        let ocean_level = std::hint::black_box(super::OCEAN_LEVEL);
+        let ocean_extent = std::hint::black_box(super::OCEAN_EXTENT);
 
-        assert!(shore.translation.y - shore.scale.y < super::OCEAN_LEVEL);
-        assert!(super::OCEAN_LEVEL < interior.translation.y - interior.scale.y);
-        assert!(super::OCEAN_EXTENT > shore.scale.x * 10.0);
+        assert!(shore_position.y - shore_scale.y < ocean_level);
+        assert!(ocean_level < interior_position.y - interior_scale.y);
+        assert!(ocean_extent > shore_scale.x * 10.0);
     }
 
     #[test]
