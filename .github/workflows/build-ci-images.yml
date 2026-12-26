@@ -54,4 +54,14 @@ jobs:
           cache-from: type=gha,scope=vivarium-${{ matrix.image }}
           cache-to: type=gha,mode=max,scope=vivarium-${{ matrix.image }}
       - name: Report image digest
-        run: echo "${{ steps.meta.outputs.image }}@ ${{ steps.build.outputs.digest }}"
+        shell: bash
+        run: |
+          image="${{ steps.meta.outputs.image }}"
+          digest="${{ steps.build.outputs.digest }}"
+          echo "${image}@${digest}"
+          {
+            echo "### Published runner image"
+            echo
+            echo "- Image: \`${image}\`"
+            echo "- Immutable reference: \`${image}@${digest}\`"
+          } >> "$GITHUB_STEP_SUMMARY"
