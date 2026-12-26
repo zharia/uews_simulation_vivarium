@@ -1,0 +1,27 @@
+[workspace]
+resolver = "3"
+members = ["apps/vivarium", "crates/vivarium-core"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.97.1"
+license = "Apache-2.0"
+repository = "https://github.com/zharia/uews_simulation_vivarium"
+homepage = "https://github.com/zharia/uews_simulation_vivarium"
+authors = ["Zharia contributors"]
+
+[workspace.dependencies]
+bevy = "0.20.1"
+vivarium-core = { path = "crates/vivarium-core" }
+
+[profile.dev]
+opt-level = 1
+
+[profile.dev.package."*"]
+opt-level = 3
+
+[profile.release]
+codegen-units = 1
+lto = "thin"
+strip = "symbols"
