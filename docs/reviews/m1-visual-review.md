@@ -177,3 +177,15 @@ The Linux stable CI image was rebuilt successfully with `x11-utils` and publishe
 5. Only then decide whether the Illustrated Naturalism target is met. M1 remains ACTIVE; M2 remains NOT STARTED.
 
 The rejected 295-byte black capture is retained as a test-harness failure record, not as a visual baseline or deliverable.
+
+
+## M1 shader validation correction — 2026-12-26
+
+The first capture of the illustrated material candidate was **invalid**. Linux tests passed, but inspection of the 327-byte artifact from run [52009020395](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52009020395) showed an all-black application window. The job log revealed a WESL parser error: conditional imports had been wrapped in braces, whereas Bevy's WESL preprocessor requires the `@if(PREPASS_PIPELINE)` / `@else` import directives without braces. The smoke harness also failed to reject this shader error, despite having a nominal check; its nested shell quoting meant the guard was not reliably executed.
+
+Corrective commits:
+- `abbe7759e996c0df504a4230edc014e35176b95e`: corrected WESL conditional-import syntax to match Bevy's ExtendedMaterial example.
+- `c2a75c41a64d61533e28f344776e29f9c23c296d`: moved smoke capture logic into a separately parsed script and made shader/render-pipeline errors a hard failure before capture.
+- `b124327c02b3ad0954a96466f9ac95d121bd1e11`: added the isolated `scripts/capture-window.sh` helper with explicit startup, shader-error, window-selection, resolution and non-blank-image checks.
+
+The black capture is rejected and is not a visual baseline. The smoke harness now refuses to upload an image if Bevy reports shader compilation/pipeline errors or if the application-window capture is blank/uniform. A fresh render from the corrected source is required. M1 remains ACTIVE; M2 remains NOT STARTED.
