@@ -64,3 +64,8 @@ Until all four conditions are met, M1 remains **ACTIVE** and M2 remains untouche
 ## CI test-profile refinement
 
 After the instrumented run reached both test steps, Cargo profile review identified a likely avoidable build-cost: standard `cargo test` uses the separate test profile and can rebuild the large Bevy dependency graph after the development-profile compile and Clippy gates. The workflow now runs the full test suite with `--profile dev`, reusing the validated development-profile dependencies while retaining the test harness, all targets, visible output and ten-minute timeout. This is a build-time optimisation only; no test was removed or weakened. Workflow commit: `f69b70235709125ebf4fa217de7ae9dcade251f0`.
+
+
+## Shoreline elevation correction
+
+Source review identified that shoreline elevation had been evaluated from the irregular horizontal radius. This could make different coastline sectors meet the ocean at different elevations; the previous test sampled only one point and was insufficient. The mesh now derives elevation from the normalised radial ring while retaining angular coastline variation in horizontal position. A replacement test inspects all 160 generated outer-ring vertices in world space and checks each against the ocean level. This preserves the conforming inset terrain and adds no per-frame work. Source commit: `4c31eab2b496271d143956869b7a29130936823c`. Verification and a fresh image remain pending.
