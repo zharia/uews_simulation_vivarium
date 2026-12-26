@@ -7,6 +7,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ## [Unreleased]
 
 ### Added
+- Character Rigging and Animation specification: BoneDry is the preferred candidate for offline rigging, skinning, IK, procedural clip authoring and animated GLB export; Bevy remains the runtime player and Vivarium retains behavioural authority. Added milestone-gated M4/M5 evaluation, independent GLB/Bevy compatibility checks, provenance and licensing requirements.
+- Integrated BoneDry into the offline procedural asset pipeline as a specialist production stage; no Cargo dependency, shipped binary, WASM/MCP runtime or per-frame solver is introduced.
 - Foundational Weather and Environmental Systems Specification: dynamic tropical weather repertoire, hybrid atmospheric/event model, spatial variation, shared wind, simplified hydrology, persistent ecological consequences, seasonal tendencies, performance constraints and deterministic validation; expanded M2 acceptance gates.
 - Foundational Visual Identity and Rendering Standard: stylised naturalism, material-aware cel-shading, palette, composition, lighting, animation language, asset review, performance constraints and visual acceptance criteria, with milestone-gated implementation guidance.
 - Canonical Simulation Methods and Practices Register documenting model composition, adopted and milestone-gated methods, ODD descriptions, pattern-oriented modelling, verification/validation, fixed-step and multirate scheduling, seeded stochastic processes, ecological feedback, testing, provenance and established references. Explicitly separates policy from implemented/verified capability.
