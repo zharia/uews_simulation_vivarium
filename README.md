@@ -37,6 +37,8 @@ assets/schemas/                Machine-readable asset metadata contracts
 assets/ASSET_MANIFEST.md       Human-readable asset provenance register
 docs/architecture/             Architecture and decision records
 docs/design/                   Product experience guidance
+docs/toolchain/                Reviewed offline production tools and immutable pins
+docs/runbooks/                 Standard operating procedures for project workflows
 docs/development/              Workflow, security and release policies
 docs/style/                    Visual art direction
 scripts/                       Reproducible local development commands

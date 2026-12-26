@@ -95,5 +95,7 @@ Record consequential decisions as numbered records in `decisions/`. Include cont
 
 - [ADR-0001: Offline procedural assets and verifiable provenance](decisions/0001-procedural-assets-and-provenance.md)
 - [ADR-0002: Bounded deformable motion](decisions/0002-bounded-deformable-motion.md)
+- [ADR-0003: Offline rigging and animation with BoneDry](decisions/0003-offline-rigging-and-animation.md)
+- [ADR-0004: RootCause-led offline world-asset toolchain](decisions/0004-offline-world-asset-toolchain.md)
 
 Before accepting an architectural proposal, identify the in-scope product quality it improves and verify that it does not broaden Vivarium beyond the Project Mandate.
