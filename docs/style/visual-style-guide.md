@@ -350,7 +350,7 @@ This specification establishes design intent; it does not authorise work ahead o
 | M6 — Continuity | Ensure resume and long-run transitions preserve visual stability and do not introduce abrupt presentation changes |
 | M7 — Completion | Holistic art review, UI/brand consistency, quality fallbacks and sustained performance acceptance |
 
-The [Implementation Roadmap](../implementation-roadmap.md) remains the only source of implementation order. The current M0 task pointer is unchanged.
+The [Implementation Roadmap](../implementation-roadmap.md) remains the only source of implementation order. M1 is the active implementation milestone; consult the roadmap for its current task and acceptance evidence.
 
 ## 15. Explicit visual anti-patterns
 
