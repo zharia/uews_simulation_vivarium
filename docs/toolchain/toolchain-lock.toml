@@ -1,0 +1,47 @@
+# Vivarium offline production-tool review pins.
+# Reviewed 2026-12-26. These are immutable source revisions, not proof
+# of a successful local build or Bevy integration. Update only via Runbook 07.
+
+[lock]
+reviewed_on = "2026-12-26"
+policy = "External native tools only; never add these tools to the Vivarium runtime Cargo graph."
+
+[[tool]]
+name = "rootcause"
+repository = "https://github.com/wrong-nebula/rootcause"
+revision = "3c993c50bb1ac86576d937660b1fc7a65131b9a1"
+license = "MIT"
+role = "Preferred procedural terrain, geology, coastal, water and biome-flora generation."
+state = "preferred; Bevy compatibility proof pending"
+
+[[tool]]
+name = "hullyeah"
+repository = "https://github.com/wrong-nebula/hullyeah"
+revision = "8f1f97c746dcc5f4b2a5a5c859e2705a7d86d4ec"
+license = "MIT OR Apache-2.0"
+role = "Conditional static-mesh inspection and conditioning."
+state = "accepted conditional utility"
+
+[[tool]]
+name = "bonedry"
+repository = "https://github.com/wrong-nebula/bonedry"
+revision = "d9e347466d24891163e0ead9c23fe6a5d262b4a3"
+license = "MIT OR Apache-2.0"
+role = "Offline rigging, skin binding, IK and baked animation."
+state = "preferred articulated-asset tool; Bevy playback proof pending"
+
+[[tool]]
+name = "jolteon"
+repository = "https://github.com/wrong-nebula/jolteon"
+revision = "69f0825a118a519257e09b38261cd80d39f4ec34"
+license = "MIT"
+role = "Optional offline render and visual diagnostics."
+state = "optional diagnostic tool"
+
+[[tool]]
+name = "planner"
+repository = "https://github.com/wrong-nebula/planner"
+revision = "f167f36f7fb47bd607c7d8f870a0a46c51f51986"
+license = "MIT OR Apache-2.0"
+role = "Optional cross-tool DAG orchestration and content-hash caching."
+state = "deferred; direct CLI workflow first"
