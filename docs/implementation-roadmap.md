@@ -1338,3 +1338,10 @@ A further isolated shader refinement is committed as `cd17d207349e79ea42fedf9303
 - The first exact-head candidate run [52149710053](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52149710053) completed its earlier gates but remained active in the Linux application-build step without producing a capture. It was cancelled by the subsequent push; no failure or success is inferred from that cancellation.
 - Hardened `.github/workflows/ci.yml` so `Build application for visual capture` has an explicit 30-minute timeout. This prevents an unbounded wait before the render smoke test and its artifact can run.
 - Fresh CI [52152018697](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52152018697) and CodeQL [52152018708](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52152018708) are queued for head `39f0d76c48c212e3262dea53c1117ceb62a2aa79`. The 0.30 shader candidate remains unchanged; this commit changes CI timeout policy only. No fresh candidate capture is available yet.
+
+
+### 2026-12-27 — replacement verification run started
+
+- Replacement CI [52152018697](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52152018697) is now running on `main` with the explicit 30-minute Bevy application-build timeout. The dependency-policy job has passed; MSRV has passed; Windows and Linux quality jobs are progressing, with Linux still at workspace compilation. The Linux application capture and tests have not yet run.
+- Replacement CodeQL [52152018708](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52152018708): Actions analysis passed; Rust analysis remains in progress. The earlier candidate CodeQL run `52149709970` passed both analyses.
+- The current inspectable render remains the verified six-band / 0.38 baseline. The 0.30 smooth-transition candidate has not yet produced its own render. The review pack remains explicitly labelled as baseline evidence, not the unverified successor.
