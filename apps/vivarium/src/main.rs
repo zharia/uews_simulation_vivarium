@@ -24,13 +24,12 @@ const OBSERVER_CAMERA_TARGET: Vec3 = Vec3::new(0.0, 1.0, 0.0);
 
 /// Shared world transform for a compact offshore island, not a continent-scale landmass.
 /// The 11 × 8 m footprint leaves the observer composition dominated by surrounding ocean.
-const ISLAND_SHORE_SCALE: Vec3 = Vec3::new(5.5, 1.5, 4.0);
+const ISLAND_SHORE_SCALE: Vec3 = Vec3::new(5.5, 2.2, 4.0);
 const ISLAND_SHORE_POSITION: Vec3 = Vec3::new(0.0, 0.046, 0.0);
 const INTERIOR_FRACTION: f32 = 0.76;
 const ROOTCAUSE_HEIGHTFIELD_SIZE: usize = 129;
 const ROOTCAUSE_HEIGHTFIELD_R16: &[u8] =
     include_bytes!("../../../assets/generated/rootcause/m1/island_height.r16");
-#[cfg(test)]
 #[cfg(test)]
 const ROOTCAUSE_SOURCE_METADATA: &str =
     include_str!("../../../assets/generated/rootcause/m1/island_source.json");
