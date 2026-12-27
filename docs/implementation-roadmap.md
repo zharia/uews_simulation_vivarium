@@ -1069,3 +1069,8 @@ The first PBR render with explicit normals is free of dark patches but remains t
 ### 2026-12-27 — broaden relief and smooth its boundary
 
 The first 2.2× relief experiment failed the world-space normal regression (minimum upward component 0.299 versus required >0.55), showing that narrow summits and a power-law boundary fade created excessively steep slopes. The gate is retained. Rolling wavelengths and summit/drainage footprints are broadened, and the boundary fade is changed to cubic smoothstep so its slope returns to zero at the vegetation edge. A rustfmt wrap was corrected. Candidate 630b2df2607de5401b08338bc909e8663f625b36; exact-head CI and capture pending. M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
+
+
+### 2026-12-27 — ease terrain gradients without weakening normal validation
+
+The 2.4× relief candidate failed the world-space normal gate (minimum Y 0.299, required >0.55) and rustfmt. The regression remains unchanged. The broad ridge system is retained, but the power-law boundary fade is replaced with cubic smoothstep and relief gain reduced to 2.0×, eliminating the abrupt terminal gradient while retaining stronger terrain. Candidate c73a94118c335398846635ad78d3060ddf5ba59f; exact-head CI and capture pending. M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
