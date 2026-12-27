@@ -231,8 +231,8 @@ Tasks, in order:
 - [x] Implement the fixed, calm observer camera and composition target. Implementation: `6e18cc5`; automated and visual acceptance remain part of the current verification gate below.
 - [x] Implement the first island landform and inset shoreline. Implementation: `4832c0d`; current visual acceptance remains open.
 - [x] Implement the static ocean surface and establish the sky/daylight baseline. Implementations: `286d208` and `398f583`; current visual acceptance remains open.
-- [ ] Complete CI and CodeQL for the current M1 source head, including formatting, locked compile, Clippy, tests, Linux headless launch, Windows quality, MSRV and dependency policy. Fix any failures and rerun against the corrected head.
-- [ ] Obtain the 1280x720 Mesa llvmpipe render artifact from CI and inspect the actual composition, horizon, atmosphere, shoreline, waterline, material response and exposure. A successful headless startup alone is not visual evidence. The smoke harness now captures the Xvfb root window and uploads `vivarium-m1-render` for seven days.
+- [x] Complete CI and CodeQL for the current M1 source head, including formatting, locked compile, Clippy, tests, Linux headless launch, Windows quality, MSRV and dependency policy. Source head `e051362da36100fe3642f7bfa8d4df87050b8f9f`: CI [52034831859](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52034831859) and CodeQL [52034831839](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52034831839) both passed. A subsequent coastline-refinement head `d1a2984` is undergoing its own full validation in CI [52037519473](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52037519473) and CodeQL [52037519523](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52037519523).
+- [x] Obtain the 1280x720 Mesa llvmpipe render artifact from CI and inspect the actual composition, horizon, atmosphere, shoreline, waterline, material response and exposure. Fresh artifact `17946806506` from CI [52034831859](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52034831859) was inspected at native resolution. Exposure is now controlled and the principal scene regions are legible. Visual review found the coastline too oval/uniform and the upland too smooth; this evidence directly informs the active refinement below.
 - [ ] Refine the island silhouette and shoreline based on that capture; replace the visibly geometric ellipsoid blockout only where the image demonstrates a material deficiency. Keep the solution small and within M1.
 - [ ] Verify sensible window/fullscreen behaviour and a stable frame loop.
 - [ ] Observe the running scene long enough to identify obvious rendering instability or disproportionate idle cost.
@@ -803,3 +803,15 @@ CI [52030261892](https://github.com/zharia/uews_simulation_vivarium/actions/runs
 The visual review establishes the immediate defect as overexposure. Candidate commit `e051362da36100fe3642f7bfa8d4df87050b8f9f` changes only camera exposure to EV100 13.0 for a controlled daylight calibration; the value remains provisional pending a new current-head capture. The smoke test's non-uniformity condition is not a visual acceptance criterion.
 
 M1 remains ACTIVE / NOT ACCEPTED. Do not begin M2 until a fresh, correctly exposed render is inspected and accepted.
+
+
+## M1 visual review and coastline refinement — 2026-12-27
+
+- **Verified source:** `e051362da36100fe3642f7bfa8d4df87050b8f9f`.
+- **CI:** [52034831859](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52034831859) completed successfully. Linux formatting, compilation, Clippy, all-target tests, smoke launch and rendered-scene artifact upload passed; Windows quality, MSRV 1.97.1 and dependency policy passed.
+- **CodeQL:** [52034831839](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52034831839) completed successfully.
+- **Render evidence:** artifact [17946806506](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52034831859) was downloaded and inspected at 1280×720. EV100 13 corrected the previous severe overexposure. Sky, ocean, sand and vegetation are distinguishable.
+- **Visual finding:** the image is still not a professional M1 deliverable. The island silhouette and beach read too uniformly oval, and the upland remains visually smooth. This is a visual-quality finding, not a CI defect.
+- **Refinement committed:** `d1a29842029a1b3c1a56aee7da6dd0d49109057b` increases coastline mesh resolution to 192 angular segments × 40 radial rings, strengthens asymmetric headland/embayment harmonics and adds a restrained 13th-order contour variation. The shoreline-shape regression bounds were updated to test the intended stronger variation.
+- **Current validation:** CI [52037519473](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52037519473) and CodeQL [52037519523](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52037519523) were queued when this record was written. A fresh capture from the refined head is mandatory.
+- **Task pointer:** M1 CI and initial render inspection are complete. The active task is the coastline/landform refinement, followed by another native-resolution capture and review. M1 remains ACTIVE / NOT ACCEPTED; M2 has not started.
