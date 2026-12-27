@@ -176,3 +176,18 @@ Current exact-head verification: [CI 52179917238](https://github.com/zharia/uews
 The `b9214bc` candidate passed Windows compilation but the Linux formatting gate found one remaining line-wrap difference in the shelf interpolation expression. The expression has now been aligned with rustfmt's exact output, with no behavioural change. Current source: [4340ff1](https://github.com/zharia/uews_simulation_vivarium/commit/4340ff1569acfc862ebacc7c977295e7c23e2027).
 
 Replacement exact-head CI [52180010127](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52180010127) and CodeQL [52180010151](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52180010151) are queued against `4340ff1`. The `b9214bc` run is not a passing verification because the formatter gate stopped its Linux job. The next run must clear formatting, Windows Clippy, Linux/Windows tests, MSRV, dependency policy, CodeQL and the rendered-scene/telemetry evidence gates before the corrected candidate is considered verified.
+
+## Translucent, animated coastal-water candidate — 28 December 2026
+
+The current source replaces the opaque shelf material with a dedicated `ExtendedMaterial` and WESL fragment shader. The underlying open-ocean plane remains in place and contributes through alpha blending.
+
+- Vertex opacity grades linearly from 0.58 at the shoreline to 0.30 at the outer shelf.
+- Two broad, low-frequency directional wave fields modulate fragment luminance by no more than ±3.5%.
+- The annular mesh remains static; one elapsed-time material uniform is updated per frame. There is no CPU-side mesh deformation, fluid solver, wave grid, extra geometry or new dependency.
+- Regression coverage now verifies opacity endpoints, monotonic offshore fade and midpoint interpolation. The linear-light colour ramp, all-triangle upward winding, non-degenerate area, finite attributes and radial seam checks remain.
+
+Implementation commits: [81937a8](https://github.com/zharia/uews_simulation_vivarium/commit/81937a823cdc0c6b5bba46b46d253a3afdb33041), [shader c9e5c9a](https://github.com/zharia/uews_simulation_vivarium/commit/c9e5c9aec28d90962d2c089cb44450ceb5d8db04), [rustfmt correction bf02d1e](https://github.com/zharia/uews_simulation_vivarium/commit/bf02d1e38f00918eb8a3aaf9f6a52128fa69374b).
+
+The first exact-head run [52183753732](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52183753732) stopped at rustfmt. The reported differences were limited to the plugin tuple layout, a blank line and a test assertion layout. They were corrected in bf02d1e without changing behaviour. Replacement [CI 52183853012](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52183853012) and [CodeQL 52183853061](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52183853061) are pending.
+
+This is a candidate treatment, not a visual acceptance. The fresh render must show that the shelf reveals the underlying ocean without washed-out colour, alpha-sorting artefacts, an obvious annular rim or excessive shimmer. M1 remains ACTIVE / NOT ACCEPTED.
