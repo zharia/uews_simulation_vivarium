@@ -119,8 +119,7 @@ fn build_coastal_surface(extent: f32, vegetated: f32) -> Mesh {
     let mut positions = Vec::with_capacity(1 + ANGULAR_SEGMENTS * RADIAL_SEGMENTS);
     let mut uvs = Vec::with_capacity(positions.capacity());
     let mut colours = Vec::with_capacity(positions.capacity());
-    let centre_height =
-        coastal_height(0.0) + vegetated * rootcause_upland_relief(0.0, 0.0, 0.0);
+    let centre_height = coastal_height(0.0) + vegetated * rootcause_upland_relief(0.0, 0.0, 0.0);
     positions.push([0.0, centre_height, 0.0]);
     uvs.push([0.5, 0.5]);
     colours.push(terrain_vertex_colour(0.0, 0.0, centre_height));
@@ -612,7 +611,10 @@ mod tests {
             ROOTCAUSE_HEIGHTFIELD_R16.len(),
             ROOTCAUSE_HEIGHTFIELD_SIZE * ROOTCAUSE_HEIGHTFIELD_SIZE * 2
         );
-        assert!(ROOTCAUSE_SOURCE_METADATA.contains("\"generator_revision\": \"3c993c50bb1ac86576d937660b1fc7a65131b9a1\""));
+        assert!(
+            ROOTCAUSE_SOURCE_METADATA
+                .contains("\"generator_revision\": \"3c993c50bb1ac86576d937660b1fc7a65131b9a1\"")
+        );
         assert!(ROOTCAUSE_SOURCE_METADATA.contains("\"seed\": 42"));
 
         let values: Vec<u16> = ROOTCAUSE_HEIGHTFIELD_R16
@@ -633,11 +635,7 @@ mod tests {
             .map(|step| {
                 let angle = step as f32 / 64.0 * std::f32::consts::TAU;
                 let coast = island_radius(angle, 0.0, 0.0);
-                rootcause_upland_relief(
-                    0.45 / INTERIOR_FRACTION,
-                    0.45 * coast,
-                    angle,
-                )
+                rootcause_upland_relief(0.45 / INTERIOR_FRACTION, 0.45 * coast, angle)
             })
             .collect();
         let minimum = samples.iter().copied().fold(f32::INFINITY, f32::min);
