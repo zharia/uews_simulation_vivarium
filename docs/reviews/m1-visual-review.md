@@ -4,8 +4,8 @@
 **Milestone:** M1 — fixed observer and first island scene  
 **Review date:** 2026-12-27  
 **Review status:** **NOT ACCEPTED — first current-head render reviewed; sculpted-terrain refinement awaiting validation**  
-**Current source head:** `2e8879a24bd30dc5850920883bab4ce4b6b4844f`  
-**Current CI:** [Run 52041968123](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52041968123)  
+**Current source head:** `d38cb078a6de30363a3c0b269cc3b941b34914eb`  
+**Current CI:** [Run 52042073244](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52042073244)  
 **Companion record:** [Implementation roadmap](../implementation-roadmap.md)
 
 ---
@@ -382,15 +382,15 @@ The render establishes several improvements over earlier rejected captures: expo
 Two direct-to-`main` source commits now address the observed deficiencies:
 
 - `be52b58fb911181a5f2ad179e626826a5091dd2a` increases the terrain mesh density from 192 × 40 to 256 × 64 samples, adds three broad upland summits, interlocking ridges, a cross-ridge shoulder and a shallow drainage hollow, and strengthens bounded canopy/sand tonal variation.
-- `2e8879a24bd30dc5850920883bab4ce4b6b4844f` adjusts the canopy variation regression ceiling to match the intended, still-clamped colour field. No lint rule or test has been disabled.
+- `d38cb078a6de30363a3c0b269cc3b941b34914eb` adjusts the canopy variation regression ceiling to match the intended, still-clamped colour field. No lint rule or test has been disabled.
 
 The relief remains deterministic and procedural. The vegetated boundary fade is retained so the interior continues to meet the underlying sandy surface without a vertical step. The shoreline waterline invariant remains in place, with its mesh-sampling constants updated for the denser grid.
 
 ### Validation state
 
-- Current source head: `2e8879a24bd30dc5850920883bab4ce4b6b4844f`.
-- CI [52041968123](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52041968123): pending at the time of this update.
-- CodeQL [52041968108](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52041968108): pending at the time of this update.
+- Current source head: `d38cb078a6de30363a3c0b269cc3b941b34914eb`.
+- CI [52042073244](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52042073244): pending at the time of this update.
+- CodeQL [52042073200](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52042073200): pending at the time of this update.
 - The previous successful render is explicitly tied to `702ebee`; it is not evidence for the new geometry.
 - No current-head test result or new render is claimed for the sculpted-terrain candidate.
 
@@ -402,3 +402,8 @@ The relief remains deterministic and procedural. The vegetated boundary fade is 
 4. Continue M1 refinement if any of those criteria fail. Do not begin M2.
 
 **M1 remains ACTIVE / NOT ACCEPTED.**
+
+
+### Validation correction — 2026-12-27
+
+The first CI attempt for the sculpted-terrain candidate [52041968123](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52041968123) failed only at rustfmt. The formatter required compact single-line expressions for the Gaussian summit terms and final boundary-fade multiplication. No compilation, tests or capture ran in that attempt. Commit `d38cb078a6de30363a3c0b269cc3b941b34914eb` applies the formatter's exact layout without changing the terrain calculation. Fresh CI [52042073244](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52042073244) and CodeQL [52042073200](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52042073200) are queued against this corrected source. The failed formatting run is not counted as a successful check.
