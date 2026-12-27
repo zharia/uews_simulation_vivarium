@@ -8,7 +8,7 @@
 
 | Tool | Vivarium role | Use | Not responsible for |
 |---|---|---|---|
-| [RootCause](https://github.com/wrong-nebula/rootcause) | M1 terrain library source; preferred offline natural-world generator | M1: seeded tectonic uplift and analytical erosion through `rootcause-terrain`; M3+: CLI recipes for terrain, geology, coastal landforms, drainage, biome flora and reproducible world exports | Hard-surface/parametric product geometry; Vivarium's authoritative weather, ecological succession, inhabitant behaviour, Bevy rendering or final art direction |
+| [RootCause](https://github.com/wrong-nebula/rootcause) | M1 terrain library source; preferred offline natural-world generator | M1: seeded tectonic uplift and analytical erosion through `rootcause-terrain`, plus a CLI export/visual-reference proof; M3+: accepted CLI-generated terrain, geology, coastal landforms, drainage, biome flora and reproducible world assets | Hard-surface/parametric product geometry; Vivarium's authoritative weather, ecological succession, inhabitant behaviour, Bevy rendering or final art direction |
 | [Sculta](https://github.com/wrong-nebula/sculta) | Designated hard-surface and procedural geometry producer | Parametric/polyhedral modelling, B-rep/CSG and boolean operations, assemblies, bevels, shells, sweeps/lofts, spatial contracts, mesh creation and GLB/CAD interchange | Natural-world terrain/biome generation, rigging/animation, static-mesh conditioning or Bevy runtime authority |
 | [Hullyeah](https://github.com/wrong-nebula/hullyeah) | Conditional static-mesh conditioner | Inspect, repair, decimate, UV-pack, bake maps, create static LODs and collision representations where needed | Mandatory processing of every mesh; default processing of skinned/animated assets |
 | [BoneDry](https://github.com/wrong-nebula/bonedry) | Preferred articulated-asset production tool | Rigging, skin binding, IK, authored/baked clips, animation lint and preview | Runtime behaviour selection, ecological state, default per-frame physics |
@@ -19,7 +19,7 @@
 
 M1 has an explicit, narrow exception to the offline-tool rule: the Bevy application depends on the pinned `rootcause-terrain` library crate from RootCause and uses its general tectonic-uplift and analytical stream-power erosion functions to generate the island's base heightfield. This is a library API, not a subprocess invocation of the RootCause CLI. Vivarium adapts the result to its island-specific coastline, beach and Bevy mesh.
 
-The application does not include RootCause's CLI, MCP server, WASM package, world editor, sky/weather runtime or other production-tool surfaces. The M1 call is deterministic and occurs once during scene startup; startup cost and the resulting visual quality remain subject to measurement and review. M3's offline recipe/GLB workflow remains a separate asset-production gate.
+The application does not include RootCause's CLI, MCP server, WASM package, world editor, sky/weather runtime or other production-tool surfaces. The M1 call is deterministic and occurs once during scene startup; startup cost and the resulting visual quality remain subject to measurement and review. The M1 CLI recipe in `assets/recipes/m1-tropical-island.rcp` is a separate generator/export proof: its `biome_world` heightfield and lookdev output are inspected as references, not loaded as the final island runtime asset. The app still owns the coastline and beach adapter. M3's accepted offline recipe/GLB workflow remains a separate asset-production gate.
 
 ## Why this composition
 
