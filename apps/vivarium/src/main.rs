@@ -184,8 +184,8 @@ fn coastal_height(normalised_radius: f32) -> f32 {
 /// Deterministic material-aware colour modulation for the illustrated terrain.
 ////
 //// Values are linear vertex-colour multipliers over the material's authored
-//// base colour. Broad fields establish natural tonal regions; smaller fields
-//// add restrained variation without noisy per-triangle speckling.
+/// base colour. Broad fields establish natural tonal regions; smaller fields
+/// add restrained variation without noisy per-triangle speckling.
 fn terrain_vertex_tint(radial: f32, angle: f32, height: f32, vegetated: f32) -> [f32; 4] {
     let broad = (1.35 * radial * angle.cos() + 0.72 * radial * angle.sin()).sin();
     let cross = (2.1 * radial * (angle - 0.8).cos()).cos();
