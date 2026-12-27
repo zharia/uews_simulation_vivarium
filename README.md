@@ -55,9 +55,9 @@ Vivarium's visual identity is **refined stylised naturalism**: an illustrated tr
 
 ## Current milestone review
 
-**M1 — First rendered tropical-island vertical slice: ACTIVE / NOT ACCEPTED.** The latest inspected render [artifact 17980846429](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52119344163/artifacts/17980846429) has stronger relief, but its interior still reads as a connected plateau rather than distinct hills.
+**M1 — First rendered tropical-island vertical slice: ACTIVE / NOT ACCEPTED.** Earlier inspected captures exposed a plateau-like interior; those manual-heightfield candidates are now superseded. The terrain source has been corrected to use [Rootcause](https://github.com/wrong-nebula/rootcause) directly.
 
-Current source candidate: `a0d94b923025c230a939907e0869df22e80b2057`. It replaces the connected uplift with three separated summit masses around a central drainage saddle, uses a broad outer fade, and maps elevation colour across a wider range. A new mesh-wide regression measures every generated interior vertex to enforce peak/saddle separation and absolute height bounds; existing world-space normal and shoreline gates remain unchanged. Exact-head CI and a fresh render are pending. The [M1 visual review dossier](docs/reviews/m1-visual-review.md) records inspected renders and corrective decisions. M1 remains ACTIVE / NOT ACCEPTED; M2 has not started.
+Vivarium pins Rootcause commit `3c993c50bb1ac86576d937660b1fc7a65131b9a1` and calls its `rootcause-terrain` EmeraldCrags massif generator (128², seed 42, with hydraulic incision and talus relaxation). Vivarium adapts the resulting Z-up metre heightfield to the island's Bevy Y-up mesh and adds only the island coastline and beach shelf. Existing shoreline, normal, continuity and generated-relief tests remain active. Exact-head CI and a fresh render are pending. The [M1 visual review dossier](docs/reviews/m1-visual-review.md) records the architectural correction and render evidence. M1 remains ACTIVE / NOT ACCEPTED; M2 has not started.
 
 ## Simulation methods and composition
 
