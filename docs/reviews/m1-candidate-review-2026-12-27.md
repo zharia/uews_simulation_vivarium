@@ -278,3 +278,15 @@ The first exact-head CI [52183753732](https://github.com/zharia/uews_simulation_
 The first replacement CI reached the MSRV compile and exposed a Rust mutability error in the time-uniform update: the material asset returned by `Assets::get_mut` must be bound as mutable before changing its extension field. Corrected directly in [e84d242](https://github.com/zharia/uews_simulation_vivarium/commit/e84d2420bb366316e959081edb8713a972e8d993). This is a compile correction; no shader, material response or geometry values changed.
 
 The prior `bf02d1e` CI [52183853012](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52183853012) is not a pass: its MSRV check failed on this error. Current exact-head [CI 52184008195](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52184008195) and [CodeQL 52184008134](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52184008134) are queued against `e84d242`. No render or visual acceptance is claimed until those gates and the fresh capture complete.
+
+
+## Exact-head verification update — 28 December 2026
+
+Current source head: [e84d2420bb366316e959081edb8713a972e8d993](https://github.com/zharia/uews_simulation_vivarium/commit/e84d2420bb366316e959081edb8713a972e8d993).
+
+- Exact-head CI [52184008195](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52184008195): Windows compilation, Clippy and tests **PASS**; Rust 1.97.1 minimum-version check **PASS**; dependency policy **PASS**; Linux workspace compilation and Clippy **PASS**. The Linux build/smoke/capture step is still running. Artifact publication and Linux all-target tests have not yet run; no artifact is currently listed.
+- Exact-head CodeQL [52184008134](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52184008134): GitHub Actions analysis **PASS**; Rust analysis remains in progress.
+- No fresh render, runtime JSON, or visual judgement of the translucent-water candidate is available yet. The earlier 4340ff1 artifact remains historical evidence for the previous opaque-shelf candidate only and must not be presented as evidence for this water shader.
+- M1 remains **ACTIVE / NOT ACCEPTED**. M2 remains **NOT STARTED**. Native desktop window/F11 validation, target-GPU frame-pacing/idle observations and maintainer visual acceptance remain open.
+
+The water candidate itself is unchanged by this verification update. Its purpose is to keep the verification ledger current without conflating source compilation with rendered-scene acceptance.
