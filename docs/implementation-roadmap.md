@@ -1541,3 +1541,8 @@ Regression coverage now checks the shelf's expected indexed topology, index boun
 Hardening commit: [bee9db6](https://github.com/zharia/uews_simulation_vivarium/commit/bee9db67c692cb16298947228631524bfed3aecc). Review dossier: [M1 coastal-shallows](reviews/m1-coastal-shallows.md).
 
 **Verification gate:** the prior CI run was executing against the pre-hardening source and is not evidence for this new head. Exact-head formatting, Linux/Windows compilation and lint, Linux/Windows tests, MSRV, dependency policy, CodeQL, rendered capture and runtime observation must be confirmed. Do not accept M1 or start M2 until the render is visually examined and the native desktop and target-GPU gates are closed.
+
+
+### Coastal shelf resource estimate
+
+The static annulus contains 3,328 vertices, 6,144 triangles and 18,432 32-bit indices. Its raw position, normal, colour and index payload is approximately 206,848 bytes (202 KiB), excluding engine/allocator/driver overhead. It is generated once and has no per-frame CPU update. This is a bounded geometry estimate, not a GPU-memory or frame-time measurement. Full derivation and caveats are in the [coastal-shallows dossier](reviews/m1-coastal-shallows.md).
