@@ -4,8 +4,8 @@
 **Milestone:** M1 — fixed observer and first island scene  
 **Review date:** 2026-12-27  
 **Review status:** **NOT ACCEPTED — offline RootCause R16 asset integrated; exact-head application CI and visual capture pending**  
-**Current source candidate:** `2ee6416dbf1af334ceb1bdd912a7370f173f3ab3`  
-**Current CI:** [Run 52126917266](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52126917266)  
+**Current source candidate:** `bb10c93f920c1530c53400380fe612f9ecf7bd4b`  
+**Current CI:** [Run 52129452543](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52129452543)  
 **Companion record:** [Implementation roadmap](../implementation-roadmap.md)
 
 ---
@@ -21,8 +21,8 @@ The RootCause CLI generation workflow is green and its full bundle is available 
 Current validation:
 - RootCause CLI build and recipe evaluation: PASS.
 - Deterministic R16 regeneration and provenance commit: PASS.
-- Runtime integration: implemented; exact-head app CI pending.
-- Fresh 1280×720 application-window capture: pending.
+- Runtime integration: implemented; exact-head CI run 52129452543 in progress at dossier update.
+- Fresh 1280×720 application-window capture: pending; current CI must complete Linux build and smoke capture.
 - M1 acceptance: NOT ACCEPTED until current-head render inspection and all required CI gates pass.
 
 
@@ -984,3 +984,12 @@ The exact application source candidate is `0eb605245c90d3db8b11f430ebfb797dfd640
 The RootCause CLI workflow now commits the normalized heightfield and provenance to the Vivarium repository. The application no longer links `rootcause-terrain`; it embeds the generated R16 field with `include_bytes!`, bilinearly samples it and applies the existing radial coastline/beach adapter. The recipe and generation workflow remain pinned to RootCause revision `3c993c50bb1ac86576d937660b1fc7a65131b9a1`.
 
 Regression coverage now checks R16 dimensions, normalized range, generator revision and seed, broad upland relief, shoreline waterline, world-space normals and continuous material topology. The source integration is committed; build/test and visual verification are still required before acceptance.
+
+
+## 2026-12-27 — offline asset integration review and CI repair
+
+The current application source candidate is `bb10c93f920c1530c53400380fe612f9ecf7bd4b`. The pinned RootCause CLI's normalized 129×129 little-endian R16 field is embedded at compile time and sampled bilinearly. Vivarium applies its island-specific radial mask and relief envelope; RootCause is absent from the app dependency graph and startup path. The generation/provenance workflow remains separate and reproducible.
+
+Review of the first exact-head integration CI found two repository-level issues: rustfmt differences in the new sampler/tests, and a stale `Cargo.lock` retaining `rootcause-core` and `rootcause-terrain` after the runtime crate was removed. Both were corrected without relaxing tests or policy: formatting was aligned with rustfmt, and the lockfile was reconciled against the pre-RootCause dependency graph. The lockfile refresh workflow and the new exact-head CI run [52129452543](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52129452543) are being checked. A previous Windows toolchain installation checksum failure was infrastructure-level and occurred before compilation; it is not counted as a source pass or failure.
+
+The source asset's recorded SHA-256 is `b1281b9e6c1dbb2f9605e5684e597dda348ec08241bb953ae7ee855bde58b996`. The RootCause generation metrics remain source-tile metrics, not measurements of the final island mesh. No visual acceptance is inferred from the source lookdev sheet or from successful compilation. M1 remains ACTIVE / NOT ACCEPTED; the next acceptance evidence is the current-head Bevy window capture at 1280×720 and native-resolution visual review.
