@@ -216,3 +216,15 @@ A line-by-line review of the current source exposed an error in the preceding ex
 Corrective commit `6dd2759f7197c1958d874aae3669d16291a89c01` explicitly sets the vegetated StandardMaterial to `unlit: false`. Both terrain materials are now lit, while camera exposure remains EV100 0. The candidate now isolates exposure consistently across sand and vegetation. The earlier EV100 0 CI run `52028176313` must be treated as a confounded diagnostic and not used to draw a conclusion about vegetation lighting. The new source head requires its own complete hosted CI and fresh render.
 
 This is a review finding, not a visual acceptance. M1 remains ACTIVE / NOT ACCEPTED; M2 remains NOT STARTED.
+
+## 2026-12-27 — daylight direction defect identified and corrected
+
+Review of the directional-light transform found a concrete cause for the dark lit terrain. Bevy's DirectionalLight shines along the entity transform's forward direction, which is local negative Z ([Bevy 0.20.1 API documentation](https://docs.rs/bevy_light/0.20.1/bevy_light/struct.DirectionalLight.html)). The prior Euler X rotation of `-PI/4` made the transformed local negative-Z vector point upward (positive Y), directing sunlight away from the island. The unlit diagnostic bypassed this defect, which is why its land colours were visible.
+
+Commit `c95eb77f103e41ebc61ba26122e4c1614c74bb6a` reverses the X rotation to `+PI/4`, directing the light down toward the terrain. Both terrain materials are explicitly lit (`unlit: false`); camera exposure remains at EV100 0 for this first corrected-light capture. This is now a source-grounded correction rather than a speculative exposure adjustment.
+
+Commit `6853b4c0430d9ee50023056609cd5ca0f930dca1` factors the daylight Euler rotation into a named constant and adds a regression test asserting that the transformed light direction has a negative Y component. Commit `49e5db027fbb132438a7530e6f29553fa8ad16e2` completes the test imports. These source commits require hosted validation and a fresh capture.
+
+The earlier EV100 0 candidate run `52028176313` was cancelled before a render and was already confounded by the vegetated material accidentally remaining unlit. It is not valid evidence. The new light-direction candidate must be evaluated from its own current-head capture.
+
+**Disposition:** M1 ACTIVE / NOT ACCEPTED pending CI and visual inspection. M2 NOT STARTED.
