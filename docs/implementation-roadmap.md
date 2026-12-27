@@ -783,3 +783,14 @@ CI run 52030134134 caught only rustfmt import ordering/wrapping in the daylight 
 ### 2026-12-27 — current validation candidate and evidence state
 
 Current source head: `1063194d6e28cf0c2a363c0f92f09a19ecfcb85b`. Current hosted CI: [52030261892](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52030261892); CodeQL: [52030261906](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52030261906). At last inspection, formatting, asset provenance, action-pin checks, dependency policy and Rust 1.97.1 MSRV had passed on the CI candidate; Linux compilation and Windows setup/compilation remained in progress. CodeQL Actions analysis had passed while Rust analysis remained in progress. No current-head all-target test, runtime capture or visual result is claimed. The M1 dossier and README have been reconciled to the active StandardMaterial implementation and current source SHA.
+
+
+### 2026-12-27 — current candidate validation and documentation correction
+
+### 2026-12-27 — current candidate validation and documentation correction
+
+Application source candidate `1063194d6e28cf0c2a363c0f92f09a19ecfcb85b` is being validated by [hosted CI run 52030261892](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52030261892). Windows compilation, Clippy and all-target tests passed. Rust 1.97.1 MSRV and dependency-policy checks passed. Linux formatting, asset provenance, action-pin validation, compilation and Clippy passed; Linux all-target tests remained in progress at the latest inspection. No render artifact was yet available. CodeQL [52030261906](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52030261906) passed.
+
+A documentation consistency audit found stale historical status text in the README, including an obsolete CI candidate and the withdrawn Euler-sign explanation. The README's current milestone and project-status records have been reconciled in documentation-only commit `611db8042e24931e9eb5d65a290dfe540287e62f`. The application source under test is unchanged.
+
+M1 remains ACTIVE / NOT ACCEPTED. Do not advance to M2 until a fresh lit render from the current application source is inspected and visually accepted. The flat unlit diagnostic and dark lit silhouette remain rejected; a passing variance check is not a substitute for visual review.
