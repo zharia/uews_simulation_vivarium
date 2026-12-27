@@ -845,3 +845,10 @@ The first CI run for the new terrain vertex-colour pass, [52038535346](https://g
 Fresh current-head checks: CI [52038629342](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52038629342) and CodeQL [52038629344](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52038629344) were queued/pending at documentation time. No artifact is available from the vertex-colour candidate yet.
 
 **Task pointer:** complete exact-head CI and CodeQL; inspect compiler/test results; obtain and visually review a fresh capture. Do not accept the vertex-colour treatment on code inspection alone. M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
+
+
+### 2026-12-27 — corrected terrain-colour source validation progress
+
+The exact current source head is `e890c4e13cc7ba5ba9d22f67c85ae6eccd23a140`. CI [52038629342](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52038629342) has passed Linux asset provenance, formatting, action-pin validation, Rust 1.97.1 MSRV and dependency policy. Linux compilation is in progress; Windows toolchain setup passed and its Cargo cache step was still running at the last check. CodeQL [52038629344](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52038629344) is in progress. Tests and smoke capture have not yet run, and no current-head image artifact exists.
+
+**Task pointer:** finish compilation and all-target tests, resolve any compiler/test findings, obtain the exact-head render and inspect it. M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
