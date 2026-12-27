@@ -407,3 +407,21 @@ The relief remains deterministic and procedural. The vegetated boundary fade is 
 ### Validation correction — 2026-12-27
 
 The first CI attempt for the sculpted-terrain candidate [52041968123](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52041968123) failed only at rustfmt. The formatter required compact single-line expressions for the Gaussian summit terms and final boundary-fade multiplication. No compilation, tests or capture ran in that attempt. Commit `d38cb078a6de30363a3c0b269cc3b941b34914eb` applies the formatter's exact layout without changing the terrain calculation. Fresh CI [52042073244](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52042073244) and CodeQL [52042073200](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52042073200) are queued against this corrected source. The failed formatting run is not counted as a successful check.
+
+
+## 19. Sculpted-relief candidate — exact-head validation in progress
+
+Current source candidate: `d38cb078a6de30363a3c0b269cc3b941b34914eb` (directly on `main`). The preceding accepted-quality decision remains unchanged: the `702ebee` render was rejected because the interior read as a smooth dome and the beach lacked material character.
+
+The new candidate increases the polar terrain mesh to 256 angular segments × 64 radial rings and replaces the simple upland relief with interlocking broad ridges, three Gaussian summit forms, a shoulder and a drainage hollow. Canopy and sand tonal variation are strengthened but remain deterministic and clamped. The shoreline waterline invariant and conforming interior boundary fade remain covered by regression tests. This is a geometry/art-direction candidate, not a claim of visual success.
+
+Validation for CI [52042073244](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52042073244):
+- Linux formatting, compilation and Clippy passed; Linux all-target tests are still running.
+- Windows compilation, Clippy and all-target tests passed.
+- Rust 1.97.1 MSRV and dependency-policy checks passed.
+- CodeQL [52042073200](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52042073200) passed.
+- Linux smoke launch/capture is downstream of Linux tests and has not yet run. No artifact exists for this candidate at this checkpoint.
+
+**Next gate:** finish Linux tests; obtain and inspect the exact-head 1280×720 render. Assess whether the ridges read as coherent terrain rather than noise, whether summits and drainage are legible, whether the beach has natural variation, and whether the composition has convincing depth. Revise the landform rather than merely amplifying colour if the dome persists.
+
+**M1 remains ACTIVE / NOT ACCEPTED. M2 remains NOT STARTED.**
