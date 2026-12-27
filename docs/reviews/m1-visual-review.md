@@ -846,3 +846,12 @@ The 1,400-lux lighting and deeper elevation palette improved tonal separation, b
 Candidate d32c866cb593e710c49c80defaf1f8e066fb8796 separates the three summit centres and narrows their footprints (A: −0.36/0.16, B: 0.36/−0.30, C: 0.02/0.52), and gives the central drainage a more definite channel. Peak amplitudes are reduced to keep the landform within the existing slope envelope. The current five-point regression samples are expected to span approximately 0.22–0.26 units with a maximum below 0.34; the world-space normal floor, valley floor, peak ceiling and all other gates remain unchanged. This expectation must be confirmed by exact-head CI and visual inspection. The previous 1,400-lux render [17975642833](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52107315761/artifacts/17975642833) is retained as a tonal comparison, not an accepted deliverable.
 
 M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
+
+
+## 55. Remove the hidden radial dome so the authored ridge field controls the interior — 2026-12-27
+
+Native-resolution inspection of the separated-summit capture [17977570229](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52109797124/artifacts/17977570229) showed only modest visible relief. Source review identified a more fundamental conflict: `coastal_height` still raised the centre by 0.30 units above the vegetated boundary, creating a smooth radial dome underneath the authored summit/valley field. That broad dome visually overwhelmed the intended landform and made distinct peaks read as one cap.
+
+Candidate 2aad6a7e0669bc5e6e22891166e22da029840659 removes that radial interior rise and holds the upland datum at 0.035. The separate ridge and drainage functions now supply all interior relief; the coastal shelf still rises continuously from the unchanged shoreline level (−0.53) to the upland datum, a 0.565-unit difference. Existing regression expectations for central continuity, beach rise, world-space normals, relief spread and valley/peak bounds are retained. Exact-head CI and a new render are pending. This is a structural correction to the heightfield, not a cosmetic colour adjustment.
+
+M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
