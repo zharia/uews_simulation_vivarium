@@ -1363,3 +1363,12 @@ A concise, self-contained engineering and acceptance brief has been added at [M1
 ### Latest exact-head checkpoint
 
 For candidate `cbcdca8d1dfdc78c678103cde706c7a1760d6309`, CI [52174417229](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52174417229) has passed Linux compilation and Clippy, Windows compilation/Clippy/all-target tests, Rust 1.97.1 MSRV, dependency policy, formatting, provenance and workflow-script validation. CodeQL [52174417331](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52174417331) has passed both Rust and Actions analyses. The Linux build job has entered its render/smoke/runtime-capture step. The PNG/JSON artifact and Linux all-target tests are not yet confirmed. This is not visual acceptance.
+
+
+## 17. Water art-direction compliance gap
+
+A source-level comparison against the canonical [Visual Style Guide](../style/visual-style-guide.md), sections 3.3, 3.4 and 7, identifies a material limitation in the current coastal candidate.
+
+The annular shelf is opaque and static. Its gradient separates the shoreline from the open ocean, but it does not yet provide transparent-looking colour layering, visible substrate influence or broad slow water motion. Those are explicit water-art-direction requirements. The shelf should therefore be described as a **coastline-conforming shallow-water colour treatment**, not as a completed shallow-water material system.
+
+The [M1 Candidate Review Brief](m1-candidate-review-2026-12-27.md) now records this gap and a compliance table. The fresh candidate render must be judged for whether the opaque gradient reads naturally at the intended viewing distance. If it reads as a turquoise plate or hard annular band, the shelf requires further material/shoreline work before M1 can be accepted. A physically simulated fluid system is not required; a convincing low-overhead illustrative treatment is.
