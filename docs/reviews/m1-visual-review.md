@@ -900,3 +900,12 @@ The first outer-band taper candidate confirmed the diagnosis but failed one of 1
 Candidate 72ae51dd8410237634dd1c532953714e9e8c9403 retains the new 78% full-relief plateau and 22% outer taper, but reduces the relief multiplier from 2.2 to 2.0. This is a narrow correction to the slope magnitude, not a return to the earlier over-attenuated radial fade. The new amplitude remains above the existing relief-spread floor by design; exact-head CI and capture must verify. The failed run is [52115985948](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52115985948).
 
 M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
+
+
+## 57. Exact-head render review: relief amplitude and palette response remain underpowered — 2026-12-27
+
+The exact-head CI for `163fddc75989045b69301439bafc8cc9548af38b` passed on Linux, Windows, MSRV and dependency policy. Its 1280×720 capture [artifact 17978562524](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52114148645/artifacts/17978562524) was inspected. The water, beach and island silhouette are clean, but the green interior still reads as a broad plateau. This confirms that the prior summit/valley field has insufficient visible amplitude and that its colour response compresses the small elevation range.
+
+The source candidate `2c3a7e63ecffb1162d3aa589a4ce8a0997b01514` broadens all three summit footprints and the drainage channel, increases low-frequency rolling variation, and raises the relief gain from 2.0× to 2.55×. The 2.55× value is deliberately bounded: the current five regression samples project to a spread above 0.20 with a maximum below 0.60; the test's maximum and minimum bounds are not weakened. The upland palette now maps a narrower height interval (0.10–0.44 local units) to its elevation gradient so the topography has a visible colour response as well as a geometric one. World-space normal floor, shoreline, and continuous-mesh constraints remain unchanged. Exact-head CI and render inspection pending.
+
+M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
