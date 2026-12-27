@@ -1441,3 +1441,12 @@ Implementation commits: telemetry helper `e7e297f`; capture integration `2ca257c
 The earlier exact-head CI [52154874841](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52154874841) never produced a terminal Linux render result or artifact. It is treated as inconclusive, not passed. The new corrected instrumentation is under exact-head verification in [CI 52157459613](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52157459613); [CodeQL 52157459643](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52157459643) is also queued. The 0.30 shader candidate still has no inspected render.
 
 **Disposition:** M1 ACTIVE / NOT ACCEPTED. Do not use software-rendered Lavapipe metrics as a proxy for target-GPU frame pacing, power or thermals. The next evidence gate is the exact-head render + JSON observation artifact, Linux all-target tests, then native-resolution comparison against the 0.38 baseline and direct desktop validation.
+
+
+## Linux CI execution bounds — 2026-12-27
+
+The latest Linux job remained active at workspace compilation without reaching the render stage or exposing retrievable job logs. To prevent another unbounded wait, the Linux workspace compilation and Clippy steps now each have explicit 25-minute step timeouts. The combined application build/smoke/capture stage retains its 35-minute bound; the inner Xvfb runtime remains separately bounded. This is a guardrail, not a claim that the stalled job's root cause has been diagnosed.
+
+The updated workflow is source head `f00cbe9f21f384c85f9e1fa9d297e9109527e1a6`, with CI [52157730263](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52157730263) and CodeQL [52157730273](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52157730273) queued. The preceding run [52157459613](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52157459613) has passed Windows, MSRV, dependency policy, and the new Linux smoke/telemetry script-validation step; its Linux workspace compilation remains in progress and its render artifact has not been produced.
+
+**Disposition remains unchanged:** M1 ACTIVE / NOT ACCEPTED. The 0.30 candidate has no current-head render. Do not infer visual or target-hardware performance success from the baseline image or software-rendering checks.
