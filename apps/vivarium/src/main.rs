@@ -414,11 +414,7 @@ fn spawn_ocean(
 /// and generated once; it adds no per-frame CPU work or weather simulation.
 /// Convert an authored sRGB channel to linear-light intensity.
 fn srgb_to_linear(channel: f32) -> f32 {
-    if channel <= 0.04045 {
-        channel / 12.92
-    } else {
-        ((channel + 0.055) / 1.055).powf(2.4)
-    }
+    if channel <= 0.04045 { channel / 12.92 } else { ((channel + 0.055) / 1.055).powf(2.4) }
 }
 
 fn build_shallow_shelf() -> Mesh {
