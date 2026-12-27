@@ -386,8 +386,95 @@ fn spawn_ocean(
         Mesh3d(ocean_mesh),
         MeshMaterial3d(ocean_material),
         Transform::from_xyz(0.0, OCEAN_LEVEL, 0.0),
-        Name::new("Still tropical ocean"),
+        Name::new("Open tropical ocean"),
     ));
+
+    // A shallow, colour-graded shelf gives the coast a submerged transition
+    // instead of making the beach meet the deep-ocean plane at one hard edge.
+    let shelf_mesh = meshes.add(build_shallow_shelf());
+    let shelf_material = materials.add(StandardMaterial {
+        base_color: Color::WHITE,
+        perceptual_roughness: 0.42,
+        metallic: 0.02,
+        ..default()
+    });
+    commands.spawn((
+        Mesh3d(shelf_mesh),
+        MeshMaterial3d(shelf_material),
+        Transform::from_translation(ISLAND_SHORE_POSITION)
+            .with_scale(ISLAND_SHORE_SCALE),
+        Name::new("Turquoise coastal shallows"),
+    ));
+}
+
+/// Construct a narrow submerged shelf that follows the exact irregular island
+/// outline. The vertex-colour gradient transitions from lagoon turquoise at
+/// the beach to the open-ocean palette at its outer edge. Geometry is static
+/// and generated once; it adds no per-frame CPU work or weather simulation.
+fn build_shallow_shelf() -> Mesh {
+    const ANGULAR_SEGMENTS: usize = 256;
+    const RADIAL_RINGS: usize = 12;
+    const INNER_RADIUS: f32 = 1.0;
+    const OUTER_RADIUS: f32 = 1.22;
+    const LOCAL_WATER_HEIGHT: f32 = -0.526;
+
+    let mut positions = Vec::with_capacity(ANGULAR_SEGMENTS * (RADIAL_RINGS + 1));
+    let mut colours = Vec::with_capacity(positions.capacity());
+    let mut indices = Vec::with_capacity(ANGULAR_SEGMENTS * RADIAL_RINGS * 6);
+
+    for ring in 0..=RADIAL_RINGS {
+        let blend = ring as f32 / RADIAL_RINGS as f32;
+        let radius = INNER_RADIUS + (OUTER_RADIUS - INNER_RADIUS) * blend;
+        for segment in 0..ANGULAR_SEGMENTS {
+            let angle = segment as f32 / ANGULAR_SEGMENTS as f32 * std::f32::consts::TAU;
+            let coast = island_radius(angle, 0.0, 0.0);
+            positions.push([
+                angle.cos() * radius * coast,
+                LOCAL_WATER_HEIGHT,
+                angle.sin() * radius * coast,
+            ]);
+
+            // Interpolate in linear colour space after converting the authored
+            // sRGB palette, matching the terrain mesh's vertex-colour convention.
+            let inner = [0.10_f32, 0.43, 0.46];
+            let outer = [0.035_f32, 0.27, 0.34];
+            let mut colour = [0.0; 4];
+            for channel in 0..3 {
+                let srgb = inner[channel] * (1.0 - blend) + outer[channel] * blend;
+                colour[channel] = if srgb <= 0.04045 {
+                    srgb / 12.92
+                } else {
+                    ((srgb + 0.055) / 1.055).powf(2.4)
+                };
+            }
+            colour[3] = 1.0;
+            colours.push(colour);
+        }
+    }
+
+    for ring in 0..RADIAL_RINGS {
+        let inner_start = ring * ANGULAR_SEGMENTS;
+        let outer_start = inner_start + ANGULAR_SEGMENTS;
+        for segment in 0..ANGULAR_SEGMENTS {
+            let next = (segment + 1) % ANGULAR_SEGMENTS;
+            let a = (inner_start + segment) as u32;
+            let b = (inner_start + next) as u32;
+            let c = (outer_start + segment) as u32;
+            let d = (outer_start + next) as u32;
+            indices.extend_from_slice(&[a, b, c, b, d, c]);
+        }
+    }
+
+    let normals = vec![Vec3::Y.to_array(); positions.len()];
+    let mut mesh = Mesh::new(
+        PrimitiveTopology::TriangleList,
+        RenderAssetUsages::MAIN_WORLD | RenderAssetUsages::RENDER_WORLD,
+    );
+    mesh.insert_attribute(Mesh::ATTRIBUTE_POSITION, positions);
+    mesh.insert_attribute(Mesh::ATTRIBUTE_NORMAL, normals);
+    mesh.insert_attribute(Mesh::ATTRIBUTE_COLOR, colours);
+    mesh.insert_indices(Indices::U32(indices));
+    mesh
 }
 
 /// Add Bevy's Earth-like scattering medium for a physically based sky.
@@ -558,6 +645,67 @@ mod tests {
                 position[0],
                 position[2],
                 edge_world_y - super::OCEAN_LEVEL
+            );
+        }
+    }
+
+    #[test]
+    fn shallow_shelf_has_a_complete_coloured_ring_at_the_waterline() {
+        const ANGULAR_SEGMENTS: usize = 256;
+        const RADIAL_RINGS: usize = 12;
+        let mesh = super::build_shallow_shelf();
+
+        let Some(VertexAttributeValues::Float32x3(positions)) =
+            mesh.attribute(Mesh::ATTRIBUTE_POSITION)
+        else {
+            panic!("shallow shelf must expose float3 positions");
+        };
+        let Some(VertexAttributeValues::Float32x4(colours)) =
+            mesh.attribute(Mesh::ATTRIBUTE_COLOR)
+        else {
+            panic!("shallow shelf must expose float4 vertex colours");
+        };
+
+        assert_eq!(positions.len(), ANGULAR_SEGMENTS * (RADIAL_RINGS + 1));
+        assert_eq!(colours.len(), positions.len());
+        assert!(positions.iter().all(|position| {
+            (position[1] - (-0.526)).abs() < 1.0e-6
+                && position.iter().all(|value| value.is_finite())
+        }));
+        assert!(colours.iter().all(|colour| {
+            colour[3] == 1.0 && colour.iter().all(|value| value.is_finite())
+        }));
+
+        let inner = colours[0];
+        let outer = colours[(RADIAL_RINGS * ANGULAR_SEGMENTS)];
+        assert!(inner[1] > outer[1], "shallows should grade from turquoise to ocean blue");
+        assert!(inner[2] > outer[2], "inner shelf should retain a lagoon hue");
+    }
+
+    #[test]
+    fn shallow_shelf_tracks_the_irregular_coastline_and_sits_just_above_ocean() {
+        const ANGULAR_SEGMENTS: usize = 256;
+        let mesh = super::build_shallow_shelf();
+        let Some(VertexAttributeValues::Float32x3(positions)) =
+            mesh.attribute(Mesh::ATTRIBUTE_POSITION)
+        else {
+            panic!("shallow shelf must expose float3 positions");
+        };
+
+        for segment in 0..ANGULAR_SEGMENTS {
+            let position = positions[segment];
+            let angle = segment as f32 / ANGULAR_SEGMENTS as f32 * std::f32::consts::TAU;
+            let expected_radius = super::island_radius(angle, 0.0, 0.0);
+            let actual_radius = position[0].hypot(position[2]);
+            assert!(
+                (actual_radius - expected_radius).abs() < 1.0e-5,
+                "inner shelf edge must follow coastline at segment {segment}"
+            );
+            let world_height = super::ISLAND_SHORE_POSITION.y
+                + super::ISLAND_SHORE_SCALE.y * position[1];
+            assert!(
+                (world_height - super::OCEAN_LEVEL - 0.004).abs() < 1.0e-5,
+                "shelf must sit four millimetres above the open-ocean plane"
             );
         }
     }
