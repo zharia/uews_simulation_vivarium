@@ -366,7 +366,7 @@ A task is complete only when all applicable conditions hold:
 ## Current task pointer
 
 **Active milestone:** M1 — First rendered tropical-island vertical slice.  
-**Next task:** Verify the implemented M1 camera/landform/ocean/atmosphere scene on the current source head, resolve CI findings, then capture and inspect the actual rendered composition. The camera remains fixed and passive. Do not begin M2 or external asset-tool integration. macOS is out of scope.
+**Next task:** Complete exact-head verification of the RootCause R16 asset integration (Linux, Windows, Rust 1.97.1 MSRV, dependency policy and CodeQL), then inspect a fresh 1280×720 Bevy application-window capture. Resolve visual defects in the current M1 scene before acceptance. The camera remains fixed and passive. Do not begin M2 or external asset-tool integration. macOS is out of scope.
 
 Update this pointer whenever a task completes. Never leave agents to infer what "continue" means.
 
@@ -1208,3 +1208,14 @@ The pinned RootCause CLI now has a reproducible M1 diagnostic recipe and a dedic
 The lookdev and terrain diagnostic confirm that RootCause can produce a coherent tropical-moist landform and its supporting heightfield/material data. They also show that this particular `biome_world` export is a terrain/biome tile, not the final island-with-ocean composition. It is therefore a generator/export compatibility proof and visual reference, not an accepted runtime asset and not a substitute for the app's island coastline adapter. The application now consumes the committed RootCause CLI R16 heightfield as a static asset, with Vivarium applying its own coastline, beach and Bevy presentation. The RootCause CLI is invoked only by the offline generation workflow; no RootCause crate, CLI, MCP or WASM code is shipped in the app.
 
 The application source candidate is `16f9ad8aa8bbbfe05ab7d14b445741d45c70cfe5`; exact-head Linux/Windows/MSRV/dependency CI and a fresh application-window capture are in progress. The CLI generation workflow is green, but M1 remains ACTIVE / NOT ACCEPTED until the app render is inspected at 1280×720.
+
+
+### 2026-12-27 — offline RootCause R16 asset integration and verification repair
+
+The M1 application now consumes the pinned RootCause CLI's committed `01_tropical_moist` R16 heightfield as a compile-time asset. It bilinearly samples the 129×129 little-endian uint16 field and adapts it to Vivarium's continuous island mesh, irregular coastline, coastal shelf and beach envelope. RootCause is no longer a Cargo dependency of the application; the CLI is used only by the dedicated offline generation workflow. This is the intended production boundary: RootCause generates natural terrain source data; Vivarium owns island composition and Bevy presentation.
+
+The source/provenance pair is `assets/generated/rootcause/m1/island_height.r16` and `island_source.json`. The recorded heightfield SHA-256 is `b1281b9e6c1dbb2f9605e5684e597dda348ec08241bb953ae7ee855bde58b996`. The generator is pinned to `3c993c50bb1ac86576d937660b1fc7a65131b9a1`, seed 42, grid 129×129. Source-tile metrics are 84,976 vertices, 121,648 triangles, 65.54 m relief, 40.16° maximum slope and 1,420 generated ecological instances; these do not describe the final island mesh.
+
+Review of exact-head CI [52127526237](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52127526237) found rustfmt-only source differences and a stale lockfile retaining the removed `rootcause-core` and `rootcause-terrain` packages. The formatting was corrected and `Cargo.lock` reconciled. The earlier Windows failure was a Rust toolchain download/checksum failure before compilation, not a compile diagnostic. Exact-head CI [52129452543](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52129452543) is the verification run for the corrected source and lockfile. Do not mark this task complete until all required jobs finish successfully and the capture is inspected.
+
+**Current source candidate:** `bb10c93f920c1530c53400380fe612f9ecf7bd4b`. **Status:** CI pending; fresh 1280×720 capture pending; M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
