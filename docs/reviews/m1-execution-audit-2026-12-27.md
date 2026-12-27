@@ -1,14 +1,16 @@
 # M1 execution audit — 2026-12-27
 
 **Disposition:** M1 remains ACTIVE / NOT ACCEPTED. M2 remains NOT STARTED.  
-**Application source:** `cd17d207349e79ea42fedf930305f7b20a6f5c68`  
-**Workflow-only head:** `f00cbe9f21f384c85f9e1fa9d297e9109527e1a6`  
-**CI:** [run 52157730263](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52157730263)  
-**CodeQL:** [run 52157730273](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52157730273)
+**Application candidate:** `cd17d207349e79ea42fedf930305f7b20a6f5c68`  
+**Verified CI source head:** `f00cbe9f21f384c85f9e1fa9d297e9109527e1a6`  
+**Successful CI:** [run 52157730263](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52157730263)  
+**Successful CodeQL:** [run 52157730273](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52157730273)  
+**Fresh candidate image:** [artifact 17995483979](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52157730263/artifacts/17995483979)  
+**Approved visual baseline:** [artifact 17989419881](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52144441788/artifacts/17989419881)
 
-## 1. Exact-head gate status
+## 1. Exact-head verification result
 
-The CI run is on the exact workflow-only head `f00cbe9`; the application source candidate remains unchanged.
+CI run 52157730263 completed successfully on the exact workflow head `f00cbe9`. The candidate application source is `cd17d207`; the workflow-only head includes that source and the strengthened build/capture pipeline.
 
 | Gate | Result |
 |---|---|
@@ -19,59 +21,78 @@ The CI run is on the exact workflow-only head `f00cbe9`; the application source 
 | Smoke/telemetry script syntax and integration test | PASS |
 | Linux workspace compilation | PASS |
 | Linux Clippy | PASS |
-| Windows compilation | PASS |
-| Windows Clippy | PASS |
-| Windows all-target tests | PASS |
+| Linux Bevy application build | PASS |
+| Mesa llvmpipe Vulkan startup | PASS |
+| Complete-scene capture | PASS — 1280×720 |
+| 60-second unattended observation | PASS — 12 samples |
+| Second frame and clean shutdown | PASS |
+| Linux all-target tests | PASS — 16 app tests + 2 core tests |
+| Windows compilation, Clippy and tests | PASS |
 | Rust 1.97.1 MSRV | PASS |
 | Dependency policy | PASS |
-| Linux Bevy application build + capture | IN PROGRESS |
-| Render artifact upload | PENDING |
-| Linux all-target tests | PENDING |
-| CodeQL Rust and Actions | PASS — run 52157730273 completed successfully |
+| CodeQL Rust and Actions | PASS |
 
-At the latest API observation (19:22:56 UTC), CI run 52157730263 remained `in_progress`, and its Linux job was still in step 12, **Build, smoke-test and capture M1 scene**, which began at 19:14:48 UTC. The run's `updated_at` field had not advanced from 19:11:29 UTC. The job-log download endpoint returned `BlobNotFound`; there is therefore no accessible compiler or runtime output from which to diagnose a more specific cause. No artifact had been published. This is an observability limitation, not evidence of a particular compiler or renderer failure. CodeQL run 52157730273 has since completed successfully for both Rust and Actions analysis.
+The Linux application build took 14 minutes 25 seconds. The application produced its startup marker and a full-scene frame after three seconds. The captured frame passed the configured sky/ocean/sand/vegetation pixel checks:
 
-The build/smoke step has a 35-minute outer timeout. The nested Xvfb application wrapper has a 180-second timeout. The actual first-frame search has a 35-second internal deadline; after a valid frame is captured, the process is observed for 60 seconds, sampled at five-second intervals, checked alive, and captured again before clean shutdown.
+- Sky: 22.03%
+- Ocean: 68.66%
+- Sand: 3.67%
+- Vegetation: 2.04%
 
-## 2. Current material candidate — source review
+The process remained alive for 60.0 seconds. The log reports 12 interval samples, average CPU of 274.05% relative to one logical CPU, and maximum resident memory of 511,292 KiB. A second 1280×720 frame was verified. The CPU result is expected to be expensive under llvmpipe software rendering; it is not a target-GPU performance measurement. The runner exposed a two-core virtual CPU environment.
 
-The candidate shader uses six tonal bands and changes the previous hard midpoint quantisation into a smooth within-band transition:
+## 2. Candidate visual review
 
-- Lit luminance is clamped to [0, 1] and mapped into six bands.
-- The fractional position within each band is eased using `smoothstep(0.2, 0.8, fraction)`.
-- The resulting band luminance is used to scale the lit RGB value.
-- Only 0.30 of the cel-treated colour is mixed back into the original PBR result.
+The fresh 0.30 candidate PNG was downloaded from artifact 17995483979 and inspected at native resolution against the approved six-band / 0.38 baseline from artifact 17989419881. Both frames are 1280×720 and preserve the same camera, geometry, shoreline, ocean and composition.
 
-The inspected baseline shader instead quantised each band to its midpoint and mixed 0.38 of that result. The candidate is therefore a conservative reduction in both edge harshness and treatment strength. It does not alter the mesh, terrain source, camera, ocean, lighting or material palette.
+The candidate shader retains six tonal bands, eases the within-band fraction with `smoothstep(0.2, 0.8, fraction)`, and mixes 0.30 of the cel-treated result back into the PBR colour. The baseline quantised each band to its midpoint and used a 0.38 blend.
 
-**Source-level assessment only:** the new interpolation should reduce visible hard band boundaries and lessen the risk of mottled transitions across shallow relief. That is a reason to render and inspect it, not proof that the image is better. The candidate has not been visually accepted because its exact-head PNG is not yet available.
+**Visual assessment:** the candidate softens the conspicuous dark tonal discontinuity on the left side of the upland and gives the green relief a more even transition. The compact irregular island, sandy rim, broad blue negative space and fixed observer composition remain intact. This is a restrained improvement rather than a redesign. The candidate is preferred in this review, subject to maintainer confirmation and desktop inspection.
 
-## 3. Capture and telemetry integrity
+Image comparison measurements (8-bit RGB, same-size aligned frames):
 
-The smoke path is deliberately stricter than a process-start test:
+- Whole-frame mean absolute difference: 0.165 / 255.
+- Whole-frame RMSE: 0.990 / 255.
+- Island-region mean absolute difference: 1.813 / 255.
+- Island-region pixels with any channel changing by more than one level: 41.7%.
+- Whole-frame pixels with any channel changing by more than one level: 3.5%.
 
-1. Build the actual Bevy application.
-2. Require Mesa llvmpipe Vulkan rather than a mock renderer.
-3. Wait for the real application startup marker.
-4. Capture the application window and verify 1280×720 dimensions.
-5. Check that the frame contains measurable sky, ocean, sand and vegetation pixel fractions; a blank or sky-only frame cannot pass.
-6. Observe the same process for 60 seconds, sampling CPU tick deltas from `/proc/<pid>/stat` and resident memory from `/proc/<pid>/status` at five-second intervals.
-7. Capture a second frame, verify its dimensions and non-blank image statistics, then shut down cleanly.
+The differences are concentrated in the island material, as intended; the sky and ocean remain effectively stable. These measurements support localisation of the change, not a standalone perceptual-quality score.
 
-The CPU metric is an interval measurement relative to one logical CPU, not the lifetime-average `ps %CPU` value previously used. The telemetry is from Mesa llvmpipe software rendering and must not be represented as discrete-GPU utilisation, target-hardware frame pacing, power draw or thermal performance.
+## 3. Evidence publication defect and correction
 
-## 4. Outstanding M1 acceptance work
+The CI run's uploaded artifact contains the PNG but not the runtime JSON. The job log confirms that the telemetry script wrote the JSON and reported its aggregate values, but the upload action found only one file. Therefore the raw twelve-sample series is not available for independent inspection from artifact 17995483979. The README and roadmap previously stated that both files were present; that statement was premature and is corrected here.
 
-- [ ] Complete exact-head Linux application build and capture (step 12 remains in progress; no log or artifact is available yet).
-- [ ] Obtain the fresh 0.30 candidate PNG and runtime JSON artifact.
-- [ ] Inspect the candidate at native resolution; compare against the approved 0.38 baseline without changing the approved miniature-world camera/composition.
-- [ ] Complete Linux all-target tests.
+The artifact publication path has now been changed:
+
+- `scripts/smoke-launch.sh` writes the JSON under the workspace's ignored `target/m1-evidence/` directory rather than the runner temporary directory.
+- The smoke script now fails if the JSON is absent, malformed, too short, or does not contain the expected sample series.
+- The workflow now explicitly verifies the PNG and JSON paths before upload.
+- The upload step now includes the workspace evidence path.
+
+These corrections are committed on `main` as `af542fb` and `d7f34a1`. They require a fresh exact-head CI run. The successful render from 52157730263 remains valid; the publication correction does not invalidate its PNG, but its missing JSON must not be silently ignored.
+
+## 4. Capture and telemetry methodology
+
+The smoke path builds the actual Bevy application, requires Mesa llvmpipe Vulkan rather than a mock renderer, waits for the application startup marker, and captures the application window. It checks 1280×720 dimensions and measurable sky, ocean, sand and vegetation pixel fractions; a blank or sky-only frame cannot pass.
+
+The same process is then observed for 60 seconds. CPU is measured using `/proc/<pid>/stat` user+system CPU tick deltas divided by monotonic elapsed time. Resident memory is sampled from `/proc/<pid>/status`. The process must remain alive, produce a second valid frame, and shut down cleanly.
+
+The CI CPU percentage is relative to one logical CPU, so multithreaded workloads may exceed 100%. Software-rendering CPU/RSS observations are not representative of discrete-GPU utilisation, target-hardware frame pacing, power draw or thermal performance.
+
+## 5. Outstanding M1 acceptance work
+
+- [x] Exact-head Linux build and complete-scene render.
+- [x] Fresh 0.30 candidate PNG and native-resolution visual inspection.
+- [x] Linux and Windows automated tests; MSRV; dependency policy; CodeQL.
+- [ ] Re-run exact-head CI after the telemetry-artifact path correction.
+- [ ] Verify the next artifact contains both the candidate PNG and raw runtime JSON.
 - [ ] Validate windowed/resizable operation and F11 borderless fullscreen on a real desktop display.
 - [ ] Measure frame pacing and unattended/idle resource behaviour on target hardware.
-- [ ] Record a final M1 acceptance decision only after the above evidence is available.
+- [ ] Obtain maintainer's final visual acceptance decision.
 
 No later-milestone work is authorised by this audit. The RootCause source remains the pinned offline CLI R16 asset; no RootCause runtime dependency is introduced.
 
-## 5. Decision
+## 6. Decision
 
-The source candidate is coherent and the non-render quality gates are green. The decisive visual and Linux runtime evidence is still absent. M1 therefore remains **ACTIVE / NOT ACCEPTED**. The prior 0.38 PNG remains a baseline only and must never be presented as the 0.30 candidate.
+The 0.30 candidate is rendered, the scene passes automated content checks, the process survives the sustained observation, all current CI and CodeQL gates pass, and the visual refinement is preferable in this review. M1 nevertheless remains **ACTIVE / NOT ACCEPTED** until the corrected evidence artifact is verified and real-desktop/target-hardware acceptance is complete.
