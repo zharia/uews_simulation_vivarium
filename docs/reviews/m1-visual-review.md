@@ -761,3 +761,10 @@ The c4fa2905 contrast candidate failed two independent gates: rustfmt required a
 The current follow-up retains the broad overlapping ridge shapes and 3,500-unit ambient fill, but replaces the power-law boundary with cubic smoothstep and reduces relief gain from 2.4× to 2.0×. This preserves a stronger-than-original landform while restoring a zero-gradient transition at the vegetation boundary. The normal regression remains unchanged. Candidate c73a94118c335398846635ad78d3060ddf5ba59f. Exact-head CI and a fresh image are pending.
 
 M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
+
+
+## 47. Art-direction bounds tightened after regression failures — 2026-12-27
+
+The first stronger-ridge candidate e1c438a9 failed the existing guardrails: world-space normal Y fell to 0.106, sampled upland relief exceeded the gentle-peak bound, and the expanded colour variation exceeded the painterly limits. This is a useful rejection; the first attempt increased slope and colour amplitude too aggressively.
+
+The revised candidate 6a8cbf92 retains broader summit shoulders and height-responsive green palette, but restores the original bounded low-frequency colour modulation, reduces summit amplitudes slightly, and replaces the power-law boundary fade with a cubic smoothstep. The smoothstep has zero slope at the upland boundary and should prevent a steep normal discontinuity there. The ridge/valley contrast test remains in force. Exact-head CI and a fresh render are pending.
