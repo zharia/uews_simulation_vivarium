@@ -1546,3 +1546,10 @@ Hardening commit: [bee9db6](https://github.com/zharia/uews_simulation_vivarium/c
 ### Coastal shelf resource estimate
 
 The static annulus contains 3,328 vertices, 6,144 triangles and 18,432 32-bit indices. Its raw position, normal, colour and index payload is approximately 206,848 bytes (202 KiB), excluding engine/allocator/driver overhead. It is generated once and has no per-frame CPU update. This is a bounded geometry estimate, not a GPU-memory or frame-time measurement. Full derivation and caveats are in the [coastal-shallows dossier](reviews/m1-coastal-shallows.md).
+
+
+## Consolidated M1 candidate review — 27 December 2026
+
+A self-contained engineering review brief is now available at [M1 Candidate Review Brief](reviews/m1-candidate-review-2026-12-27.md). It consolidates the current source candidate, visual/design invariants, coastal annulus geometry, resource estimate, rendering construction, regression coverage, exact-head CI/security evidence and remaining M1 acceptance gates. It supersedes earlier fragmented candidate notes as the recommended review entry point, while this roadmap remains authoritative for milestone order and status.
+
+Current candidate: `cbcdca8d1dfdc78c678103cde706c7a1760d6309`. Cross-platform quality checks and both CodeQL analyses have passed. The exact-head Linux render/runtime evidence step is still running; the PNG/JSON artifact and Linux all-target tests remain unconfirmed. M1 is ACTIVE / NOT ACCEPTED. Do not start M2.
