@@ -706,3 +706,12 @@ Diagnostic commit: 252e80e14ea72b2ba6275b23edf577c3161f3fb1. Exact-head CI and r
 ## 43. Normal-field visualisation added to inspect world-space orientation — 2026-12-27
 
 The explicit normal implementation now has a dedicated diagnostic view: world-space normals are inverse-scale transformed, normalised and encoded into RGB vertex colour, with the material unlit so the capture is a direct normal-field visualisation. This is intended to distinguish a mathematically upward but uneven normal field from a palette or PBR response. It is not the final island material. The exact-head run for the first normal-map commit was superseded before capture; the current diagnostic candidate is 66cfe964. Exact-head CI and image pending.
+
+
+## 38. Normal-map diagnostic isolated from unit-test palette — 2026-12-27
+
+The normal-map capture candidate 66cfe964 was committed, but its first Windows test run exposed a diagnostic/test coupling: the RGB normal encoding replaced the authored vertex palette in test builds, causing the material-transition assertion to fail even though the runtime diagnostic itself compiled. The diagnostic encoding is now guarded by cfg(not(test)), so runtime capture builds show normal directions while unit tests retain and verify the authored palette. This preserves the test's intended contract instead of weakening it.
+
+The failed Windows run was [52071702418](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52071702418); the failure was isolated to island_uses_one_continuous_surface_with_a_smooth_material_transition, whose palette assertion correctly detected the diagnostic override. The correction is commit fa7d4fd976d8d7707a53a8947e8aefe637ceb014. No push-triggered run was associated with that commit at the time of this review; a documentation commit is being used to re-trigger the exact-head workflow. The preceding 66cfe964 run was cancelled/superseded and must not be treated as passing.
+
+M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
