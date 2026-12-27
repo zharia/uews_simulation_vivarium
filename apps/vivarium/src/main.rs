@@ -513,9 +513,9 @@ mod tests {
         let minimum = samples.iter().copied().fold(f32::INFINITY, f32::min);
         let maximum = samples.iter().copied().fold(f32::NEG_INFINITY, f32::max);
 
-        assert!(maximum - minimum > 0.25);
-        assert!(maximum < 0.8);
-        assert!(minimum > -0.4);
+        assert!(maximum - minimum > 0.08, "upland must retain visible broad relief");
+        assert!(maximum < 0.35, "upland peaks must remain gently sloped");
+        assert!(minimum > -0.2, "upland valleys must not form deep, shadow-prone cuts");
     }
 
     #[test]
