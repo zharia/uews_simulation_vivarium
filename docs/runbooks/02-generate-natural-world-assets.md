@@ -2,7 +2,13 @@
 
 ## Purpose and gate
 
-Use RootCause to create reproducible candidate assets for the tropical-island environment. This runbook is executable only when M3 or a later authorised asset task is active. Do not start asset production during M0, M1 or M2 merely because RootCause is available.
+Use RootCause to create reproducible candidate assets for the tropical-island environment. **M1 exception:** the dedicated pinned recipe `assets/recipes/m1-tropical-island.rcp` and its CI workflow are authorised to generate the base tropical-moist R16 heightfield and review bundle. This does not authorise broader asset production. The general RB-02 workflow remains executable only when M3 or a later authorised asset task is active.
+
+## M1 constrained terrain-source path
+
+The M1 island uses the dedicated recipe `assets/recipes/m1-tropical-island.rcp`, evaluated by the workflow `.github/workflows/rootcause-m1.yml` at the exact RootCause revision recorded in the toolchain lock. The workflow builds the native CLI, evaluates the tropical-moist biome at seed 42, exports a GLB, normalized 129×129 R16 heightfield, EXR, PBR maps, diagnostics, six-view lookdev and manifest, then repeats the evaluation and byte-compares the R16 output.
+
+The workflow uploads the complete review bundle and commits only the runtime source heightfield plus its provenance sidecar to `assets/generated/rootcause/m1/`. The application embeds that R16 field; it does not link the RootCause crate or launch the CLI. Vivarium remains responsible for the island coastline, shelf, beach, ocean and Bevy presentation. The exported biome tile is not accepted as the finished island.
 
 ## Inputs
 
