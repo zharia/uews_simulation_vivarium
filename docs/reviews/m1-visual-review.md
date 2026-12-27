@@ -3,10 +3,10 @@
 **Product:** Vivarium — *Life, unfolding.*  
 **Milestone:** M1 — fixed observer and first island scene  
 **Review date:** 2026-12-27  
-**Review status:** **M1 ACTIVE / NOT ACCEPTED — original composition approved; closer-camera comparison and remaining material acceptance pending**  
-**Current source candidate:** `53dc4317f19ec4c53e141809c22a0d03f53d2b38` (restored maintainer-approved camera composition)  
+**Review status:** **M1 ACTIVE / NOT ACCEPTED — original composition approved; illustrated-material capture and remaining scene acceptance pending**  
+**Current source candidate:** `b64ac5fe4ba1eb97e0204abdb951051e9867d442` (illustrated terrain material bound; capture pending)  
 **Approved visual-reference head:** `2d67ead1660621fc2e2362c760b505ba454d0d09`; **current source:** `53dc4317f19ec4c53e141809c22a0d03f53d2b38` (camera restored)  
-**Current CI:** [52137429428](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52137429428) · [CodeQL 52137429392](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52137429392) · approved-reference CI [52132919314](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52132919314)  
+**Current CI:** [52141842904](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52141842904) · [CodeQL 52141842942](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52141842942) · approved-reference CI [52132919314](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52132919314)  
 **Companion record:** [Implementation roadmap](../implementation-roadmap.md)
 
 ---
@@ -1111,3 +1111,12 @@ The `e8ecd4d` camera experiment was not retained. Its camera vector preserved th
 The original camera position `(0, 13, 24)` and target `(0, 1, 0)` have been restored, together with the original `>20 m` camera-distance regression bound, in commit [`53dc431`](https://github.com/zharia/uews_simulation_vivarium/commit/53dc4317f19ec4c53e141809c22a0d03f53d2b38). Terrain geometry, RootCause heightfield, shoreline datum, palette and the approved render reference are unchanged. Exact-head CI [52137429428](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52137429428) and CodeQL [52137429392](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52137429392) are running.
 
 **Decision:** retain the original camera. The `e8ecd4d` experiment is rejected on composition grounds. Continue M1 with the material-aware terrain-rendering requirement; do not reopen the framing question without new evidence or a maintainer request.
+
+
+## 2026-12-27 — illustrated terrain material activated; capture pending
+
+Commit [`b64ac5f`](https://github.com/zharia/uews_simulation_vivarium/commit/b64ac5fe4ba1eb97e0204abdb951051e9867d442) binds the existing `natural_terrain.wesl` fragment shader to the island using Bevy 0.20.1 `ExtendedMaterial`. The extension supplies four tonal bands at binding 100. The fragment shader retains forward PBR lighting and applies the quantised luminance treatment before standard post-lighting processing. Material prepass is disabled to ensure the custom forward fragment path is used. The ocean material remains unchanged.
+
+The approved camera and all world-space terrain, source, shoreline and palette parameters are unchanged. This is a controlled material-only iteration. Exact-head CI [52141842904](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52141842904) and CodeQL [52141842942](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52141842942) are running. No claim of shader compilation or visual success is made until the Linux render capture is produced and the smoke test confirms the absence of shader/render-pipeline diagnostics. Review the resulting image against the approved original before accepting or tuning the treatment.
+
+**Disposition:** M1 ACTIVE / NOT ACCEPTED. Material integration implemented; actual rendered appearance and exact-head CI pending. M2 NOT STARTED.
