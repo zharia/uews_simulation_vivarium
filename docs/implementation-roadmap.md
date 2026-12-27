@@ -1024,3 +1024,8 @@ The unlit diagnostic isolated the dark patches to PBR lighting. A correctly norm
 ### 2026-12-27 — correct explicit-normal build ordering
 
 CI caught that positions were moved into the mesh before the explicit normal generator borrowed them, and rustfmt required a line wrap. Normals are now calculated before position ownership transfers to the mesh. This is a build correction, not yet a visually validated fix. Commit 2581a81e; exact-head CI pending.
+
+
+### 2026-12-27 — evaluate normals in world space
+
+The local-space normal regression reported Y = 0.148, but the terrain is non-uniformly scaled (12.0, 1.85, 8.5). The relevant orientation is the inverse-transpose transformed normal. The test now applies inverse scale and normalises before asserting upward orientation; the actual finite-difference normal generator is unchanged. The same run saw a transient RustSec advisory database HTTP 403 in dependency policy, requiring a clean rerun. Commit d6018d39; exact-head CI pending.
