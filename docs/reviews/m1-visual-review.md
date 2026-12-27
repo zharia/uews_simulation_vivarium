@@ -1180,3 +1180,15 @@ The six-band / 0.38 baseline was re-opened and inspected at native 1280×720 dur
 The remaining visible shortcoming is tonal: the upland's value group boundaries are still perceptible enough to make some facets read as discrete patches. This is why the smoothstep / 0.30 candidate is being evaluated. This baseline review is a visual improvement assessment, not final M1 acceptance. The candidate's own current-head render remains mandatory before any material decision.
 
 Evidence: source `5339d789eab3de107c17116380110df4eb2ce9e5`; CI `52144441788`; artifact `17989419881`; PNG SHA-256 `edfed85424027b6cfbe4336a1dd226adb9a46d7dcdbac4f03ff69e2d444c3dea`.
+
+## Visual review package — 2026-12-27
+
+The latest completed baseline was reopened at native resolution and assessed again. The composition remains the approved miniature-world reference: compact asymmetric island, continuous pale littoral, raised green interior and expansive cool negative space. The shoreline reads continuously in this frame; no detached rim or stacked terrain platform is apparent. The modest island occupancy is intentional and must not be “corrected” by an unapproved camera zoom or scale increase.
+
+The remaining weakness is material nuance. The six-band / 0.38 shader has reduced the excessive posterisation of the four-band / 0.82 predecessor, but several upland tonal boundaries remain visible. The smoothstep / 0.30 candidate is therefore a focused shader refinement. It has not yet been visually judged because its own current-head render has not been produced.
+
+A portable visual-review package was assembled with the baseline PNG, a detailed Markdown assessment and a standalone HTML review page. It is explicitly labelled as baseline evidence; it does not misrepresent the 0.38 image as the 0.30 candidate. The package records the source commit, successful CI run, artifact identifier and image SHA-256. It also states the limitations of a single still: it cannot establish frame pacing, long-duration stability, fullscreen behaviour or idle resource use.
+
+**Current verification:** replacement CI [52152018697](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52152018697) has passed Windows compilation, Clippy and all-target tests; Linux asset provenance, formatting, action-pin validation, workspace compilation and Clippy; MSRV; and dependency policy. The Linux Bevy application build remains in progress, so no 0.30 capture or Linux all-target test result is available. Replacement CodeQL [52152018708](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52152018708) has passed Actions analysis; Rust analysis remains in progress. See the live run records for current state.
+
+**Disposition:** baseline composition approved; baseline material improved but not final; 0.30 candidate awaiting its own render; M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
