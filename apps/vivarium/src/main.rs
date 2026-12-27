@@ -18,7 +18,7 @@ use bevy::{
 /// Small forward-rendered material extension for the island's illustrated tonal treatment.
 #[derive(Asset, AsBindGroup, Reflect, Debug, Clone, Default)]
 struct NaturalTerrainExtension {
-    /// Four broad value groups preserve form without introducing hard posterisation.
+    /// Six restrained value groups preserve form without introducing hard posterisation.
     #[uniform(100)]
     tonal_bands: u32,
 }
@@ -130,7 +130,7 @@ fn spawn_island_landform(
             unlit: false,
             ..default()
         },
-        extension: NaturalTerrainExtension { tonal_bands: 4 },
+        extension: NaturalTerrainExtension { tonal_bands: 6 },
     });
     commands.spawn((
         Mesh3d(island_mesh),
