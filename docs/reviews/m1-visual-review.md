@@ -4,8 +4,8 @@
 **Milestone:** M1 — fixed observer and first island scene  
 **Review date:** 2026-12-27  
 **Review status:** **M1 ACTIVE / NOT ACCEPTED — exact-head render, runtime observation, evidence publication and automated CI verified; native desktop, target-GPU and maintainer acceptance outstanding**  
-**Current source candidate:** `cd17d207349e79ea42fedf930305f7b20a6f5c68` (six tonal bands, softened transitions, 0.30 shader blend; exact-head verification passed)  
-**Approved visual-reference head:** `2d67ead1660621fc2e2362c760b505ba454d0d09`; **current application source candidate:** `cd17d207349e79ea42fedf930305f7b20a6f5c68`; **verified workflow head:** `1ab18cd2184373880214e96d02a5b6c27499c061` (mandatory two-file evidence upload; exact-head CI passed)  
+**Current source candidate:** `cbcdca8d1dfdc78c678103cde706c7a1760d6309` (six-band terrain treatment plus static coastline-conforming shallow-water shelf; exact-head verification pending)  
+**Approved visual-reference head:** `2d67ead1660621fc2e2362c760b505ba454d0d09`; **current application source candidate:** `cbcdca8d1dfdc78c678103cde706c7a1760d6309`; **latest complete earlier workflow head:** `1ab18cd2184373880214e96d02a5b6c27499c061` (mandatory two-file evidence upload; exact-head CI passed)  
 **Latest completed visual baseline:** [CI 52144441788](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52144441788) — PASS · [CodeQL 52144441747](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52144441747) — PASS · [render artifact 17989419881](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52144441788/artifacts/17989419881)  
 **Current candidate verification:** [CI 52167656256](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52167656256) — all jobs PASS, including Linux render/smoke, two-file evidence upload, 16 application tests + 2 core tests, Windows tests, MSRV and dependency policy. [CodeQL 52167656321](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52167656321) — Rust and GitHub Actions analyses PASS. Render and raw telemetry: [artifact 18000535581](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52167656256/artifacts/18000535581).  
 **Companion record:** [Implementation roadmap](../implementation-roadmap.md)
@@ -1327,3 +1327,30 @@ Two tests were added to the application test module. They check the expected ver
 This is a render candidate, not a visually accepted result. The next evidence must include a fresh 1280×720 capture from the exact implementation head. Inspect whether the shelf reads as a shallow coastal transition at the approved observer distance, whether its outer edge disappears naturally into open water, and whether it avoids looking like a bright outline or detached annulus. Compare it directly with the previous capture; do not alter the approved camera or island scale to make the shelf more prominent.
 
 **Disposition:** source implementation committed; automated verification and visual inspection pending. M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
+
+
+## 15. Current coastal shelf candidate and verification — 27 December 2026
+
+This section supersedes earlier statements in this dossier that describe the pre-shelf source as the current candidate. Historical records remain useful as a chronology; the current candidate is the coastal-shelf implementation and its subsequent engineering hardening.
+
+### Current implementation
+
+- Static annular shelf: 256 angular segments × 12 radial intervals, following the existing irregular coastline.
+- Inner edge sits at the beach waterline; outer edge extends to 1.22× the local shoreline radius.
+- Shelf plane is 4 mm above the open-ocean datum to avoid coplanar overlap.
+- Vertex-colour gradient moves from lagoon turquoise to the ocean's existing blue-green endpoint.
+- Shelf and ocean now share perceptual roughness 0.32 and metallic 0.08, eliminating the known BRDF parameter mismatch at the colour-matched outer edge.
+- Geometry is generated once. There is no per-frame shelf update, wave system, weather system or added runtime dependency.
+- Topology regression coverage checks 3,328 vertices, 6,144 triangles, 18,432 indices, index bounds, finite upward normals and representative triangle winding, in addition to coastline conformity and waterline offset.
+
+The raw mesh payload is estimated at 206,848 bytes (202 KiB): position 39,936 bytes, normal 39,936 bytes, colour 53,248 bytes and 32-bit indices 73,728 bytes. This excludes engine, allocator, upload alignment and driver overhead; it is not a total GPU-memory measurement.
+
+### Current exact-head evidence
+
+The first hardening run [52174249451](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52174249451) caught a missing test-module qualification for the mesh index enum. That run failed the MSRV all-target check and its other quality jobs were cancelled after the correction commit. The source correction is [cbcdca8](https://github.com/zharia/uews_simulation_vivarium/commit/cbcdca8d1dfdc78c678103cde706c7a1760d6309).
+
+The corrected exact-head [CI 52174417229](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52174417229) and [CodeQL 52174417331](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52174417331) have been triggered. At the time of this update they are still running; no successful build, test, render or security-analysis result is claimed for this head. No new image or runtime JSON has yet been published.
+
+### Review decision
+
+M1 remains ACTIVE / NOT ACCEPTED. The next acceptance evidence is a successful exact-head CI run, mandatory PNG + runtime JSON artifact, Linux all-target tests, and visual inspection of the fresh render against the prior accepted composition. Native desktop resize/F11 validation, target-GPU frame-pacing and idle-resource observations, and maintainer sign-off remain open. M2 remains NOT STARTED.
