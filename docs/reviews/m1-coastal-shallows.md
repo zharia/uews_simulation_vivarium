@@ -85,3 +85,24 @@ The mesh regression suite has also been strengthened beyond vertex and coastline
 The hardening change is commit [bee9db6](https://github.com/zharia/uews_simulation_vivarium/commit/bee9db67c692cb16298947228631524bfed3aecc). It supersedes the earlier candidate implementation for acceptance purposes. A new exact-head CI run must complete before the additional regression test or material adjustment is considered verified.
 
 **Current disposition:** M1 ACTIVE / NOT ACCEPTED. The image-level checklist, native desktop resize/F11 validation, target-GPU frame-pacing and idle-resource observations, and maintainer visual sign-off remain outstanding. M2 remains NOT STARTED.
+
+
+## Geometry and memory budget
+
+The mesh dimensions provide a small, bounded static rendering cost:
+
+| Measure | Derived value |
+|---|---:|
+| Vertices | 3,328 |
+| Quad cells | 3,072 |
+| Triangles | 6,144 |
+| Triangle indices | 18,432 |
+| Position attribute (float3) | 39,936 bytes |
+| Normal attribute (float3) | 39,936 bytes |
+| Colour attribute (float4) | 53,248 bytes |
+| 32-bit index buffer | 73,728 bytes |
+| Raw attribute + index payload | 206,848 bytes (202 KiB) |
+
+These figures are derived directly from the mesh constants and attribute formats. They exclude allocator capacity, Bevy asset bookkeeping, GPU alignment, upload staging and driver-specific allocation. They are therefore a useful geometry payload estimate, not a claim about total GPU memory consumption. The mesh is constructed once at startup and has no per-frame update system.
+
+The additional topology regression test verifies the expected index count and index bounds, checks every shelf normal for finite upward orientation, and confirms upward winding for a representative triangle. Exact-head CI is the authority for whether this test compiles and passes.
