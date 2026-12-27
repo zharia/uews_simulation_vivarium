@@ -93,9 +93,7 @@ fn spawn_island_landform(
     let island_material = materials.add(StandardMaterial {
         base_color: Color::WHITE,
         perceptual_roughness: 0.92,
-        // Diagnostic pass: bypass all lighting to distinguish vertex/material
-        // colour or topology defects from the PBR lighting pipeline.
-        unlit: true,
+        unlit: false,
         ..default()
     });
     commands.spawn((
@@ -172,9 +170,49 @@ fn build_coastal_surface(extent: f32, vegetated: f32) -> Mesh {
     mesh.insert_attribute(Mesh::ATTRIBUTE_POSITION, positions);
     mesh.insert_attribute(Mesh::ATTRIBUTE_UV_0, uvs);
     mesh.insert_attribute(Mesh::ATTRIBUTE_COLOR, colours);
+    mesh.insert_attribute(Mesh::ATTRIBUTE_NORMAL, terrain_normals(&positions));
     mesh.insert_indices(Indices::U32(indices));
-    mesh.compute_smooth_normals();
     mesh
+}
+
+/// Build stable upward-facing normals directly from the heightfield grid.
+///
+/// Bevy's indexed smooth-normal accumulation produced zero-length normals on
+/// much of the innermost rings for this polar mesh. Central differences along
+/// the angular and radial axes avoid cancellation at the centre fan and retain
+/// the actual broad relief without relying on face-area accumulation.
+fn terrain_normals(positions: &[[f32; 3]]) -> Vec<[f32; 3]> {
+    const ANGULAR_SEGMENTS: usize = 256;
+    const RADIAL_SEGMENTS: usize = 64;
+
+    let position = |ring: usize, segment: usize| -> Vec3 {
+        if ring == 0 {
+            Vec3::from_array(positions[0])
+        } else {
+            let index = 1 + (ring - 1) * ANGULAR_SEGMENTS + segment % ANGULAR_SEGMENTS;
+            Vec3::from_array(positions[index])
+        }
+    };
+
+    let mut normals = Vec::with_capacity(positions.len());
+    normals.push(Vec3::Y.to_array());
+    for ring in 1..=RADIAL_SEGMENTS {
+        for segment in 0..ANGULAR_SEGMENTS {
+            let previous = position(ring, (segment + ANGULAR_SEGMENTS - 1) % ANGULAR_SEGMENTS);
+            let next = position(ring, (segment + 1) % ANGULAR_SEGMENTS);
+            let inner = position(ring - 1, segment);
+            let outer = if ring < RADIAL_SEGMENTS {
+                position(ring + 1, segment)
+            } else {
+                position(ring, segment) + (position(ring, segment) - inner)
+            };
+            let angular_tangent = next - previous;
+            let radial_tangent = outer - inner;
+            let normal = angular_tangent.cross(radial_tangent).normalize_or_zero();
+            normals.push(if normal.y >= 0.0 { normal.to_array() } else { (-normal).to_array() });
+        }
+    }
+    normals
 }
 
 /// Normalised elevation profile: a low coastal shelf rises continuously toward
