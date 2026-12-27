@@ -1139,3 +1139,8 @@ Inspection of the separated-summit render found that the upland remained one bro
 ### 2026-12-27 — correct vertical relief compression
 
 The 1280×720 render from d32c866cb593e710c49c80defaf1f8e066fb8796 remained a nearly featureless plateau despite separated summit functions. Review identified world-transform compression: island horizontal scale is 12.0/8.5 but vertical scale was only 1.85. Candidate 70066d7584e5fcef7f43aad237e8f41c22579b70 raises vertical scale to 3.2 while leaving the validated heightfield, camera, footprint, shoreline and regression gates unchanged. Exact-head CI and fresh capture pending. M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
+
+
+### 2026-12-27 — bound vertical terrain scale
+
+The 3.2× vertical-scale experiment failed the unchanged world-space normal floor (minimum Y 0.4315; required >0.55) and shoreline alignment (shoreline 0.7155 below ocean). Candidate 163fddc75989045b69301439bafc8cc9548af38b uses 2.2× vertical scale and translates the landform to Y=0.046, preserving the exact −1.12 waterline. No regression thresholds are relaxed. Exact-head CI and capture pending. M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
