@@ -563,23 +563,11 @@ mod tests {
                 (radial < INTERIOR_FRACTION).then_some(position[1])
             })
             .collect();
-        let minimum = interior_heights
-            .iter()
-            .copied()
-            .fold(f32::INFINITY, f32::min);
-        let maximum = interior_heights
-            .iter()
-            .copied()
-            .fold(f32::NEG_INFINITY, f32::max);
+        let minimum = interior_heights.iter().copied().fold(f32::INFINITY, f32::min);
+        let maximum = interior_heights.iter().copied().fold(f32::NEG_INFINITY, f32::max);
 
-        assert!(
-            maximum > 0.40,
-            "upland peaks must rise above the datum: {maximum}"
-        );
-        assert!(
-            minimum < 0.0,
-            "the drainage saddle must sit below the datum: {minimum}"
-        );
+        assert!(maximum > 0.40, "upland peaks must rise above the datum: {maximum}");
+        assert!(minimum < 0.0, "the drainage saddle must sit below the datum: {minimum}");
         assert!(
             maximum - minimum > 0.50,
             "generated upland must retain sculptural relief: {minimum}..{maximum}"
