@@ -157,8 +157,7 @@ if [[ "$dimensions" != "1280x720" ]] ||
   exit 1
 fi
 
-average_cpu="$(awk -v sum="$cpu_sum" -v count="$sample_count" 'BEGIN { printf "%.2f", sum / count }')"
-echo "Stable unattended render: 60 seconds; sampled process CPU average=${average_cpu}%; maximum resident set=${max_rss_kib} KiB; final frame=${dimensions}; telemetry=${metrics_file}."
+echo "Post-observation frame verified: ${dimensions}; interval-based runtime telemetry: ${metrics_file}."
 
 # Shut down cleanly after the observation window.
 kill -TERM "$app_pid" 2>/dev/null || true
