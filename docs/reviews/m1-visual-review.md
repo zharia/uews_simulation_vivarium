@@ -89,16 +89,16 @@ The image must be inspected at its native 1280×720 resolution. Automated checks
 
 | Review dimension | Acceptance requirement | Current status |
 |---|---|---|
-| Island silhouette | Asymmetric, naturally irregular coastline; no obvious oval/disc outline | Awaiting image |
-| Landform relief | Broad, legible rise and restrained valleys; no noisy lumps or accidental spikes | Awaiting image |
-| Sandy littoral | Continuous, readable beach shelf; no detached rim or abrupt geometric step | Awaiting image |
-| Vegetated boundary | Reads as ground cover conforming to the landform, not a second platform | Awaiting image |
-| Shore/water contact | Coherent waterline around the complete coastline; no visible gaps or floating edge | Awaiting image |
+| Island silhouette | Asymmetric, naturally irregular coastline; no obvious oval/disc outline | 0.38 baseline: irregular outline reads clearly at this scale; maintain the approved compact silhouette |
+| Landform relief | Broad, legible rise and restrained valleys; no noisy lumps or accidental spikes | 0.38 baseline: broad sculpted upland is legible; some tonal boundaries remain conspicuous |
+| Sandy littoral | Continuous, readable beach shelf; no detached rim or abrupt geometric step | 0.38 baseline: pale beach rim is continuous and legible |
+| Vegetated boundary | Reads as ground cover conforming to the landform, not a second platform | 0.38 baseline: green upland conforms to one continuous landform; boundary is softly defined |
+| Shore/water contact | Coherent waterline around the complete coastline; no visible gaps or floating edge | 0.38 baseline: no obvious gap or floating edge in the reviewed frame |
 | Material character | Distinct sand and vegetation with restrained, nuanced tonal grouping | Six-band / 0.38 baseline improved; 0.30 candidate pending image |
-| Atmosphere and light | Depth and daylight support form without washing out colour or hiding relief | Approved composition reference retained; current capture pending |
-| Composition | Island is deliberately framed, with useful negative space and a convincing observer angle | Awaiting image |
+| Atmosphere and light | Depth and daylight support form without washing out colour or hiding relief | 0.38 baseline: restrained sky/ocean field and readable daylight; scene remains deliberately quiet |
+| Composition | Island is deliberately framed, with useful negative space and a convincing observer angle | 0.38 baseline: matches approved observer composition; island occupies a deliberately modest central area |
 | Capture integrity | Fresh current-head application-window capture, 1280×720, no shader errors or blank image | Awaiting CI |
-| Overall identity | Reads as an ambient illustrated natural world, not a game prototype, editor or generic low-poly scene | Awaiting image |
+| Overall identity | Reads as an ambient illustrated natural world, not a game prototype, editor or generic low-poly scene | 0.38 baseline: coherent miniature-world identity; final material nuance remains open |
 
 A technically valid image may still fail any visual criterion. If it fails, record the specific defect, correct the source, and obtain another current-head capture before acceptance.
 
@@ -1170,3 +1170,12 @@ Commit `cd17d207349e79ea42fedf930305f7b20a6f5c68` changes only `assets/shaders/n
 This candidate has not yet passed exact-head CI or produced a new capture. The next review must compare it to the 0.38 render and the maintainer-approved original, then retain whichever gives the best balance of illustrated form and natural continuity. Do not tune by source aesthetics alone.
 
 **Disposition:** six-band / 0.38 candidate = technically verified and visually improved, but not yet final material acceptance. Soft-transition / 0.30 candidate = pending exact-head verification and capture. M1 ACTIVE / NOT ACCEPTED. M2 NOT STARTED.
+
+
+## Visual review update — 2026-12-27
+
+The six-band / 0.38 baseline was re-opened and inspected at native 1280×720 during the current development session. The image presents the intended compact island/ocean composition: an asymmetric sandy rim, softly raised green interior and ample cool negative space. The broad upland relief reads, the beach appears continuous, and no obvious shoreline gap or detached terrain layer is visible. The island's modest frame occupancy is consistent with the previously approved miniature-world composition and is not being changed as part of this shader experiment.
+
+The remaining visible shortcoming is tonal: the upland's value group boundaries are still perceptible enough to make some facets read as discrete patches. This is why the smoothstep / 0.30 candidate is being evaluated. This baseline review is a visual improvement assessment, not final M1 acceptance. The candidate's own current-head render remains mandatory before any material decision.
+
+Evidence: source `5339d789eab3de107c17116380110df4eb2ce9e5`; CI `52144441788`; artifact `17989419881`; PNG SHA-256 `edfed85424027b6cfbe4336a1dd226adb9a46d7dcdbac4f03ff69e2d444c3dea`.
