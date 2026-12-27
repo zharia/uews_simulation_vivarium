@@ -353,3 +353,10 @@ This is a partial validation result only. The vertex-colour pass is not yet conf
 The exact-head CI attempt [52038629342](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52038629342) completed with failure in both Linux and Windows Clippy. Compilation passed on both platforms; the failure was `clippy::four_forward_slashes` on two malformed `////` lines in the documentation comment above `terrain_vertex_tint`. Formatting, MSRV and dependency policy passed. Tests and Linux smoke capture were skipped as downstream of Clippy; no render artifact exists. The source correction is committed directly to `main` as `702ebee5d1c4d29c90510786cadf3ad355124ad4`, converting those lines to proper `///` documentation comments without changing executable code or weakening lint policy.
 
 **Next gate:** validate this exact head through Linux and Windows Clippy/tests, obtain a fresh 1280×720 capture, and inspect the terrain colour treatment. M1 remains ACTIVE / NOT ACCEPTED; M2 remains NOT STARTED.
+
+
+## 17. Corrected source validation — Linux test gate pending
+
+The corrected source `702ebee5d1c4d29c90510786cadf3ad355124ad4` now clears the defect that blocked the previous attempt. CI [52039546076](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52039546076) reports successful Linux and Windows compilation and Clippy; Windows all-target tests pass. Rust 1.97.1 MSRV and dependency policy pass. CodeQL [52039546039](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52039546039) passes. Linux all-target tests remain in progress, so the Linux smoke launch/capture has not yet run and no artifact is available. The material-aware colour pass therefore has no current-head visual evidence.
+
+**Next gate:** finish Linux tests, run the smoke capture, download the exact-head 1280×720 PNG and inspect the composition/material treatment. M1 remains ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
