@@ -1,0 +1,52 @@
+name: RootCause M1 terrain generation
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'assets/recipes/m1-tropical-island.rcp'
+      - 'scripts/generate-rootcause-m1.sh'
+      - '.github/workflows/rootcause-m1.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rootcause-m1-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  generate:
+    name: Generate deterministic tropical terrain with RootCause
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - name: Checkout Vivarium
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+
+      - name: Checkout pinned RootCause
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          repository: wrong-nebula/rootcause
+          ref: 3c993c50bb1ac86576d937660b1fc7a65131b9a1
+          path: tools/rootcause
+          persist-credentials: false
+
+      - name: Build RootCause CLI
+        working-directory: tools/rootcause
+        run: cargo build --locked --release -p rootcause-cli
+
+      - name: Generate M1 terrain bundle
+        run: bash scripts/generate-rootcause-m1.sh
+
+      - name: Upload RootCause terrain and look-development evidence
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: rootcause-m1-tropical-terrain
+          path: artifacts/rootcause-m1/
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 6
