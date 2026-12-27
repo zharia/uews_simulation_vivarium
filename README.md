@@ -223,20 +223,16 @@ Read the [branching policy](docs/development/branching-policy.md). The [reposito
 
 ## Project status
 
-Vivarium remains in M1: the first rendered tropical-island vertical slice. The deterministic coastal heightfield, sandy shoreline, conforming vegetated upland, ocean, atmosphere and fixed observer are implemented. Geometry regression tests cover the shoreline waterline and upland structure.
+Vivarium remains in M1: the first rendered tropical-island vertical slice. The deterministic coastal heightfield, conforming vegetated upland, ocean, atmosphere and fixed observer are implemented. Geometry tests cover the generated shoreline waterline, upland relief, camera composition and daylight direction.
 
-**Latest inspected diagnostic:** [CI run 52023102900](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52023102900), artifact 17941567641. The native 1280×720 image visibly contains sand, green upland, ocean and sky when terrain lighting is bypassed. This confirms that terrain geometry and material assignment work; the prior dark silhouette is a lit-rendering-path failure. The unlit image is diagnostic only and is not accepted as the intended visual result.
+**Current source head:** `1063194d6e28cf0c2a363c0f92f09a19ecfcb85b`. **Current hosted validation:** [CI run 52030261892](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52030261892). At the latest review, Windows compilation, Clippy and all-target tests passed; MSRV and dependency-policy checks passed; Linux formatting, asset validation, compilation and Clippy passed, with Linux tests still running. CodeQL [run 52030261906](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52030261906) passed.
 
-**Current lighting experiment:** commit `e5af46d461a64477199dafea8b0103bb3341ef8b` restores lit terrain materials and changes only camera exposure from EV100 13 to EV100 0. The next render will determine whether exposure is responsible. This value is provisional, not a final setting. [Hosted CI run 52028176313](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52028176313) is validating this candidate.
+No render artifact has yet been produced from this source head. Earlier unlit and dark captures remain diagnostic/rejected and are not presented as final imagery. M1 remains ACTIVE / NOT ACCEPTED until a fresh lit render is inspected at native resolution and demonstrates legible sand, vegetation, terrain relief, ocean and atmosphere. M2 has not started.
 
-The [M1 Visual Review Dossier](docs/reviews/m1-visual-review.md) records inspected captures, evidence and acceptance criteria. The [implementation roadmap](docs/implementation-roadmap.md) governs the work sequence. M1 remains ACTIVE / NOT ACCEPTED until a fresh lit render has clear, attractive sand, vegetation and terrain relief. M2 has not started.
+The [M1 Visual Review Dossier](docs/reviews/m1-visual-review.md) records the experiments, evidence and acceptance rubric. The [Implementation Roadmap](docs/implementation-roadmap.md) remains authoritative for milestone order.
 
 ## License
 
 Unless a file or asset states otherwise, project source is licensed under [Apache License 2.0](LICENSE).
 
-**Source review correction (2026-12-27):** review of the EV100 0 diagnostic found the vegetated material had inadvertently remained unlit. Commit `6dd2759f7197c1958d874aae3669d16291a89c01` corrects this: both sand and vegetation now use lit StandardMaterials. The earlier EV100 0 run is not valid evidence for vegetation lighting; only a fresh CI render from the corrected head can establish the result. M1 remains NOT ACCEPTED.
-
-**Lighting diagnosis (2026-12-27):** Bevy directional light follows the transform's local -Z forward axis. The original rotation pointed that vector upward, away from the island. Commit `c95eb77f103e41ebc61ba26122e4c1614c74bb6a` corrects the direction; a regression test in `6853b4c0430d9ee50023056609cd5ca0f930dca1` and `49e5db027fbb132438a7530e6f29553fa8ad16e2` now guards it. This is a source-level diagnosis awaiting hosted CI and a fresh lit render, not yet visual acceptance. M1 remains NOT ACCEPTED.
-
-**Daylight review correction (2026-12-27):** an earlier Euler-angle sign interpretation was incorrect and has been withdrawn. The light is now aimed using an explicit downward travel vector and a regression test checks the actual transformed -Z direction. This removes ambiguity but does not yet establish the cause of the dark render; fresh hosted validation and image review remain mandatory.
+**Review correction (2026-12-27):** an earlier directional-light Euler-angle diagnosis was incorrect and has been withdrawn. The current implementation uses an explicit downward sunlight-travel vector and tests the transformed local -Z direction. This removes ambiguity but does not establish the cause of the earlier dark render. A fresh lit capture from the current source remains mandatory; M1 is NOT ACCEPTED.
