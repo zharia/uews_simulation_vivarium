@@ -975,3 +975,10 @@ The exact-head run [52056778160](https://github.com/zharia/uews_simulation_vivar
 ### 2026-12-27 — first unified-surface render
 
 Exact-head CI [52057517510](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52057517510) produced render [artifact 17955952561](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52057517510/artifacts/17955952561), inspected at 1280 × 720. The overlapping-mesh defect is removed, but broad near-black upland facets remain; M1 is rejected. Insufficient ambient/environment fill is the current lighting hypothesis. Commit `ff47ed6` adds restrained cool global ambient fill; commit `709738c` accepts the expected SIGTERM exit code from the renderer after capture. Both await exact-head CI and a fresh render. The clean full executable build took approximately 18 minutes; Cargo caching should improve subsequent builds. M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
+
+
+### 2026-12-27 — upland facet and capture lifecycle correction
+
+The unified-surface render [artifact 17955952561](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52057517510/artifacts/17955952561) was inspected at 1280 × 720. It confirms the mesh intersection is removed, but the upland still has near-black facets and the beach is too uniform. The prior short-wavelength, high-amplitude relief is replaced with broad rolling forms and wide summits; regression limits now guard against steep cuts. CI logs also showed the capture succeeded after four seconds but then waited for a nested timeout, causing the outer smoke timeout to return 124. The capture script now shuts the application down immediately after saving the verified frame.
+
+Commits: `87c5d5c5` (terrain relief), `01fb686e` (capture lifecycle), `b2b1a489` (relief regression bounds). The latest source candidate is awaiting exact-head CI and a fresh visual inspection. M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
