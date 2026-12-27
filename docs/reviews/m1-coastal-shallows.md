@@ -170,3 +170,9 @@ Replacement CI [52179624660](https://github.com/zharia/uews_simulation_vivarium/
 The same source correction also moves the sRGB helper documentation onto the helper itself and the shelf-builder documentation onto the builder, and precomputes the two converted palette endpoints once rather than evaluating the transfer function for every generated vertex. Implementation: [b9214bc](https://github.com/zharia/uews_simulation_vivarium/commit/b9214bc56f2f997a101eb1fd49f6dfdefc9c7906).
 
 Current exact-head verification: [CI 52179917238](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52179917238) and [CodeQL 52179917229](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52179917229), queued against `b9214bc`. The earlier `7221a94` run is not a complete pass. M1 remains ACTIVE / NOT ACCEPTED pending the replacement gates and a fresh corrected-head render.
+
+### Final rustfmt alignment and replacement verification — 28 December 2026
+
+The `b9214bc` candidate passed Windows compilation but the Linux formatting gate found one remaining line-wrap difference in the shelf interpolation expression. The expression has now been aligned with rustfmt's exact output, with no behavioural change. Current source: [4340ff1](https://github.com/zharia/uews_simulation_vivarium/commit/4340ff1569acfc862ebacc7c977295e7c23e2027).
+
+Replacement exact-head CI [52180010127](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52180010127) and CodeQL [52180010151](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52180010151) are queued against `4340ff1`. The `b9214bc` run is not a passing verification because the formatter gate stopped its Linux job. The next run must clear formatting, Windows Clippy, Linux/Windows tests, MSRV, dependency policy, CodeQL and the rendered-scene/telemetry evidence gates before the corrected candidate is considered verified.
