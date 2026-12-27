@@ -7,9 +7,9 @@ screenshot_file="$3"
 vulkan_icd="$4"
 
 # Software Vulkan may need several seconds to compile and warm the atmosphere.
-timeout --signal=TERM --kill-after=5s 45s \
+timeout --signal=TERM --kill-after=5s 60s \
   env VK_ICD_FILENAMES="$vulkan_icd" WGPU_BACKEND=vulkan \
-  cargo run --locked --package vivarium >"$log_file" 2>&1 &
+  ./target/debug/vivarium >"$log_file" 2>&1 &
 app_pid=$!
 
 cleanup() {
