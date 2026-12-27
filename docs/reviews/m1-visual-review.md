@@ -798,3 +798,10 @@ The broad-shoulder 1.4× candidate still failed the unchanged world-space normal
 The art-direction work now concentrates on the lower-risk variables: the 3,500-unit ambient fill, slightly angled direct daylight, and elevation-responsive vegetation palette. The current candidate keeps the material-variation range within its existing regression bounds and uses the previously validated relief amplitude. Candidate ca5259bfa96fc1c657c0d42a629c49a56cc85cf5. Exact-head CI and a fresh render are pending; this will establish whether the improved lighting and palette alone produce adequate visual hierarchy. If the image remains too flat, the next terrain change must broaden elevation features without increasing their gradient, rather than multiplying the current relief.
 
 M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
+
+
+## 50. Polar centre fan now includes the same upland relief as surrounding rings — 2026-12-27
+
+Source review found a structural omission in the polar mesh generator: every ring vertex included the upland relief, but the single centre-fan vertex used only coastal_height(0). This left the centre disconnected from the authored relief field and made the centre fan inconsistent with the surrounding surface. The centre height now adds vegetated * upland_relief(0, 0, 0), using the same function and boundary semantics as every other interior vertex. This is a geometry correction, not a lighting adjustment.
+
+Candidate 288fd4eb43ece75e7e4243719ae98e935e0ae9ff is under exact-head CI. The latest render from the normal-validated baseline is still the pale/low-relief PBR capture [17961487863](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52072281752/artifacts/17961487863); a new capture is required to judge whether the centre correction materially improves the terrain silhouette. M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
