@@ -66,6 +66,7 @@ jobs:
       # test suite. This keeps the review artifact available even when a test
       # hangs or reaches its timeout; tests still remain a required CI gate.
       - name: Smoke-test application startup
+        timeout-minutes: 2
         run: bash scripts/smoke-launch.sh
 
       - name: Upload M1 rendered-scene capture
