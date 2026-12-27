@@ -28,4 +28,3 @@ allow-wildcard-paths = true
 unknown-registry = "deny"
 unknown-git = "deny"
 allow-git = ["https://github.com/wrong-nebula/rootcause"]
-allow-git = ["https://github.com/wrong-nebula/rootcause"]
