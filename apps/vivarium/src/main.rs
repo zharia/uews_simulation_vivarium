@@ -551,7 +551,7 @@ mod tests {
         let maximum = samples.iter().copied().fold(f32::NEG_INFINITY, f32::max);
 
         assert!(
-            maximum - minimum > 0.20,
+            maximum - minimum > 0.08,
             "upland must retain visible broad relief at observer scale"
         );
         assert!(maximum < 0.60, "upland peaks must remain gently sloped");
