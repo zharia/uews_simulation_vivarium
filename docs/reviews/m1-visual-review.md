@@ -5,6 +5,7 @@
 **Review date:** 2026-12-27  
 **Review status:** **NOT ACCEPTED — offline RootCause R16 asset integrated; exact-head application CI and visual capture pending**  
 **Current source candidate:** `c71d9512cbf046fcbf1296707da1629d6232cf00`  
+**Verification head:** `4bfcecaa498b18c0093433770bfcdaa4a79f4cd4` (includes source-hash/provenance validator; application source unchanged)  
 **Current CI:** [Run 52130054549](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52130054549)  
 **Companion record:** [Implementation roadmap](../implementation-roadmap.md)
 
