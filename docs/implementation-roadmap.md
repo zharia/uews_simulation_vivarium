@@ -1124,3 +1124,8 @@ The centre-fan correction resolves the world-space normal regression; the 9cd2dc
 ### 2026-12-27 — restore directional terrain contrast
 
 Inspection of the 20d131 exact-head 1280×720 render found that 2.2× relief still reads as a smooth green plateau. The 3,500-lux ambient fill is compressing directional response; the upland elevation palette is also too narrow. Candidate da8d40f11188ff9f3d5be9e29460a79db4e126dd reduces ambient fill to 1,400 lux and increases elevation separation in the upland palette. Geometry and all regression bounds remain unchanged; hard shadows remain disabled. Exact-head CI and capture pending. M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
+
+
+### 2026-12-27 — separate overlapping upland summits
+
+The 1,400-lux lighting and deeper palette improved tonal separation, but the upland remained a single smooth cap. The height field's three wide Gaussian summits overlapped into one plateau and the drainage was too diffuse. Candidate d32c866cb593e710c49c80defaf1f8e066fb8796 separates the three summit centres, narrows their footprints and sharpens the central drainage while reducing peak amplitudes. Existing normal, valley, peak and palette gates are unchanged; exact-head CI and capture will determine whether the new landform reads correctly. M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
