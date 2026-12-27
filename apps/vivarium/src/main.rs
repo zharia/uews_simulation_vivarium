@@ -248,7 +248,7 @@ fn terrain_vertex_colour(radial: f32, angle: f32, height: f32) -> [f32; 4] {
     // expose the lower surface through negative relief.
     let blend = ((radial - 0.715) / 0.075).clamp(0.0, 1.0);
     let blend = blend * blend * (3.0 - 2.0 * blend);
-    let elevation = ((height - 0.10) / 0.34).clamp(0.0, 1.0);
+    let elevation = ((height - 0.05) / 0.55).clamp(0.0, 1.0);
     let upland =
         [0.07_f32 + 0.16 * elevation, 0.23_f32 + 0.26 * elevation, 0.13_f32 + 0.17 * elevation];
     let beach = [0.79_f32, 0.67_f32, 0.46_f32];
@@ -270,19 +270,19 @@ fn upland_relief(radial: f32, radius: f32, angle: f32) -> f32 {
 
     // Broad overlapping shoulders preserve an island-scale landform without
     // sharp Gaussian peaks. A cubic boundary fade returns the slope to zero.
-    let rolling = 0.10 * (1.15 * x + 0.38 * z).sin() + 0.06 * (0.75 * z - 0.30 * x).cos();
-    let summit_a = 0.23 * (-(((x + 0.36) / 0.38).powi(2) + ((z - 0.16) / 0.38).powi(2))).exp();
-    let summit_b = 0.22 * (-(((x - 0.36) / 0.38).powi(2) + ((z + 0.30) / 0.40).powi(2))).exp();
-    let summit_c = 0.20 * (-(((x - 0.02) / 0.36).powi(2) + ((z - 0.52) / 0.38).powi(2))).exp();
-    let drainage = 0.15 * (-(((x + 0.02) / 0.30).powi(2) + ((z - 0.02) / 0.48).powi(2))).exp();
+    let rolling = 0.075 * (1.1 * x + 0.4 * z).sin() + 0.045 * (0.8 * z - 0.25 * x).cos();
+    let summit_a = 0.22 * (-(((x + 0.42) / 0.28).powi(2) + ((z - 0.18) / 0.30).powi(2))).exp();
+    let summit_b = 0.21 * (-(((x - 0.40) / 0.28).powi(2) + ((z + 0.30) / 0.31).powi(2))).exp();
+    let summit_c = 0.19 * (-(((x - 0.02) / 0.26).powi(2) + ((z - 0.53) / 0.29).powi(2))).exp();
+    let drainage = 0.15 * (-(((x + 0.02) / 0.23).powi(2) + ((z - 0.02) / 0.45).powi(2))).exp();
 
     let boundary = radial.clamp(0.0, 1.0);
     // Preserve summit amplitude across the central upland and use a broad
     // outer transition band to keep the world-space slope within bounds.
-    let taper = ((boundary - 0.62) / 0.38).clamp(0.0, 1.0);
+    let taper = ((boundary - 0.55) / 0.45).clamp(0.0, 1.0);
     let taper = taper * taper * (3.0 - 2.0 * taper);
     let boundary_fade = 1.0 - taper;
-    2.55 * (rolling + summit_a + summit_b + summit_c - drainage) * boundary_fade
+    2.5 * (rolling + summit_a + summit_b + summit_c - drainage) * boundary_fade
 }
 
 /// Deterministic asymmetric radial profile: broad headlands and embayments
