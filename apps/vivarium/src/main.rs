@@ -525,7 +525,7 @@ fn animate_shallow_water(
 ) {
     let elapsed_seconds = time.elapsed_secs() % 4096.0;
     for material_handle in &water_entities {
-        if let Some(material) = materials.get_mut(&material_handle.0) {
+        if let Some(mut material) = materials.get_mut(&material_handle.0) {
             material.extension.elapsed_seconds = elapsed_seconds;
         }
     }
