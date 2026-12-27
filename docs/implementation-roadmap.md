@@ -1407,3 +1407,20 @@ The smooth-transition terrain shader candidate remains the active M1 visual refi
 - Replacement attempt 52154759414 again stopped at rustfmt before compilation because the explicit window-module import needed to follow Bevy's `shader::ShaderRef` ordering. Applied the exact formatter order in 3b6ab52; the next exact-head run is the first one able to compile the presentation implementation. No application build or render is claimed from the superseded attempt.
 
 - Current corrected-source verification is [CI 52154874841](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52154874841) and [CodeQL 52154874899](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52154874899), on application source commit 3b6ab52f238a87d93930e84daf470e0c72feeb1a. Windows compilation, Clippy and all-target tests pass; MSRV and dependency policy pass; Linux asset provenance, formatting and action-pin validation pass. Linux workspace compilation is currently running. No current candidate render is available yet.
+
+
+## M1 exact-head verification — 2026-12-27 (corrected presentation implementation)
+
+The current application source head is `3b6ab52f238a87d93930e84daf470e0c72feeb1a`. This supersedes the earlier `d31107c` checkpoint recorded above; the intervening changes corrected Bevy imports, formatting and the outer Xvfb runtime allowance.
+
+- Linux asset provenance, formatting, action-pin validation, workspace compilation and Clippy: PASS.
+- Windows compilation, Clippy and all-target tests: PASS.
+- Rust 1.97.1 MSRV and dependency policy: PASS.
+- CodeQL Rust and GitHub Actions analyses: PASS ([52154874899](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52154874899)).
+- Linux Bevy build, Lavapipe startup, complete-scene capture and 60-second observation: IN PROGRESS ([CI 52154874841](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52154874841)).
+- Linux all-target tests: PENDING, after capture upload.
+- Fresh 0.30 shader candidate image: NOT YET AVAILABLE; the only inspected render remains the 0.38 baseline.
+
+The application now has explicit 1280×720 resizable-window defaults and F11 windowed/borderless-fullscreen transitions, covered by a two-direction regression test. The headless acceptance path checks the scene's sky/ocean/sand/vegetation regions, keeps the app alive for 60 seconds, checks a second frame and shuts down. Its CPU reporting uses `ps` process `%CPU`, which is a lifetime-average value rather than an interval-delta measurement; it must not be used as a rigorous five-second idle-CPU metric. This instrumentation limitation is recorded for correction before performance conclusions are drawn. RSS observations remain specific to the software-rendered CI runner.
+
+**Disposition:** M1 remains ACTIVE / NOT ACCEPTED. The next acceptance-critical deliverable is the current-head image and completed Linux test result, followed by native-resolution comparison and real-desktop/target-hardware validation. M2 remains PENDING.
