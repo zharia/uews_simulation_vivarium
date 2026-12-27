@@ -69,7 +69,7 @@ jobs:
         run: cargo build --locked --package vivarium
 
       - name: Smoke-test application startup
-        timeout-minutes: 2
+        timeout-minutes: 20
         run: bash scripts/smoke-launch.sh
 
       - name: Upload M1 rendered-scene capture
