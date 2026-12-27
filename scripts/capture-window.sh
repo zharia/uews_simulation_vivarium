@@ -69,26 +69,35 @@ for attempt in $(seq 1 30); do
     exit 1
   fi
 
-  window_id="$(xwininfo -root -tree | awk '/"vivarium"/ { print $1; exit }')"
+  # Bound every X11/ImageMagick operation: a wedged software-rendering
+  # server must not leave the entire CI job waiting indefinitely.
+  window_id="$(timeout 5s xwininfo -root -tree 2>/dev/null | awk '/"vivarium"/ { print $1; exit }' || true)"
   if [[ -n "$window_id" ]]; then
-    xwd -id "$window_id" -silent -out "$xwd_file"
-    convert "$xwd_file" "$screenshot_file"
-    dimensions="$(identify -format '%wx%h' "$screenshot_file")"
+    if ! timeout 8s xwd -id "$window_id" -silent -out "$xwd_file" 2>/dev/null ||
+      ! timeout 12s convert "$xwd_file" "$screenshot_file" 2>/dev/null; then
+      sleep 1
+      continue
+    fi
+    dimensions="$(timeout 5s identify -format '%wx%h' "$screenshot_file" 2>/dev/null || true)"
     if [[ "$dimensions" != "1280x720" ]]; then
       echo "Unexpected application-window capture dimensions: $dimensions" >&2
       exit 1
     fi
 
-    statistics="$(identify -format '%[fx:mean] %[fx:standard_deviation]' "$screenshot_file")"
+    statistics="$(timeout 5s identify -format '%[fx:mean] %[fx:standard_deviation]' "$screenshot_file" 2>/dev/null || true)"
+    if [[ -z "$statistics" ]]; then
+      sleep 1
+      continue
+    fi
     read -r mean deviation <<<"$statistics"
 
     # A sky-only or single-material frame is not a scene capture. Require
     # representative sky, ocean, sand and vegetation pixels before accepting
     # the image; this prevents a premature first frame from passing on variance.
-    sky_fraction="$(convert "$screenshot_file" -resize '160x90!' -fx '((r>0.25)&&(g>r*1.15)&&(b>g*1.03)&&(g>0.31)&&(b>0.39))?1:0' -format '%[fx:mean]' info:)"
-    ocean_fraction="$(convert "$screenshot_file" -resize '160x90!' -fx '((r<0.24)&&(g>0.22)&&(g<0.67)&&(b>g*1.10))?1:0' -format '%[fx:mean]' info:)"
-    sand_fraction="$(convert "$screenshot_file" -resize '160x90!' -fx '((r>0.59)&&(g>0.51)&&(b>0.35)&&(r>g*1.02)&&(g>b*1.05))?1:0' -format '%[fx:mean]' info:)"
-    vegetation_fraction="$(convert "$screenshot_file" -resize '160x90!' -fx '((g>0.27)&&(g>r*1.30)&&(g>b*1.10)&&(r<0.59)&&(b<0.75))?1:0' -format '%[fx:mean]' info:)"
+    sky_fraction="$(timeout 8s convert "$screenshot_file" -resize '160x90!' -fx '((r>0.25)&&(g>r*1.15)&&(b>g*1.03)&&(g>0.31)&&(b>0.39))?1:0' -format '%[fx:mean]' info:)"
+    ocean_fraction="$(timeout 8s convert "$screenshot_file" -resize '160x90!' -fx '((r<0.24)&&(g>0.22)&&(g<0.67)&&(b>g*1.10))?1:0' -format '%[fx:mean]' info:)"
+    sand_fraction="$(timeout 8s convert "$screenshot_file" -resize '160x90!' -fx '((r>0.59)&&(g>0.51)&&(b>0.35)&&(r>g*1.02)&&(g>b*1.05))?1:0' -format '%[fx:mean]' info:)"
+    vegetation_fraction="$(timeout 8s convert "$screenshot_file" -resize '160x90!' -fx '((g>0.27)&&(g>r*1.30)&&(g>b*1.10)&&(r<0.59)&&(b<0.75))?1:0' -format '%[fx:mean]' info:)"
 
     if awk -v mean="$mean" -v deviation="$deviation" -v sky="$sky_fraction" -v ocean="$ocean_fraction" -v sand="$sand_fraction" -v vegetation="$vegetation_fraction" 'BEGIN { exit !(mean > 0.01 && deviation > 0.01 && sky > 0.005 && ocean > 0.005 && sand > 0.005 && vegetation > 0.005) }'; then
       echo "Verified full-scene application render after ${attempt}s (sky=$sky_fraction, ocean=$ocean_fraction, sand=$sand_fraction, vegetation=$vegetation_fraction)."
