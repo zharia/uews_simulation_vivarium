@@ -366,7 +366,7 @@ A task is complete only when all applicable conditions hold:
 ## Current task pointer
 
 **Active milestone:** M1 — First rendered tropical-island vertical slice.  
-**Next task:** Complete exact-head verification of the RootCause R16 asset integration (Linux, Windows, Rust 1.97.1 MSRV, dependency policy and CodeQL), then inspect a fresh 1280×720 Bevy application-window capture. Resolve visual defects in the current M1 scene before acceptance. The camera remains fixed and passive. Do not begin M2 or external asset-tool integration. macOS is out of scope.
+**Next task:** Finish exact-head CI and inspect the `e8ecd4d` closer-camera capture against the maintainer-approved `2d67ead` image. The Linux application build is the outstanding CI step; Windows tests, MSRV, dependency policy and CodeQL have passed. Keep `2d67ead` as the reference and revert the camera experiment if it weakens the miniature-world composition. Then address the still-unbound material-aware terrain shader, using the real render capture and shader-diagnostic gate. After those visual gates, complete window/fullscreen behaviour and sustained frame/idle-cost observation before M1 acceptance. The camera remains fixed and passive. Do not begin M2 or external asset-tool integration. macOS is out of scope.
 
 Update this pointer whenever a task completes. Never leave agents to infer what "continue" means.
 
