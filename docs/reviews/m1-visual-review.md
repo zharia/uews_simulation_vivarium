@@ -4,9 +4,9 @@
 **Milestone:** M1 — fixed observer and first island scene  
 **Review date:** 2026-12-27  
 **Review status:** **M1 ACTIVE / NOT ACCEPTED — original composition approved; closer-camera comparison and remaining material acceptance pending**  
-**Current source candidate:** `e8ecd4d373bcfb91459be1d29dab0d0c93044af7` (comparison-only camera change)  
-**Approved visual-reference head:** `2d67ead1660621fc2e2362c760b505ba454d0d09`; **comparison head:** `e8ecd4d373bcfb91459be1d29dab0d0c93044af7`  
-**Current CI:** [52135521404](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52135521404) · [CodeQL 52135521377](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52135521377) · approved-reference CI [52132919314](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52132919314)  
+**Current source candidate:** `53dc4317f19ec4c53e141809c22a0d03f53d2b38` (restored maintainer-approved camera composition)  
+**Approved visual-reference head:** `2d67ead1660621fc2e2362c760b505ba454d0d09`; **current source:** `53dc4317f19ec4c53e141809c22a0d03f53d2b38` (camera restored)  
+**Current CI:** [52137429428](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52137429428) · [CodeQL 52137429392](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52137429392) · approved-reference CI [52132919314](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52132919314)  
 **Companion record:** [Implementation roadmap](../implementation-roadmap.md)
 
 ---
@@ -1102,3 +1102,12 @@ The approved 1280×720 capture is available as [artifact 17985922646](https://gi
 The comparison candidate `e8ecd4d` changes only observer framing and its camera-distance assertion. On exact-head CI [52135521404](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52135521404), Windows compilation, Clippy and all-target tests passed; Rust 1.97.1 MSRV and dependency policy passed; Linux provenance, formatting, action-pin validation, workspace compilation and Clippy passed. At this update the Linux application build for the replacement capture is still in progress; smoke capture, artifact upload, Linux all-target tests and CodeQL remain unconfirmed. No visual judgement is made on the closer camera without its capture.
 
 **Current decision:** preserve `2d67ead` as the approved visual reference. Treat `e8ecd4d` as an unaccepted comparison experiment. M1 remains ACTIVE / NOT ACCEPTED because its remaining material-aware illustrated-rendering and scene acceptance items are not yet closed. M2 NOT STARTED.
+
+
+## 2026-12-27 — closer-camera experiment rejected; approved framing restored
+
+The `e8ecd4d` camera experiment was not retained. Its camera vector preserved the original viewing angle but shortened the observer distance from approximately 26.8 m to 17.9 m, increasing projected scene scale by approximately 1.5×. That is a substantial zoom, not a subtle refinement, and it reduced the negative-space balance that defines the maintainer-approved miniature-world composition. The exact-head Linux application build for that candidate remained in progress and did not produce a replacement capture before the decision; no claim is made that its render was visually inspected.
+
+The original camera position `(0, 13, 24)` and target `(0, 1, 0)` have been restored, together with the original `>20 m` camera-distance regression bound, in commit [`53dc431`](https://github.com/zharia/uews_simulation_vivarium/commit/53dc4317f19ec4c53e141809c22a0d03f53d2b38). Terrain geometry, RootCause heightfield, shoreline datum, palette and the approved render reference are unchanged. Exact-head CI [52137429428](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52137429428) and CodeQL [52137429392](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52137429392) are running.
+
+**Decision:** retain the original camera. The `e8ecd4d` experiment is rejected on composition grounds. Continue M1 with the material-aware terrain-rendering requirement; do not reopen the framing question without new evidence or a maintainer request.
