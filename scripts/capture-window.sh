@@ -133,14 +133,59 @@ if [[ "$captured" != true ]]; then
 fi
 
 echo "Captured rendered scene: $screenshot_file"
-# The full-scene capture is the smoke-test deliverable. Stop the app cleanly
-# now rather than waiting for a nested 60-second timeout to manufacture exit 124.
+
+# Observe the ambient application unattended for a full minute. A successful
+# first frame alone cannot establish a stable render loop or a tolerable idle
+# process footprint.
+cpu_sum="0"
+sample_count=0
+max_rss_kib=0
+for sample in $(seq 1 12); do
+  sleep 5
+  if ! kill -0 "$app_pid" 2>/dev/null; then
+    set +e
+    wait "$app_pid"
+    status=$?
+    set -e
+    cat "$log_file"
+    echo "Vivarium exited during the 60-second stability observation (exit: $status)." >&2
+    exit 1
+  fi
+
+  read -r cpu_percent rss_kib < <(ps -o %cpu=,rss= -p "$app_pid")
+  cpu_sum="$(awk -v sum="$cpu_sum" -v sample="$cpu_percent" 'BEGIN { printf "%.3f", sum + sample }')"
+  sample_count=$((sample_count + 1))
+  if (( rss_kib > max_rss_kib )); then max_rss_kib="$rss_kib"; fi
+done
+
+window_id="$(timeout 5s xwininfo -root -tree 2>/dev/null | awk '/"vivarium"/ { print $1; exit }' || true)"
+if [[ -z "$window_id" ]] ||
+  ! timeout 8s xwd -id "$window_id" -silent -out "$xwd_file" 2>/dev/null ||
+  ! timeout 12s convert "$xwd_file" "$screenshot_file" 2>/dev/null; then
+  cat "$log_file"
+  echo "The application did not produce a second frame after the stability observation." >&2
+  exit 1
+fi
+
+dimensions="$(timeout 5s identify -format '%wx%h' "$screenshot_file" 2>/dev/null || true)"
+statistics="$(timeout 5s identify -format '%[fx:mean] %[fx:standard_deviation]' "$screenshot_file" 2>/dev/null || true)"
+read -r mean deviation <<<"$statistics"
+if [[ "$dimensions" != "1280x720" ]] ||
+  ! awk -v mean="$mean" -v deviation="$deviation" 'BEGIN { exit !(mean > 0.01 && deviation > 0.01) }'; then
+  echo "The post-observation frame is blank or has unexpected dimensions ($dimensions)." >&2
+  exit 1
+fi
+
+average_cpu="$(awk -v sum="$cpu_sum" -v count="$sample_count" 'BEGIN { printf "%.2f", sum / count }')"
+echo "Stable unattended render: 60 seconds; sampled process CPU average=${average_cpu}%; maximum resident set=${max_rss_kib} KiB; final frame=${dimensions}."
+
+# Shut down cleanly after the observation window.
 kill -TERM "$app_pid" 2>/dev/null || true
 set +e
 wait "$app_pid"
 status=$?
 set -e
 if [[ "$status" -ne 0 && "$status" -ne 143 ]]; then
-  echo "Vivarium exited unexpectedly after the rendered-scene capture (exit: $status)." >&2
+  echo "Vivarium exited unexpectedly after the stability observation (exit: $status)." >&2
   exit 1
 fi
