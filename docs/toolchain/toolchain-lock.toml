@@ -1,9 +1,8 @@
 # Vivarium offline production-tool review pins.
-# Reviewed 2026-12-26. These are immutable source revisions, not proof
-# of a successful local build or Bevy integration. Update only via Runbook 07.
+# Reviewed 2026-12-26. These are immutable source revisions. RootCause CLI/R16 source integration is verified for M1; GLB/world-bundle Bevy import remains unverified. Update only via Runbook 07.
 
 [lock]
-reviewed_on = "2026-12-26"
+reviewed_on = "2026-12-27"
 policy = "External native tools only; never add these tools to the Vivarium runtime Cargo graph."
 
 [[tool]]
@@ -12,7 +11,7 @@ repository = "https://github.com/wrong-nebula/rootcause"
 revision = "3c993c50bb1ac86576d937660b1fc7a65131b9a1"
 license = "MIT"
 role = "Preferred procedural terrain, geology, coastal, water and biome-flora generation."
-state = "preferred; Bevy compatibility proof pending"
+state = "M1 CLI/R16 source integration verified; GLB/world-bundle Bevy compatibility pending"
 
 [[tool]]
 name = "sculta"
