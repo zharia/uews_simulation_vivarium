@@ -207,11 +207,8 @@ fn terrain_vertex_colour(radial: f32, angle: f32, _height: f32) -> [f32; 4] {
     let mut colour = [0.0; 4];
     for channel in 0..3 {
         let srgb = (upland[channel] * (1.0 - blend) + beach[channel] * blend) * variation;
-        colour[channel] = if srgb <= 0.04045 {
-            srgb / 12.92
-        } else {
-            ((srgb + 0.055) / 1.055).powf(2.4)
-        };
+        colour[channel] =
+            if srgb <= 0.04045 { srgb / 12.92 } else { ((srgb + 0.055) / 1.055).powf(2.4) };
     }
     colour[3] = 1.0;
     colour
@@ -346,9 +343,8 @@ fn announce_startup() {
 mod tests {
     use super::{
         DAYLIGHT_DIRECTION, INTERIOR_FRACTION, ISLAND_SHORE_POSITION, ISLAND_SHORE_SCALE,
-        OBSERVER_CAMERA_POSITION,
-        OBSERVER_CAMERA_TARGET, build_coastal_surface, coastal_height, island_radius,
-        upland_relief,
+        OBSERVER_CAMERA_POSITION, OBSERVER_CAMERA_TARGET, build_coastal_surface, coastal_height,
+        island_radius, upland_relief,
     };
     use bevy::{
         mesh::VertexAttributeValues,
@@ -522,7 +518,8 @@ mod tests {
         else {
             panic!("island mesh must expose float4 vertex colours");
         };
-        let Some(VertexAttributeValues::Float32x3(positions)) = mesh.attribute(Mesh::ATTRIBUTE_POSITION)
+        let Some(VertexAttributeValues::Float32x3(positions)) =
+            mesh.attribute(Mesh::ATTRIBUTE_POSITION)
         else {
             panic!("island mesh must expose float3 positions");
         };
