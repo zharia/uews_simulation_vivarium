@@ -1014,3 +1014,8 @@ The first terrain-normal regression failed on Windows with minimum normal Y = 0.
 ### 2026-12-27 — correct normal test magnitude assumption
 
 The first normal test incorrectly classified area-weighted vectors with squared magnitude below 0.5 as degenerate. The revised test checks true zero-length vectors separately and normalises nonzero vectors before checking upward orientation. This corrects the test, not the renderer. Commit 0130b80c is awaiting exact-head CI; PBR fix remains open.
+
+
+### 2026-12-27 — explicit heightfield normals replace degenerate smooth accumulation
+
+The unlit diagnostic isolated the dark patches to PBR lighting. A correctly normalised regression then identified zero-length normals on many innermost polar rings. The renderer now derives normals explicitly from angular and radial finite differences, assigns an up normal to the centre, and restores the PBR material. This directly addresses the identified defect rather than further tuning ambient light. Commit e9c43e17; exact-head CI and a fresh render pending. M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
