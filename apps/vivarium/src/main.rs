@@ -251,11 +251,8 @@ fn terrain_vertex_colour(radial: f32, angle: f32, height: f32) -> [f32; 4] {
     let blend = ((radial - 0.715) / 0.075).clamp(0.0, 1.0);
     let blend = blend * blend * (3.0 - 2.0 * blend);
     let elevation = ((height - 0.14) / 0.52).clamp(0.0, 1.0);
-    let upland = [
-        0.13_f32 + 0.10 * elevation,
-        0.36_f32 + 0.15 * elevation,
-        0.26_f32 + 0.12 * elevation,
-    ];
+    let upland =
+        [0.13_f32 + 0.10 * elevation, 0.36_f32 + 0.15 * elevation, 0.26_f32 + 0.12 * elevation];
     let beach = [0.79_f32, 0.67_f32, 0.46_f32];
     let mut colour = [0.0; 4];
     for channel in 0..3 {
@@ -275,8 +272,7 @@ fn upland_relief(radial: f32, radius: f32, angle: f32) -> f32 {
 
     // Broad, low-frequency landforms use restrained amplitudes. The smooth
     // boundary fade keeps the upland continuous with the coastal shelf.
-    let rolling = 0.075 * (1.65 * x + 0.55 * z).sin()
-        + 0.045 * (1.05 * z - 0.42 * x).cos();
+    let rolling = 0.075 * (1.65 * x + 0.55 * z).sin() + 0.045 * (1.05 * z - 0.42 * x).cos();
     let summit_a = 0.24 * (-(((x + 0.28) / 0.34).powi(2) + ((z - 0.12) / 0.30).powi(2))).exp();
     let summit_b = 0.19 * (-(((x - 0.30) / 0.32).powi(2) + ((z + 0.28) / 0.34).powi(2))).exp();
     let summit_c = 0.14 * (-(((x - 0.04) / 0.30).powi(2) + ((z - 0.42) / 0.28).powi(2))).exp();
