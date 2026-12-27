@@ -1263,3 +1263,23 @@ The latest Linux job remained active at workspace compilation without reaching t
 The updated workflow is source head `f00cbe9f21f384c85f9e1fa9d297e9109527e1a6`, with CI [52157730263](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52157730263) and CodeQL [52157730273](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52157730273) queued. The preceding run [52157459613](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52157459613) has passed Windows, MSRV, dependency policy, and the new Linux smoke/telemetry script-validation step; its Linux workspace compilation remains in progress and its render artifact has not been produced.
 
 **Disposition remains unchanged:** M1 ACTIVE / NOT ACCEPTED. The 0.30 candidate has no current-head render. Do not infer visual or target-hardware performance success from the baseline image or software-rendering checks.
+
+
+## 13. 0.30 smoothstep candidate — rendered and inspected — 2026-12-27
+
+The 0.30 candidate is no longer awaiting its first render. Exact-head CI [52157730263](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52157730263) completed successfully and published [candidate artifact 17995483979](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52157730263/artifacts/17995483979). The comparator is the approved six-band / 0.38 baseline from [artifact 17989419881](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52144441788).
+
+**Review findings:**
+
+- The candidate softens the conspicuous dark tonal discontinuity on the left side of the green upland.
+- The transition through the upland appears more even while retaining visible sculpted relief and illustrated tonal grouping.
+- The island outline, sandy rim, ocean field, camera and broad negative-space composition remain effectively unchanged.
+- The candidate is preferred over the 0.38 baseline in this review. It is a measured material refinement, not a scene redesign.
+
+Image-difference analysis confirms that the change is localised: whole-frame mean absolute RGB difference is 0.165/255; the island-region mean absolute difference is 1.813/255. Approximately 41.7% of pixels in the island comparison region change by more than one channel level, compared with 3.5% of the full frame. These are alignment/difference measurements, not perceptual-quality scores.
+
+The exact-head CI also passed the Linux full-scene pixel checks, 60-second unattended observation, second-frame verification, 16 application tests and 2 core tests; Windows tests, MSRV, dependency policy and CodeQL passed. The llvmpipe runner reported 274.05% CPU relative to one logical CPU and 511,292 KiB maximum RSS. These are software-rendering figures and are not target-GPU performance evidence.
+
+**Evidence publication defect:** artifact 17995483979 contains the PNG but not the runtime JSON. The log confirms the JSON was generated and reports 12 samples, but the raw sample series is not available for independent review. The artifact path has been corrected in commits `af542fb` and `d7f34a1`; replacement CI [52160419747](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52160419747) will verify that the next artifact contains both files.
+
+**Decision:** the candidate's visual direction is preferred in this review, but maintainer acceptance remains open. M1 remains ACTIVE / NOT ACCEPTED until the corrected artifact is verified, F11/window behaviour is checked on a real desktop, and target-hardware frame pacing and idle behaviour are measured.
