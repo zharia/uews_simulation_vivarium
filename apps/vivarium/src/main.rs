@@ -243,18 +243,18 @@ fn terrain_vertex_colour(radial: f32, angle: f32, height: f32) -> [f32; 4] {
     let broad = (1.35 * radial * angle.cos() + 0.72 * radial * angle.sin()).sin();
     let cross = (2.1 * radial * (angle - 0.8).cos()).cos();
     let fine = (3.0 * radial * (angle + 1.1).sin()).sin();
-    let variation = (1.0 + 0.055 * broad + 0.03 * cross + 0.012 * fine).clamp(0.90, 1.08);
+    let variation = (1.0 + 0.065 * broad + 0.032 * cross + 0.014 * fine).clamp(0.89, 1.10);
 
     // The transition sits just inside the coastal shelf. Both palettes share
     // the same vertices and normals; there is no inset overlay to z-fight or
     // expose the lower surface through negative relief.
     let blend = ((radial - 0.715) / 0.075).clamp(0.0, 1.0);
     let blend = blend * blend * (3.0 - 2.0 * blend);
-    let elevation = ((height - 0.12) / 0.72).clamp(0.0, 1.0);
+    let elevation = ((height - 0.14) / 0.52).clamp(0.0, 1.0);
     let upland = [
-        0.145_f32 + 0.075 * elevation,
-        0.395_f32 + 0.105 * elevation,
-        0.285_f32 + 0.085 * elevation,
+        0.13_f32 + 0.10 * elevation,
+        0.36_f32 + 0.15 * elevation,
+        0.26_f32 + 0.12 * elevation,
     ];
     let beach = [0.79_f32, 0.67_f32, 0.46_f32];
     let mut colour = [0.0; 4];
@@ -273,17 +273,17 @@ fn upland_relief(radial: f32, radius: f32, angle: f32) -> f32 {
     let x = radius * angle.cos();
     let z = radius * angle.sin();
 
-    // Broad, overlapping ridges create a coherent upland rather than isolated
-    // sharp peaks. Wider Gaussian shoulders preserve gentle world-space slopes.
-    let rolling = 0.09 * (1.25 * x + 0.42 * z).sin() + 0.055 * (0.82 * z - 0.36 * x).cos();
-    let summit_a = 0.28 * (-(((x + 0.26) / 0.48).powi(2) + ((z - 0.10) / 0.46).powi(2))).exp();
-    let summit_b = 0.23 * (-(((x - 0.30) / 0.47).powi(2) + ((z + 0.25) / 0.50).powi(2))).exp();
-    let summit_c = 0.18 * (-(((x - 0.02) / 0.46).powi(2) + ((z - 0.40) / 0.44).powi(2))).exp();
-    let drainage = 0.09 * (-(((x + 0.02) / 0.28).powi(2) + ((z + 0.04) / 0.48).powi(2))).exp();
+    // Broad, low-frequency landforms use restrained amplitudes. The smooth
+    // boundary fade keeps the upland continuous with the coastal shelf.
+    let rolling = 0.075 * (1.65 * x + 0.55 * z).sin()
+        + 0.045 * (1.05 * z - 0.42 * x).cos();
+    let summit_a = 0.24 * (-(((x + 0.28) / 0.34).powi(2) + ((z - 0.12) / 0.30).powi(2))).exp();
+    let summit_b = 0.19 * (-(((x - 0.30) / 0.32).powi(2) + ((z + 0.28) / 0.34).powi(2))).exp();
+    let summit_c = 0.14 * (-(((x - 0.04) / 0.30).powi(2) + ((z - 0.42) / 0.28).powi(2))).exp();
+    let drainage = 0.075 * (-(((x + 0.02) / 0.22).powi(2) + ((z + 0.04) / 0.42).powi(2))).exp();
 
-    let boundary = radial.clamp(0.0, 1.0);
-    let boundary_fade = 1.0 - boundary * boundary * (3.0 - 2.0 * boundary);
-    2.0 * (rolling + summit_a + summit_b + summit_c - drainage) * boundary_fade
+    let boundary_fade = (1.0 - radial).max(0.0).powf(0.8);
+    2.2 * (rolling + summit_a + summit_b + summit_c - drainage) * boundary_fade
 }
 
 /// Deterministic asymmetric radial profile: broad headlands and embayments
