@@ -1119,3 +1119,8 @@ The polar centre relief correction passed the world-space normal test. The remai
 ### 2026-12-27 — broad low-gradient ridges with consistent centre fan
 
 The centre-fan correction resolves the world-space normal regression; the 9cd2dc0e Windows run had 11/12 tests pass, with only the stale >0.20 relief-spread threshold failing. The threshold has returned to the validated >0.08 contract. A new terrain candidate uses broad overlapping shoulders, wider summit/drainage footprints and cubic boundary fade at 1.4× relief gain. Existing normal, peak, valley and palette gates remain unchanged. Candidate b0d9eee45879ecf2bd84c4b9bb6d5be25546529c; exact-head CI and fresh capture pending. M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
+
+
+### 2026-12-27 — restore directional terrain contrast
+
+Inspection of the 20d131 exact-head 1280×720 render found that 2.2× relief still reads as a smooth green plateau. The 3,500-lux ambient fill is compressing directional response; the upland elevation palette is also too narrow. Candidate da8d40f11188ff9f3d5be9e29460a79db4e126dd reduces ambient fill to 1,400 lux and increases elevation separation in the upland palette. Geometry and all regression bounds remain unchanged; hard shadows remain disabled. Exact-head CI and capture pending. M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
