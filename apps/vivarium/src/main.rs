@@ -272,8 +272,7 @@ fn upland_relief(radial: f32, radius: f32, angle: f32) -> f32 {
 
     // Broad overlapping shoulders preserve an island-scale landform without
     // sharp Gaussian peaks. A cubic boundary fade returns the slope to zero.
-    let rolling = 0.075 * (1.15 * x + 0.38 * z).sin()
-        + 0.045 * (0.75 * z - 0.30 * x).cos();
+    let rolling = 0.075 * (1.15 * x + 0.38 * z).sin() + 0.045 * (0.75 * z - 0.30 * x).cos();
     let summit_a = 0.24 * (-(((x + 0.28) / 0.45).powi(2) + ((z - 0.12) / 0.42).powi(2))).exp();
     let summit_b = 0.19 * (-(((x - 0.30) / 0.44).powi(2) + ((z + 0.28) / 0.48).powi(2))).exp();
     let summit_c = 0.14 * (-(((x - 0.04) / 0.42).powi(2) + ((z - 0.42) / 0.40).powi(2))).exp();
