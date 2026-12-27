@@ -1154,3 +1154,8 @@ The 3.2× vertical transform failed two genuine geometry invariants: it moved th
 ### 2026-12-27 — confine upland taper to the outer boundary band
 
 The 2.2× datum-preserving render passes Windows geometry tests and preserves the shoreline and world-space normal bounds, but visual inspection still shows a flat green cap. Source review found that the cubic relief fade began at radial zero, attenuating summit amplitude by roughly half at the authored summit centres. Candidate d61715d90998d322a83e68572f9e57477f55896 keeps full relief through 78% of the upland and tapers smoothly only through the outer 22%. Summit positions, valley, transform, shoreline datum and tests remain unchanged. Exact-head CI and a new capture pending. M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
+
+
+### 2026-12-27 — tune expanded relief to preserve world-space normals
+
+The outer-band taper exposed the intended summits but one Windows regression measured minimum world-space normal Y=0.5424 (<0.55); the other 11 tests passed. The threshold remains unchanged. Candidate 72ae51dd8410237634dd1c532953714e9e8c9403 keeps the full-relief central 78% and 22% outer taper while reducing relief gain from 2.2 to 2.0. Exact-head CI and render pending. M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
