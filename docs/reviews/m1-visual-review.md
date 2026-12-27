@@ -909,3 +909,12 @@ The exact-head CI for `163fddc75989045b69301439bafc8cc9548af38b` passed on Linux
 The source candidate `2c3a7e63ecffb1162d3aa589a4ce8a0997b01514` broadens all three summit footprints and the drainage channel, increases low-frequency rolling variation, and raises the relief gain from 2.0× to 2.55×. The 2.55× value is deliberately bounded: the current five regression samples project to a spread above 0.20 with a maximum below 0.60; the test's maximum and minimum bounds are not weakened. The upland palette now maps a narrower height interval (0.10–0.44 local units) to its elevation gradient so the topography has a visible colour response as well as a geometric one. World-space normal floor, shoreline, and continuous-mesh constraints remain unchanged. Exact-head CI and render inspection pending.
 
 M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
+
+
+## 58. Preserve stronger central relief while widening the outer fade after the normal gate caught a steep boundary — 2026-12-27
+
+The first stronger-relief candidate `2c3a7e63ecffb1162d3aa589a4ce8a0997b01514` passed 11/12 Windows tests. The only failure was the unchanged world-space normal floor: minimum Y fell to 0.3969 (required >0.55). The ridge/valley spread and peak ceiling tests passed. This localises the regression to the outer relief taper, not the summit amplitudes themselves.
+
+Candidate `ad0addacd90c76138a86a5496f2e4019ad2017e4` retains the broadened summits, drainage, 2.55× gain and narrower elevation palette, but widens the outer fade from the final 22% to the final 38% of the vegetated interior. A numerical reproduction of the mesh's polar finite-difference normal calculation estimates the minimum world-space up component at approximately 0.595, restoring margin above the unchanged 0.55 gate. This is a geometry correction; no threshold was reduced. Exact-head Windows/Linux CI and a fresh capture are pending.
+
+M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
