@@ -1,6 +1,6 @@
 # Vivarium M1 — Candidate Review Brief
 
-**Review date:** 27 December 2026  
+**Review date:** 28 December 2026  
 **Current source candidate:** `7221a943cc699daa1d118feb1d24e9fba45971ac` (rustfmt-corrected linear-light source)  
 **Last fully evidenced candidate:** `cbcdca8d1dfdc78c678103cde706c7a1760d6309`  
 **Milestone:** M1 — first rendered tropical-island vertical slice  
