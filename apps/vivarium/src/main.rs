@@ -385,11 +385,11 @@ mod tests {
         OBSERVER_CAMERA_POSITION, OBSERVER_CAMERA_TARGET, build_coastal_surface, coastal_height,
         generate_island_heightfield, island_radius, rootcause_upland_relief,
     };
-    use rootcause_terrain::count_interior_sinks;
     use bevy::{
         mesh::VertexAttributeValues,
         prelude::{Mesh, Transform, Vec3},
     };
+    use rootcause_terrain::count_interior_sinks;
 
     #[test]
     fn daylight_direction_points_downward_toward_the_landform() {
