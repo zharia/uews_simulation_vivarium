@@ -49,7 +49,7 @@ Current validation:
 | Windows Clippy | PASS | CI 52130054549 |
 | Windows all-target tests | PASS | CI 52130054549 |
 | CodeQL — Actions | PASS | Run 52130054620 |
-| CodeQL — Rust | IN PROGRESS | Run 52130054620 |
+| CodeQL — Rust | PASS | Run 52130054620 |
 | Fresh current-head application capture | NOT AVAILABLE | Must be uploaded by CI 52130054549 |
 | Native-resolution visual review | NOT STARTED | Requires fresh current-head capture |
 | M1 acceptance | **NOT ACCEPTED** | Visual review and full CI incomplete |
