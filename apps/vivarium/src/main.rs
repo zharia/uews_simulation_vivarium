@@ -1,7 +1,7 @@
 //! Vivarium desktop application entry point.
 
 use rootcause_terrain::{
-    AnalyticalErosionParams, HeightField, UpliftParams, count_interior_sinks, erode_analytical,
+    AnalyticalErosionParams, HeightField, UpliftParams, erode_analytical,
     generate_uplift_ridge,
 };
 
