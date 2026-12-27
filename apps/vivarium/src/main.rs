@@ -64,7 +64,17 @@ const SKY_FILL_ILLUMINANCE: f32 = 1_400.0;
 fn main() {
     App::new()
         .add_plugins(
-            DefaultPlugins.set(AssetPlugin { file_path: "../../assets".to_string(), ..default() }),
+            DefaultPlugins
+                .set(AssetPlugin { file_path: "../../assets".to_string(), ..default() })
+                .set(WindowPlugin {
+                    primary_window: Some(Window {
+                        title: "Vivarium — Life, unfolding.".into(),
+                        resolution: (1280, 720).into(),
+                        resizable: true,
+                        ..default()
+                    }),
+                    ..default()
+                }),
         )
         .add_plugins(
             MaterialPlugin::<ExtendedMaterial<StandardMaterial, NaturalTerrainExtension>>::default(
@@ -89,6 +99,7 @@ fn main() {
                 announce_startup,
             ),
         )
+        .add_systems(Update, toggle_fullscreen)
         .run();
 }
 
@@ -406,6 +417,27 @@ fn spawn_daylight(mut commands: Commands) {
         SunDisk::EARTH,
         Name::new("Island daylight"),
     ));
+}
+
+/// Toggle between the normal resizable window and borderless fullscreen.
+///
+/// F11 is the sole presentation control; it does not expose camera movement,
+/// simulation controls or editor functionality.
+fn toggle_fullscreen(
+    keyboard: Res<ButtonInput<KeyCode>>,
+    mut windows: Query<&mut Window, With<PrimaryWindow>>,
+) {
+    if !keyboard.just_pressed(KeyCode::F11) {
+        return;
+    }
+
+    let Some(mut window) = windows.iter_mut().next() else {
+        return;
+    };
+    window.mode = match window.mode {
+        WindowMode::Windowed => WindowMode::BorderlessFullscreen(MonitorSelection::Current),
+        _ => WindowMode::Windowed,
+    };
 }
 
 fn announce_startup() {
