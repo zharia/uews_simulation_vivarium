@@ -4,9 +4,9 @@
 **Milestone:** M1 — fixed observer and first island scene  
 **Review date:** 2026-12-27  
 **Review status:** **NOT ACCEPTED — compact-island scale correction committed; exact-head CI and fresh visual capture pending**  
-**Current source candidate:** `348bf635e258bc0e053a2276686119f4142d641c`  
-**Verification head:** `348bf635e258bc0e053a2276686119f4142d641c` (compact horizontal footprint; restored vertical datum/normal scale)  
-**Current CI:** [Run 52132630267](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52132630267) · [CodeQL 52132630356](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52132630356)  
+**Current source candidate:** `2d67ead1660621fc2e2362c760b505ba454d0d09`  
+**Verification head:** `2d67ead1660621fc2e2362c760b505ba454d0d09` (compact horizontal footprint; reduced vertical relief and translated ocean datum)  
+**Current CI:** Awaiting the workflow run triggered by 2d67ead; prior run [52132630267](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52132630267) rejected vertical normal margin.  
 **Companion record:** [Implementation roadmap](../implementation-roadmap.md)
 
 ---
@@ -64,7 +64,7 @@ The source geomorphology is generated offline by the pinned RootCause CLI recipe
 
 The application embeds the R16 asset and bilinearly samples it. No RootCause crate or terrain generation runs at startup. Vivarium owns the island-specific radial mask, asymmetric coastline, coastal shelf, beach transition and common ocean datum. The sandy coast and vegetated upland are one continuous mesh with shared vertices, normals and a smooth material transition; there is no stacked green overlay. The mesh uses 256 angular segments and 64 radial rings.
 
-The adapter is deliberately narrow and deterministic. For normalized R16 sample (H(u,v)), the interior relief is `(H - 0.22) × 0.75 × (1 - smoothstep(0.55, 1.0, r))`, where (r) is the normalized interior radius. The sample coordinates are derived from the irregular island radius and mapped into the source tile; the outer 24% of the island is a separate continuous beach ramp from local height −0.53 to 0.035. The complete mesh is transformed by scale `(5.5, 2.2, 4.0)` and translation `(0, 0.046, 0)`, preserving the ocean datum at −1.12. Its resulting footprint is approximately 11 × 8 m; this is intentionally a small offshore island rather than a broad landmass. The 0.75 relief gain is a measured correction to the initial 0.90 adapter. The compact-footprint candidate's temporary vertical-scale reduction to 1.5 was rejected by exact-head Windows tests (shoreline +0.371 m; minimum world-up 0.42625). The corrective source restores vertical scale 2.2 while retaining the compact horizontal footprint; exact-head test confirmation is pending.
+The adapter is deliberately narrow and deterministic. For normalized R16 sample (H(u,v)), the interior relief is `(H - 0.22) × 0.75 × (1 - smoothstep(0.55, 1.0, r))`, where (r) is the normalized interior radius. The sample coordinates are derived from the irregular island radius and mapped into the source tile; the outer 24% of the island is a separate continuous beach ramp from local height −0.53 to 0.035. The complete mesh is transformed by scale `(5.5, 1.0, 4.0)` and translation `(0, −0.59, 0)`, preserving the ocean datum at −1.12. Its resulting footprint is approximately 11 × 8 m; this is intentionally a small offshore island rather than a broad landmass. The 0.75 relief gain is a measured correction to the initial 0.90 adapter. The compact-footprint candidate's initial vertical-scale reduction to 1.5 was rejected by exact-head Windows tests (shoreline +0.371 m; minimum world-up 0.42625). Restoring 2.2 fixed the shoreline but produced minimum world-up 0.30588 after horizontal compression. The current candidate reduces vertical scale to 1.0 and translates the mesh to retain the −1.12 m shoreline; exact-head test confirmation is pending.
 
 Regression tests cover the R16 dimensions and normalized range, pinned generator revision and seed, peak/saddle relief, finite elevations, shoreline alignment after world transformation, world-space normals, coastline variation and material continuity. The full RootCause CLI bundle is retained as a CI artifact for source inspection; its biome tile is not treated as the finished island.
 
@@ -1033,3 +1033,12 @@ The first exact-head Windows run for the compact footprint (52131881040) passed 
 Corrective source commit 348bf635e258bc0e053a2276686119f4142d641c retains the compact horizontal transform (5.5, 4.0), restores the validated vertical scale to 2.2, and removes a duplicated test-only cfg attribute. This restores the prior shoreline datum by construction while retaining the smaller island footprint. No geometry acceptance threshold has been changed. Exact-head Windows tests, Linux tests, application smoke test, capture and CodeQL remain to be checked on the corrected commit.
 
 **Disposition:** M1 ACTIVE / NOT ACCEPTED. The next visual gate is a fresh 1280×720 Bevy capture at the corrected commit, inspected for compact island scale, generous surrounding ocean, a continuous readable beach, and legible upland relief. M2 NOT STARTED.
+
+
+## 2026-12-27 — rebalance vertical relief for the reduced horizontal footprint
+
+The first corrective attempt restored vertical scale to 2.2 and correctly returned every shoreline vertex to the −1.12 m ocean datum, but the Windows suite then exposed a second geometric consequence of the narrower footprint: minimum world-space normal Y fell to 0.30588 (required >0.55). Fourteen of fifteen tests passed; the shoreline and compact-footprint tests passed. This demonstrates that horizontal compression steepens the existing relief even when the ocean datum is restored.
+
+The current source candidate is 2d67ead1660621fc2e2362c760b505ba454d0d09. It keeps the compact horizontal scale (5.5, 4.0), reduces vertical scale to 1.0, and translates the landform to Y=−0.59 so the beach remains on the −1.12 ocean datum (local shoreline height −0.53). No test threshold is relaxed. Exact-head Windows/Linux tests and the fresh 1280×720 application capture must establish whether the reduced relief retains sufficient visible terrain form and normal margin.
+
+**Disposition:** M1 ACTIVE / NOT ACCEPTED. M2 NOT STARTED.
