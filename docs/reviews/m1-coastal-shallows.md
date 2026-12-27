@@ -191,3 +191,9 @@ Implementation commits: [81937a8](https://github.com/zharia/uews_simulation_viva
 The first exact-head run [52183753732](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52183753732) stopped at rustfmt. The reported differences were limited to the plugin tuple layout, a blank line and a test assertion layout. They were corrected in bf02d1e without changing behaviour. Replacement [CI 52183853012](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52183853012) and [CodeQL 52183853061](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52183853061) are pending.
 
 This is a candidate treatment, not a visual acceptance. The fresh render must show that the shelf reveals the underlying ocean without washed-out colour, alpha-sorting artefacts, an obvious annular rim or excessive shimmer. M1 remains ACTIVE / NOT ACCEPTED.
+
+### Material-uniform mutability correction — 28 December 2026
+
+The first replacement CI reached the MSRV compile and exposed a Rust mutability error in the time-uniform update: the material asset returned by `Assets::get_mut` must be bound as mutable before changing its extension field. Corrected directly in [e84d242](https://github.com/zharia/uews_simulation_vivarium/commit/e84d2420bb366316e959081edb8713a972e8d993). This is a compile correction; no shader, material response or geometry values changed.
+
+The prior `bf02d1e` CI [52183853012](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52183853012) is not a pass: its MSRV check failed on this error. Current exact-head [CI 52184008195](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52184008195) and [CodeQL 52184008134](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52184008134) are queued against `e84d242`. No render or visual acceptance is claimed until those gates and the fresh capture complete.
