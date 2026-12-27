@@ -42,7 +42,9 @@ Current validation:
 | Linux Bevy build and 1280×720 runtime capture | PENDING | Follows Clippy |
 | Linux all-target tests | PENDING | Follows capture |
 | Windows toolchain installation | PASS | CI 52130054549 |
-| Windows compilation, Clippy and tests | PENDING | CI 52130054549 |
+| Windows compilation | PASS | CI 52130054549 |
+| Windows Clippy | PASS | CI 52130054549 |
+| Windows all-target tests | PASS | CI 52130054549 |
 | CodeQL — Actions | PASS | Run 52130054620 |
 | CodeQL — Rust | IN PROGRESS | Run 52130054620 |
 | Fresh current-head application capture | NOT AVAILABLE | Must be uploaded by CI 52130054549 |
