@@ -780,3 +780,12 @@ The current revision restores the last known passing relief field (2.2 scale, or
 ## 49. Corrected relief amplitude after source comparison — 2026-12-27
 
 A direct comparison against the last passing PBR candidate revealed the cause of the repeated normal failures: the restored relief expression had inadvertently retained an additional 2.2 multiplier that was not present in the validated source. This amplified every ridge and valley beyond the previously tested envelope. The current candidate removes that multiplier and restores the validated bounded colour modulation; a modest elevation-responsive upland tint remains to improve terrain legibility without changing the geometric slope field. Commit ee900a11. Exact-head CI and capture pending.
+
+
+## 48. Reject over-steep relief; return to validated normal range — 2026-12-27
+
+The broadened 2.0× ridge experiment still did not preserve the world-space normal floor, and the following restoration pass at 2.2× repeated the original failure (minimum upward component 0.299). The same restoration pass also widened material variation beyond the existing painterly bounds. Both are substantive regressions; neither threshold is being weakened.
+
+The current candidate returns to the proven baseline relief field and applies only a 1.25× gain. It retains the improved 3,500-unit ambient fill, modestly angled daylight, and elevation-responsive upland palette, while restoring the original bounded material variation. This is a deliberately conservative art-direction step: use tonal elevation cues to make the landform legible rather than forcing steep slopes that break the normal field. Candidate 9d24eeb18f549d4dec5c282e190d91e66f6270cd. Exact-head CI and capture pending.
+
+M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
