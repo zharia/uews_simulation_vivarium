@@ -208,3 +208,11 @@ The same run completed successfully across all four quality jobs: Linux quality,
 Follow-up commit `e5af46d461a64477199dafea8b0103bb3341ef8b` restores lit StandardMaterials and changes only camera exposure from EV100 13 to EV100 0 as a controlled diagnostic. Directional daylight, atmosphere, terrain geometry, normals, ocean and camera composition remain unchanged. This intentionally tests whether the exposure setting suppresses the lit terrain. It is not a proposed final exposure value. Current hosted validation is [CI run 52028176313](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52028176313); its render must be inspected before drawing a conclusion.
 
 **Current decision:** M1 remains ACTIVE / NOT ACCEPTED. The next capture must demonstrate readable, naturally shaded sand and vegetation with discernible terrain relief, while retaining a coherent ocean and sky. The unlit diagnostic is rejected as a final scene; the EV100 0 candidate is also provisional pending render inspection. M2 remains NOT STARTED.
+
+## 2026-12-27 — source review correction: both terrain materials must be lit
+
+A line-by-line review of the current source exposed an error in the preceding exposure-isolation edit: the sandy material had `unlit: false`, but the vegetated material still had `unlit: true`. The previous edit changed only the first matching occurrence. Consequently, the EV100 0 candidate was not a clean exposure experiment, and any claim that it restored both terrain surfaces to lit rendering would have been incorrect.
+
+Corrective commit `6dd2759f7197c1958d874aae3669d16291a89c01` explicitly sets the vegetated StandardMaterial to `unlit: false`. Both terrain materials are now lit, while camera exposure remains EV100 0. The candidate now isolates exposure consistently across sand and vegetation. The earlier EV100 0 CI run `52028176313` must be treated as a confounded diagnostic and not used to draw a conclusion about vegetation lighting. The new source head requires its own complete hosted CI and fresh render.
+
+This is a review finding, not a visual acceptance. M1 remains ACTIVE / NOT ACCEPTED; M2 remains NOT STARTED.
