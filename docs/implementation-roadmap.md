@@ -794,3 +794,12 @@ Application source candidate `1063194d6e28cf0c2a363c0f92f09a19ecfcb85b` is being
 A documentation consistency audit found stale historical status text in the README, including an obsolete CI candidate and the withdrawn Euler-sign explanation. The README's current milestone and project-status records have been reconciled in documentation-only commit `611db8042e24931e9eb5d65a290dfe540287e62f`. The application source under test is unchanged.
 
 M1 remains ACTIVE / NOT ACCEPTED. Do not advance to M2 until a fresh lit render from the current application source is inspected and visually accepted. The flat unlit diagnostic and dark lit silhouette remain rejected; a passing variance check is not a substitute for visual review.
+
+
+### 2026-12-27 — first current-source lit render reviewed; exposure calibration
+
+CI [52030261892](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52030261892) completed successfully for source `1063194d6e28cf0c2a363c0f92f09a19ecfcb85b`: Linux and Windows compilation, Clippy and all-target tests passed; Linux runtime smoke and artifact upload passed; MSRV and dependency policy passed. CodeQL [52030261906](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52030261906) passed. The fresh 1280×720 application capture, artifact `17945026068`, was inspected directly and rejected because EV100 0 with raw-sunlight illumination clips the sky and washes both terrain materials almost white.
+
+The visual review establishes the immediate defect as overexposure. Candidate commit `e051362da36100fe3642f7bfa8d4df87050b8f9f` changes only camera exposure to EV100 13.0 for a controlled daylight calibration; the value remains provisional pending a new current-head capture. The smoke test's non-uniformity condition is not a visual acceptance criterion.
+
+M1 remains ACTIVE / NOT ACCEPTED. Do not begin M2 until a fresh, correctly exposed render is inspected and accepted.
