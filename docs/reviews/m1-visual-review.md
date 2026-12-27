@@ -3,11 +3,11 @@
 **Product:** Vivarium — *Life, unfolding.*  
 **Milestone:** M1 — fixed observer and first island scene  
 **Review date:** 2026-12-27  
-**Review status:** **M1 ACTIVE / NOT ACCEPTED — original composition approved; softened illustrated material under review; runtime stability and remaining scene acceptance outstanding**  
-**Current source candidate:** `cd17d207349e79ea42fedf930305f7b20a6f5c68` (six tonal bands, softened transitions, 0.30 shader blend; exact-head verification pending)  
-**Approved visual-reference head:** `2d67ead1660621fc2e2362c760b505ba454d0d09`; **current application source candidate:** `cd17d207349e79ea42fedf930305f7b20a6f5c68`; **current workflow head:** `39f0d76c48c212e3262dea53c1117ceb62a2aa79` (workflow timeout hardening only; camera remains at approved framing)  
+**Review status:** **M1 ACTIVE / NOT ACCEPTED — exact-head render, runtime observation, evidence publication and automated CI verified; native desktop, target-GPU and maintainer acceptance outstanding**  
+**Current source candidate:** `cd17d207349e79ea42fedf930305f7b20a6f5c68` (six tonal bands, softened transitions, 0.30 shader blend; exact-head verification passed)  
+**Approved visual-reference head:** `2d67ead1660621fc2e2362c760b505ba454d0d09`; **current application source candidate:** `cd17d207349e79ea42fedf930305f7b20a6f5c68`; **verified workflow head:** `1ab18cd2184373880214e96d02a5b6c27499c061` (mandatory two-file evidence upload; exact-head CI passed)  
 **Latest completed visual baseline:** [CI 52144441788](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52144441788) — PASS · [CodeQL 52144441747](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52144441747) — PASS · [render artifact 17989419881](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52144441788/artifacts/17989419881)  
-**Current candidate verification:** [CI 52154874841](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52154874841) — Windows compilation, Clippy and all-target tests PASS; MSRV and dependency policy PASS; Linux provenance, formatting, action-pin validation, workspace compilation and Clippy PASS. Linux Bevy build/smoke/capture is still running; Linux all-target tests have not yet run. [CodeQL 52154874899](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52154874899) — Rust analysis PASS; Actions analysis PASS. The previous superseded runs failed before producing a capture.  
+**Current candidate verification:** [CI 52167656256](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52167656256) — all jobs PASS, including Linux render/smoke, two-file evidence upload, 16 application tests + 2 core tests, Windows tests, MSRV and dependency policy. [CodeQL 52167656321](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52167656321) — Rust and GitHub Actions analyses PASS. Render and raw telemetry: [artifact 18000535581](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52167656256/artifacts/18000535581).  
 **Companion record:** [Implementation roadmap](../implementation-roadmap.md)
 
 ---
