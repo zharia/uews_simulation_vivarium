@@ -36,6 +36,24 @@ impl MaterialExtension for NaturalTerrainExtension {
     }
 }
 
+/// Low-cost animated coastal water treatment. Time is the only changing uniform;
+/// broad wave bands are evaluated per fragment on the GPU.
+#[derive(Asset, AsBindGroup, Reflect, Debug, Clone, Default)]
+struct ShallowWaterExtension {
+    #[uniform(100)]
+    elapsed_seconds: f32,
+}
+
+impl MaterialExtension for ShallowWaterExtension {
+    fn fragment_shader() -> ShaderRef {
+        "shaders/shallow_water.wesl".into()
+    }
+
+    fn enable_prepass() -> bool {
+        false
+    }
+}
+
 /// Fixed observer position for the first island composition.
 ///
 /// This is intentionally not user-controllable: Vivarium is an ambient world,
@@ -77,10 +95,10 @@ fn main() {
                     ..default()
                 }),
         )
-        .add_plugins(
-            MaterialPlugin::<ExtendedMaterial<StandardMaterial, NaturalTerrainExtension>>::default(
-            ),
-        )
+        .add_plugins((
+            MaterialPlugin::<ExtendedMaterial<StandardMaterial, NaturalTerrainExtension>>::default(),
+            MaterialPlugin::<ExtendedMaterial<StandardMaterial, ShallowWaterExtension>>::default(),
+        ))
         .insert_resource(ClearColor(Color::srgb(0.62, 0.79, 0.88)))
         // Broad cool skylight fills terrain facets turned away from the sun;
         // direct daylight still establishes the scene's primary direction.
@@ -100,7 +118,7 @@ fn main() {
                 announce_startup,
             ),
         )
-        .add_systems(Update, toggle_fullscreen)
+        .add_systems(Update, (toggle_fullscreen, animate_shallow_water))
         .run();
 }
 
@@ -374,6 +392,9 @@ fn spawn_ocean(
     mut commands: Commands,
     mut meshes: ResMut<Assets<Mesh>>,
     mut materials: ResMut<Assets<StandardMaterial>>,
+    mut shallow_water_materials: ResMut<
+        Assets<ExtendedMaterial<StandardMaterial, ShallowWaterExtension>>,
+    >,
 ) {
     let ocean_mesh = meshes.add(Plane3d::default().mesh().size(OCEAN_EXTENT, OCEAN_EXTENT));
     let ocean_material = materials.add(StandardMaterial {
@@ -392,13 +413,17 @@ fn spawn_ocean(
     // A shallow, colour-graded shelf gives the coast a submerged transition
     // instead of making the beach meet the deep-ocean plane at one hard edge.
     let shelf_mesh = meshes.add(build_shallow_shelf());
-    let shelf_material = materials.add(StandardMaterial {
-        // Match the open-ocean BRDF so the shelf's outer colour endpoint does
-        // not acquire a specular/roughness seam at the mesh boundary.
-        base_color: Color::WHITE,
-        perceptual_roughness: 0.32,
-        metallic: 0.08,
-        ..default()
+    let shelf_material = shallow_water_materials.add(ExtendedMaterial {
+        base: StandardMaterial {
+            // The ocean plane remains visible through the shallow shelf, allowing
+            // the underlying water colour to contribute to the coastal transition.
+            base_color: Color::WHITE,
+            alpha_mode: AlphaMode::Blend,
+            perceptual_roughness: 0.32,
+            metallic: 0.08,
+            ..default()
+        },
+        extension: ShallowWaterExtension::default(),
     });
     commands.spawn((
         Mesh3d(shelf_mesh),
@@ -406,6 +431,11 @@ fn spawn_ocean(
         Transform::from_translation(ISLAND_SHORE_POSITION).with_scale(ISLAND_SHORE_SCALE),
         Name::new("Turquoise coastal shallows"),
     ));
+}
+
+/// Return the authored shallow-water opacity at a normalised shelf depth.
+fn shallow_water_opacity(blend: f32) -> f32 {
+    0.58 + (0.30 - 0.58) * blend.clamp(0.0, 1.0)
 }
 
 /// Convert an authored sRGB channel to linear-light intensity.
@@ -452,7 +482,7 @@ fn build_shallow_shelf() -> Mesh {
                 colour[channel] =
                     inner_linear[channel] * (1.0 - blend) + outer_linear[channel] * blend;
             }
-            colour[3] = 1.0;
+            colour[3] = shallow_water_opacity(blend);
             colours.push(colour);
         }
     }
@@ -480,6 +510,25 @@ fn build_shallow_shelf() -> Mesh {
     mesh.insert_attribute(Mesh::ATTRIBUTE_COLOR, colours);
     mesh.insert_indices(Indices::U32(indices));
     mesh
+}
+
+
+/// Advance the shallow-water shader's single time uniform. The broad wave field
+/// is evaluated in the fragment shader; no mesh vertices or CPU-side wave grid
+/// are updated each frame.
+fn animate_shallow_water(
+    time: Res<Time>,
+    mut materials: ResMut<Assets<ExtendedMaterial<StandardMaterial, ShallowWaterExtension>>>,
+    water_entities: Query<
+        &MeshMaterial3d<ExtendedMaterial<StandardMaterial, ShallowWaterExtension>>,
+    >,
+) {
+    let elapsed_seconds = time.elapsed_secs() % 4096.0;
+    for material_handle in &water_entities {
+        if let Some(material) = materials.get_mut(&material_handle.0) {
+            material.extension.elapsed_seconds = elapsed_seconds;
+        }
+    }
 }
 
 /// Add Bevy's Earth-like scattering medium for a physically based sky.
@@ -677,9 +726,10 @@ mod tests {
                 && position.iter().all(|value| value.is_finite())
         }));
         assert!(
-            colours
-                .iter()
-                .all(|colour| { colour[3] == 1.0 && colour.iter().all(|value| value.is_finite()) })
+            colours.iter().all(|colour| {
+                (0.29..=0.59).contains(&colour[3])
+                    && colour.iter().all(|value| value.is_finite())
+            })
         );
 
         let inner = colours[0];
@@ -713,6 +763,27 @@ mod tests {
                 "shelf must sit four millimetres above the open-ocean plane"
             );
         }
+    }
+
+    #[test]
+    fn shallow_shelf_opacity_fades_outward_to_reveal_underlying_ocean() {
+        const ANGULAR_SEGMENTS: usize = 256;
+        const RADIAL_RINGS: usize = 12;
+        let mesh = super::build_shallow_shelf();
+        let Some(VertexAttributeValues::Float32x4(colours)) = mesh.attribute(Mesh::ATTRIBUTE_COLOR)
+        else {
+            panic!("shallow shelf must expose float4 vertex colours");
+        };
+
+        let mut previous = f32::INFINITY;
+        for ring in 0..=RADIAL_RINGS {
+            let opacity = colours[ring * ANGULAR_SEGMENTS][3];
+            assert!(opacity < previous, "shelf opacity must decrease monotonically offshore");
+            previous = opacity;
+        }
+        assert!((colours[0][3] - 0.58).abs() < 1.0e-6);
+        assert!((colours[RADIAL_RINGS * ANGULAR_SEGMENTS][3] - 0.30).abs() < 1.0e-6);
+        assert!((super::shallow_water_opacity(0.5) - 0.44).abs() < 1.0e-6);
     }
 
     #[test]
