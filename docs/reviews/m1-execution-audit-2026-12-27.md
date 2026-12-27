@@ -27,9 +27,9 @@ The CI run is on the exact workflow-only head `f00cbe9`; the application source 
 | Linux Bevy application build + capture | IN PROGRESS |
 | Render artifact upload | PENDING |
 | Linux all-target tests | PENDING |
-| CodeQL Rust and Actions | IN PROGRESS on run 52157730273; no terminal result claimed |
+| CodeQL Rust and Actions | PASS — run 52157730273 completed successfully |
 
-At the last API observation, CI run 52157730263 remained `in_progress`, and its Linux job was still in step 12, **Build, smoke-test and capture M1 scene**. The run's `updated_at` field had not advanced from 19:11:29 UTC. The job-log download endpoint returned `BlobNotFound`; there is therefore no accessible compiler or runtime output from which to diagnose a more specific cause. No artifact had been published. This is an observability limitation, not evidence of a particular compiler or renderer failure.
+At the latest API observation (19:22:56 UTC), CI run 52157730263 remained `in_progress`, and its Linux job was still in step 12, **Build, smoke-test and capture M1 scene**, which began at 19:14:48 UTC. The run's `updated_at` field had not advanced from 19:11:29 UTC. The job-log download endpoint returned `BlobNotFound`; there is therefore no accessible compiler or runtime output from which to diagnose a more specific cause. No artifact had been published. This is an observability limitation, not evidence of a particular compiler or renderer failure. CodeQL run 52157730273 has since completed successfully for both Rust and Actions analysis.
 
 The build/smoke step has a 35-minute outer timeout. The nested Xvfb application wrapper has a 180-second timeout. The actual first-frame search has a 35-second internal deadline; after a valid frame is captured, the process is observed for 60 seconds, sampled at five-second intervals, checked alive, and captured again before clean shutdown.
 
@@ -62,7 +62,7 @@ The CPU metric is an interval measurement relative to one logical CPU, not the l
 
 ## 4. Outstanding M1 acceptance work
 
-- [ ] Complete exact-head Linux application build and capture.
+- [ ] Complete exact-head Linux application build and capture (step 12 remains in progress; no log or artifact is available yet).
 - [ ] Obtain the fresh 0.30 candidate PNG and runtime JSON artifact.
 - [ ] Inspect the candidate at native resolution; compare against the approved 0.38 baseline without changing the approved miniature-world camera/composition.
 - [ ] Complete Linux all-target tests.
