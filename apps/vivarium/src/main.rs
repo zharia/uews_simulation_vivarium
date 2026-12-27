@@ -224,18 +224,13 @@ fn upland_relief(radial: f32, radius: f32, angle: f32) -> f32 {
     let ridge = 0.20 * (4.0 * x + 1.3 * z).sin();
     let cross_ridge = 0.11 * (2.6 * z - 1.1 * x).cos();
     let shoulder = 0.15 * (7.0 * x - 2.5 * z).sin() * (5.0 * z + 0.7 * x).cos();
-    let summit_a = 0.42
-        * (-(((x + 0.22) / 0.20).powi(2) + ((z - 0.08) / 0.16).powi(2))).exp();
-    let summit_b = 0.31
-        * (-(((x - 0.20) / 0.18).powi(2) + ((z + 0.25) / 0.17).powi(2))).exp();
-    let summit_c = 0.23
-        * (-(((x - 0.02) / 0.16).powi(2) + ((z - 0.31) / 0.14).powi(2))).exp();
-    let drainage = 0.16
-        * (-(((x + 0.01) / 0.12).powi(2) + ((z + 0.02) / 0.28).powi(2))).exp();
+    let summit_a = 0.42 * (-(((x + 0.22) / 0.20).powi(2) + ((z - 0.08) / 0.16).powi(2))).exp();
+    let summit_b = 0.31 * (-(((x - 0.20) / 0.18).powi(2) + ((z + 0.25) / 0.17).powi(2))).exp();
+    let summit_c = 0.23 * (-(((x - 0.02) / 0.16).powi(2) + ((z - 0.31) / 0.14).powi(2))).exp();
+    let drainage = 0.16 * (-(((x + 0.01) / 0.12).powi(2) + ((z + 0.02) / 0.28).powi(2))).exp();
 
     let boundary_fade = (1.0 - radial).max(0.0).powf(0.55);
-    (ridge + cross_ridge + shoulder + summit_a + summit_b + summit_c - drainage)
-        * boundary_fade
+    (ridge + cross_ridge + shoulder + summit_a + summit_b + summit_c - drainage) * boundary_fade
 }
 
 /// Deterministic asymmetric radial profile: broad headlands and embayments
