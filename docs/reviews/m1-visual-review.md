@@ -241,3 +241,16 @@ This establishes an unambiguous downward daylight direction, but it does not yet
 ## 2026-12-27 — formatting gate correction
 
 The first CI attempt for the explicit daylight-vector implementation, [run 52030134134](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52030134134), correctly caught a rustfmt-only import-order/line-wrap difference in the new test module. Formatting failed before compilation, tests or rendering; no runtime conclusion can be drawn from that run. Commit `a2468df357e8c9a7a2326595a8aafbc19bdcde0e` applies the exact ordering and wrapping requested by rustfmt. A new current-head CI run is required.
+
+
+## 2026-12-27 — current source validation and documentation reconciliation
+
+## 2026-12-27 — current source validation and documentation reconciliation
+
+Current application source under review: `1063194d6e28cf0c2a363c0f92f09a19ecfcb85b`. Hosted workflow [52030261892](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52030261892) has passed Windows compilation, Clippy and all-target tests; Rust 1.97.1 MSRV and dependency-policy jobs have passed. Linux formatting, asset provenance, action-pin validation, compilation and Clippy have passed. At the latest check, Linux all-target tests were still running; the smoke capture is downstream and no artifact was available. CodeQL [52030261906](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52030261906) completed successfully.
+
+A further documentation review found that the README's lower `Project status` section still contained superseded run IDs, an obsolete exposure experiment, and the withdrawn Euler-sign diagnosis. That section has been replaced with the current source and evidence state in commit `611db8042e24931e9eb5d65a290dfe540287e62f`. This is a documentation-only commit; it does not alter the application source being tested by run 52030261892.
+
+The current source still has no fresh render artifact. The previously inspected unlit diagnostic is not a deliverable: it shows the island's sand and green inset as flat, featureless colour fields without readable relief. The dark lit capture is also rejected. The next acceptance evidence must be a new current-source lit capture, inspected at native resolution. Pixel variance alone is insufficient; the review must distinguish sky, ocean, sand, vegetation and terrain form, and assess whether the composition meets the Illustrated Naturalism standard.
+
+**Disposition:** M1 ACTIVE / NOT ACCEPTED. M2 NOT STARTED. No visual acceptance is claimed from build, test, or CodeQL results.
