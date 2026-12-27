@@ -4,9 +4,9 @@
 **Milestone:** M1 — fixed observer and first island scene  
 **Review date:** 2026-12-27  
 **Review status:** **M1 ACTIVE / NOT ACCEPTED — original composition approved; illustrated-material capture and remaining scene acceptance pending**  
-**Current source candidate:** `b64ac5fe4ba1eb97e0204abdb951051e9867d442` (illustrated terrain material bound; capture pending)  
+**Current source candidate:** `5339d789eab3de107c17116380110df4eb2ce9e5` (six tonal bands, 0.38 shader blend; refined capture pending)  
 **Approved visual-reference head:** `2d67ead1660621fc2e2362c760b505ba454d0d09`; **current source:** `53dc4317f19ec4c53e141809c22a0d03f53d2b38` (camera restored)  
-**Current CI:** [52141842904](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52141842904) · [CodeQL 52141842942](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52141842942) · approved-reference CI [52132919314](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52132919314)  
+**Current CI:** [52144441788](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52144441788) · [CodeQL 52144441747](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52144441747) · first shader capture [17989519900](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52142001917/artifacts/17989519900)  
 **Companion record:** [Implementation roadmap](../implementation-roadmap.md)
 
 ---
