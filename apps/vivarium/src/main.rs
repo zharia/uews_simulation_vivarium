@@ -250,9 +250,10 @@ fn announce_startup() {
 #[cfg(test)]
 mod tests {
     use super::{
-        INTERIOR_FRACTION, ISLAND_INTERIOR_POSITION, ISLAND_INTERIOR_SCALE, ISLAND_SHORE_POSITION,
-        ISLAND_SHORE_SCALE, OBSERVER_CAMERA_POSITION, OBSERVER_CAMERA_TARGET,
-        DAYLIGHT_DIRECTION, build_coastal_surface, coastal_height, island_radius, upland_relief,
+        DAYLIGHT_DIRECTION, INTERIOR_FRACTION, ISLAND_INTERIOR_POSITION, ISLAND_INTERIOR_SCALE,
+        ISLAND_SHORE_POSITION, ISLAND_SHORE_SCALE, OBSERVER_CAMERA_POSITION,
+        OBSERVER_CAMERA_TARGET, build_coastal_surface, coastal_height, island_radius,
+        upland_relief,
     };
     use bevy::{
         mesh::VertexAttributeValues,
