@@ -265,8 +265,7 @@ fn upland_relief(radial: f32, radius: f32, angle: f32) -> f32 {
     // Low-frequency landforms use broad wavelengths and restrained amplitude.
     // The former tightly spaced shoulder field produced facets steep enough
     // to fall outside the available sky fill at the fixed observer exposure.
-    let rolling = 0.075 * (1.65 * x + 0.55 * z).sin()
-        + 0.045 * (1.05 * z - 0.42 * x).cos();
+    let rolling = 0.075 * (1.65 * x + 0.55 * z).sin() + 0.045 * (1.05 * z - 0.42 * x).cos();
     let summit_a = 0.24 * (-(((x + 0.28) / 0.34).powi(2) + ((z - 0.12) / 0.30).powi(2))).exp();
     let summit_b = 0.19 * (-(((x - 0.30) / 0.32).powi(2) + ((z + 0.28) / 0.34).powi(2))).exp();
     let summit_c = 0.14 * (-(((x - 0.04) / 0.30).powi(2) + ((z - 0.42) / 0.28).powi(2))).exp();
