@@ -775,3 +775,8 @@ The revised candidate 6a8cbf92 retains broader summit shoulders and height-respo
 The wider/stronger summit pass still failed the world-space normal guardrail (minimum Y 0.122) and the gentle-peak bound. The smoothstep boundary fade alone did not cure the steepness; the amplitude/width combination remained excessive. The candidate is rejected.
 
 The current revision restores the last known passing relief field (2.2 scale, original broad low-frequency terms and 0.8 boundary fade) and moves the next visual improvement into the material palette: height now drives a larger but bounded green tonal range, while low-frequency beach/terrain modulation is increased only modestly. This keeps the tested geometric slope envelope intact while making the existing topography more legible. Candidate a3af692e; exact-head CI and fresh render pending.
+
+
+## 49. Corrected relief amplitude after source comparison — 2026-12-27
+
+A direct comparison against the last passing PBR candidate revealed the cause of the repeated normal failures: the restored relief expression had inadvertently retained an additional 2.2 multiplier that was not present in the validated source. This amplified every ridge and valley beyond the previously tested envelope. The current candidate removes that multiplier and restores the validated bounded colour modulation; a modest elevation-responsive upland tint remains to improve terrain legibility without changing the geometric slope field. Commit ee900a11. Exact-head CI and capture pending.
