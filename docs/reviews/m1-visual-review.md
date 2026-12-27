@@ -598,3 +598,23 @@ The first full executable build completed on exact source `23b8d42089c31470c2fe9
 The smoke step reported failure after uploading the image because the direct binary's expected SIGTERM shutdown was not accepted as a normal observation-window termination. Commit `709738cca5415d9d568427ab9562337fcab552b7` accepts exit status 143 alongside timeout statuses 124/137. Commit `ff47ed6` adds a restrained cool `GlobalAmbientLight` sky fill (brightness 180 cd/m²) to lift unlit upland facets without reintroducing cast-shadow silhouettes. Both changes require exact-head CI and a fresh inspected render.
 
 The first full `cargo build` took approximately 18 minutes on the clean GitHub-hosted Linux runner; subsequent runs should benefit from the populated Cargo cache. M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
+
+
+## 30. Unified-surface render inspected; upland facet and smoke lifecycle defects corrected — 2026-12-27
+
+### Visual evidence
+
+The unified-surface candidate `23b8d42089c31470c2fe9a984a921af4946ac274` produced a full-scene 1280 × 720 capture, artifact [17955952561](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52057517510/artifacts/17955952561). The image was downloaded and inspected at native resolution. It confirms that the overlapping terrain meshes are gone and the beach, ocean and sky are legible. **Visual decision: reject.** The upland still contains sharply delineated near-black facets. The terrain silhouette is too smooth and the beach remains tonally uniform; this is not yet a professional scene.
+
+### Diagnosis and changes
+
+The former relief combined several short-wavelength ridge and shoulder functions with relatively high amplitudes. Under the fixed camera exposure and available sky fill, steep facets turned away from the direct light collapsed into near-black regions. The relief has now been replaced by broader, lower-amplitude rolling forms and three wide summits with a shallow drainage hollow. The regression bounds were updated to require visible relief while preventing steep, deep cuts.
+
+The same CI log exposed a separate smoke-test lifecycle defect: the capture script successfully produced the image after four seconds, then waited for a nested 60-second timeout to terminate the application. The outer 60-second timeout expired first, making a successful capture appear as exit 124. The capture script now terminates the application cleanly immediately after the verified frame is saved.
+
+Changes are on `main`:
+- `87c5d5c5bca30b207f6ca9555a6518c4d981b54d` — lower-frequency, lower-amplitude upland relief.
+- `01fb686e6cacab773248c79ac149497c3044cffb` — clean renderer shutdown after capture.
+- `b2b1a48969aa56ce73d5157f8df5c38d2db7bba7` — regression bounds for gentler relief.
+
+Exact-head CI and CodeQL are validating the current candidate. The final commit is `b2b1a48969aa56ce73d5157f8df5c38d2db7bba7`; its new render has not yet been inspected. M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
