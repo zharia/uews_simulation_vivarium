@@ -77,23 +77,19 @@ jobs:
         timeout-minutes: 35
         run: bash scripts/smoke-launch.sh
 
-      - name: Verify M1 review evidence
-        if: success()
-        shell: bash
-        run: |
-          test -s "${{ runner.temp }}/vivarium-m1.png"
-          test -s "$GITHUB_WORKSPACE/target/m1-evidence/vivarium-m1-runtime.json"
-          ls -lh "${{ runner.temp }}/vivarium-m1.png" "$GITHUB_WORKSPACE/target/m1-evidence/vivarium-m1-runtime.json"
-
+      # The artifact action resolves runner-temp and workspace-relative paths
+      # across the container boundary. A host-shell test of $GITHUB_WORKSPACE
+      # names the host path, not the container mount. Let the upload action
+      # enforce that both required evidence files exist.
       - name: Upload M1 rendered-scene capture and runtime evidence
-        if: always()
+        if: success()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: vivarium-m1-render
           path: |
             ${{ runner.temp }}/vivarium-m1.png
             target/m1-evidence/vivarium-m1-runtime.json
-          if-no-files-found: ignore
+          if-no-files-found: error
           retention-days: 7
 
       - name: Run tests
