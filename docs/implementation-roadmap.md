@@ -1450,3 +1450,8 @@ The latest Linux job remained active at workspace compilation without reaching t
 The updated workflow is source head `f00cbe9f21f384c85f9e1fa9d297e9109527e1a6`, with CI [52157730263](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52157730263) and CodeQL [52157730273](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52157730273) queued. The preceding run [52157459613](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52157459613) has passed Windows, MSRV, dependency policy, and the new Linux smoke/telemetry script-validation step; its Linux workspace compilation remains in progress and its render artifact has not been produced.
 
 **Disposition remains unchanged:** M1 ACTIVE / NOT ACCEPTED. The 0.30 candidate has no current-head render. Do not infer visual or target-hardware performance success from the baseline image or software-rendering checks.
+
+
+## M1 execution audit — 2026-12-27
+
+The current exact-head gate state, shader-source comparison, capture/telemetry methodology and outstanding acceptance checklist are recorded in [M1 execution audit](reviews/m1-execution-audit-2026-12-27.md). CI 52157730263 has passed provenance, formatting, action-pin validation, smoke/telemetry script checks, Linux workspace compilation and Clippy, Windows compilation/Clippy/tests, MSRV and dependency policy. At the last observation, its Linux application build/smoke/capture step remained in progress; the artifact upload and Linux all-target tests were pending. The job-log endpoint returned BlobNotFound, so no root cause is inferred. M1 remains ACTIVE / NOT ACCEPTED; M2 remains NOT STARTED.
