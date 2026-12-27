@@ -282,8 +282,9 @@ fn upland_relief(radial: f32, radius: f32, angle: f32) -> f32 {
     let summit_c = 0.20 * (-(((x - 0.02) / 0.42).powi(2) + ((z - 0.40) / 0.40).powi(2))).exp();
     let drainage = 0.09 * (-(((x + 0.02) / 0.28).powi(2) + ((z + 0.04) / 0.48).powi(2))).exp();
 
-    let boundary_fade = (1.0 - radial).max(0.0).powf(0.55);
-    2.4 * (rolling + summit_a + summit_b + summit_c - drainage) * boundary_fade
+    let boundary = radial.clamp(0.0, 1.0);
+    let boundary_fade = 1.0 - boundary * boundary * (3.0 - 2.0 * boundary);
+    2.0 * (rolling + summit_a + summit_b + summit_c - drainage) * boundary_fade
 }
 
 /// Deterministic asymmetric radial profile: broad headlands and embayments
