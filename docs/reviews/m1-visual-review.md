@@ -26,7 +26,7 @@ Current validation:
 - Runtime integration: implemented; latest completed full verification is CI 52144441788.
 - Six-band / 0.38 visual baseline: inspected at native resolution; technically verified and visually improved, but not final material acceptance.
 - Current smooth-transition / 0.30 candidate: source `cd17d207349e79ea42fedf930305f7b20a6f5c68`; exact-head CI 52149710053 and CodeQL 52149709970 are in progress.
-- Current candidate's Linux Bevy application build: IN PROGRESS; smoke capture, artifact upload and Linux tests have not yet run.
+- Current candidate's Linux Bevy application build: IN PROGRESS; smoke capture, artifact upload and Linux tests have not yet run. Windows tests, MSRV and dependency policy have passed; CodeQL Rust and Actions have both passed.
 - M1 acceptance: NOT ACCEPTED until current-head render inspection and remaining scene/runtime acceptance gates pass.
 
 
@@ -52,7 +52,7 @@ Current validation:
 | Windows Clippy | PASS | CI 52132919314 |
 | Windows all-target tests | PASS | CI 52132919314 |
 | CodeQL — Actions | PASS | Run 52149709970 |
-| CodeQL — Rust | IN PROGRESS | Run 52149709970 |
+| CodeQL — Rust | PASS | Run 52149709970 |
 | Fresh current-head application capture | NOT AVAILABLE | Must be uploaded by CI 52149710053 |
 | Native-resolution visual review | PENDING | Requires fresh current-head capture |
 | M1 acceptance | **NOT ACCEPTED** | Visual review and full CI incomplete |
