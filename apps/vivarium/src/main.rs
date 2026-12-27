@@ -280,7 +280,7 @@ fn upland_relief(radial: f32, radius: f32, angle: f32) -> f32 {
 
     let boundary = radial.clamp(0.0, 1.0);
     let boundary_fade = 1.0 - boundary * boundary * (3.0 - 2.0 * boundary);
-    1.4 * (rolling + summit_a + summit_b + summit_c - drainage) * boundary_fade
+    2.2 * (rolling + summit_a + summit_b + summit_c - drainage) * boundary_fade
 }
 
 /// Deterministic asymmetric radial profile: broad headlands and embayments
@@ -551,7 +551,7 @@ mod tests {
         let maximum = samples.iter().copied().fold(f32::NEG_INFINITY, f32::max);
 
         assert!(
-            maximum - minimum > 0.08,
+            maximum - minimum > 0.20,
             "upland must retain visible broad relief at observer scale"
         );
         assert!(maximum < 0.60, "upland peaks must remain gently sloped");
