@@ -209,12 +209,7 @@ fn terrain_vertex_tint(radial: f32, angle: f32, height: f32, vegetated: f32) -> 
         )
     };
 
-    [
-        red.clamp(0.82, 1.16),
-        green.clamp(0.82, 1.16),
-        blue.clamp(0.82, 1.16),
-        1.0,
-    ]
+    [red.clamp(0.82, 1.16), green.clamp(0.82, 1.16), blue.clamp(0.82, 1.16), 1.0]
 }
 
 /// Broad, low-frequency upland relief fades to zero at the vegetated boundary,
@@ -397,8 +392,7 @@ mod tests {
     #[test]
     fn generated_mesh_carries_one_colour_per_vertex() {
         let mesh = build_coastal_surface(1.0, 0.0);
-        let Some(VertexAttributeValues::Float32x4(colours)) =
-            mesh.attribute(Mesh::ATTRIBUTE_COLOR)
+        let Some(VertexAttributeValues::Float32x4(colours)) = mesh.attribute(Mesh::ATTRIBUTE_COLOR)
         else {
             panic!("coastal mesh must expose float4 vertex colours");
         };
