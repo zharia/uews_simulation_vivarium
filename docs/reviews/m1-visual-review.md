@@ -3,10 +3,10 @@
 **Product:** Vivarium — *Life, unfolding.*  
 **Milestone:** M1 — fixed observer and first island scene  
 **Review date:** 2026-12-27  
-**Review status:** **M1 ACTIVE / NOT ACCEPTED — original composition approved; illustrated-material capture and remaining scene acceptance pending**  
-**Current source candidate:** `5339d789eab3de107c17116380110df4eb2ce9e5` (six tonal bands, 0.38 shader blend; refined capture pending)  
+**Review status:** **M1 ACTIVE / NOT ACCEPTED — original composition approved; softened illustrated material under review; runtime stability and remaining scene acceptance outstanding**  
+**Current source candidate:** `cd17d207349e79ea42fedf930305f7b20a6f5c68` (six tonal bands, softened transitions, 0.30 shader blend; exact-head verification pending)  
 **Approved visual-reference head:** `2d67ead1660621fc2e2362c760b505ba454d0d09`; **current source:** `53dc4317f19ec4c53e141809c22a0d03f53d2b38` (camera restored)  
-**Current CI:** [52144441788](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52144441788) · [CodeQL 52144441747](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52144441747) · first shader capture [17989519900](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52142001917/artifacts/17989519900)  
+**Current CI:** [52144441788](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52144441788) — PASS · CodeQL [52144441747](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52144441747) — PASS · refined render artifact [17989419881](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52144441788/artifacts/17989419881)  
 **Companion record:** [Implementation roadmap](../implementation-roadmap.md)
 
 ---
@@ -1143,3 +1143,27 @@ Two small commits directly on `main` alter only the material treatment:
 The camera, geometry, RootCause R16 field, vertex colours, lighting, shoreline datum and ocean are unchanged. The next exact-head capture must establish whether the lower-strength treatment retains a gentle illustrated value hierarchy without the conspicuous mottling. CI [52144441788](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52144441788) and CodeQL [52144441747](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52144441747) are pending for this refined source.
 
 **Disposition:** first shader render = technically successful, visually rejected; six-band / 0.38 blend candidate = awaiting native-resolution review. M1 ACTIVE / NOT ACCEPTED. M2 NOT STARTED.
+
+
+## 2026-12-27 — refined material capture inspected; soften band transitions
+
+**Rendered candidate:** `5339d789eab3de107c17116380110df4eb2ce9e5`  
+**CI:** [52144441788](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52144441788) — **all jobs passed**  
+**CodeQL:** [52144441747](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52144441747) — **passed**  
+**Capture:** [artifact 17989419881](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52144441788/artifacts/17989419881) — `vivarium-m1.png`, 1280×720, SHA-256 `edfed85424027b6cfbe4336a1dd226adb9a46d7dcdbac4f03ff69e2d444c3dea`.
+
+The exact-head CI completed successfully. Linux asset provenance, formatting, action-pin validation, workspace compilation, Clippy, Bevy application build, runtime smoke launch, image capture and all-target tests passed. Windows compilation, Clippy and all-target tests passed. Rust 1.97.1 MSRV and dependency-policy checks passed. CodeQL passed for Rust and GitHub Actions.
+
+The capture was downloaded from the run artifact and inspected at native resolution. Relative to the first four-band / 0.82-blend render, the six-band / 0.38-blend treatment substantially reduces hard, high-contrast patches. The upland again reads as a continuous sculpted landform. The approved island silhouette, pale beach, waterline, broad ocean negative space and original camera framing are preserved. The remaining visual weakness is that some tonal boundaries still read as discrete patches rather than soft illustrated transitions. This is a refinement opportunity, not a runtime or shader failure.
+
+### Further controlled refinement
+
+Commit `cd17d207349e79ea42fedf930305f7b20a6f5c68` changes only `assets/shaders/natural_terrain.wesl`:
+- retains six tonal groups;
+- replaces hard band quantisation with a smoothstep transition across each band's interior;
+- reduces the cel-treatment blend from 0.38 to 0.30;
+- leaves PBR lighting, camera, geometry, RootCause heightfield, vertex colours, shoreline and ocean unchanged.
+
+This candidate has not yet passed exact-head CI or produced a new capture. The next review must compare it to the 0.38 render and the maintainer-approved original, then retain whichever gives the best balance of illustrated form and natural continuity. Do not tune by source aesthetics alone.
+
+**Disposition:** six-band / 0.38 candidate = technically verified and visually improved, but not yet final material acceptance. Soft-transition / 0.30 candidate = pending exact-head verification and capture. M1 ACTIVE / NOT ACCEPTED. M2 NOT STARTED.
