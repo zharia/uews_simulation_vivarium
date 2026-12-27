@@ -882,3 +882,12 @@ The 3.2× vertical-scale experiment was rejected by the unchanged Windows geomet
 Candidate 6756438df9938319ce33d82fcc609b26f9495916 moderates vertical scale to 2.2× and shifts the mesh origin to y=0.046, preserving the authored shoreline datum at approximately −1.12 while keeping the horizontal footprint unchanged. At this scale the sampled world-space normal floor is expected to recover above 0.55; exact-head CI must verify both. The previous 3.2× candidate is rejected. A fresh capture is required before judging the visual benefit.
 
 M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
+
+
+## 57. 2.2× render exposes an over-aggressive relief boundary fade — 2026-12-27
+
+The datum-preserving 2.2× candidate passes the Windows geometry suite (including shoreline waterline and world-space normal constraints), and its 1280×720 capture is available as [artifact 17978562524](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52114148645/artifacts/17978562524). Visual inspection shows only modest central bumps; the green interior still reads as a flat cap. The source review identified a more fundamental attenuation than the transform: the cubic boundary fade was applied from radial zero, reducing summit amplitude by roughly half at the three summit centres (normalised radii around 0.4–0.6).
+
+Candidate d61715d90998d322a83e68572f9e57477f55896 preserves full relief through the central 78% of the upland and applies a smooth cubic taper only across the outer 22% boundary band. The three summit locations, drainage channel, 2.2× transform, compensated shoreline datum, lighting and all test thresholds are unchanged. This should expose the authored peaks without steepening their local slopes; exact-head CI and capture must verify this. The previous render remains rejected as too flat.
+
+M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
