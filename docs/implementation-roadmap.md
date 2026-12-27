@@ -1553,3 +1553,10 @@ The static annulus contains 3,328 vertices, 6,144 triangles and 18,432 32-bit in
 A self-contained engineering review brief is now available at [M1 Candidate Review Brief](reviews/m1-candidate-review-2026-12-27.md). It consolidates the current source candidate, visual/design invariants, coastal annulus geometry, resource estimate, rendering construction, regression coverage, exact-head CI/security evidence and remaining M1 acceptance gates. It supersedes earlier fragmented candidate notes as the recommended review entry point, while this roadmap remains authoritative for milestone order and status.
 
 Current candidate: `cbcdca8d1dfdc78c678103cde706c7a1760d6309`. Cross-platform quality checks and both CodeQL analyses have passed. The exact-head Linux render/runtime evidence step is still running; the PNG/JSON artifact and Linux all-target tests remain unconfirmed. M1 is ACTIVE / NOT ACCEPTED. Do not start M2.
+
+
+### M1 water-treatment compliance gate
+
+The current static coastal annulus is a first geometric treatment, not a complete water material. The canonical [Visual Style Guide](style/../style/visual-style-guide.md) requires shallow-water presentation to suggest transparent colour layering, visible substrate influence and gentle value transitions; the water system also calls for broad, slow wave structure where visible. The current candidate supplies coastline conformity and a static colour ramp only. It does not yet implement transparent/substrate-aware shading or water motion.
+
+This gap is explicitly part of M1 visual review. The exact-head render must be inspected at the intended viewing distance. If the annulus reads as an opaque turquoise plate or hard ring, revise the material/shoreline treatment before acceptance. Do not introduce a fluid solver: the target is a convincing low-overhead illustrative approximation. See the [M1 Candidate Review Brief](reviews/m1-candidate-review-2026-12-27.md).
