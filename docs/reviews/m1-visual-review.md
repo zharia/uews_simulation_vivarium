@@ -918,3 +918,12 @@ The first stronger-relief candidate `2c3a7e63ecffb1162d3aa589a4ce8a0997b01514` p
 Candidate `ad0addacd90c76138a86a5496f2e4019ad2017e4` retains the broadened summits, drainage, 2.55× gain and narrower elevation palette, but widens the outer fade from the final 22% to the final 38% of the vegetated interior. A numerical reproduction of the mesh's polar finite-difference normal calculation estimates the minimum world-space up component at approximately 0.595, restoring margin above the unchanged 0.55 gate. This is a geometry correction; no threshold was reduced. Exact-head Windows/Linux CI and a fresh capture are pending.
 
 M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
+
+
+## 59. Review stronger-relief capture; replace connected plateau with three separated hills and a testable saddle — 2026-12-27
+
+The 2.55× candidate `ad0addacd90c76138a86a5496f2e4019ad2017e4` passed exact-head CI across Windows, Linux, MSRV and dependency policy. Its 1280×720 capture [artifact 17980846429](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52119344163/artifacts/17980846429) finally shows stronger elevation and a clear green upland/beach boundary, but the bright interior remains a connected, plateau-like mass rather than three distinct landforms. The wider fade fixed the world-space normal regression (Windows quality passed) without weakening the >0.55 floor.
+
+Candidate `c74f30dcd936e68d3eb87138d9301cb001b7bb8c` replaces the overlapping summit layout with three more widely separated, narrower hill forms and a stronger central drainage saddle. The outer fade starts at 55% of the normalised upland radius, retaining a broad low-gradient runout; the relief gain is 2.5×. The elevation palette now spans 0.05–0.60 local height instead of saturating early. A new mesh-level regression test samples every generated interior vertex and requires: peak above 0.40, saddle below datum, peak-to-saddle range above 0.50, peak below 0.70 and saddle above −0.20. This supplements the existing normal, shoreline, and sampled relief tests. Exact-head CI and render inspection pending.
+
+M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
