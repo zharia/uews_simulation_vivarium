@@ -1,7 +1,8 @@
 //! Vivarium desktop application entry point.
 
 use rootcause_terrain::{
-    AnalyticalErosionParams, HeightField, UpliftParams, erode_analytical, generate_uplift_ridge,
+    AnalyticalErosionParams, HeightField, UpliftParams, count_interior_sinks, erode_analytical,
+    generate_uplift_ridge,
 };
 
 use bevy::{
@@ -604,6 +605,24 @@ mod tests {
             "upland peaks must remain within the authored height envelope: {maximum}"
         );
         assert!(minimum > -0.20, "drainage must remain shallow: {minimum}");
+    }
+
+    #[test]
+    fn rootcause_heightfield_is_seeded_deterministic_and_sink_free() {
+        let first = generate_island_heightfield();
+        let second = generate_island_heightfield();
+
+        assert_eq!(first.width, 128);
+        assert_eq!(first.height, 128);
+        assert_eq!(first.cell_size_m, 8.5);
+        assert_eq!(first.seed, 42);
+        assert_eq!(first.elevations, second.elevations);
+        assert!(first.elevations.iter().all(|height| height.is_finite()));
+        assert_eq!(
+            count_interior_sinks(&first),
+            0,
+            "RootCause analytical erosion must leave a fully drained interior"
+        );
     }
 
     #[test]
