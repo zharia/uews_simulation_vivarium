@@ -873,3 +873,12 @@ The 3.2× vertical-scale experiment failed two independent Windows regressions. 
 Candidate 163fddc75989045b69301439bafc8cc9548af38b reduces vertical scale to 2.2×. The island's vertical translation is recalculated to 0.046 so the local shoreline height −0.53 maps exactly to the unchanged ocean level −1.12. The normal gate is expected to retain a small margin (approximately 0.57 at the steepest world-space normal) while providing more vertical articulation than the original 1.85× transform. This is a deliberately bounded compromise; exact-head Windows/Linux CI and a fresh image are required before visual judgement.
 
 M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
+
+
+## 56. Vertical exaggeration constrained by transformed shoreline datum and world-space normals — 2026-12-27
+
+The 3.2× vertical-scale experiment was rejected by the unchanged Windows geometry tests (10/12 passed). It exposed two real transform consequences: the beach/waterline datum is transformed with the island mesh, and the steeper world-space slopes lowered the minimum upward normal component to 0.4315 (required ≥0.55). The shoreline vertex was displaced to −0.7155 relative to the required ocean datum. This was not a CI quirk and the tests were not weakened.
+
+Candidate 6756438df9938319ce33d82fcc609b26f9495916 moderates vertical scale to 2.2× and shifts the mesh origin to y=0.046, preserving the authored shoreline datum at approximately −1.12 while keeping the horizontal footprint unchanged. At this scale the sampled world-space normal floor is expected to recover above 0.55; exact-head CI must verify both. The previous 3.2× candidate is rejected. A fresh capture is required before judging the visual benefit.
+
+M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
