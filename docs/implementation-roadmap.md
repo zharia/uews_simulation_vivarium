@@ -1530,3 +1530,14 @@ The first candidate run identified two source-quality issues before rendering:
 - Windows compilation then passed, but Clippy identified an unnecessary index-expression parenthesis and a range loop indexing the position array. Both were corrected without suppressing lints in [24833a6](https://github.com/zharia/uews_simulation_vivarium/commit/24833a624e323e9ee3268109f20716c486bafc74).
 
 The next exact-head CI [52171637354](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52171637354) and CodeQL [52171637375](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52171637375) are queued on the corrected source. The preceding c75e2ef run is not acceptance evidence because Windows Clippy failed and Linux compilation/capture had not completed. The coastal-shallows candidate remains unverified and unreviewed until the corrected run produces its render artifact.
+
+
+## M1 coastal-shallows engineering hardening — 27 December 2026
+
+The coastline-conforming shallow-water annulus has received a second engineering review. The shelf's outer vertex-colour endpoint already matches the open-ocean base colour, but its material response differed. The shelf now uses the same perceptual roughness and metallic values as the ocean, reducing the risk of a specular discontinuity at the outer boundary. This is a source-level correction; visual success is not presumed.
+
+Regression coverage now checks the shelf's expected indexed topology, index bounds, finite upward normals and representative triangle winding in addition to the existing coastline-conformity, waterline-offset and colour-gradient assertions. This protects the annular mesh against malformed or back-facing geometry.
+
+Hardening commit: [bee9db6](https://github.com/zharia/uews_simulation_vivarium/commit/bee9db67c692cb16298947228631524bfed3aecc). Review dossier: [M1 coastal-shallows](reviews/m1-coastal-shallows.md).
+
+**Verification gate:** the prior CI run was executing against the pre-hardening source and is not evidence for this new head. Exact-head formatting, Linux/Windows compilation and lint, Linux/Windows tests, MSRV, dependency policy, CodeQL, rendered capture and runtime observation must be confirmed. Do not accept M1 or start M2 until the render is visually examined and the native desktop and target-GPU gates are closed.
