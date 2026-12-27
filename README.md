@@ -55,6 +55,8 @@ Applications live under `apps/`; reusable libraries live under `crates/`. Domain
 Vivarium's visual identity is **refined stylised naturalism**: an illustrated tropical world with sculpted organic forms, material-aware cel-shading, painterly colour, atmospheric depth and restrained continuous animation. The [Visual Style Guide](docs/style/visual-style-guide.md) is the canonical design and rendering standard. It defines the palette, tonal treatment, material-specific shading, composition, lighting, animation language, asset review and visual acceptance criteria. The implementation roadmap determines when these standards are applied; M1 is currently building and verifying the first rendered island scene.
 
 ## Current milestone review
+**Latest M1 implementation update — 27 December 2026:** the coastline now has a dedicated, irregularly contoured shallow-water shelf, graded from lagoon turquoise into the open-ocean palette. It is generated once with the island and adds no per-frame simulation cost. The implementation and geometry regression tests are committed as [0585ce0](https://github.com/zharia/uews_simulation_vivarium/commit/0585ce0d2517a8e0d3f03d9748a1e3d941b57444). The new candidate has not yet been visually accepted; see the [coastal-shallows review](docs/reviews/m1-coastal-shallows.md). M1 remains ACTIVE / NOT ACCEPTED.
+
 
 **M1 — First rendered tropical-island vertical slice: ACTIVE / NOT ACCEPTED.** The M1 base landform now comes from the pinned RootCause CLI, not a hand-authored terrain generator or a runtime procedural dependency.
 
