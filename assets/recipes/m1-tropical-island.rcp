@@ -1,0 +1,4 @@
+// Vivarium M1 source terrain: tropical-moist biome, fixed seed, no road network.
+// The app owns the island mask, shoreline, beach and final Bevy presentation.
+units("m"); seed(42); target("threejs");
+island = biome_world("01_tropical_moist", weather="fair", road=false, size=129, tex_res=512, density=0.0, seed=42)
