@@ -447,3 +447,14 @@ Commit `4eedb4832b1228c92dd52999ba66c78f29f029be` moves **Upload M1 rendered-sce
 Fresh workflow runs were queued against this commit: [52044187878](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52044187878) and [52044187798](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52044187798). The preceding run [52043946403](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52043946403) had not yet passed Linux compilation at the time of this correction. No render artifact is claimed.
 
 **Next gate:** monitor the new Linux quality job through compilation, Clippy and smoke capture; download and inspect the artifact immediately when published, without waiting for tests. Continue visual refinement against the actual image. M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
+
+
+## 22. Exact-head capture underway; elevation-profile review — 2026-12-27
+
+The workflow ordering correction in `4eedb4832b1228c92dd52999ba66c78f29f029be` is now being exercised by exact-head CI [52044187798](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52044187798). Linux asset provenance, formatting, action-pin checks, compilation and Clippy have passed. Windows quality, Rust 1.97.1 MSRV and dependency policy have passed. The Linux smoke-test step is active; artifact upload and the unchanged all-target test suite have not yet run. No new image is available or claimed.
+
+A source-level review identified a likely structural contributor to the rejected dome silhouette: `coastal_height` imposes a 1.65-unit centre-to-coast elevation difference, and the current test `central_upland_rises_above_the_coastal_shelf` explicitly requires a difference greater than 1.5. The new ridges, summits and drainage are therefore superimposed on a strongly radial mound. This is not yet treated as a confirmed visual defect in the new candidate; the exact-head capture must be inspected first. If the dome persists, the correction will reshape the base elevation into a broad, lower upland platform and let the coherent ridge/valley system establish the principal relief. The associated regression test will be changed to assert the intended plateau and landform relationships, not preserve the old dome.
+
+The README and implementation roadmap have been synchronised with the current validation state in documentation commits `761d647d96be159bdf007a662bd090a849bd4e6d` and `98d96919bfc8549496226a607659e744c4b5d1f9`.
+
+**Next gate:** retrieve the exact-head 1280×720 artifact immediately after upload, inspect the image at native resolution, and continue visual refinement until the landform, beach, materials and composition meet the acceptance rubric. M1 remains ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
