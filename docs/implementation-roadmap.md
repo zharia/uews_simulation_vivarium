@@ -1049,3 +1049,8 @@ The normal-map diagnostic initially replaced authored vertex colours in test bui
 ### 2026-12-27 — restore PBR and authored palette after normal diagnosis
 
 The inverse-scale world-space normal regression passed on Windows. The temporary RGB normal-map encoding replaced terrain vertex colours and tripped the beach-palette test, as expected for a diagnostic. It has been removed; authored palette and PBR shading are restored while explicit heightfield normals remain. Candidate 20b114e3; exact-head CI and render pending.
+
+
+### 2026-12-27 — PBR normals fixed; terrain contrast refinement
+
+The PBR capture [17961487863](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52072281752) confirms the dark patches are gone. Explicit finite-difference normals over the polar heightfield, corrected for non-uniform world scale, resolve the lighting artefact. The image is still too pale and flat for M1. The next candidate reduces global ambient fill from 18,000 to 3,500, shifts direct daylight slightly off vertical, and increases broad upland relief by 2.2×. Tests now require greater relief at observer scale while bounding peak amplitude. Candidate c4fa2905ebea254b0f333cc540aecc1957414bce; exact-head CI and render pending. M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
