@@ -406,7 +406,21 @@ mod tests {
         else {
             panic!("coastal mesh must expose float3 normals");
         };
-        let minimum_up = normals.iter().map(|normal| normal[1]).fold(f32::INFINITY, f32::min);
+        let zero_normals: Vec<usize> = normals
+            .iter()
+            .enumerate()
+            .filter(|(_, normal)| normal.iter().map(|channel| channel * channel).sum::<f32>() < 0.5)
+            .map(|(index, _)| index)
+            .collect();
+        let minimum_up = normals
+            .iter()
+            .filter(|normal| normal.iter().map(|channel| channel * channel).sum::<f32>() >= 0.5)
+            .map(|normal| normal[1])
+            .fold(f32::INFINITY, f32::min);
+        assert!(
+            zero_normals.is_empty(),
+            "terrain contains degenerate normals at vertex indices {zero_normals:?}"
+        );
         assert!(
             minimum_up > 0.55,
             "terrain normals must remain upward-facing; minimum Y component was {minimum_up}"
