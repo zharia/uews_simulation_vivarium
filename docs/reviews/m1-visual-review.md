@@ -333,3 +333,16 @@ Fresh validation now targets that corrected source:
 - CodeQL [52038629344](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52038629344): queued at the time of this record.
 
 No new render has yet been produced. The earlier failed formatting run is not treated as a successful validation, and the preceding stalled run did not reach an artifact. M1 remains ACTIVE / NOT ACCEPTED.
+
+
+## 15. Current validation progress — corrected source head
+
+CI [52038629342](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52038629342) is validating source `e890c4e13cc7ba5ba9d22f67c85ae6eccd23a140`. At the latest check:
+- Linux asset provenance, lockfile bootstrap, formatting and action-pin checks passed; compilation is in progress.
+- Rust 1.97.1 MSRV passed.
+- Dependency policy passed.
+- Windows toolchain installation passed; Cargo cache setup was in progress.
+- No Linux tests, smoke capture or image artifact had yet completed.
+- CodeQL [52038629344](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52038629344) remained in progress.
+
+This is a partial validation result only. The vertex-colour pass is not yet confirmed by compilation/tests and has no fresh visual evidence.
