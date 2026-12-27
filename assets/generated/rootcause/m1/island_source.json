@@ -1,0 +1,24 @@
+{
+  "schema_version": "1.0.0",
+  "generator": "RootCause",
+  "generator_repository": "https://github.com/wrong-nebula/rootcause",
+  "generator_revision": "3c993c50bb1ac86576d937660b1fc7a65131b9a1",
+  "recipe": "assets/recipes/m1-tropical-island.rcp",
+  "recipe_sha256": "50b4c36a04825dbf3d15edc49d19f4c5798fca5a81768057cbd0b7ac377d7aef",
+  "target": "three_js",
+  "seed": 42,
+  "grid": {
+    "width": 129,
+    "height": 129,
+    "encoding": "uint16-little-endian-normalized"
+  },
+  "geometry_hash": "84318f92861fdc21",
+  "vertices": 84976,
+  "triangles": 121648,
+  "non_manifold_edges": 0,
+  "terrain_relief_m": 65.54296,
+  "terrain_mean_svf": 0.88050884,
+  "terrain_max_slope_deg": 40.164288,
+  "eco_instances_generated": 1420,
+  "heightfield_sha256": "b1281b9e6c1dbb2f9605e5684e597dda348ec08241bb953ae7ee855bde58b996"
+}
