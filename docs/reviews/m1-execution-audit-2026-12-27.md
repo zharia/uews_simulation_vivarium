@@ -124,3 +124,12 @@ Workflow commit `1ab18cd` removes that invalid host-shell check and makes the ar
 This removes the duplicate cross-container path interpretation rather than adding another path workaround. A fresh exact-head CI run must now prove that the two-file artifact uploads and Linux tests complete. The previous two-file artifact demonstrates that the data is already being produced and can be packaged; it does not count as a successful job because the redundant verification step failed.
 
 **Disposition:** M1 remains ACTIVE / NOT ACCEPTED. The candidate image has been rendered and visually reviewed; raw telemetry is now present in artifact 17997613682. The outstanding automated gate is a green run after commit 1ab18cd. Native desktop behaviour, target-GPU performance and maintainer acceptance remain open.
+
+
+## 15. Exact-head candidate verification — 27 December 2026
+
+The post-correction workflow is now green. CI [52167656256](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52167656256) completed successfully on `1ab18cd2184373880214e96d02a5b6c27499c061`; CodeQL [52167656321](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52167656321) passed Rust and GitHub Actions analysis. The Linux job passed build, Clippy, render/smoke, 60-second runtime observation, evidence upload and all-target tests (16 app + 2 core). Windows, MSRV and dependency-policy jobs passed.
+
+The smoke log confirms that the render appeared after 3 seconds and passed full-scene checks: sky 22.03%, ocean 68.65%, sand 3.69%, vegetation 2.04%. The app remained alive for 60.0 seconds; interval telemetry contains 12 samples, average CPU 277.99% of one logical CPU and maximum RSS 509,280 KiB. The second 1280×720 frame and clean shutdown passed. The upload log explicitly states **2 files uploaded**; [artifact 18000535581](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52167656256/artifacts/18000535581) contains the render and raw runtime JSON. SHA-256 of the uploaded ZIP: `a5666730fe4dd6e96ef03ae0beca6cd058e47135bb53391048fdba9bf27e1234`.
+
+This closes the exact-head automated evidence and Linux-test gate. The llvmpipe CPU/RSS values are software-rendering observations on a two-vCPU CI runner, not target-GPU efficiency or power evidence. M1 remains ACTIVE / NOT ACCEPTED until native desktop resize/F11 behaviour, target-GPU frame pacing/idle-resource measurements and maintainer visual sign-off are complete. The earlier section 14 statement that a fresh run was pending is superseded by this section.
