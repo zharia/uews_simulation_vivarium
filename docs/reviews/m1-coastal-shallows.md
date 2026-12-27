@@ -74,3 +74,14 @@ The next exact-head CI [52171637354](https://github.com/zharia/uews_simulation_v
 The corrected implementation head `24833a624e323e9ee3268109f20716c486bafc74` has passed the following checks in [CI 52171637354](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52171637354): formatting, action SHA pins, asset provenance, smoke/telemetry script validation, Linux workspace compilation and Clippy, Windows workspace compilation/Clippy/all-target tests, Rust 1.97.1 MSRV compilation, and dependency policy. [CodeQL 52171637375](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52171637375) passed both Rust and GitHub Actions analyses.
 
 At this checkpoint the Linux `Build, smoke-test and capture M1 scene` step is still running. The required PNG + runtime JSON upload and Linux all-target tests have not yet run. There is no new render artifact to inspect. This is an honest partial verification checkpoint, not a green exact-head result and not visual acceptance. M1 remains ACTIVE / NOT ACCEPTED.
+
+
+## Engineering review and hardening — 27 December 2026
+
+A source-level review identified a potential material discontinuity at the shelf's outer edge. Although the outer vertex-colour endpoint matches the ocean's authored base colour, the shelf previously used different perceptual roughness (0.42 vs 0.32) and metallic response (0.02 vs 0.08). The shelf material now matches the ocean's BRDF parameters. This is a deliberate seam-reduction measure; the resulting render still requires visual inspection and no claim is made that it is visually seamless.
+
+The mesh regression suite has also been strengthened beyond vertex and coastline checks. It now verifies the complete indexed triangle count, index bounds, finite upward normals, and the winding of a representative triangle. These checks guard against incomplete annular topology, invalid indices and back-facing geometry.
+
+The hardening change is commit [bee9db6](https://github.com/zharia/uews_simulation_vivarium/commit/bee9db67c692cb16298947228631524bfed3aecc). It supersedes the earlier candidate implementation for acceptance purposes. A new exact-head CI run must complete before the additional regression test or material adjustment is considered verified.
+
+**Current disposition:** M1 ACTIVE / NOT ACCEPTED. The image-level checklist, native desktop resize/F11 validation, target-GPU frame-pacing and idle-resource observations, and maintainer visual sign-off remain outstanding. M2 remains NOT STARTED.
