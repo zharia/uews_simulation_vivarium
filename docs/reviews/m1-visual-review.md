@@ -304,3 +304,21 @@ The current `main` head is `be4ac178b4374824f8c1482925fb0396884e55de`. It contai
 - Next gate: complete Linux tests and smoke capture, download the exact current-head artifact, inspect it at native resolution, then decide whether the coastline change is sufficient or requires another M1 refinement.
 
 M1 remains **ACTIVE / NOT ACCEPTED**. M2 remains **NOT STARTED**.
+
+
+## 13. Material-aware terrain colour — new source candidate
+
+The landform's two surfaces previously used one uniform base colour apiece. This was insufficient for the visual specification, which calls for layered botanical colour and subtle material-specific sand variation. The current source candidate adds a deterministic vertex-colour pass in `terrain_vertex_tint`:
+
+- Vegetated upland receives broad, low-frequency canopy variation, a restrained elevation response and a small cross-ridge/fine component. The intent is to create readable tonal masses rather than noisy speckling.
+- Sandy terrain receives restrained warm tonal variation and a slightly darker damp-edge response near the outer shore.
+- All RGB multipliers are clamped to 0.82–1.16; alpha remains 1.0. The existing authored material base colours remain the material identity.
+- Each generated mesh now carries a `Float32x4` colour attribute, with one colour for every vertex.
+
+Regression coverage added:
+- `terrain_vertex_colours_have_bounded_material_specific_variation` checks the range and meaningful but restrained variation.
+- `generated_mesh_carries_one_colour_per_vertex` checks attribute type, cardinality and opaque alpha.
+
+Source commits: `f909e63b0acce039f91c9b044c877f6242b0cdd7` and `26ee31fca014a602c16bea794c4fbb9d62f26668` (documentation-comment correction only). The new CI [52038500847](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52038500847) and CodeQL [52038500746](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52038500746) were pending after the source push. The preceding CI [52037599410](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52037599410) had remained in progress at Linux all-target tests, with no render artifact. No claim is made that the new colour treatment compiles or looks correct until the fresh CI result and image are inspected.
+
+**Next gate:** validate the new source, obtain its own 1280×720 render, and inspect the material variation at native resolution. If it reads as blotchy, too subtle, or artificially striped, revise the colour field before acceptance. M1 remains ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
