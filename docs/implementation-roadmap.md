@@ -1501,3 +1501,22 @@ The upload step's log confirms **two files uploaded** to [artifact 18000535581](
 **Automated disposition:** the repeated artifact-publication failure is closed. The host/container path-check workaround is no longer needed; the artifact action itself enforces both files with `if-no-files-found: error`, and the Linux tests now run after publication. This supersedes the earlier sections that describe the exact-head run as pending.
 
 **M1 remains ACTIVE / NOT ACCEPTED.** The remaining acceptance gates are native desktop validation of resizable window behaviour and F11 borderless fullscreen, target-GPU frame pacing and idle-resource measurements, and final maintainer visual sign-off. M2 remains NOT STARTED. The pinned RootCause CLI R16 asset remains an offline generated input; no RootCause runtime dependency has been introduced.
+
+
+## M1 coastal-shallows refinement — 2026-12-27
+
+The latest source review identified a remaining weakness in the first island scene: the sandy beach met the single deep-ocean plane at one abrupt material boundary. This was a scene-composition issue within M1's island/ocean/shoreline objective, not a request to begin dynamic weather or M2.
+
+Implemented on main in [0585ce0](https://github.com/zharia/uews_simulation_vivarium/commit/0585ce0d2517a8e0d3f03d9748a1e3d941b57444):
+
+- Added a dedicated 256-segment, 12-ring shallow-water shelf that follows the same angular coastline profile as the landform.
+- Graded its vertex colours from lagoon turquoise at the beach to the existing deep-ocean palette at the outer edge.
+- Placed the shelf four millimetres above the ocean plane to avoid coplanar overlap while preserving the existing sea datum.
+- Generated the shelf once during startup. It has no per-frame CPU update, time-dependent shader, weather state or new dependency.
+- Added regression tests for mesh dimensions, finite vertex data, colour progression, coastline conformity and exact world-space waterline offset.
+
+**Scope preserved:** the observer camera, island footprint, terrain heightfield, terrain shader, ocean datum and RootCause provenance are unchanged. No weather, cloud, wind, vegetation or inhabitant system has been pulled forward from later milestones.
+
+**Verification state:** implementation commit is 0585ce0d2517a8e0d3f03d9748a1e3d941b57444. The new tests and full Linux/Windows/MSRV/dependency/CodeQL checks must pass on this code before it is considered technically verified. A fresh 1280×720 render must be inspected against the prior candidate to determine whether the shallow shelf improves the coast or creates an artificial halo. No visual acceptance is claimed from source inspection alone. See [M1 coastal-shallows review](reviews/m1-coastal-shallows.md).
+
+**M1 disposition:** ACTIVE / NOT ACCEPTED. This is a candidate shoreline refinement, not a milestone completion. Native desktop window/F11 validation, target-GPU performance observations and final visual sign-off remain open. M2 remains NOT STARTED.
