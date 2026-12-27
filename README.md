@@ -55,9 +55,11 @@ Vivarium's visual identity is **refined stylised naturalism**: an illustrated tr
 
 ## Current milestone review
 
-**M1 — First rendered tropical-island vertical slice: ACTIVE.** The continuous coastal heightfield and conforming vegetated inset are implemented; the generated shoreline is covered by a full outer-ring waterline regression test. The latest candidate [CI run 52004547499](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52004547499) has passed Linux formatting, action-pin validation, compilation and Clippy, plus the Rust 1.97.1 MSRV and dependency-policy checks. Linux tests and Windows compilation are still running. A fresh render has not yet been produced or accepted, and the illustrated-naturalism material treatment remains an outstanding M1 requirement.
+**M1 — First rendered tropical-island vertical slice: ACTIVE / NOT ACCEPTED.** The continuous coastal heightfield, conforming vegetated inset, ocean, atmosphere and fixed observer are implemented. The unlit diagnostic proved that both terrain surfaces and their material assignments are present, but that flat image is rejected as a final presentation.
 
-The [M1 visual review dossier](docs/reviews/m1-visual-review.md) records the rejected baseline, current geometry, visual acceptance rubric, verification evidence and sign-off conditions. The [implementation roadmap](docs/implementation-roadmap.md) governs milestone order. M2 has not started.
+A source review found that the vegetated material had inadvertently remained unlit in the first exposure diagnostic. Both terrain materials are now explicitly lit. The daylight transform is also defined by an explicit downward travel vector, with a regression test checking the transformed local -Z direction. Current source head: `0d9e505db2e7b4a56bd2844b8e601a04f395d695`. Hosted validation: [CI run 52030134134](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52030134134); CodeQL: [run 52030134249](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52030134249). Both are in progress; no pass is claimed yet.
+
+The previous dark render remains rejected. A fresh capture from the corrected source must be inspected at native resolution before the lighting diagnosis is considered resolved. The [M1 visual review dossier](docs/reviews/m1-visual-review.md) records the experiments, corrections and evidence. The [implementation roadmap](docs/implementation-roadmap.md) governs milestone order. M2 has not started.
 
 ## Simulation methods and composition
 
