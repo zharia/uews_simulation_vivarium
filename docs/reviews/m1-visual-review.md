@@ -701,3 +701,8 @@ The unlit capture [17959870813](https://github.com/zharia/uews_simulation_vivari
 The next diagnostic retains the unlit material but replaces terrain vertex colours with an RGB encoding of the generated normal direction (normal * 0.5 + 0.5). This directly exposes the normal field in the capture. It will establish whether the PBR artefact is caused by bad normals or by the lighting/exposure configuration. This is a diagnostic-only candidate, not a proposed final material. The unlit source candidate passed the complete exact-head CI [52067259912](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52067259912): Linux, Windows, MSRV and dependency policy all succeeded; CodeQL [52067259828](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52067259828) was still running Rust analysis at last inspection.
 
 Diagnostic commit: 252e80e14ea72b2ba6275b23edf577c3161f3fb1. Exact-head CI and render pending. M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
+
+
+## 43. Normal-field visualisation added to inspect world-space orientation — 2026-12-27
+
+The explicit normal implementation now has a dedicated diagnostic view: world-space normals are inverse-scale transformed, normalised and encoded into RGB vertex colour, with the material unlit so the capture is a direct normal-field visualisation. This is intended to distinguish a mathematically upward but uneven normal field from a palette or PBR response. It is not the final island material. The exact-head run for the first normal-map commit was superseded before capture; the current diagnostic candidate is 66cfe964. Exact-head CI and image pending.
