@@ -1183,10 +1183,14 @@ The latest inspected capture 17980846429 improved elevation but remained a conne
 
 ### 2026-12-27 — switch the terrain source to Rootcause
 
+> **Historical / superseded:** This records the interim direct-library experiment. The current M1 implementation uses the pinned RootCause CLI-generated R16 asset; no RootCause crate is linked by the application. See the later M1 RootCause CLI integration record.
+
 The bespoke hand-authored upland field duplicated the intended terrain engine. Vivarium now pins `wrong-nebula/rootcause` at `3c993c50bb1ac86576d937660b1fc7a65131b9a1` and uses `rootcause-terrain::generate_alpine_massif` with the EmeraldCrags preset (128², 1,080 m source extent, 195 m relief, seed 42). Rootcause generates the geomorphology, hydraulic incision and talus relaxation. Vivarium only adapts its Z-up metre heightfield to the Bevy Y-up island mesh and applies the coastline/beach envelope. The adapter is committed in `0208f99442fb8f78676f218e35688fc079f02efd`; the dependency pin is in the immediately preceding commit. Existing mesh tests now exercise Rootcause output; no visual acceptance is claimed until exact-head CI and a fresh capture are inspected. M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
 
 
 ### 2026-12-27 — correct RootCause terrain method for a tropical island
+
+> **Historical / superseded:** The `generate_uplift_ridge` library candidate described here was replaced by the offline `01_tropical_moist` CLI recipe and committed R16 heightfield. It is not the current application path.
 
 Review of the first RootCause-backed candidate found that `EmeraldCrags` belongs to the explicitly alpine `generate_alpine_massif` generator. Although it is snow-free at the selected parameter, it remains an alpine highland archetype and is not the appropriate geomorphology source for a tropical island.
 
