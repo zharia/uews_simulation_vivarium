@@ -1029,3 +1029,8 @@ CI caught that positions were moved into the mesh before the explicit normal gen
 ### 2026-12-27 — evaluate normals in world space
 
 The local-space normal regression reported Y = 0.148, but the terrain is non-uniformly scaled (12.0, 1.85, 8.5). The relevant orientation is the inverse-transpose transformed normal. The test now applies inverse scale and normalises before asserting upward orientation; the actual finite-difference normal generator is unchanged. The same run saw a transient RustSec advisory database HTTP 403 in dependency policy, requiring a clean rerun. Commit d6018d39; exact-head CI pending.
+
+
+### 2026-12-27 — isolate PBR lighting; inspect terrain normals
+
+The unlit capture [17959870813](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52067259912/artifacts/17959870813) removes the dark regions entirely while preserving the continuous island silhouette. The defect is therefore in the lit material pipeline, not mesh overlap or missing geometry. The same image shows the upland relief is too subtle and reads as a flat plateau. The next diagnostic renders generated terrain normals as RGB in an unlit material, distinguishing bad normal data from PBR light/exposure configuration. Diagnostic commit 252e80e14ea72b2ba6275b23edf577c3161f3fb1; exact-head CI and capture pending. M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
