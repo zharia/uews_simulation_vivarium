@@ -93,8 +93,7 @@ fn spawn_island_landform(
     let island_material = materials.add(StandardMaterial {
         base_color: Color::WHITE,
         perceptual_roughness: 0.92,
-        // Diagnostic pass: display encoded world-space normals without PBR lighting.
-        unlit: true,
+        unlit: false,
         ..default()
     });
     commands.spawn((
@@ -169,19 +168,6 @@ fn build_coastal_surface(extent: f32, vegetated: f32) -> Mesh {
         RenderAssetUsages::MAIN_WORLD | RenderAssetUsages::RENDER_WORLD,
     );
     let normals = terrain_normals(&positions);
-    // Diagnostic normal map: encode world-space direction as RGB. The unlit
-    // material makes this a direct view of the generated vertex normals.
-    for (colour, normal) in colours.iter_mut().zip(&normals) {
-        let world_normal = Vec3::new(
-            normal[0] / ISLAND_SHORE_SCALE.x,
-            normal[1] / ISLAND_SHORE_SCALE.y,
-            normal[2] / ISLAND_SHORE_SCALE.z,
-        )
-        .normalize_or_zero();
-        colour[0] = world_normal.x * 0.5 + 0.5;
-        colour[1] = world_normal.y * 0.5 + 0.5;
-        colour[2] = world_normal.z * 0.5 + 0.5;
-    }
     mesh.insert_attribute(Mesh::ATTRIBUTE_POSITION, positions);
     mesh.insert_attribute(Mesh::ATTRIBUTE_UV_0, uvs);
     mesh.insert_attribute(Mesh::ATTRIBUTE_COLOR, colours);
