@@ -77,14 +77,22 @@ jobs:
         timeout-minutes: 35
         run: bash scripts/smoke-launch.sh
 
-      - name: Upload M1 rendered-scene capture
+      - name: Verify M1 review evidence
+        if: success()
+        shell: bash
+        run: |
+          test -s "${{ runner.temp }}/vivarium-m1.png"
+          test -s "${{ github.workspace }}/target/m1-evidence/vivarium-m1-runtime.json"
+          ls -lh "${{ runner.temp }}/vivarium-m1.png" "${{ github.workspace }}/target/m1-evidence/vivarium-m1-runtime.json"
+
+      - name: Upload M1 rendered-scene capture and runtime evidence
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: vivarium-m1-render
           path: |
             ${{ runner.temp }}/vivarium-m1.png
-            ${{ runner.temp }}/vivarium-m1-runtime.json
+            ${{ github.workspace }}/target/m1-evidence/vivarium-m1-runtime.json
           if-no-files-found: ignore
           retention-days: 7
 
