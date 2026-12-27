@@ -1236,3 +1236,8 @@ The first compact-footprint candidate reduced all three transform axes and faile
 ### 2026-12-27 — calibrate world-space slopes after horizontal compression
 
 The candidate restoring vertical scale 2.2 returned the shoreline to the −1.12 m ocean datum but failed the unchanged world-space normal floor: minimum Y=0.30588 (<0.55), with 14/15 Windows tests passing. The compact footprint test and shoreline test passed. The new candidate 2d67ead1660621fc2e2362c760b505ba454d0d09 reduces vertical scale to 1.0 and translates the mesh to Y=−0.59, preserving the datum from the local shoreline height −0.53 while moderating slopes. No threshold is relaxed. Exact-head CI and fresh capture pending. M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
+
+
+### 2026-12-27 — exact-head verification advances; capture gate remains open
+
+Candidate `2d67ead1660621fc2e2362c760b505ba454d0d09` is under CI [52132919314](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52132919314). Windows compilation, Clippy and all-target tests passed. Rust 1.97.1 MSRV and dependency-policy jobs passed. CodeQL [52132919329](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52132919329) passed for Rust and Actions. Linux asset provenance, formatting, action-pin validation, workspace compilation and Clippy passed. The Linux Bevy application build for the 1280×720 capture is still running; smoke launch, artifact upload and Linux all-target tests remain pending. The prior candidate's failed normal tests are superseded by this passing Windows suite; no visual acceptance is inferred. M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
