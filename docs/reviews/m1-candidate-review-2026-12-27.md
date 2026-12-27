@@ -1,7 +1,8 @@
 # Vivarium M1 — Candidate Review Brief
 
 **Review date:** 27 December 2026  
-**Candidate:** `cbcdca8d1dfdc78c678103cde706c7a1760d6309`  
+**Current source candidate:** `0a1322e64ee31ed0561c2fc318a78ff1db623b7c`  
+**Last fully evidenced candidate:** `cbcdca8d1dfdc78c678103cde706c7a1760d6309`  
 **Milestone:** M1 — first rendered tropical-island vertical slice  
 **Disposition:** **ACTIVE — NOT ACCEPTED**  
 **Evidence run:** [CI 52174417229](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52174417229) · [CodeQL 52174417331](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52174417331)
@@ -137,9 +138,9 @@ The ledger below distinguishes completed evidence from work still running. It re
 | Dependency policy | PASS | CI 52174417229 |
 | CodeQL Rust analysis | PASS | CodeQL 52174417331 |
 | CodeQL Actions analysis | PASS | CodeQL 52174417331 |
-| Linux rendered-scene smoke and runtime capture | RUNNING at last check | CI 52174417229 |
-| PNG + runtime JSON publication | PENDING | CI 52174417229 |
-| Linux all-target tests | PENDING | CI 52174417229 |
+| Linux rendered-scene smoke and runtime capture | PASS (previous candidate) | CI 52174417229 |
+| PNG + runtime JSON publication | PASS — both files (artifact 18003870254) | CI 52174417229 |
+| Linux all-target tests | PASS — 19 app + 2 core | CI 52174417229 |
 | Native desktop resize and F11 validation | NOT RUN | Requires desktop validation |
 | Target-GPU frame pacing and idle-resource observation | NOT RUN | Requires target hardware |
 | Maintainer visual acceptance | NOT GRANTED | Fresh render required |
@@ -184,7 +185,7 @@ M2 remains **NOT STARTED**. No subsequent milestone should obscure or bypass the
 - [M1 visual-review history](m1-visual-review.md)
 - [Implementation roadmap](../implementation-roadmap.md)
 
-**Review conclusion:** the candidate has passed the listed cross-platform source-quality gates and security analyses. Its rendered coastal treatment remains under evaluation. M1 is still active and unaccepted.
+**Review conclusion:** the previous candidate's automated render, runtime-evidence publication and Linux test gates are complete. The corrected source candidate is under exact-head verification; its water treatment remains under visual and art-direction review. M1 is still active and unaccepted.
 
 
 ## 10. Explicit art-direction compliance assessment
@@ -209,3 +210,29 @@ The shelf builder's comment claims linear-light interpolation, but the current i
 ### Additional source-review finding: winding-test coverage
 
 The topology test verifies the expected index count and bounds and checks the winding of the first triangle. Its inline comment currently describes a broader per-quad check than the assertion actually performs. This does not invalidate the mesh-count assertions, but the regression test should be strengthened to evaluate every triangle (including both triangles in every quad) and explicitly verify the angular wrap at the coastline seam. This test improvement is queued behind the active exact-head render job to avoid cancelling the current evidence run.
+
+## 11. Exact-head evidence close-out and source-audit correction — 28 December 2026
+
+The previous candidate `cbcdca8d1dfdc78c678103cde706c7a1760d6309` has now completed its full automated evidence path:
+
+- Linux provenance, formatting, action-pin checks, telemetry-script integration, workspace compilation and Clippy passed.
+- Bevy application build and Vulkan startup passed on Mesa llvmpipe.
+- The scene produced a non-blank 1280×720 application-window capture; the application remained alive for the full 60-second observation, produced a second verified frame and shut down cleanly.
+- Runtime telemetry JSON passed schema validation with 12 samples over 60 seconds.
+- The mandatory artifact uploader published both files in [artifact 18003870254](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52174417229/artifacts/18003870254): the PNG and `vivarium-m1-runtime.json`.
+- Linux all-target tests passed: 19 Vivarium application tests and 2 core tests.
+- Windows compilation, Clippy and all-target tests; Rust 1.97.1 MSRV; dependency policy; and both CodeQL analyses passed.
+
+Evidence: [CI 52174417229](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52174417229) · [CodeQL 52174417331](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52174417331).
+
+The runtime capture used Mesa llvmpipe software Vulkan. It proves the automated Linux render/startup/stability/evidence path; it is not representative target-GPU performance evidence. The previous candidate's image is not a visual acceptance of the corrected source below.
+
+### Corrected source candidate
+
+A source audit found that the shelf colour ramp blended authored sRGB components before converting the result to linear. The builder now converts each endpoint first and interpolates in linear-light space. A new regression test checks known conversion values and the midpoint result.
+
+The shelf topology test now checks both triangles in every quad, rejects degenerate or downward-facing triangles, validates finite position/colour attributes and checks the wraparound indices on every radial strip. This replaces the former single-triangle winding assertion.
+
+Implementation: [0a1322e](https://github.com/zharia/uews_simulation_vivarium/commit/0a1322e64ee31ed0561c2fc318a78ff1db623b7c). Exact-head verification: [CI 52179422996](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52179422996) and [CodeQL 52179422989](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52179422989). Both are running against the corrected source at the time of this update. A new exact-head render and telemetry artifact are required; the earlier PNG/JSON pair is evidence for `cbcdca8d` only.
+
+**Disposition remains M1 ACTIVE / NOT ACCEPTED.** The coastal shelf is still an opaque static material and does not yet meet the full transparent-looking/substrate-aware water treatment or broad slow-motion art direction. The corrected render must be inspected before deciding the next visual revision. Native desktop resize/F11 validation, target-GPU frame pacing and idle-resource observations, and maintainer visual sign-off remain open. M2 remains NOT STARTED.
