@@ -1169,3 +1169,8 @@ Inspection of exact-head render 17978562524 found that the island interior still
 ### 2026-12-27 — widen relief fade to retain normal margin
 
 The strengthened summit/valley candidate passed 11/12 Windows tests; the sole failure was the unchanged world-space normal floor (0.3969 vs >0.55). Relief-spread and peak-ceiling tests passed. Candidate `ad0addacd90c76138a86a5496f2e4019ad2017e4` keeps the 2.55× relief and broad summits but widens the outer fade from 22% to 38% of the vegetated interior. Numerical reproduction of the polar finite-difference normal calculation estimates minimum world-up ≈0.595. No test thresholds are relaxed. Exact-head CI and capture pending. M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
+
+
+### 2026-12-27 — three separated hills and a measurable drainage saddle
+
+The exact-head 2.55× capture 17980846429 improved visible elevation but still reads as one connected plateau. Candidate `c74f30dcd936e68d3eb87138d9301cb001b7bb8c` separates the three hills, strengthens the central drainage saddle, uses a broad 55%-to-edge runout and maps the elevation palette over 0.05–0.60 local height. A new mesh-level test checks every interior vertex for peak/saddle range and absolute bounds; existing world-normal and shoreline gates remain unchanged. Exact-head CI and capture pending. M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
