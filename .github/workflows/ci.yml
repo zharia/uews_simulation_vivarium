@@ -56,6 +56,12 @@ jobs:
       - name: Check action pins
         run: bash scripts/check-action-pins.sh
 
+      - name: Validate smoke and runtime-measurement scripts
+        run: |
+          bash -n scripts/capture-window.sh scripts/smoke-launch.sh scripts/test-runtime-measurement.sh
+          python3 -m py_compile scripts/measure-runtime.py
+          bash scripts/test-runtime-measurement.sh
+
       - name: Check compilation
         run: cargo check --locked --workspace --all-targets
 
