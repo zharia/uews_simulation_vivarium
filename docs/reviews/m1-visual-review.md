@@ -571,3 +571,12 @@ M1 remains ACTIVE / NOT ACCEPTED. The unified-surface geometry is still awaiting
 Even after bounding the capture loop, the Linux smoke step did not complete. The script's background `cargo run`/timeout process lifecycle remains the suspected area, but the unavailable job log prevents a definitive diagnosis. Commit `51cf92227694e127a0e6fbe6532b42fb2e08e192` adds a two-minute GitHub Actions step timeout to the smoke stage. This is an outer safety bound around the existing 45-second application observation and 35-second capture deadline. The artifact upload remains `if: always()`, so a timeout or capture failure will still be visible as a missing artifact rather than silently skipping the upload stage.
 
 The next run will determine whether the bounded capture completes or whether the smoke stage itself is terminated by the outer watchdog. No visual acceptance is implied. M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
+
+
+## 32. Separate renderer build from scene launch — 2026-12-27
+
+The bounded smoke stage [52056778160](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52056778160) reached its two-minute outer timeout and published no image. The evidence narrows the problem to the combined build-and-launch command; it does not establish whether compilation, process supervision or renderer startup was responsible. The capture script had been invoking `cargo run` under a 45-second process timeout, conflating executable compilation with the actual render observation.
+
+Commits `eacbd25d214c9c96de3f97270b7e2ca693502c4c` and `269afcbdc908ff8a6b507e6adbec22e5c892dd2f` split these phases: CI now performs an explicit `cargo build --locked --package vivarium` step, and the capture script launches the resulting `target/debug/vivarium` binary directly under the software Vulkan environment. The binary observation window is 60 seconds; the smoke stage retains its two-minute outer limit. This should isolate startup/capture from build latency and make a failed launch diagnosable.
+
+No new render has yet been inspected. M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
