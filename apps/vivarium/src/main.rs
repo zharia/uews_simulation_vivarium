@@ -461,7 +461,11 @@ mod tests {
 
         assert!(maximum - minimum > 0.12, "sand variation must remain visible at observer scale");
         assert!(maximum - minimum < 0.40, "sand variation must not become noisy");
-        assert!(samples.iter().all(|colour| colour[..3].iter().all(|channel| (0.78..=1.20).contains(channel))));
+        assert!(
+            samples
+                .iter()
+                .all(|colour| colour[..3].iter().all(|channel| (0.78..=1.20).contains(channel)))
+        );
     }
 
     #[test]
