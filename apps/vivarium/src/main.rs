@@ -305,8 +305,9 @@ fn rootcause_upland_relief(radial: f32, radius: f32, angle: f32) -> f32 {
     let normalised = rootcause_heightfield_sample((x + 1.0) * 0.5, (z + 1.0) * 0.5);
 
     // Re-map the source biome's broad elevation range into Vivarium's shallow
-    // island relief: retain a low drainage saddle without creating alpine peaks.
-    let relief = (normalised - 0.22) * 0.90;
+    // island relief. The 0.75 gain preserves broad summit/saddle separation while
+    // keeping transformed world-space normals above the validated 0.55 floor.
+    let relief = (normalised - 0.22) * 0.75;
     let taper = ((radial.clamp(0.0, 1.0) - 0.55) / 0.45).clamp(0.0, 1.0);
     let taper = taper * taper * (3.0 - 2.0 * taper);
     relief * (1.0 - taper)
