@@ -1034,3 +1034,8 @@ The local-space normal regression reported Y = 0.148, but the terrain is non-uni
 ### 2026-12-27 — isolate PBR lighting; inspect terrain normals
 
 The unlit capture [17959870813](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52067259912/artifacts/17959870813) removes the dark regions entirely while preserving the continuous island silhouette. The defect is therefore in the lit material pipeline, not mesh overlap or missing geometry. The same image shows the upland relief is too subtle and reads as a flat plateau. The next diagnostic renders generated terrain normals as RGB in an unlit material, distinguishing bad normal data from PBR light/exposure configuration. Diagnostic commit 252e80e14ea72b2ba6275b23edf577c3161f3fb1; exact-head CI and capture pending. M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
+
+
+### 2026-12-27 — world-space normal visualisation diagnostic
+
+A temporary unlit diagnostic encodes inverse-scale-transformed, normalised world-space terrain normals into RGB. This allows direct inspection of the generated normal field without PBR lighting. It is a diagnostic-only render and must be reverted before final M1. Current candidate 66cfe964; exact-head CI and capture pending.
