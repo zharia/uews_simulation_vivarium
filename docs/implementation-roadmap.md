@@ -1134,3 +1134,8 @@ The 1,400-lux lighting and deeper palette improved tonal separation, but the upl
 ### 2026-12-27 — remove radial dome beneath authored upland
 
 Inspection of the separated-summit render found that the upland remained one broad cap. Source review found `coastal_height` still imposed a 0.30-unit radial dome beneath the ridge/valley field. Candidate 2aad6a7e0669bc5e6e22891166e22da029840659 holds the upland datum at 0.035 so distinct summit and drainage geometry controls the interior. The beach still rises continuously from −0.53 to 0.035 (0.565 units); all existing geometry and normal regression gates remain. Exact-head CI and capture pending. M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
+
+
+### 2026-12-27 — correct vertical relief compression
+
+The 1280×720 render from d32c866cb593e710c49c80defaf1f8e066fb8796 remained a nearly featureless plateau despite separated summit functions. Review identified world-transform compression: island horizontal scale is 12.0/8.5 but vertical scale was only 1.85. Candidate 70066d7584e5fcef7f43aad237e8f41c22579b70 raises vertical scale to 3.2 while leaving the validated heightfield, camera, footprint, shoreline and regression gates unchanged. Exact-head CI and fresh capture pending. M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
