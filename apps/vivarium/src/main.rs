@@ -434,10 +434,14 @@ fn toggle_fullscreen(
     let Some(mut window) = windows.iter_mut().next() else {
         return;
     };
-    window.mode = match &window.mode {
+    window.mode = next_window_mode(&window.mode);
+}
+
+fn next_window_mode(mode: &WindowMode) -> WindowMode {
+    match mode {
         WindowMode::Windowed => WindowMode::BorderlessFullscreen(MonitorSelection::Current),
         _ => WindowMode::Windowed,
-    };
+    }
 }
 
 fn announce_startup() {
@@ -449,13 +453,27 @@ mod tests {
     use super::{
         DAYLIGHT_DIRECTION, INTERIOR_FRACTION, ISLAND_SHORE_POSITION, ISLAND_SHORE_SCALE,
         OBSERVER_CAMERA_POSITION, OBSERVER_CAMERA_TARGET, ROOTCAUSE_HEIGHTFIELD_R16,
+        next_window_mode,
         ROOTCAUSE_HEIGHTFIELD_SIZE, ROOTCAUSE_SOURCE_METADATA, build_coastal_surface,
         coastal_height, island_radius, rootcause_upland_relief,
     };
     use bevy::{
         mesh::VertexAttributeValues,
         prelude::{Mesh, Transform, Vec3},
+        window::{MonitorSelection, WindowMode},
     };
+
+    #[test]
+    fn presentation_mode_toggles_between_windowed_and_borderless_fullscreen() {
+        assert_eq!(
+            next_window_mode(&WindowMode::Windowed),
+            WindowMode::BorderlessFullscreen(MonitorSelection::Current)
+        );
+        assert_eq!(
+            next_window_mode(&WindowMode::BorderlessFullscreen(MonitorSelection::Current)),
+            WindowMode::Windowed
+        );
+    }
 
     #[test]
     fn daylight_direction_points_downward_toward_the_landform() {
