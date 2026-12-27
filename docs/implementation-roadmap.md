@@ -1481,3 +1481,12 @@ Replacement CI [52160419747](https://github.com/zharia/uews_simulation_vivarium/
 Workflow commit `3f1b6d0` now verifies the JSON using the container's `$GITHUB_WORKSPACE` environment variable and uploads the file via a workspace-relative path. The next exact-head run must pass the evidence check, upload both PNG and JSON, and complete Linux tests before this subtask is closed.
 
 **Disposition:** M1 remains ACTIVE / NOT ACCEPTED. The fresh 0.30 candidate image is available and visually preferred in review; the remaining automated evidence task is to prove two-file artifact publication and the full Linux test gate. Real-desktop F11/window behaviour and target-hardware performance remain outstanding.
+
+
+## M1 artifact gate: remove invalid host/container path check — 2026-12-27
+
+CI [52162648803](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52162648803) confirmed that the corrected smoke process writes and validates the runtime JSON and that the artifact action can find and upload both the PNG and JSON (artifact [17997613682](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52162648803/artifacts/17997613682)). The job failed immediately beforehand because a separate host-shell verification step tried to test the container's workspace path using the host's `$GITHUB_WORKSPACE` value. The build, render, 60-second observation and telemetry generation succeeded; Linux all-target tests were skipped because that redundant check failed.
+
+Workflow commit `5389673` removes the invalid host-shell path test. The artifact uploader now acts as the mandatory evidence gate: it uploads the runner-temp PNG and workspace-relative JSON and uses `if-no-files-found: error`. Linux tests follow successful upload. This is the smallest structural correction to the actual failure mechanism; it avoids another host/container path workaround.
+
+**Next gate:** a fresh exact-head CI run must complete Linux evidence upload and all-target tests. M1 remains ACTIVE / NOT ACCEPTED pending that run, native desktop window/F11 checks, target-GPU performance observations and maintainer visual acceptance. M2 remains NOT STARTED.
