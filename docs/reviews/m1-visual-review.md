@@ -254,3 +254,16 @@ A further documentation review found that the README's lower `Project status` se
 The current source still has no fresh render artifact. The previously inspected unlit diagnostic is not a deliverable: it shows the island's sand and green inset as flat, featureless colour fields without readable relief. The dark lit capture is also rejected. The next acceptance evidence must be a new current-source lit capture, inspected at native resolution. Pixel variance alone is insufficient; the review must distinguish sky, ocean, sand, vegetation and terrain form, and assess whether the composition meets the Illustrated Naturalism standard.
 
 **Disposition:** M1 ACTIVE / NOT ACCEPTED. M2 NOT STARTED. No visual acceptance is claimed from build, test, or CodeQL results.
+
+
+## 2026-12-27 — first current-source lit capture inspected; exposure correction
+
+Hosted CI [52030261892](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52030261892) completed successfully against application source `1063194d6e28cf0c2a363c0f92f09a19ecfcb85b`. Linux and Windows compilation, Clippy and all-target tests passed; Linux smoke launch and capture passed; MSRV, dependency policy and CodeQL [52030261906](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52030261906) passed. Render artifact `17945026068` was downloaded and inspected at native 1280×720 resolution.
+
+**Visual result: REJECTED — severe overexposure.** The actual application window was captured, the island geometry is visible, and the image has broad non-uniform structure. However, the sky is clipped near white and both sandy and vegetated terrain are washed almost entirely white. Material colour separation and terrain shading are not legible. The image is not a professional deliverable and is not accepted as M1. This demonstrates why the earlier pixel-variance smoke check is only a capture-integrity check, not a visual quality gate.
+
+Pixel analysis of the inspected image confirms the severity: mean RGB approximately (239.8, 241.7, 241.9), with median channel value 251 and the upper tail clipped at 255. The source sets camera exposure to EV100 0 while the directional light uses `lux::RAW_SUNLIGHT`; this is an implausibly high exposure for the daylight scene.
+
+Corrective candidate commit `e051362da36100fe3642f7bfa8d4df87050b8f9f` changes only camera exposure from EV100 0 to EV100 13.0. Terrain geometry, materials, daylight direction, atmosphere, ocean, camera position and tonemapping remain fixed. EV100 13.0 is a calibration candidate, not a claimed final value. Its own hosted render must be inspected before deciding whether to adjust exposure further or address the lighting/atmosphere balance.
+
+**Disposition:** M1 ACTIVE / NOT ACCEPTED. M2 NOT STARTED.
