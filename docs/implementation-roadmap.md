@@ -1174,3 +1174,8 @@ The strengthened summit/valley candidate passed 11/12 Windows tests; the sole fa
 ### 2026-12-27 — three separated hills and a measurable drainage saddle
 
 The exact-head 2.55× capture 17980846429 improved visible elevation but still reads as one connected plateau. Candidate `c74f30dcd936e68d3eb87138d9301cb001b7bb8c` separates the three hills, strengthens the central drainage saddle, uses a broad 55%-to-edge runout and maps the elevation palette over 0.05–0.60 local height. A new mesh-level test checks every interior vertex for peak/saddle range and absolute bounds; existing world-normal and shoreline gates remain unchanged. Exact-head CI and capture pending. M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
+
+
+### 2026-12-27 — discrete upland hills and mesh-wide relief assertion
+
+The latest inspected capture 17980846429 improved elevation but remained a connected plateau. Candidate `4127a2ee268c216f06aee5cb6fb5964478b46d3a` uses three separated summit masses, a central drainage saddle, 55%-to-edge fade and 2.5× relief. The elevation palette spans 0.05–0.60 local height. A new mesh-wide test validates every generated interior vertex's peak/saddle range and absolute bounds. A first CI attempt found rustfmt-only issues, now corrected. Exact-head CI and capture pending. M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
