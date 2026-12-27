@@ -262,7 +262,7 @@ mod tests {
     };
     use bevy::{
         mesh::VertexAttributeValues,
-        prelude::{Mesh, Transform, Vec3},
+        prelude::{EulerRot, Mesh, Quat, Transform, Vec3},
     };
 
     #[test]
