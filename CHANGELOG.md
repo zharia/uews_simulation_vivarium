@@ -7,7 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ## [Unreleased]
 
 ### Changed
-- Replaced the initial RootCause alpine-massif preset in the M1 island candidate with RootCause's general tectonic-uplift and analytical stream-power erosion methods, better suited to tropical-island geomorphology. CI and visual acceptance remain pending.
+- Replaced the interim runtime RootCause crate integration with a pinned, deterministic offline CLI pipeline. Vivarium now embeds and samples the committed 129×129 tropical-moist R16 heightfield; no RootCause code or terrain generation runs at application startup.
 
 ### Changed
 - Strengthened M1 island relief and coastline shaping, adjusted the fixed observer composition, and introduced material-aware three-band terrain shading using Bevy ExtendedMaterial/WESL; added a bounded relief regression test. The revised render remains subject to current-head CI and visual review.
