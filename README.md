@@ -32,6 +32,7 @@ The [Project Mandate](PROJECT_MANDATE.md) is binding on maintainers, contributor
 apps/vivarium/                 Primary Bevy desktop application
 crates/vivarium-core/          Engine-independent domain primitives
 assets/procedural/            Reproducible source recipes and permitted inputs
+assets/generated/              Generated source assets with deterministic provenance
 assets/runtime/                Accepted Bevy runtime assets and provenance sidecars
 assets/schemas/                Machine-readable asset metadata contracts
 assets/ASSET_MANIFEST.md       Human-readable asset provenance register
@@ -81,7 +82,7 @@ Vivarium's preferred offline production toolchain has distinct responsibilities:
 - [Jolteon](https://github.com/wrong-nebula/jolteon) — optional offline render and visual diagnostics.
 - [Goal Planner](https://github.com/wrong-nebula/planner) — optional DAG/cache orchestration, deferred until repeated workflows justify it.
 
-These are external developer tools, not Vivarium runtime dependencies. Bevy remains the final asset-import and presentation gate; Vivarium owns weather, ecology and behaviour. RootCause's tropical/mangrove/coastal catalogue is promising but must pass an island-specific compatibility proof. Sculta complements RootCause rather than competing with it: RootCause generates natural environments; Sculta produces designed hard-surface and parametric geometry. Sculta is optional per asset, not excluded or superseded. Its upstream GPL-3.0-or-later licence requires a separate tool-distribution and asset-rights review; it does not justify erasing its distinct capability. GeoMeshy is superseded as the preferred natural-world generator.
+These are external developer tools, not Vivarium runtime dependencies. Bevy remains the final asset-import and presentation gate; Vivarium owns weather, ecology and behaviour. RootCause's tropical/mangrove/coastal catalogue is now proven as an M1 source-heightfield generator; the CLI output is adapted by Vivarium and is not treated as a finished island asset. Sculta complements RootCause rather than competing with it: RootCause generates natural environments; Sculta produces designed hard-surface and parametric geometry. Sculta is optional per asset, not excluded or superseded. Its upstream GPL-3.0-or-later licence requires a separate tool-distribution and asset-rights review; it does not justify erasing its distinct capability. GeoMeshy is superseded as the preferred natural-world generator.
 
 See the [procedural asset pipeline](docs/design/procedural-asset-pipeline.md), [toolchain register](docs/toolchain/README.md), [pinned toolchain revisions](docs/toolchain/toolchain-lock.toml), [runbooks](docs/runbooks/README.md), [asset metadata schema](assets/schemas/asset-metadata.schema.json) and [asset provenance register](assets/ASSET_MANIFEST.md). Validate records locally with:
 
@@ -89,7 +90,7 @@ See the [procedural asset pipeline](docs/design/procedural-asset-pipeline.md), [
 python scripts/validate-assets.py
 ```
 
-No generated production assets or completed Bevy tool integrations are claimed yet. The pipeline, reviewed pins and acceptance contracts are documented; actual compatibility remains milestone-gated.
+The first generated source asset is committed: RootCause's deterministic tropical-moist R16 heightfield and provenance record. The application embeds and samples this data without a runtime RootCause dependency. This proves the offline generation-to-Bevy-source-data path, not acceptance of the final island composition or the wider M3 asset families; those remain milestone-gated.
 
 ## Organic motion and NeDO research
 
