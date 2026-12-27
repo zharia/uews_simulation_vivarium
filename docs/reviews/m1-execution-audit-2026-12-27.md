@@ -96,3 +96,16 @@ No later-milestone work is authorised by this audit. The RootCause source remain
 ## 6. Decision
 
 The 0.30 candidate is rendered, the scene passes automated content checks, the process survives the sustained observation, all current CI and CodeQL gates pass, and the visual refinement is preferable in this review. M1 nevertheless remains **ACTIVE / NOT ACCEPTED** until the corrected evidence artifact is verified and real-desktop/target-hardware acceptance is complete.
+
+
+## 7. Telemetry artifact path follow-up — 2026-12-27
+
+The first artifact-path correction exposed a second, narrower mismatch. CI run [52160419747](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52160419747) successfully rebuilt the application, rendered the candidate, completed the 60-second observation, generated and validated all 12 JSON samples inside the job container, and captured the second frame. Its explicit evidence-file step then failed because `${{ github.workspace }}` expanded to the host path `/home/runner/work/...`, whereas the file exists in the container mount at `$GITHUB_WORKSPACE` (`/__w/uews_simulation_vivarium/uews_simulation_vivarium`). The artifact action consequently uploaded only the PNG, and the all-target Linux tests were skipped on this attempt. Windows, MSRV and dependency-policy jobs passed; CodeQL passed.
+
+This is now corrected in workflow commit `3f1b6d0`:
+
+- The evidence verification step uses the container's `$GITHUB_WORKSPACE` environment path.
+- The upload action addresses the JSON relative to the checked-out workspace (`target/m1-evidence/vivarium-m1-runtime.json`) rather than using the host-side expression.
+- The PNG remains at the proven runner temporary path.
+
+The failed run's rendered PNG is valid and visually matches the candidate reviewed above; the failure is in artifact-path verification, not in rendering or telemetry generation. A fresh workflow run on `3f1b6d0` must prove that the verification step passes, that the artifact contains two files, and that Linux all-target tests execute. Until then, raw JSON publication remains unverified.
