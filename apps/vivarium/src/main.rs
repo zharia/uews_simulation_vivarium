@@ -449,7 +449,8 @@ fn build_shallow_shelf() -> Mesh {
             // produces a different, perceptually darker ramp.
             let mut colour = [0.0; 4];
             for channel in 0..3 {
-                colour[channel] = inner_linear[channel] * (1.0 - blend) + outer_linear[channel] * blend;
+                colour[channel] =
+                    inner_linear[channel] * (1.0 - blend) + outer_linear[channel] * blend;
             }
             colour[3] = 1.0;
             colours.push(colour);
