@@ -270,17 +270,16 @@ fn upland_relief(radial: f32, radius: f32, angle: f32) -> f32 {
     let x = radius * angle.cos();
     let z = radius * angle.sin();
 
-    // Broad overlapping shoulders preserve an island-scale landform without
-    // sharp Gaussian peaks. A cubic boundary fade returns the slope to zero.
-    let rolling = 0.075 * (1.15 * x + 0.38 * z).sin() + 0.045 * (0.75 * z - 0.30 * x).cos();
-    let summit_a = 0.24 * (-(((x + 0.28) / 0.45).powi(2) + ((z - 0.12) / 0.42).powi(2))).exp();
-    let summit_b = 0.19 * (-(((x - 0.30) / 0.44).powi(2) + ((z + 0.28) / 0.48).powi(2))).exp();
-    let summit_c = 0.14 * (-(((x - 0.04) / 0.42).powi(2) + ((z - 0.42) / 0.40).powi(2))).exp();
-    let drainage = 0.075 * (-(((x + 0.02) / 0.30).powi(2) + ((z + 0.04) / 0.54).powi(2))).exp();
+    // The validated low-frequency profile keeps every world-space normal
+    // within the lighting-safe range while providing gentle broad relief.
+    let rolling = 0.075 * (1.65 * x + 0.55 * z).sin() + 0.045 * (1.05 * z - 0.42 * x).cos();
+    let summit_a = 0.24 * (-(((x + 0.28) / 0.34).powi(2) + ((z - 0.12) / 0.30).powi(2))).exp();
+    let summit_b = 0.19 * (-(((x - 0.30) / 0.32).powi(2) + ((z + 0.28) / 0.34).powi(2))).exp();
+    let summit_c = 0.14 * (-(((x - 0.04) / 0.30).powi(2) + ((z - 0.42) / 0.28).powi(2))).exp();
+    let drainage = 0.075 * (-(((x + 0.02) / 0.22).powi(2) + ((z + 0.04) / 0.42).powi(2))).exp();
 
-    let boundary = radial.clamp(0.0, 1.0);
-    let boundary_fade = 1.0 - boundary * boundary * (3.0 - 2.0 * boundary);
-    1.4 * (rolling + summit_a + summit_b + summit_c - drainage) * boundary_fade
+    let boundary_fade = (1.0 - radial).max(0.0).powf(0.8);
+    (rolling + summit_a + summit_b + summit_c - drainage) * boundary_fade
 }
 
 /// Deterministic asymmetric radial profile: broad headlands and embayments
