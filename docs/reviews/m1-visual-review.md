@@ -3,10 +3,10 @@
 **Product:** Vivarium — *Life, unfolding.*  
 **Milestone:** M1 — fixed observer and first island scene  
 **Review date:** 2026-12-27  
-**Review status:** **NOT ACCEPTED — Windows suite and core Linux quality checks pass; Linux render capture and visual review pending**  
-**Current source candidate:** `2d67ead1660621fc2e2362c760b505ba454d0d09`  
-**Verification head:** `2d67ead1660621fc2e2362c760b505ba454d0d09` (compact horizontal footprint; reduced vertical relief and translated ocean datum)  
-**Current CI:** [52132919314](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52132919314) · [CodeQL 52132919329](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52132919329)  
+**Review status:** **M1 ACTIVE / NOT ACCEPTED — original composition approved; closer-camera comparison and remaining material acceptance pending**  
+**Current source candidate:** `e8ecd4d373bcfb91459be1d29dab0d0c93044af7` (comparison-only camera change)  
+**Approved visual-reference head:** `2d67ead1660621fc2e2362c760b505ba454d0d09`; **comparison head:** `e8ecd4d373bcfb91459be1d29dab0d0c93044af7`  
+**Current CI:** [52135521404](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52135521404) · [CodeQL 52135521377](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52135521377) · approved-reference CI [52132919314](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52132919314)  
 **Companion record:** [Implementation roadmap](../implementation-roadmap.md)
 
 ---
@@ -1091,3 +1091,14 @@ The closer-camera experiment in `e8ecd4d373bcfb91459be1d29dab0d0c93044af7` remai
 This approval is specifically for the composition and visual character of the inspected image. It does not waive the remaining M1 technical/material acceptance items documented elsewhere in this dossier (including the intended material-aware illustrated rendering standard), nor does it claim that unimplemented weather, water motion or later milestones are complete.
 
 **Disposition:** Original `2d67ead` composition: MAINTAINER-APPROVED VISUAL REFERENCE. Camera candidate `e8ecd4d`: comparison pending. M1 remains ACTIVE until its remaining applicable acceptance criteria and exact-head evidence are closed. M2 NOT STARTED.
+
+
+## 2026-12-27 — review record corrected to maintainer decision and current CI
+
+The executive status above now reflects the controlling visual decision: the original `2d67ead` composition is approved as the reference. The older section recording its rejection remains as historical reviewer feedback and is explicitly superseded by the maintainer approval below. It must not be used as the current product decision.
+
+The approved 1280×720 capture is available as [artifact 17985922646](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52132919314/artifacts/17985922646). Exact-head CI [52132919314](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52132919314) and CodeQL [52132919329](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52132919329) passed. The image was recovered and re-inspected at native resolution during this review; it remains the visual reference.
+
+The comparison candidate `e8ecd4d` changes only observer framing and its camera-distance assertion. On exact-head CI [52135521404](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52135521404), Windows compilation, Clippy and all-target tests passed; Rust 1.97.1 MSRV and dependency policy passed; Linux provenance, formatting, action-pin validation, workspace compilation and Clippy passed. At this update the Linux application build for the replacement capture is still in progress; smoke capture, artifact upload, Linux all-target tests and CodeQL remain unconfirmed. No visual judgement is made on the closer camera without its capture.
+
+**Current decision:** preserve `2d67ead` as the approved visual reference. Treat `e8ecd4d` as an unaccepted comparison experiment. M1 remains ACTIVE / NOT ACCEPTED because its remaining material-aware illustrated-rendering and scene acceptance items are not yet closed. M2 NOT STARTED.
