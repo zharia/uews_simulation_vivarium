@@ -225,7 +225,7 @@ Read the [branching policy](docs/development/branching-policy.md). The [reposito
 
 ## Project status
 
-Vivarium remains in M1: the first rendered tropical-island vertical slice. The deterministic coastal heightfield, conforming vegetated upland, ocean, atmosphere and fixed observer are implemented. The first exact-head render has been inspected and rejected for insufficiently sculpted terrain. A second terrain-art-direction pass is now in CI.
+Vivarium remains in M1: the first rendered tropical-island vertical slice. The continuous coastal mesh, RootCause-backed upland source, ocean, atmosphere and fixed observer are implemented. An earlier hand-authored terrain render was rejected for insufficiently sculpted landform; that terrain source has since been replaced by the pinned RootCause CLI R16 asset. The current candidate is undergoing fresh exact-head verification and visual capture.
 
 **Current application candidate:** `c71d9512cbf046fcbf1296707da1629d6232cf00`. The app embeds the pinned RootCause CLI's deterministic 129×129 R16 tropical-moist heightfield; it has no RootCause Cargo dependency and performs no terrain generation at startup. Vivarium adapts the source field to its own continuous island mesh, irregular coastline, shelf and beach. The prior direct-library/alpine/uplift-ridge experiments are superseded. Exact-head CI [52130054549](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52130054549) is queued; a fresh 1280×720 application-window capture and visual inspection remain outstanding. Older renders do not validate this candidate. M1 remains ACTIVE / NOT ACCEPTED; M2 has not started.
 
