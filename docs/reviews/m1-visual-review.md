@@ -946,6 +946,8 @@ The first exact-head workflow for `c74f30dcd936e68d3eb87138d9301cb001b7bb8c` was
 
 ## 62. Replace the bespoke upland field with Rootcause geomorphology — 2026-12-27
 
+> **Historical / superseded:** This section records the interim runtime-library implementation. The current application consumes the offline RootCause CLI R16 asset; no RootCause crate is linked or invoked at startup.
+
 The previous sequence of hand-authored summit Gaussians, rolling waves and drainage terms was the wrong source of terrain. It duplicated a capability already available in `wrong-nebula/rootcause` and could only be tuned by hand against a fixed camera. The user explicitly identified Rootcause as the intended terrain generator; the implementation now uses it directly.
 
 Vivarium pins Rootcause commit `3c993c50bb1ac86576d937660b1fc7a65131b9a1` and depends on its `rootcause-terrain` crate. At startup, `generate_alpine_massif` runs the `EmeraldCrags` preset at 128², 1,080 m source extent and 195 m source relief (seed 42), including Rootcause's domain-warped landform synthesis, coupled hydraulic incision and thermal talus relaxation. Vivarium no longer authors upland peaks or valleys. Its adapter only samples the Rootcause Z-up metre heightfield into the Bevy Y-up mesh, applies the island's irregular coastline and coastal shelf, and scales the source relief to the existing scene envelope. The waterline, continuous coastal mesh, fixed observer and unchanged world-space normal gate remain in force.
@@ -957,6 +959,8 @@ M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
 
 ## 2026-12-27 — RootCause generator suitability correction
 
+> **Historical / superseded:** The `generate_uplift_ridge` candidate below was reviewed but did not become the final M1 runtime source. The current application embeds the pinned CLI-generated tropical-moist R16 heightfield.
+
 The first RootCause integration used `generate_alpine_massif(EmeraldCrags)`. Source inspection of the pinned upstream implementation confirms that this is an alpine-massif generator: its model includes alpine ridge archetypes, hydraulic/talus erosion and a snow mask. Setting its snowline above the normalised terrain suppresses snow but does not change the generator's geomorphological identity. It is therefore not retained as the tropical island source.
 
 The current candidate instead calls the pinned RootCause terrain library's general `generate_uplift_ridge` and `erode_analytical` methods. The latter performs stream-power incision, Priority-Flood drainage and hillslope diffusion. The output is adapted to the island's radial coastline and coastal shelf; RootCause does not own the island outline, beach palette, Bevy coordinate conversion or presentation.
@@ -965,6 +969,8 @@ Candidate source: `1d941bd43f412892ca9f1105022f600289d0fc9b`. The method correct
 
 
 ## RootCause integration and CLI export proof — 2026-12-27
+
+> **Historical transition record:** The CLI export proof remains valid, but the runtime-library path described in this section has been removed. The current implementation and acceptance state are recorded in the preceding executive decision, section 3.1 and the final offline R16 integration entry.
 
 The initial M1 terrain implementation used hand-authored rolling waves and summit/drainage Gaussians. That approach is superseded. The application now calls the pinned RootCause library's general `generate_uplift_ridge` and `erode_analytical` pipeline. The alpine `EmeraldCrags` experiment was rejected after source review because it is an alpine geomorphology archetype, not a suitable tropical-island base. The selected general terrain field is deterministic (128×128, 8.5 m cells, 195 m relief, 28° ridge azimuth, seed 42) and is eroded with 0.9 Myr / 16 stages.
 
