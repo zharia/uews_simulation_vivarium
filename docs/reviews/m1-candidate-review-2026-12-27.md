@@ -97,7 +97,13 @@ flowchart TD
     K[Fixed camera] --> I
 ```
 
-The terrain and shelf are deterministic startup geometry. The atmosphere is a rendering environment, not a time-varying weather model. The shelf uses a colour-graded surface over the ocean plane; it is not a physically simulated or transparent fluid layer. The visual review must therefore judge whether the rendered treatment convincingly reads as shallow water and whether the outer transition is unobtrusive.
+The terrain and shelf are deterministic startup geometry. The atmosphere is a rendering environment, not a time-varying weather model. The shelf uses an opaque, colour-graded surface over the ocean plane. It is not a physically simulated or transparent fluid layer. This is a deliberate limitation of the present candidate, not a claim that the full water art direction is complete.
+
+### Visual-style compliance gap
+
+The canonical [Visual Style Guide](../style/visual-style-guide.md) asks shallow water to use transparent-looking colour layering, visible substrate influence and gentle value transitions; it also calls for distinct open-ocean, coastal-water and lagoon cues, with broad slow wave structure where visible. The present shelf delivers coastline conformity and a static turquoise-to-ocean colour ramp, but does not yet provide a true transparent/substrate-aware material, nor animated water motion. It therefore satisfies only part of the water-treatment brief.
+
+This gap is now an explicit review item. The fresh render must be examined for whether the static gradient reads convincingly at the intended viewing distance. If it reads as an opaque turquoise plate, the feature is not visually adequate and requires a revised material/shoreline treatment before M1 acceptance. No physical fluid simulation is required; the target is a low-overhead illustrative approximation.
 
 ## 5. Regression coverage
 
@@ -179,3 +185,17 @@ M2 remains **NOT STARTED**. No subsequent milestone should obscure or bypass the
 - [Implementation roadmap](../implementation-roadmap.md)
 
 **Review conclusion:** the candidate has passed the listed cross-platform source-quality gates and security analyses. Its rendered coastal treatment remains under evaluation. M1 is still active and unaccepted.
+
+
+## 10. Explicit art-direction compliance assessment
+
+| Visual-style requirement | Candidate state | Assessment |
+|---|---|---|
+| Distinguish open ocean from coastal shallows | Separate shelf mesh and colour ramp | Partial implementation |
+| Gentle value transition at water boundary | Twelve radial colour intervals | Implemented structurally; visual result pending |
+| Transparent-looking colour layering | Opaque StandardMaterial | Not implemented |
+| Visible substrate influence | No underwater substrate geometry/material contribution | Not implemented |
+| Broad slow water motion | Static shelf and static ocean plane | Not implemented in this candidate |
+| Avoid hard waterline boundary | Annular colour gradient and matched outer BRDF parameters | Intent addressed; image review required |
+
+This assessment is based on the source and the canonical style guide, not a subjective judgement of an unavailable candidate screenshot. It prevents a technically valid mesh from being mistaken for complete art-direction compliance.
