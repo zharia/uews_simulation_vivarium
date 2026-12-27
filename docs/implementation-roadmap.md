@@ -915,3 +915,12 @@ Exact-head CI [52044187798](https://github.com/zharia/uews_simulation_vivarium/a
 The README was synchronized in documentation commit `761d647d96be159bdf007a662bd090a849bd4e6d`. This does not alter the application source or the CI head being validated.
 
 **Immediate priority:** obtain the fresh 1280×720 capture, inspect it at native resolution against the M1 visual rubric, revise the terrain/materials based on the actual deficiencies, and repeat exact-head validation. Do not start M2. M1 ACTIVE / NOT ACCEPTED.
+
+
+### 2026-12-27 — exact-head M1 render rejected; radial profile corrected
+
+CI [52044187798](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52044187798) and CodeQL [52044187878](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52044187878) passed on head `4eedb4832b1228c92dd52999ba66c78f29f029be`. The 1280×720 capture, artifact [17950391498](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52044187798/artifacts/17950391498), was downloaded and inspected. It is rejected: the green interior remains a smooth radial mound, the beach is nearly uniform, a large hard blue-green shadow patch is visually unexplained, and the near shoreline contains an abrupt angular inset.
+
+The source review found the structural cause: `coastal_height` encoded a 1.65-unit centre-to-shore rise and a test explicitly preserved it. Commit `565f63dd3a608f638ede06088a31f305703eabea` replaces that radial summit with a broad, low upland platform and continuous beach ramp, revises the terrain-profile invariant accordingly, and strengthens bounded sand material variation. These changes are a new candidate, not an accepted render.
+
+Fresh exact-head CI [52046271427](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52046271427) is queued. **Current task:** validate the candidate, obtain and inspect its own image, and continue art direction against the actual render. M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
