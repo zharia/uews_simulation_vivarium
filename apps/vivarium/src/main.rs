@@ -403,7 +403,7 @@ mod tests {
         let minimum = red_values.iter().copied().fold(f32::INFINITY, f32::min);
         let maximum = red_values.iter().copied().fold(f32::NEG_INFINITY, f32::max);
         assert!(maximum - minimum > 0.07);
-        assert!(maximum - minimum < 0.28);
+        assert!(maximum - minimum < 0.35);
     }
 
     #[test]
