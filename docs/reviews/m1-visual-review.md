@@ -522,3 +522,24 @@ Commit `5e621c57e6770ba9be2a787c147e6a8bbfd257f4` disables directional cast shad
 Fresh exact-head CI [52050787274](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52050787274) and CodeQL [52050787244](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52050787244) are running. This shadow change is a candidate only; the next capture must be inspected before deciding whether to retain it.
 
 **Current gate:** clean continuous upland shading, readable sculptural relief, natural beach tonal variation, clear ocean/sky separation, native 1280×720. M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
+
+
+## 27. Shadow-toggle candidate rejected; intersecting terrain surfaces identified — 2026-12-27
+
+### Exact-head evidence
+
+The shadow-toggle candidate at `b6cd5b74affa506e2c8c6407f0871c0bc2803e2a` passed the full CI workflow [52050885765](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52050885765): Linux formatting, compilation, Clippy, software-Vulkan smoke capture and all-target tests; Windows quality; Rust 1.97.1 MSRV; and dependency policy. Its exact-head 1280 × 720 render, artifact [17952833368](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52050885765/artifacts/17952833368), was downloaded and inspected at native resolution.
+
+**Visual decision: reject.** Disabling directional cast shadows did not remove the large, sharply bounded dark regions. The upland remains visually incoherent and the broad beach is too uniform. M1 remains ACTIVE / NOT ACCEPTED.
+
+### Root cause found in geometry ownership
+
+The scene spawned two coincident-domain terrain meshes: a full sandy coastal surface and a smaller green interior surface. The interior's ridge/valley relief includes negative displacement. Wherever that inset surface fell below the sandy surface, the latter intersected and occluded it. The resulting discontinuous visibility boundary produced the hard-edged colour patches previously misdiagnosed as directional shadow silhouettes. Disabling shadow maps could not correct a geometry-intersection defect.
+
+### Corrective implementation
+
+Commit `73f6084e6920a1836e915eade15d7f4d330ef100` replaces the overlapping pair with one continuous polar heightfield. Upland relief, beach elevation and a smooth material transition now share the same vertices and normals; there is no second surface to intersect or occlude the relief. Vertex colours are authored as linear-space values for the PBR path. A regression test checks the single-surface colour/material contract.
+
+Commit `9c6dd08da35f1cce3c12a2fc9f6455ee8a1d98f2` removes redundant test attributes and clarifies the unified implementation. Exact-head CI [52053030542](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52053030542) and CodeQL [52053030521](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52053030521) are validating this candidate. No render from the unified-surface candidate is yet available.
+
+**Next gate:** complete exact-head validation, inspect the new native-resolution capture, then continue shaping the landform and refining the coastal palette from observed evidence. The shadow toggle is not accepted as a fix merely because it remains in the source. M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
