@@ -14,34 +14,33 @@
 
 M1 remains **ACTIVE / NOT ACCEPTED**. The current source contains a continuous coastal heightfield, conforming vegetated inset, ocean, atmosphere, fixed observer and lit terrain materials. The unlit diagnostic capture established that the geometry and material assignments are present, but its flat appearance is rejected. A source review corrected the accidental unlit vegetated material and replaced the daylight Euler transform with an explicit downward light-travel vector plus a regression test.
 
-Current source head: `0d9e505db2e7b4a56bd2844b8e601a04f395d695`. Hosted CI [52030134134](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52030134134) and CodeQL [52030134249](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52030134249) are in progress. No validation pass or fresh render is claimed yet. Previous dark and unlit diagnostic captures remain rejected.
+Current source head: `1063194d6e28cf0c2a363c0f92f09a19ecfcb85b`. Hosted CI [52030261892](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52030261892) and CodeQL [52030261906](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52030261906) are queued/in progress. An earlier attempt at the explicit-vector test was stopped by rustfmt before compilation; the import-order correction is committed. No current-head validation pass or fresh render is claimed. Previous dark and unlit diagnostic captures remain rejected.
 
 **No M2 work is authorised by this review.**
 
 ## 2. Current evidence
 
-The current source candidate is `b124327c02b3ad0954a96466f9ac95d121bd1e11`. The current full verification run is [52013597341](https://github.com/zharia/uews_simulation_vivarium); CodeQL for Rust and GitHub Actions completed successfully in [run 52013597266](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52013597266).
+**Current source candidate:** `1063194d6e28cf0c2a363c0f92f09a19ecfcb85b`. The current validation runs are [CI 52030261892](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52030261892) and [CodeQL 52030261906](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52030261906). The CI run is queued/in progress; CodeQL is pending/in progress. Neither has completed for this source head.
 
-| Gate | Current result | Evidence |
+| Gate | Current-head result | Last relevant evidence |
 |---|---|---|
-| Linux formatting | PASS | Current run 52013597341 |
-| Asset-provenance validation | PASS | Current run 52013597341 |
-| GitHub Actions pin validation | PASS | Current run 52013597341 |
-| Linux workspace compilation | PASS | Current run 52013597341 |
-| Linux Clippy | PASS | Current run 52013597341 |
-| Windows workspace compilation | PASS | Current run 52013597341 |
-| Windows Clippy | PASS | Current run 52013597341 |
-| Rust 1.97.1 MSRV | PASS | Current run 52013597341 |
-| Dependency policy | PASS | Current run 52013597341 |
-| CodeQL — Rust and Actions | PASS | Run 52013597266 |
-| Linux all-target tests | IN PROGRESS | Current run 52015991069; previous candidate passed 9/9 in run 52013597341 |
-| Windows all-target tests | IN PROGRESS | Current run 52015991069; previous run cancelled after Linux smoke failure |
-| Linux runtime / shader smoke test | PENDING | Current run 52015991069; previous capture rejected as uniform |
-| Fresh 1280×720 capture | PENDING | Previous artifact 17937328880 rejected; current run pending |
-| Native-resolution visual review | NOT STARTED | Requires fresh capture |
-| M1 acceptance | **NOT ACCEPTED** | Required evidence incomplete |
+| Rust formatting | PENDING | The prior candidate failed only on rustfmt import ordering; corrected in `a2468df`, then clarified in `1063194d` |
+| Asset provenance | PENDING | Passed on prior validated source run 52023102900 |
+| GitHub Actions pin validation | PENDING | Passed on prior validated source run 52023102900 |
+| Linux compilation and Clippy | PENDING | Passed on prior validated source run 52023102900 |
+| Linux all-target tests | PENDING | Passed on prior validated source run 52023102900 |
+| Windows compilation, Clippy and tests | PENDING | Passed on prior validated source run 52023102900 |
+| Rust 1.97.1 MSRV | PENDING | Passed on prior validated source run 52023102900 |
+| Dependency policy | PENDING | Passed on prior validated source run 52023102900 |
+| CodeQL — Rust and Actions | PENDING | Passed on prior CodeQL run 52023102940 |
+| Runtime smoke and shader diagnostics | PENDING | Must run on current source head |
+| Fresh 1280×720 capture | PENDING | Must run on current source head |
+| Native-resolution visual review | NOT STARTED | Requires fresh current-head capture |
+| M1 acceptance | **NOT ACCEPTED** | Visual and current-head evidence incomplete |
 
-The current workflow grants each platform's test step 30 minutes. The preceding Linux test suite eventually passed all 9 tests, but its smoke capture was a nearly uniform beige frame (mean 0.718373, standard deviation 0.00189012). The uploaded image is [artifact 17937328880](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52013597341/artifacts/17937328880); it is explicitly rejected as visual evidence. The current capture harness polls the application window for up to 30 seconds, gives the app 45 seconds of runtime, and retains the non-uniformity threshold. The current run will also rerun Windows tests, which were cancelled after the prior Linux job failed.
+The prior successful diagnostic source run 52023102900 passed Linux and Windows quality gates, all-target tests, MSRV and dependency policy. Its unlit diagnostic capture clearly showed the sandy perimeter, green inset, ocean and sky, proving that the meshes and material assignments are present. That capture is diagnostic only: its flat, unlit appearance is not the required final presentation.
+
+The subsequent EV100 0 run 52028176313 was cancelled before a valid render and its source had an accidental unlit vegetated material. It is explicitly excluded from evidence about lit vegetation. The current candidate corrects both materials to `unlit: false`, uses an explicit downward daylight vector, and includes a direction regression test. The current candidate's own CI and capture remain outstanding.
 
 ## 3. Implemented scene
 
@@ -55,9 +54,11 @@ A regression test samples all 160 outer-ring vertices of the generated sandy mes
 
 ### 3.2 Materials and rendering
 
-Sand and vegetation use separate Bevy `ExtendedMaterial<StandardMaterial, NaturalTerrainExtension>` instances. The WESL fragment shader quantises the fully lit PBR colour into three tonal regions, blends 82% of that result with 18% of the original continuous lit colour, and then applies Bevy's post-lighting processing. The shader uses the forward/deferred interface pattern documented in Bevy's [official Extended Material example](https://bevy.org/examples/shaders/extended-material/).
+The active scene currently uses separate Bevy `StandardMaterial` instances for the sandy coast and vegetated inset. Both are explicitly lit (`unlit: false`). The sandy base colour is warm ochre; the vegetated base colour is deep natural green. The active application candidate does not currently bind the WESL `natural_terrain.wesl` shader; that asset remains in the repository but was removed from the active scene during the earlier material-pipeline isolation experiment.
 
-This is an implemented rendering candidate, not an accepted art direction. The image must determine whether the result is refined illustrated naturalism or merely a generic toon treatment. A compiling shader is not visual proof.
+Camera exposure is currently set to EV100 0 as a diagnostic value, not a final art-direction decision. Daylight is aimed with an explicit direction vector `(-0.35, -0.85, -0.4)`, installed through `Transform::IDENTITY.looking_to(..., Vec3::Y)`. A regression test verifies that the transformed local negative-Z axis points downward. The corrected lit render must be inspected before exposure, ambient fill, shadows or material treatment are tuned further.
+
+The current result is not visually accepted. A compiling material or passing unit test is not visual proof.
 
 ### 3.3 Environment and composition
 
