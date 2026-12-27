@@ -237,3 +237,8 @@ Unless a file or asset states otherwise, project source is licensed under [Apach
 
 **Review correction (2026-12-27):** an earlier directional-light Euler-angle diagnosis was incorrect and has been withdrawn. The implementation uses an explicit downward sunlight-travel vector and tests the transformed local -Z direction. The fresh 2d67ead render confirms a lit, coherent scene and has been explicitly approved by the maintainer as visually gorgeous. The earlier negative composition assessment is retained as internal reviewer feedback, not the acceptance decision. The closer-camera experiment was rejected and the approved framing restored. The first active-shader render was technically successful but too posterised; its six-band / 0.38-blend refinement is under exact-head review.
 
+
+
+## Current M1 execution audit
+
+The current exact-head verification and material-source assessment are recorded in the [M1 execution audit](docs/reviews/m1-execution-audit-2026-12-27.md). It distinguishes completed cross-platform/source checks from the still-pending Linux rendered capture, Linux tests, native desktop validation and target-hardware performance evidence. The prior six-band / 0.38 image remains a baseline; it is not the unrendered six-band / 0.30 candidate.
