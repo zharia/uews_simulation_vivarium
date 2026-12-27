@@ -828,3 +828,12 @@ The 9cd2dc0e Windows run confirmed that the centre-fan correction resolves the w
 A new candidate now uses broad overlapping shoulders, wider summit/drainage footprints and a cubic boundary fade at 1.4× relief gain. The geometry is intentionally lower-gradient than the rejected 2.0–2.4× variants. The mesh centre and surrounding rings now evaluate the same relief function. Existing normal, peak, valley and material-variation gates remain unchanged. Candidate b0d9eee45879ecf2bd84c4b9bb6d5be25546529c. Exact-head CI and fresh capture pending; the previous image [17964076041](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52077499887/artifacts/17964076041) is a successful but still low-relief baseline, not the new candidate.
 
 M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
+
+
+## 53. Latest 2.2× relief render reviewed; restore directional modelling and upland colour separation — 2026-12-27
+
+The exact-head capture for 20d13180662f2025987331bab05df66706764af6 is 1280×720 and its CI passed. Visual inspection confirms the island outline, broad beach and ocean are coherent, but the upland still reads as a smooth, uniformly lit green plateau. Increasing the relief gain from 1.4× to 2.2× did not produce a sufficiently legible landform at the fixed observer scale. The current defect is now primarily tonal/lighting compression: the global ambient fill at 3,500 lux washes out the directional response and the upland palette has insufficient elevation separation.
+
+Candidate da8d40f11188ff9f3d5be9e29460a79db4e126dd reduces global ambient fill to 1,400 lux while retaining the existing downward daylight direction and shadow-free lighting (avoids the previously rejected hard shadow silhouettes). It also widens the green palette's elevation response, from a narrow mid-green range to a deeper lowland / brighter highland progression. Geometry and all normal, relief, valley, peak and palette bounds are unchanged. Exact-head CI and a fresh capture are pending. The 20d131 render is retained as a rejected visual comparison, not an M1 deliverable.
+
+M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
