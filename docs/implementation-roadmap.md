@@ -1374,3 +1374,13 @@ The smooth-transition terrain shader candidate remains the active M1 visual refi
 - CI workflow review found that the Linux job invokes `cargo build --package vivarium` as a dedicated step and then invokes the same build again inside `scripts/smoke-launch.sh`. This is redundant work. Do not alter the active run; after it concludes, consolidate the compile and smoke sequence so there is one bounded build path while preserving artifact-before-tests ordering.
 
 **Disposition:** M1 remains ACTIVE / NOT ACCEPTED. No M2 implementation is authorised by this review. The next acceptance-critical result is the current-candidate Linux build, runtime smoke, capture and Linux tests, followed by native-resolution visual comparison against the 0.38 baseline.
+
+
+### 2026-12-27 — remove duplicate Linux application compilation
+
+- Audited the Linux visual-capture path end to end: the workflow previously ran `cargo build --locked --package vivarium` and then called `scripts/smoke-launch.sh`, which independently ran the same Cargo build before launching the executable. This duplicated the most expensive step and made the 30-minute build timeout separate from the actual smoke/capture timeout.
+- Consolidated the path into one bounded workflow step, `Build, smoke-test and capture M1 scene`, with a 35-minute ceiling. The existing smoke script remains the single owner of compilation, Lavapipe selection, startup verification, full-scene pixel checks, PNG production and clean application shutdown. Artifact upload still occurs before the all-target test suite, so a later test timeout cannot erase an already-produced review image.
+- Committed directly to `main` as `25dbef2179e67aea3268ca067af05aefa8ec0aba`. This is a CI execution-path correction, not a claim that the 0.30 shader has rendered or that M1 is accepted.
+- The prior run [52152018697](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52152018697) was still inside its standalone Bevy application build at the time of correction. The push supersedes that run under the workflow's existing cancel-in-progress policy. The replacement run must establish whether a single build plus capture completes within the new bound.
+
+**Disposition:** M1 remains ACTIVE / NOT ACCEPTED. The next meaningful deliverable is a fresh exact-head render and its native-resolution comparison with the 0.38 baseline, not further documentation-only iteration.
