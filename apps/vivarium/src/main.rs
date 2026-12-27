@@ -229,11 +229,9 @@ fn coastal_height(normalised_radius: f32) -> f32 {
         let eased = beach * beach * (3.0 - 2.0 * beach);
         -0.53 + 0.565 * eased
     } else {
-        // A broad, low upland platform replaces the old radial summit. The
-        // ridge/valley field now supplies the principal sculptural relief.
-        let plateau = ((interior_edge - radius) / 0.28).clamp(0.0, 1.0);
-        let eased = plateau * plateau * (3.0 - 2.0 * plateau);
-        0.035 + 0.30 * eased
+        // Keep the upland datum level: the authored ridge and drainage field,
+        // not a hidden radial dome, must define the interior landform.
+        0.035
     }
 }
 
