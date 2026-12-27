@@ -12,8 +12,8 @@ use bevy::{
     pbr::{AtmosphereSettings, ExtendedMaterial, MaterialExtension},
     prelude::*,
     render::render_resource::AsBindGroup,
-    window::{MonitorSelection, PrimaryWindow, WindowMode},
     shader::ShaderRef,
+    window::{MonitorSelection, PrimaryWindow, WindowMode},
 };
 
 /// Small forward-rendered material extension for the island's illustrated tonal treatment.
