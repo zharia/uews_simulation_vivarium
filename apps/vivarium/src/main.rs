@@ -31,7 +31,7 @@ const ISLAND_INTERIOR_POSITION: Vec3 = ISLAND_SHORE_POSITION;
 const INTERIOR_FRACTION: f32 = 0.76;
 const OCEAN_LEVEL: f32 = -1.12;
 const OCEAN_EXTENT: f32 = 240.0;
-/// Euler rotation for sunlight directed down onto the island (local -Z).
+/// Direction in which sunlight travels through the scene (local -Z).
 const DAYLIGHT_DIRECTION: Vec3 = Vec3::new(-0.35, -0.85, -0.4);
 
 fn main() {
