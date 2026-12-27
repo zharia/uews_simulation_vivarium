@@ -1,0 +1,181 @@
+# Vivarium M1 — Candidate Review Brief
+
+**Review date:** 27 December 2026  
+**Candidate:** `cbcdca8d1dfdc78c678103cde706c7a1760d6309`  
+**Milestone:** M1 — first rendered tropical-island vertical slice  
+**Disposition:** **ACTIVE — NOT ACCEPTED**  
+**Evidence run:** [CI 52174417229](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52174417229) · [CodeQL 52174417331](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52174417331)
+
+---
+
+## 1. Executive assessment
+
+The current M1 candidate is a compact, fixed-observer tropical island scene with one continuous sculpted landform and a static, coastline-conforming shallow-water annulus. The latest engineering pass addresses a potential material-response discontinuity at the annulus boundary and strengthens the mesh regression tests.
+
+The candidate is materially more complete than the earlier island-only baseline, but it is not yet a review-approved deliverable. Its exact-head Linux render and runtime capture are still being produced by CI. Native desktop behaviour and target-GPU performance also remain unverified.
+
+**What this candidate is:** a carefully composed rendered environment and its first coastal treatment.
+
+**What it is not:** a weather, wave, fluid, ecology or general-purpose simulation engine. The coastal shelf is generated once and has no per-frame CPU update.
+
+## 2. Design intent and invariants
+
+The scene retains the approved miniature-world composition:
+
+- A compact, irregular island with a softly sculpted green interior.
+- A warm sandy perimeter rather than a hard green-to-water boundary.
+- Broad blue negative space around the island.
+- A fixed observer and restrained atmospheric daylight.
+- A legible, naturalistic form without robotic or mechanically repeated motion.
+
+The following established parameters remain unchanged by the coastal-shelf work:
+
+| Parameter | Current value |
+|---|---:|
+| Camera position | (0, 13, 24) |
+| Camera target | (0, 1, 0) |
+| Vertical field of view | 60° |
+| Island scale | (5.5, 1.0, 4.0) |
+| Island translation | (0, −0.59, 0) |
+| Ocean datum | −1.12 m world-space |
+| Beach shoreline | −0.53 m local-space |
+| Ocean plane extent | 240 m |
+| Terrain mesh | 256 angular × 64 radial segments |
+| Terrain tonal treatment | 6 bands; softened within-band transitions |
+
+The terrain source remains the pinned RootCause R16 output from the mandated upstream repository. The application consumes the generated asset; RootCause is not added to the runtime Cargo graph.
+
+## 3. Coastal shelf implementation
+
+The shelf is a static annular mesh that follows the same angular coastline profile as the island.
+
+| Property | Value |
+|---|---:|
+| Angular segments | 256 |
+| Radial intervals | 12 |
+| Vertices | 3,328 |
+| Quad cells | 3,072 |
+| Triangles | 6,144 |
+| 32-bit triangle indices | 18,432 |
+| Inner radius | 1.00 × coastline profile |
+| Outer radius | 1.22 × coastline profile |
+| Local surface height | −0.526 m |
+| Height above ocean plane | 0.004 m |
+| Generation | Once at startup |
+| Per-frame shelf update | None |
+
+The vertex-colour ramp moves from lagoon turquoise at the shoreline to the authored open-ocean colour at the outer edge. Colour interpolation is performed in linear light after conversion from the authored sRGB values.
+
+The shelf and ocean now share the same material roughness (0.32) and metallic value (0.08). This removes the known material-parameter mismatch at the colour-matched boundary. It is a seam-reduction measure, not proof of a visually seamless result.
+
+### Resource estimate
+
+| Buffer | Raw payload |
+|---|---:|
+| Positions (float3) | 39,936 bytes |
+| Normals (float3) | 39,936 bytes |
+| Colours (float4) | 53,248 bytes |
+| Indices (u32) | 73,728 bytes |
+| **Total** | **206,848 bytes (202 KiB)** |
+
+This is the raw geometry payload only. It excludes allocator capacity, Bevy asset bookkeeping, GPU alignment, upload staging and driver allocations. It must not be read as total GPU memory consumption or as a frame-time measurement.
+
+## 4. Rendering construction
+
+```mermaid
+flowchart TD
+    A[RootCause R16 pinned output] --> B[Offline terrain asset]
+    B --> C[Continuous island heightfield]
+    C --> D[Six-band natural terrain material]
+    E[Shared coastline profile] --> C
+    E --> F[Static shallow-water annulus]
+    F --> G[Ocean-matched material response]
+    H[Open ocean plane] --> I[Rendered island scene]
+    D --> I
+    G --> I
+    J[Atmosphere and daylight] --> I
+    K[Fixed camera] --> I
+```
+
+The terrain and shelf are deterministic startup geometry. The atmosphere is a rendering environment, not a time-varying weather model. The shelf uses a colour-graded surface over the ocean plane; it is not a physically simulated or transparent fluid layer. The visual review must therefore judge whether the rendered treatment convincingly reads as shallow water and whether the outer transition is unobtrusive.
+
+## 5. Regression coverage
+
+The shelf tests now check:
+
+- Expected vertex and index counts.
+- Triangle-list index count divisibility and index bounds.
+- Finite, upward-facing vertex normals.
+- Upward winding for a representative triangle.
+- Coastline conformity and the intended world-space waterline offset.
+- Vertex-colour and position attribute consistency and finite colour values.
+
+These are geometry and data-integrity checks. They do not substitute for visual inspection, shader validation on target hardware or frame-pacing measurements.
+
+## 6. Verification ledger
+
+The ledger below distinguishes completed evidence from work still running. It refers to the exact candidate head above, not to earlier screenshots or previous commits.
+
+| Gate | Current result | Evidence |
+|---|---|---|
+| Formatting | PASS | CI 52174417229 |
+| Action SHA pin validation | PASS | CI 52174417229 |
+| Asset provenance validation | PASS | CI 52174417229 |
+| Smoke/telemetry script validation | PASS | CI 52174417229 |
+| Linux workspace compilation | PASS | CI 52174417229 |
+| Linux Clippy | PASS | CI 52174417229 |
+| Windows compilation | PASS | CI 52174417229 |
+| Windows Clippy | PASS | CI 52174417229 |
+| Windows all-target tests | PASS | CI 52174417229 |
+| Rust 1.97.1 MSRV | PASS | CI 52174417229 |
+| Dependency policy | PASS | CI 52174417229 |
+| CodeQL Rust analysis | PASS | CodeQL 52174417331 |
+| CodeQL Actions analysis | PASS | CodeQL 52174417331 |
+| Linux rendered-scene smoke and runtime capture | RUNNING at last check | CI 52174417229 |
+| PNG + runtime JSON publication | PENDING | CI 52174417229 |
+| Linux all-target tests | PENDING | CI 52174417229 |
+| Native desktop resize and F11 validation | NOT RUN | Requires desktop validation |
+| Target-GPU frame pacing and idle-resource observation | NOT RUN | Requires target hardware |
+| Maintainer visual acceptance | NOT GRANTED | Fresh render required |
+
+The Linux compilation and lint stages have completed successfully. The Linux job has entered **Build, smoke-test and capture M1 scene**. No new image or runtime JSON is claimed as published at this point.
+
+## 7. Visual acceptance protocol
+
+When the exact-head capture is available, inspect it against the approved visual reference and answer these questions:
+
+1. Does the island retain the intended irregular miniature-world silhouette and broad blue negative space?
+2. Does the green upland remain softly sculpted, with a natural sandy rim?
+3. Does the shelf read as shallow coastal water rather than an opaque turquoise plate?
+4. Is the transition from shelf to open ocean visually quiet, without a ring, hard boundary, specular discontinuity or visible polygonal contour?
+5. Does the coastal treatment preserve the existing composition, terrain relief and camera framing?
+6. Are there rendering artefacts, z-fighting, holes, unexpected shadows or colour discontinuities?
+
+A passing CI run is necessary but not sufficient. A technically correct annulus can still fail the visual brief.
+
+## 8. Remaining M1 acceptance gates
+
+M1 may be accepted only after all of the following are complete:
+
+- [ ] Exact-head CI completes successfully.
+- [ ] CI publishes both the fresh PNG capture and runtime JSON.
+- [ ] Linux all-target tests complete successfully.
+- [ ] The fresh image is inspected against the approved reference and passes the visual protocol.
+- [ ] Native desktop resizing and F11 borderless-fullscreen transitions are validated.
+- [ ] Target-GPU frame pacing and idle resource use are measured.
+- [ ] Maintainer explicitly accepts the visual result.
+
+M2 remains **NOT STARTED**. No subsequent milestone should obscure or bypass these outstanding M1 gates.
+
+---
+
+## 9. Source and review links
+
+- [Candidate source commit](https://github.com/zharia/uews_simulation_vivarium/commit/cbcdca8d1dfdc78c678103cde706c7a1760d6309)
+- [Exact-head CI run](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52174417229)
+- [Exact-head CodeQL run](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52174417331)
+- [Coastal-shallows engineering dossier](m1-coastal-shallows.md)
+- [M1 visual-review history](m1-visual-review.md)
+- [Implementation roadmap](../implementation-roadmap.md)
+
+**Review conclusion:** the candidate has passed the listed cross-platform source-quality gates and security analyses. Its rendered coastal treatment remains under evaluation. M1 is still active and unaccepted.
