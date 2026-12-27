@@ -852,3 +852,10 @@ Fresh current-head checks: CI [52038629342](https://github.com/zharia/uews_simul
 The exact current source head is `e890c4e13cc7ba5ba9d22f67c85ae6eccd23a140`. CI [52038629342](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52038629342) has passed Linux asset provenance, formatting, action-pin validation, Rust 1.97.1 MSRV and dependency policy. Linux compilation is in progress; Windows toolchain setup passed and its Cargo cache step was still running at the last check. CodeQL [52038629344](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52038629344) is in progress. Tests and smoke capture have not yet run, and no current-head image artifact exists.
 
 **Task pointer:** finish compilation and all-target tests, resolve any compiler/test findings, obtain the exact-head render and inspect it. M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
+
+
+### 2026-12-27 — Clippy defect corrected; M1 validation restarted
+
+CI [52038629342](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52038629342) compiled the source on Linux and Windows but failed both Clippy jobs on `clippy::four_forward_slashes`: two lines in the new terrain-colour helper's documentation comment used `////`. Formatting, Rust 1.97.1 MSRV and dependency-policy checks passed; tests and smoke capture did not run, and no artifact was produced. Commit `702ebee5d1c4d29c90510786cadf3ad355124ad4` corrects the comments directly on `main`, with no executable-code or lint-policy change.
+
+**Current task:** exact-head hosted CI and CodeQL, then obtain and inspect the new render. The colour pass remains unverified visually. M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
