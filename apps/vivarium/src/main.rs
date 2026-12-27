@@ -270,8 +270,8 @@ fn upland_relief(radial: f32, radius: f32, angle: f32) -> f32 {
     let x = radius * angle.cos();
     let z = radius * angle.sin();
 
-    // Broad overlapping shoulders create legible island-scale relief. The
-    // smooth boundary fade avoids a terminal slope at the coastal shelf.
+    // Broad overlapping shoulders preserve an island-scale landform without
+    // sharp Gaussian peaks. A cubic boundary fade returns the slope to zero.
     let rolling = 0.075 * (1.15 * x + 0.38 * z).sin() + 0.045 * (0.75 * z - 0.30 * x).cos();
     let summit_a = 0.24 * (-(((x + 0.28) / 0.45).powi(2) + ((z - 0.12) / 0.42).powi(2))).exp();
     let summit_b = 0.19 * (-(((x - 0.30) / 0.44).powi(2) + ((z + 0.28) / 0.48).powi(2))).exp();
@@ -280,7 +280,7 @@ fn upland_relief(radial: f32, radius: f32, angle: f32) -> f32 {
 
     let boundary = radial.clamp(0.0, 1.0);
     let boundary_fade = 1.0 - boundary * boundary * (3.0 - 2.0 * boundary);
-    2.2 * (rolling + summit_a + summit_b + summit_c - drainage) * boundary_fade
+    1.4 * (rolling + summit_a + summit_b + summit_c - drainage) * boundary_fade
 }
 
 /// Deterministic asymmetric radial profile: broad headlands and embayments
