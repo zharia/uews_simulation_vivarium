@@ -1120,3 +1120,26 @@ Commit [`b64ac5f`](https://github.com/zharia/uews_simulation_vivarium/commit/b64
 The approved camera and all world-space terrain, source, shoreline and palette parameters are unchanged. This is a controlled material-only iteration. Exact-head CI [52141842904](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52141842904) and CodeQL [52141842942](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52141842942) are running. No claim of shader compilation or visual success is made until the Linux render capture is produced and the smoke test confirms the absence of shader/render-pipeline diagnostics. Review the resulting image against the approved original before accepting or tuning the treatment.
 
 **Disposition:** M1 ACTIVE / NOT ACCEPTED. Material integration implemented; actual rendered appearance and exact-head CI pending. M2 NOT STARTED.
+
+
+## 2026-12-27 — first illustrated-material capture: treatment too strong
+
+**Rendered source:** `6206998bb0856080395a150aa3a876f74034ceab`  
+**CI:** [52142001917](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52142001917) — completed successfully  
+**CodeQL:** [52142001889](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52142001889) — passed  
+**Capture:** [artifact 17989519900](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52142001917/artifacts/17989519900) — 1280×720 PNG  
+**Disposition:** Shader execution verified; visual treatment rejected for excessive posterisation.
+
+The first real render from the bound `ExtendedMaterial` confirms that the custom forward fragment path is active. The Linux application built, launched, produced the capture and passed all-target tests. Windows compilation, Clippy and all-target tests passed; MSRV, dependency policy and CodeQL passed. No shader or pipeline startup failure was reported by the smoke gate.
+
+The comparison against the approved unmodified material render is instructive. The island silhouette, observer framing, beach, ocean and negative-space balance remain stable. However, the four-band quantisation at 0.82 blend produces large, high-contrast, irregular patches across the upland. At the intended observer scale, these read as mottled posterisation rather than soft illustrated terrain. The shader is technically operational but this material result is not accepted.
+
+### Controlled tonal refinement
+
+Two small commits directly on `main` alter only the material treatment:
+- [`ff29478`](https://github.com/zharia/uews_simulation_vivarium/commit/ff29478c4b1983e02fe3559676cdb6d0259591f1): six tonal bands instead of four.
+- [`5339d78`](https://github.com/zharia/uews_simulation_vivarium/commit/5339d789eab3de107c17116380110df4eb2ce9e5): reduce the blend from 0.82 to 0.38.
+
+The camera, geometry, RootCause R16 field, vertex colours, lighting, shoreline datum and ocean are unchanged. The next exact-head capture must establish whether the lower-strength treatment retains a gentle illustrated value hierarchy without the conspicuous mottling. CI [52144441788](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52144441788) and CodeQL [52144441747](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52144441747) are pending for this refined source.
+
+**Disposition:** first shader render = technically successful, visually rejected; six-band / 0.38 blend candidate = awaiting native-resolution review. M1 ACTIVE / NOT ACCEPTED. M2 NOT STARTED.
