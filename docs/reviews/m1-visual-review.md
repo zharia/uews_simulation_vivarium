@@ -745,3 +745,10 @@ Next art-direction pass: increase the scale and visual prominence of the ridge/s
 The explicit-normal PBR capture removed the black facets but left the island too shallow and visually homogeneous. The next art-direction pass widens and strengthens three overlapping summit shoulders, adds broader rolling structure and a shallow drainage hollow, and softens the boundary fade so relief remains visible across more of the upland. The normal regression remains in place to reject slopes that become too steep after the island's non-uniform scale.
 
 The vertex palette now uses the actual heightfield elevation to vary the upland greens: lower terrain is darker and higher shoulders are lighter, while the beach remains on its warm sand palette. Low-frequency material variation has been increased but remains bounded. Camera, coastline, ocean and overall composition are unchanged for controlled comparison. Candidate e1c438a9; exact-head CI and new render pending. M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
+
+
+## 46. Relief exaggeration exposed boundary/slope defects; broadened terrain profile — 2026-12-27
+
+The first contrast-refinement candidate c4fa2905 was rejected by CI before capture. The stronger 2.2× relief made the existing tight Gaussian ridges and the power-law fade at the vegetation boundary too steep: the world-space normal regression correctly measured a minimum upward component of 0.299 (required >0.55). Linux also caught one rustfmt line wrap. Neither failure is being worked around by weakening the normal gate.
+
+The follow-up changes the relief field itself: rolling wavelengths are longer, summit and drainage footprints are broader, and the boundary fade is a cubic smoothstep with zero slope at both ends rather than a power-law fade with a steep terminal gradient. The amplitude remains 2.2× so the image can retain a meaningful vertical hierarchy. Candidate commit 630b2df2607de5401b08338bc909e8663f625b36. Exact-head CI and visual capture pending. M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
