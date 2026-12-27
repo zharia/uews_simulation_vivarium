@@ -670,3 +670,8 @@ The unlit setting is strictly diagnostic and must not ship as the M1 material. T
 The first upward-normal regression failed on Windows: the minimum normal Y component was exactly zero. This is direct evidence of a generated-normal defect, not merely a lighting-tuning issue. The failure was useful: it establishes that at least one vertex has a zero or horizontal normal, which can create dark regions under PBR shading while disappearing in the unlit pass.
 
 The test has been refined to distinguish zero-length normals from non-upward normals and report the offending vertex indices. Exact-head CI for commit 81dde0ec is pending. The next correction will target the identified geometry/normal-generation defect, not further raise ambient intensity. M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
+
+
+## 39. Normal test corrected to evaluate direction, not vector magnitude — 2026-12-27
+
+The diagnostic test initially treated normal vectors with squared magnitude below 0.5 as degenerate. That assumption was unsound: generated normals may be area-weighted and therefore have small magnitudes without being zero or incorrectly oriented. The Windows failure exposed this test-design flaw rather than establishing that the vertices were degenerate. The test now separates genuinely zero-length vectors (squared magnitude below 1e-12) from directional checks and normalises each nonzero vector before checking its Y component. Commit 0130b80c. Exact-head CI is pending. The unlit render remains diagnostic; no PBR fix is yet accepted.
