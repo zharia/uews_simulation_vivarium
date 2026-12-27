@@ -645,3 +645,14 @@ Source inspection shows the scene is rendered with fixed exposure `EV100 13`, no
 - `264ad78c`: widens the bounded sand-variation regression range after the previous threshold proved too restrictive.
 
 The exact-head run for `264ad78c` had Windows, MSRV and dependency-policy checks passing, and its CodeQL workflow completed successfully. Linux was still building the visual-capture executable when the ambient-fill change superseded it. The new exact-head CI and fresh render for `b960b056` are pending. The softened-relief image remains a rejected diagnostic, not a deliverable. M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
+
+
+## 36. Ambient-fill experiment rejected; unlit isolation pass — 2026-12-27
+
+The 18,000-unit ambient-fill candidate b960b056 completed the full CI workflow [52065353100](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52065353100); CodeQL [52065353105](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52065353105) also passed. Capture [17958594494](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52065353100/artifacts/17958594494) was downloaded and inspected at 1280 × 720. The dark regions remain essentially unchanged despite the fourfold ambient increase. The ambient-fill hypothesis is therefore rejected as a sufficient explanation.
+
+Pixel inspection confirms the dark regions are dark green, not ocean showing through: representative pixels in the dark region are approximately (11,108,102), while nearby lit upland is (118,193,163) and ocean is (43,131,164). Their colour is too different from both the surrounding upland and ocean to classify them as holes by appearance alone.
+
+The next diagnostic candidate a4e9556d sets the terrain material to unlit while preserving the same geometry, vertex colours, camera and scene composition. This isolates the material/vertex-colour/topology path from PBR lighting. If the patches persist, investigate vertex data or mesh construction; if they disappear, investigate normals and lighting. This is diagnostic only and is not intended as the final material configuration. Its exact-head CI and capture are pending.
+
+M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
