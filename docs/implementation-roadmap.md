@@ -945,3 +945,8 @@ The corrective candidate at `9c6dd08da35f1cce3c12a2fc9f6455ee8a1d98f2` replaces 
 ### 2026-12-27 — unified-surface formatting correction
 
 The first unified-surface validation [52053030542](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52053030542) failed only at rustfmt. Commit `a6046ba0595a2e18b8a76f5e699a7782640d2e57` applies the formatter's exact wrapping changes. Fresh CI [52053119945](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52053119945) and CodeQL [52053119910](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52053119910) target the corrected source. The render has not yet been produced or inspected. M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
+
+
+### 2026-12-27 — bound CI capture operations
+
+The unified-surface candidate passed compilation and Clippy, but its Linux smoke-capture step did not publish an artifact. The job log was unavailable, so no exact blocked subprocess is asserted. Commit `8c67dbf2ffe2ecc29fbe8332d6d29c544d131449` adds per-command timeouts around X11 enumeration, XWD capture and ImageMagick inspection, with retries for transient capture failures. This is CI reliability work only; it does not constitute visual acceptance. The next exact-head run must publish a native 1280 × 720 render for inspection. M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
