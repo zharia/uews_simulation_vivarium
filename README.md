@@ -55,9 +55,9 @@ Vivarium's visual identity is **refined stylised naturalism**: an illustrated tr
 
 ## Current milestone review
 
-**M1 — First rendered tropical-island vertical slice: ACTIVE / NOT ACCEPTED.** The current render has a coherent island outline, broad beach and ocean, but visual inspection found that the upland still reads as a smooth, uniformly lit green plateau. The 2.2× relief candidate [artifact 17964993787](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52081912745/artifacts/17964993787) passes CI but is rejected as the final visual.
+**M1 — First rendered tropical-island vertical slice: ACTIVE / NOT ACCEPTED.** The island outline, broad beach and ocean are coherent. The latest inspected lighting/palette render [artifact 17975642833](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52107315761/artifacts/17975642833) improves upland tonal separation, but the terrain still reads as one smooth green cap.
 
-Current source candidate: `da8d40f11188ff9f3d5be9e29460a79db4e126dd`. This art-direction pass reduces global ambient fill from 3,500 to 1,400 lux and widens the elevation response of the upland palette. Geometry and normal/relief/valley/peak bounds are unchanged; hard shadows remain disabled. Exact-head CI and a fresh render are pending. The [M1 visual review dossier](docs/reviews/m1-visual-review.md) records the inspected renders and corrective decisions. M1 remains ACTIVE / NOT ACCEPTED; M2 has not started.
+Current source candidate: `d32c866cb593e710c49c80defaf1f8e066fb8796`. It separates the three overlapping summit forms and defines a more legible central drainage valley, with reduced peak amplitudes. Global ambient fill is 1,400 lux and the upland palette has stronger elevation response. Existing world-space normal, valley, peak and palette bounds remain unchanged. Exact-head CI and a fresh render are pending. The [M1 visual review dossier](docs/reviews/m1-visual-review.md) records the inspected renders and corrective decisions. M1 remains ACTIVE / NOT ACCEPTED; M2 has not started.
 
 ## Simulation methods and composition
 
