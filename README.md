@@ -55,9 +55,9 @@ Vivarium's visual identity is **refined stylised naturalism**: an illustrated tr
 
 ## Current milestone review
 
-**M1 — First rendered tropical-island vertical slice: ACTIVE / NOT ACCEPTED.** The datum-preserving 2.2× vertical-scale render [artifact 17978562524](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52114148645/artifacts/17978562524) passes the Windows geometry tests, but visual inspection still finds a flat green upland cap. The source relief taper was attenuating the authored summit field across the whole interior.
+**M1 — First rendered tropical-island vertical slice: ACTIVE / NOT ACCEPTED.** The latest inspected 1280×720 render [artifact 17978562524](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52114148645/artifacts/17978562524) still shows a flattened upland. Source review traced this to a relief fade applied across the whole interior. Moving the taper to the outer boundary exposed the peaks but narrowly breached the world-space normal floor (0.5424 vs. ≥0.55); the regression threshold was retained.
 
-Current source candidate: `d61715d90998d322a83e68572f9e57477f55896f`. Full summit relief is now preserved through the central 78% of the upland, with a smooth cubic taper confined to the outer 22%. The 2.2× transform and shoreline compensation remain; exact-head CI and a fresh render are pending. The [M1 visual review dossier](docs/reviews/m1-visual-review.md) records inspected renders and corrective decisions. M1 remains ACTIVE / NOT ACCEPTED; M2 has not started.
+Current source candidate: `72ae51dd8410237634dd1c532953714e9e8c9403`. It preserves full relief through the central 78%, tapers over the outer 22%, and reduces relief gain from 2.2 to 2.0 to remain within the normal contract. Exact-head CI and a fresh render are pending. The [M1 visual review dossier](docs/reviews/m1-visual-review.md) records inspected renders and corrective decisions. M1 remains ACTIVE / NOT ACCEPTED; M2 has not started.
 
 ## Simulation methods and composition
 
