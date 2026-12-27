@@ -168,6 +168,13 @@ fn build_coastal_surface(extent: f32, vegetated: f32) -> Mesh {
         RenderAssetUsages::MAIN_WORLD | RenderAssetUsages::RENDER_WORLD,
     );
     let normals = terrain_normals(&positions);
+    // Diagnostic normal map: encode world-space direction as RGB. The unlit
+    // material makes this a direct view of the generated vertex normals.
+    for (colour, normal) in colours.iter_mut().zip(&normals) {
+        colour[0] = normal[0] * 0.5 + 0.5;
+        colour[1] = normal[1] * 0.5 + 0.5;
+        colour[2] = normal[2] * 0.5 + 0.5;
+    }
     mesh.insert_attribute(Mesh::ATTRIBUTE_POSITION, positions);
     mesh.insert_attribute(Mesh::ATTRIBUTE_UV_0, uvs);
     mesh.insert_attribute(Mesh::ATTRIBUTE_COLOR, colours);
