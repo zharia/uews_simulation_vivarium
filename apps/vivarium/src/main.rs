@@ -277,7 +277,11 @@ fn upland_relief(radial: f32, radius: f32, angle: f32) -> f32 {
     let drainage = 0.09 * (-(((x + 0.02) / 0.22).powi(2) + ((z - 0.02) / 0.42).powi(2))).exp();
 
     let boundary = radial.clamp(0.0, 1.0);
-    let boundary_fade = 1.0 - boundary * boundary * (3.0 - 2.0 * boundary);
+    // Preserve full summit amplitude across the central upland; taper only
+    // through the outer transition band so peaks do not collapse into a cap.
+    let taper = ((boundary - 0.78) / 0.22).clamp(0.0, 1.0);
+    let taper = taper * taper * (3.0 - 2.0 * taper);
+    let boundary_fade = 1.0 - taper;
     2.2 * (rolling + summit_a + summit_b + summit_c - drainage) * boundary_fade
 }
 
