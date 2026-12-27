@@ -5,7 +5,8 @@
 **Last fully evidenced candidate:** `cbcdca8d1dfdc78c678103cde706c7a1760d6309`  
 **Milestone:** M1 — first rendered tropical-island vertical slice  
 **Disposition:** **ACTIVE — NOT ACCEPTED**  
-**Evidence run:** [CI 52174417229](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52174417229) · [CodeQL 52174417331](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52174417331)
+**Current verification:** [CI 52179624660](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52179624660) · [CodeQL 52179624691](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52179624691)  
+**Prior evidence candidate:** [CI 52174417229](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52174417229) · [CodeQL 52174417331](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52174417331)
 
 ---
 
