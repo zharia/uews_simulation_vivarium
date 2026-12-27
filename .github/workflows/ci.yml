@@ -63,9 +63,11 @@ jobs:
           bash scripts/test-runtime-measurement.sh
 
       - name: Check compilation
+        timeout-minutes: 25
         run: cargo check --locked --workspace --all-targets
 
       - name: Run Clippy
+        timeout-minutes: 25
         run: cargo clippy --locked --workspace --all-targets -- -D warnings
 
       # Build exactly once, then launch and capture before the potentially
