@@ -12,6 +12,7 @@ use bevy::{
     pbr::{AtmosphereSettings, ExtendedMaterial, MaterialExtension},
     prelude::*,
     render::render_resource::AsBindGroup,
+    window::{MonitorSelection, PrimaryWindow, WindowMode},
     shader::ShaderRef,
 };
 
