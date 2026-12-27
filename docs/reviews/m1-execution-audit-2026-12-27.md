@@ -109,3 +109,18 @@ This is now corrected in workflow commit `3f1b6d0`:
 - The PNG remains at the proven runner temporary path.
 
 The failed run's rendered PNG is valid and visually matches the candidate reviewed above; the failure is in artifact-path verification, not in rendering or telemetry generation. A fresh workflow run on `3f1b6d0` must prove that the verification step passes, that the artifact contains two files, and that Linux all-target tests execute. Until then, raw JSON publication remains unverified.
+
+
+## 8. Second artifact-publication diagnosis and workflow correction — 2026-12-27
+
+CI [52162648803](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52162648803) isolated the remaining failure to the separate host-shell evidence-verification step. The Bevy render, 60-second observation, twelve-sample telemetry generation and JSON schema validation all succeeded. The artifact uploader itself found **two files** and published artifact [17997613682](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52162648803/artifacts/17997613682). The immediately preceding verification step nevertheless failed because it tested the container workspace path from the host shell; this is the same host/container path boundary that the prior correction had not fully removed. Consequently the Linux job stopped before all-target tests, even though the artifact upload contained both evidence files. Windows, MSRV, dependency policy and CodeQL passed on this source head.
+
+Workflow commit `5389673` removes that invalid host-shell check and makes the artifact upload action the enforcing gate:
+- Upload is conditional on the render/smoke stage having succeeded.
+- Both the runner-temporary PNG and workspace-relative runtime JSON are mandatory.
+- `if-no-files-found: error` makes a missing file fail the upload itself, using the path resolver already demonstrated to locate both files.
+- Linux all-target tests run after successful evidence publication.
+
+This removes the duplicate cross-container path interpretation rather than adding another path workaround. A fresh exact-head CI run must now prove that the two-file artifact uploads and Linux tests complete. The previous two-file artifact demonstrates that the data is already being produced and can be packaged; it does not count as a successful job because the redundant verification step failed.
+
+**Disposition:** M1 remains ACTIVE / NOT ACCEPTED. The candidate image has been rendered and visually reviewed; raw telemetry is now present in artifact 17997613682. The outstanding automated gate is a green run after commit 5389673. Native desktop behaviour, target-GPU performance and maintainer acceptance remain open.
