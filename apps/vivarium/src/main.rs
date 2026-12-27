@@ -119,8 +119,8 @@ fn build_coastal_surface(heightfield: &HeightField, extent: f32, vegetated: f32)
     let mut positions = Vec::with_capacity(1 + ANGULAR_SEGMENTS * RADIAL_SEGMENTS);
     let mut uvs = Vec::with_capacity(positions.capacity());
     let mut colours = Vec::with_capacity(positions.capacity());
-    let centre_height = coastal_height(0.0)
-        + vegetated * rootcause_upland_relief(heightfield, 0.0, 0.0, 0.0);
+    let centre_height =
+        coastal_height(0.0) + vegetated * rootcause_upland_relief(heightfield, 0.0, 0.0, 0.0);
     positions.push([0.0, centre_height, 0.0]);
     uvs.push([0.5, 0.5]);
     colours.push(terrain_vertex_colour(0.0, 0.0, centre_height));
@@ -282,11 +282,7 @@ fn generate_island_heightfield() -> HeightField {
         seed: 42,
     };
     let (mut heightfield, uplift_rate) = generate_uplift_ridge(&params);
-    let erosion = AnalyticalErosionParams {
-        time_myr: 0.9,
-        stages: 16,
-        ..default()
-    };
+    let erosion = AnalyticalErosionParams { time_myr: 0.9, stages: 16, ..default() };
     erode_analytical(&mut heightfield, Some(&uplift_rate), &erosion);
     heightfield
 }
@@ -294,12 +290,7 @@ fn generate_island_heightfield() -> HeightField {
 /// Sample Rootcause's eroded Z-up heightfield and adapt its metre elevations to
 /// the island's local relief. The radial fade is a coastline constraint, not
 /// a second terrain generator.
-fn rootcause_upland_relief(
-    heightfield: &HeightField,
-    radial: f32,
-    radius: f32,
-    angle: f32,
-) -> f32 {
+fn rootcause_upland_relief(heightfield: &HeightField, radial: f32, radius: f32, angle: f32) -> f32 {
     let half_x = 0.5 * (heightfield.width - 1) as f32 * heightfield.cell_size_m;
     let half_y = 0.5 * (heightfield.height - 1) as f32 * heightfield.cell_size_m;
     let x = radius * angle.cos();
@@ -309,7 +300,7 @@ fn rootcause_upland_relief(
     let stats = heightfield.stats();
     let normalised = ((heightfield.sample_bilinear(world_x, world_y) - stats.min_z_m)
         / stats.relief_m.max(1.0))
-        .clamp(0.0, 1.0);
+    .clamp(0.0, 1.0);
 
     let relief = (normalised - 0.18) * 0.78;
     let taper = ((radial.clamp(0.0, 1.0) - 0.55) / 0.45).clamp(0.0, 1.0);
