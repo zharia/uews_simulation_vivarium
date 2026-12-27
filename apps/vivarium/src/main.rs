@@ -33,7 +33,7 @@ const INTERIOR_FRACTION: f32 = 0.76;
 const OCEAN_LEVEL: f32 = -1.12;
 const OCEAN_EXTENT: f32 = 240.0;
 /// Euler rotation for sunlight directed down onto the island (local -Z).
-const DAYLIGHT_EULER: Vec3 = Vec3::new(PI / 4.0, PI / 8.0, 0.0);
+const DAYLIGHT_DIRECTION: Vec3 = Vec3::new(-0.35, -0.85, -0.4);
 
 fn main() {
     App::new()
@@ -238,12 +238,7 @@ fn spawn_atmosphere(
 fn spawn_daylight(mut commands: Commands) {
     commands.spawn((
         DirectionalLight { illuminance: lux::RAW_SUNLIGHT, shadow_maps_enabled: true, ..default() },
-        Transform::from_rotation(Quat::from_euler(
-            EulerRot::XYZ,
-            DAYLIGHT_EULER.x,
-            DAYLIGHT_EULER.y,
-            DAYLIGHT_EULER.z,
-        )),
+        Transform::IDENTITY.looking_to(DAYLIGHT_DIRECTION, Vec3::Y),
         SunDisk::EARTH,
         Name::new("Island daylight"),
     ));
@@ -258,21 +253,16 @@ mod tests {
     use super::{
         INTERIOR_FRACTION, ISLAND_INTERIOR_POSITION, ISLAND_INTERIOR_SCALE, ISLAND_SHORE_POSITION,
         ISLAND_SHORE_SCALE, OBSERVER_CAMERA_POSITION, OBSERVER_CAMERA_TARGET,
-        DAYLIGHT_EULER, build_coastal_surface, coastal_height, island_radius, upland_relief,
+        DAYLIGHT_DIRECTION, build_coastal_surface, coastal_height, island_radius, upland_relief,
     };
     use bevy::{
         mesh::VertexAttributeValues,
-        prelude::{EulerRot, Mesh, Quat, Transform, Vec3},
+        prelude::{Mesh, Transform, Vec3},
     };
 
     #[test]
     fn daylight_direction_points_downward_toward_the_landform() {
-        let transform = Transform::from_rotation(Quat::from_euler(
-            EulerRot::XYZ,
-            DAYLIGHT_EULER.x,
-            DAYLIGHT_EULER.y,
-            DAYLIGHT_EULER.z,
-        ));
+        let transform = Transform::IDENTITY.looking_to(DAYLIGHT_DIRECTION, Vec3::Y);
         let light_direction = transform.rotation * Vec3::NEG_Z;
 
         assert!(
