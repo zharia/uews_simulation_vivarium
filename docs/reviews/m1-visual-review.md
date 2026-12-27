@@ -21,7 +21,7 @@ The RootCause CLI generation workflow is green and its full bundle is available 
 Current validation:
 - RootCause CLI build and recipe evaluation: PASS.
 - Deterministic R16 regeneration and provenance commit: PASS.
-- Runtime integration: implemented; exact-head CI run 52130054549 queued at dossier update.
+- Runtime integration: implemented; exact-head CI run 52130054549 running at dossier update.
 - Fresh 1280×720 application-window capture: pending; current CI must complete Linux build and smoke capture.
 - M1 acceptance: NOT ACCEPTED until current-head render inspection and all required CI gates pass.
 
@@ -30,19 +30,24 @@ Current validation:
 
 | Gate | Current-head result | Evidence |
 |---|---|---|
-| Rust formatting | PASS | CI 52037599410 |
-| Action-pin validation | PASS | CI 52037599410 |
-| Linux compilation | PASS | CI 52037599410 |
-| Linux Clippy | PASS | CI 52037599410 |
-| Linux all-target tests | IN PROGRESS at last check | CI 52037599410 |
-| Linux runtime smoke and capture | NOT YET RUN | Follows Linux tests |
-| Windows compilation, Clippy and tests | PASS | CI 52037599410 |
-| Rust 1.97.1 MSRV | PASS | CI 52037599410 |
-| Dependency policy | PASS | CI 52037599410 |
-| CodeQL — Rust and Actions | IN PROGRESS at last check | Run 52037599459 |
-| Fresh 1280×720 capture from current head | NOT AVAILABLE | Must be uploaded by current CI run |
-| Native-resolution visual review of refined candidate | NOT STARTED | Requires fresh current-head capture |
-| M1 acceptance | **NOT ACCEPTED** | Visual review incomplete |
+| RootCause CLI build and recipe evaluation | PASS | Generation run 52126566595 |
+| Deterministic R16 regeneration | PASS | Generation run 52126566595 |
+| R16 source hash, recipe hash and pinned provenance validation | PASS | CI 52130054549 |
+| Rust formatting | PASS | CI 52130054549 |
+| Action-pin validation | PASS | CI 52130054549 |
+| Rust 1.97.1 MSRV compilation | PASS | CI 52130054549 |
+| Dependency policy | PASS | CI 52130054549 |
+| Linux workspace compilation | IN PROGRESS | CI 52130054549 |
+| Linux Clippy | PENDING | Follows compilation |
+| Linux Bevy build and 1280×720 runtime capture | PENDING | Follows Clippy |
+| Linux all-target tests | PENDING | Follows capture |
+| Windows toolchain installation | PASS | CI 52130054549 |
+| Windows compilation, Clippy and tests | PENDING | CI 52130054549 |
+| CodeQL — Actions | PASS | Run 52130054620 |
+| CodeQL — Rust | IN PROGRESS | Run 52130054620 |
+| Fresh current-head application capture | NOT AVAILABLE | Must be uploaded by CI 52130054549 |
+| Native-resolution visual review | NOT STARTED | Requires fresh current-head capture |
+| M1 acceptance | **NOT ACCEPTED** | Visual review and full CI incomplete |
 
 Earlier successful CI run 52034831859 validated source `e051362da36100fe3642f7bfa8d4df87050b8f9f` and uploaded artifact 17946806506. That image resolved the overexposure but exposed the remaining art-direction deficiencies. The active refinement is deliberately limited to M1 coastline/landform geometry; no weather, ecology or later-milestone functionality has been started.
 
