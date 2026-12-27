@@ -1004,3 +1004,8 @@ The 18,000-unit ambient-fill render [17958594494](https://github.com/zharia/uews
 ### 2026-12-27 — unlit isolation confirms PBR lighting/normal defect
 
 The unlit diagnostic capture [17959870813](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52067259912/artifacts/17959870813) removes the dark regions while preserving the terrain palette and topology. This isolates the defect to PBR lighting or generated normals rather than vertex colour or missing geometry. Unlit is diagnostic only. A regression test now checks that every generated terrain normal remains upward-facing (Y component above 0.55). Exact-head CI pending. M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
+
+
+### 2026-12-27 — generated-normal regression finds zero-Y normals
+
+The first terrain-normal regression failed on Windows with minimum normal Y = 0. The dark regions are therefore plausibly caused by generated normals, not insufficient ambient fill. The test now reports zero-length normal vertex indices separately from downward/horizontal normals. Commit 81dde0ec is awaiting exact-head CI. The next fix will target mesh/normal generation. M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
