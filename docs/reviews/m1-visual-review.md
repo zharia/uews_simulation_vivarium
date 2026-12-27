@@ -715,3 +715,8 @@ The normal-map capture candidate 66cfe964 was committed, but its first Windows t
 The failed Windows run was [52071702418](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52071702418); the failure was isolated to island_uses_one_continuous_surface_with_a_smooth_material_transition, whose palette assertion correctly detected the diagnostic override. The correction is commit fa7d4fd976d8d7707a53a8947e8aefe637ceb014. No push-triggered run was associated with that commit at the time of this review; a documentation commit is being used to re-trigger the exact-head workflow. The preceding 66cfe964 run was cancelled/superseded and must not be treated as passing.
 
 M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
+
+
+## 44. Normal orientation test passes; diagnostic normal map removed for PBR render — 2026-12-27
+
+The world-space normal regression now passes on Windows with the explicit finite-difference normal field. The normal-map experiment was useful for isolating orientation, but its RGB encoding replaced the terrain palette and correctly caused the material-transition regression to fail. That diagnostic has now been removed: authored vertex colours are restored and PBR shading is enabled. The current candidate 20b114e3 is the first candidate combining explicit normals, the real terrain palette and PBR lighting. Exact-head CI and fresh visual capture pending.
