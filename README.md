@@ -55,9 +55,9 @@ Vivarium's visual identity is **refined stylised naturalism**: an illustrated tr
 
 ## Current milestone review
 
-**M1 — First rendered tropical-island vertical slice: ACTIVE / NOT ACCEPTED.** The island outline, broad beach and ocean are coherent. The latest inspected lighting/palette render [artifact 17975642833](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52107315761/artifacts/17975642833) improves upland tonal separation, but the terrain still reads as one smooth green cap.
+**M1 — First rendered tropical-island vertical slice: ACTIVE / NOT ACCEPTED.** The island outline, beach and ocean are coherent, but the latest inspected render [artifact 17977570229](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52109797124/artifacts/17977570229) still reads as a broad green cap rather than a sculpted tropical landform.
 
-Current source candidate: `d32c866cb593e710c49c80defaf1f8e066fb8796`. It separates the three overlapping summit forms and defines a more legible central drainage valley, with reduced peak amplitudes. Global ambient fill is 1,400 lux and the upland palette has stronger elevation response. Existing world-space normal, valley, peak and palette bounds remain unchanged. Exact-head CI and a fresh render are pending. The [M1 visual review dossier](docs/reviews/m1-visual-review.md) records the inspected renders and corrective decisions. M1 remains ACTIVE / NOT ACCEPTED; M2 has not started.
+Current source candidate: `2aad6a7e0669bc5e6e22891166e22da029840659`. The interior heightfield previously combined a radial dome with the authored summits and drainage valley; the dome visually overwhelmed those features. It is now removed, leaving a constant upland datum and making the separate ridge/valley field responsible for the interior form. The 1,400-lux ambient fill and elevation-responsive upland palette remain. Existing normal, relief, valley and peak bounds are unchanged. Exact-head CI and a fresh render are pending. The [M1 visual review dossier](docs/reviews/m1-visual-review.md) records the inspected renders and corrective decisions. M1 remains ACTIVE / NOT ACCEPTED; M2 has not started.
 
 ## Simulation methods and composition
 
