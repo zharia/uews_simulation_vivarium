@@ -23,7 +23,7 @@ const OBSERVER_CAMERA_POSITION: Vec3 = Vec3::new(0.0, 13.0, 24.0);
 const OBSERVER_CAMERA_TARGET: Vec3 = Vec3::new(0.0, 1.0, 0.0);
 
 /// Shared world transform for the continuous coastal landform.
-const ISLAND_SHORE_SCALE: Vec3 = Vec3::new(12.0, 1.85, 8.5);
+const ISLAND_SHORE_SCALE: Vec3 = Vec3::new(12.0, 3.2, 8.5);
 const ISLAND_SHORE_POSITION: Vec3 = Vec3::new(0.0, -0.1395, 0.0);
 const INTERIOR_FRACTION: f32 = 0.76;
 const OCEAN_LEVEL: f32 = -1.12;
