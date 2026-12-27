@@ -121,7 +121,8 @@ fn build_coastal_surface(extent: f32, vegetated: f32) -> Mesh {
     let mut positions = Vec::with_capacity(1 + ANGULAR_SEGMENTS * RADIAL_SEGMENTS);
     let mut uvs = Vec::with_capacity(positions.capacity());
     let mut colours = Vec::with_capacity(positions.capacity());
-    let centre_height = coastal_height(0.0) + vegetated * rootcause_upland_relief(0.0, 0.0, 0.0);
+    let centre_height =
+        coastal_height(0.0) + vegetated * rootcause_upland_relief(0.0, 0.0, 0.0);
     positions.push([0.0, centre_height, 0.0]);
     uvs.push([0.5, 0.5]);
     colours.push(terrain_vertex_colour(0.0, 0.0, centre_height));
@@ -625,12 +626,30 @@ mod tests {
             .iter()
             .map(|bytes| u16::from_le_bytes(*bytes))
             .collect();
-        let minimum = values.iter().copied().min().expect("heightfield must not be empty");
-        let maximum = values.iter().copied().max().expect("heightfield must not be empty");
+        let minimum = values
+            .iter()
+            .copied()
+            .min()
+            .expect("heightfield must not be empty");
+        let maximum = values
+            .iter()
+            .copied()
+            .max()
+            .expect("heightfield must not be empty");
 
-        assert_eq!(minimum, 0, "RootCause R16 must preserve its normalized minimum");
-        assert_eq!(maximum, u16::MAX, "RootCause R16 must preserve its normalized maximum");
-        assert!(maximum - minimum > 50_000, "source terrain must contain meaningful relief");
+        assert_eq!(
+            minimum, 0,
+            "RootCause R16 must preserve its normalized minimum"
+        );
+        assert_eq!(
+            maximum,
+            u16::MAX,
+            "RootCause R16 must preserve its normalized maximum"
+        );
+        assert!(
+            maximum - minimum > 50_000,
+            "source terrain must contain meaningful relief"
+        );
     }
 
     #[test]
