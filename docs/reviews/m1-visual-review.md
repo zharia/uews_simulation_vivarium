@@ -789,3 +789,12 @@ The broadened 2.0× ridge experiment still did not preserve the world-space norm
 The current candidate returns to the proven baseline relief field and applies only a 1.25× gain. It retains the improved 3,500-unit ambient fill, modestly angled daylight, and elevation-responsive upland palette, while restoring the original bounded material variation. This is a deliberately conservative art-direction step: use tonal elevation cues to make the landform legible rather than forcing steep slopes that break the normal field. Candidate 9d24eeb18f549d4dec5c282e190d91e66f6270cd. Exact-head CI and capture pending.
 
 M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
+
+
+## 49. Higher-relief variants rejected; restore the normal-validated terrain profile — 2026-12-27
+
+The broad-shoulder 1.4× candidate still failed the unchanged world-space normal regression, with minimum upward component 0.245 (required >0.55). The previous 2.2× and 2.4× candidates had failed similarly. These results establish that the current polar heightfield and observer-scale transform cannot safely support the attempted vertical exaggeration. The normal gate is retained; the terrain function has been restored to the exact low-frequency profile that passed on the explicit-normal PBR candidate 20b114e3.
+
+The art-direction work now concentrates on the lower-risk variables: the 3,500-unit ambient fill, slightly angled direct daylight, and elevation-responsive vegetation palette. The current candidate keeps the material-variation range within its existing regression bounds and uses the previously validated relief amplitude. Candidate ca5259bfa96fc1c657c0d42a629c49a56cc85cf5. Exact-head CI and a fresh render are pending; this will establish whether the improved lighting and palette alone produce adequate visual hierarchy. If the image remains too flat, the next terrain change must broaden elevation features without increasing their gradient, rather than multiplying the current relief.
+
+M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
