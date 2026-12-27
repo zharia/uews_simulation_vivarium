@@ -1231,3 +1231,8 @@ The source heightfield remains unchanged and valid. Vivarium's adapter gain was 
 ### 2026-12-27 — correct compact-island transform against exact-head Windows tests
 
 The first compact-footprint candidate reduced all three transform axes and failed two existing geometry invariants on Windows: shoreline +0.371 m above the ocean datum and minimum world-space normal Y=0.42625 (<0.55). Compilation and Clippy passed; 13/15 application tests passed. The new footprint regression passed. Corrective commit 348bf635e258bc0e053a2276686119f4142d641c keeps the compact 11 × 8 m horizontal footprint and restores the previously validated vertical scale 2.2. The shoreline and normal tests remain unchanged. A duplicate test-only cfg attribute was also removed. The exact-head verification and fresh 1280×720 capture must confirm the correction; no visual acceptance is claimed. M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
+
+
+### 2026-12-27 — calibrate world-space slopes after horizontal compression
+
+The candidate restoring vertical scale 2.2 returned the shoreline to the −1.12 m ocean datum but failed the unchanged world-space normal floor: minimum Y=0.30588 (<0.55), with 14/15 Windows tests passing. The compact footprint test and shoreline test passed. The new candidate 2d67ead1660621fc2e2362c760b505ba454d0d09 reduces vertical scale to 1.0 and translates the mesh to Y=−0.59, preserving the datum from the local shoreline height −0.53 while moderating slopes. No threshold is relaxed. Exact-head CI and fresh capture pending. M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
