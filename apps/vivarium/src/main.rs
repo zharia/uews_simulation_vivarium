@@ -384,7 +384,7 @@ mod tests {
     use super::{
         DAYLIGHT_DIRECTION, INTERIOR_FRACTION, ISLAND_SHORE_POSITION, ISLAND_SHORE_SCALE,
         OBSERVER_CAMERA_POSITION, OBSERVER_CAMERA_TARGET, build_coastal_surface, coastal_height,
-        generate_island_heightfield, island_radius, rootcause_upland_relief,
+        count_interior_sinks, generate_island_heightfield, island_radius, rootcause_upland_relief,
     };
     use bevy::{
         mesh::VertexAttributeValues,
