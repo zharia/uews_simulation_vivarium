@@ -96,7 +96,8 @@ fn main() {
                 }),
         )
         .add_plugins((
-            MaterialPlugin::<ExtendedMaterial<StandardMaterial, NaturalTerrainExtension>>::default(),
+            MaterialPlugin::<ExtendedMaterial<StandardMaterial, NaturalTerrainExtension>>::default(
+            ),
             MaterialPlugin::<ExtendedMaterial<StandardMaterial, ShallowWaterExtension>>::default(),
         ))
         .insert_resource(ClearColor(Color::srgb(0.62, 0.79, 0.88)))
@@ -512,7 +513,6 @@ fn build_shallow_shelf() -> Mesh {
     mesh
 }
 
-
 /// Advance the shallow-water shader's single time uniform. The broad wave field
 /// is evaluated in the fragment shader; no mesh vertices or CPU-side wave grid
 /// are updated each frame.
@@ -725,12 +725,9 @@ mod tests {
             (position[1] - (-0.526)).abs() < 1.0e-6
                 && position.iter().all(|value| value.is_finite())
         }));
-        assert!(
-            colours.iter().all(|colour| {
-                (0.29..=0.59).contains(&colour[3])
-                    && colour.iter().all(|value| value.is_finite())
-            })
-        );
+        assert!(colours.iter().all(|colour| {
+            (0.29..=0.59).contains(&colour[3]) && colour.iter().all(|value| value.is_finite())
+        }));
 
         let inner = colours[0];
         let outer = colours[RADIAL_RINGS * ANGULAR_SEGMENTS];
