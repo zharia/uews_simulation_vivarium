@@ -5,6 +5,7 @@ log_file="$1"
 xwd_file="$2"
 screenshot_file="$3"
 vulkan_icd="$4"
+metrics_file="$5"
 
 # Software Vulkan may need several seconds to compile and warm the atmosphere.
 env VK_ICD_FILENAMES="$vulkan_icd" WGPU_BACKEND=vulkan \
@@ -134,29 +135,9 @@ fi
 
 echo "Captured rendered scene: $screenshot_file"
 
-# Observe the ambient application unattended for a full minute. A successful
-# first frame alone cannot establish a stable render loop or a tolerable idle
-# process footprint.
-cpu_sum="0"
-sample_count=0
-max_rss_kib=0
-for sample in $(seq 1 12); do
-  sleep 5
-  if ! kill -0 "$app_pid" 2>/dev/null; then
-    set +e
-    wait "$app_pid"
-    status=$?
-    set -e
-    cat "$log_file"
-    echo "Vivarium exited during the 60-second stability observation (exit: $status)." >&2
-    exit 1
-  fi
-
-  read -r cpu_percent rss_kib < <(ps -o %cpu=,rss= -p "$app_pid")
-  cpu_sum="$(awk -v sum="$cpu_sum" -v sample="$cpu_percent" 'BEGIN { printf "%.3f", sum + sample }')"
-  sample_count=$((sample_count + 1))
-  if (( rss_kib > max_rss_kib )); then max_rss_kib="$rss_kib"; fi
-done
+# Measure process CPU using /proc tick deltas over real monotonic intervals.
+# ps %CPU is a lifetime average and is unsuitable for idle-interval telemetry.
+python3 scripts/measure-runtime.py "$app_pid" 60 5 "$metrics_file"
 
 window_id="$(timeout 5s xwininfo -root -tree 2>/dev/null | awk '/"vivarium"/ { print $1; exit }' || true)"
 if [[ -z "$window_id" ]] ||
@@ -177,7 +158,7 @@ if [[ "$dimensions" != "1280x720" ]] ||
 fi
 
 average_cpu="$(awk -v sum="$cpu_sum" -v count="$sample_count" 'BEGIN { printf "%.2f", sum / count }')"
-echo "Stable unattended render: 60 seconds; sampled process CPU average=${average_cpu}%; maximum resident set=${max_rss_kib} KiB; final frame=${dimensions}."
+echo "Stable unattended render: 60 seconds; sampled process CPU average=${average_cpu}%; maximum resident set=${max_rss_kib} KiB; final frame=${dimensions}; telemetry=${metrics_file}."
 
 # Shut down cleanly after the observation window.
 kill -TERM "$app_pid" 2>/dev/null || true
