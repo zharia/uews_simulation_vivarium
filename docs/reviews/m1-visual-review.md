@@ -3,8 +3,8 @@
 **Product:** Vivarium — *Life, unfolding.*  
 **Milestone:** M1 — fixed observer and first island scene  
 **Review date:** 2026-12-27  
-**Review status:** **M1 ACTIVE / NOT ACCEPTED — exact-head render, runtime observation, evidence publication and automated CI verified; native desktop, target-GPU and maintainer acceptance outstanding**  
-**Current source candidate:** `cbcdca8d1dfdc78c678103cde706c7a1760d6309` (six-band terrain treatment plus static coastline-conforming shallow-water shelf; exact-head verification pending)  
+**Review status:** **M1 ACTIVE / NOT ACCEPTED — current candidate cross-platform quality gates and CodeQL pass; exact-head render/runtime evidence is still in progress; native desktop, target-GPU and maintainer acceptance outstanding**  
+**Current source candidate:** `cbcdca8d1dfdc78c678103cde706c7a1760d6309` (six-band terrain treatment plus static coastline-conforming shallow-water shelf; cross-platform quality gates and CodeQL passed; render evidence in progress)  
 **Approved visual-reference head:** `2d67ead1660621fc2e2362c760b505ba454d0d09`; **current application source candidate:** `cbcdca8d1dfdc78c678103cde706c7a1760d6309`; **latest complete earlier workflow head:** `1ab18cd2184373880214e96d02a5b6c27499c061` (mandatory two-file evidence upload; exact-head CI passed)  
 **Latest completed visual baseline:** [CI 52144441788](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52144441788) — PASS · [CodeQL 52144441747](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52144441747) — PASS · [render artifact 17989419881](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52144441788/artifacts/17989419881)  
 **Current candidate verification:** [CI 52167656256](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52167656256) — all jobs PASS, including Linux render/smoke, two-file evidence upload, 16 application tests + 2 core tests, Windows tests, MSRV and dependency policy. [CodeQL 52167656321](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52167656321) — Rust and GitHub Actions analyses PASS. Render and raw telemetry: [artifact 18000535581](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52167656256/artifacts/18000535581).  
@@ -1354,3 +1354,12 @@ The corrected exact-head [CI 52174417229](https://github.com/zharia/uews_simulat
 ### Review decision
 
 M1 remains ACTIVE / NOT ACCEPTED. The next acceptance evidence is a successful exact-head CI run, mandatory PNG + runtime JSON artifact, Linux all-target tests, and visual inspection of the fresh render against the prior accepted composition. Native desktop resize/F11 validation, target-GPU frame-pacing and idle-resource observations, and maintainer sign-off remain open. M2 remains NOT STARTED.
+
+
+## 16. Consolidated candidate review brief
+
+A concise, self-contained engineering and acceptance brief has been added at [M1 Candidate Review Brief](m1-candidate-review-2026-12-27.md). It is the recommended entry point for examining the current candidate: it records the design invariants, coastal shelf dimensions and resource estimate, rendering construction, regression coverage, exact-head evidence ledger, visual acceptance protocol and remaining M1 gates.
+
+### Latest exact-head checkpoint
+
+For candidate `cbcdca8d1dfdc78c678103cde706c7a1760d6309`, CI [52174417229](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52174417229) has passed Linux compilation and Clippy, Windows compilation/Clippy/all-target tests, Rust 1.97.1 MSRV, dependency policy, formatting, provenance and workflow-script validation. CodeQL [52174417331](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52174417331) has passed both Rust and Actions analyses. The Linux build job has entered its render/smoke/runtime-capture step. The PNG/JSON artifact and Linux all-target tests are not yet confirmed. This is not visual acceptance.
