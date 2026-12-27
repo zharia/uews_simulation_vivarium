@@ -1,11 +1,11 @@
 # Vivarium M1 — Candidate Review Brief
 
 **Review date:** 28 December 2026  
-**Current source candidate:** `bf02d1e38f00918eb8a3aaf9f6a52128fa69374b` (translucent, animated shallow-water material; rustfmt-aligned)  
+**Current source candidate:** `e84d2420bb366316e959081edb8713a972e8d993` (translucent, animated shallow-water material; compile correction applied)  
 **Last fully evidenced candidate:** `4340ff1569acfc862ebacc7c977295e7c23e2027`  
 **Milestone:** M1 — first rendered tropical-island vertical slice  
 **Disposition:** **ACTIVE — NOT ACCEPTED**  
-**Current verification:** [CI 52183853012](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52183853012) · [CodeQL 52183853061](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52183853061)  
+**Current verification:** [CI 52184008195](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52184008195) · [CodeQL 52184008134](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52184008134)  
 **Last fully evidenced candidate:** [CI 52180010127](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52180010127) · [CodeQL 52180010151](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52180010151) · [artifact 18003199653](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52180010127/artifacts/18003199653)
 
 ---
@@ -272,3 +272,9 @@ Source implementation is on `main` in [81937a8](https://github.com/zharia/uews_s
 The first exact-head CI [52183753732](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52183753732) stopped at rustfmt only; the reported differences were formatting in the plugin tuple, one blank line and an assertion layout. These were corrected without behavioural changes in [bf02d1e](https://github.com/zharia/uews_simulation_vivarium/commit/bf02d1e38f00918eb8a3aaf9f6a52128fa69374b). Replacement CI [52183853012](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52183853012) and CodeQL [52183853061](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52183853061) are queued against the corrected source.
 
 **Visual disposition remains pending.** The alpha blend and wave treatment must be judged from the fresh exact-head render. A successful shader compile is not sufficient: inspect for a visible turquoise plate, excessive transparency, alpha sorting artefacts, an obvious annular edge, noisy shimmer or a water treatment that competes with the island. M1 remains ACTIVE / NOT ACCEPTED.
+
+### Material-uniform mutability correction — 28 December 2026
+
+The first replacement CI reached the MSRV compile and exposed a Rust mutability error in the time-uniform update: the material asset returned by `Assets::get_mut` must be bound as mutable before changing its extension field. Corrected directly in [e84d242](https://github.com/zharia/uews_simulation_vivarium/commit/e84d2420bb366316e959081edb8713a972e8d993). This is a compile correction; no shader, material response or geometry values changed.
+
+The prior `bf02d1e` CI [52183853012](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52183853012) is not a pass: its MSRV check failed on this error. Current exact-head [CI 52184008195](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52184008195) and [CodeQL 52184008134](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52184008134) are queued against `e84d242`. No render or visual acceptance is claimed until those gates and the fresh capture complete.
