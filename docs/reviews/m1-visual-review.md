@@ -228,3 +228,11 @@ Commit `6853b4c0430d9ee50023056609cd5ca0f930dca1` factors the daylight Euler rot
 The earlier EV100 0 candidate run `52028176313` was cancelled before a render and was already confounded by the vegetated material accidentally remaining unlit. It is not valid evidence. The new light-direction candidate must be evaluated from its own current-head capture.
 
 **Disposition:** M1 ACTIVE / NOT ACCEPTED pending CI and visual inspection. M2 NOT STARTED.
+
+## 2026-12-27 — correction to the daylight-direction diagnosis
+
+A subsequent vector calculation review found that the prior note overstated the diagnosis: the sign of an Euler X rotation was interpreted incorrectly. The assertion that the original `-PI/4` rotation necessarily pointed the light upward is withdrawn. The intermediate commits that changed the sign and encoded that sign-based test are superseded; do not use them as the current lighting rationale.
+
+The implementation now removes the Euler-angle ambiguity altogether. Commit `30f51f54ed747cb9d3b8d255d7cc5adfbaadb702` defines an explicit downward light-travel vector `(-0.35, -0.85, -0.4)` and uses `Transform::IDENTITY.looking_to(DAYLIGHT_DIRECTION, Vec3::Y)`. The regression test checks the actual transformed local negative-Z direction and requires its Y component to be below -0.5. Commit `0d9e505db2e7b4a56bd2844b8e601a04f395d695` removes the now-unused Euler-angle import.
+
+This establishes an unambiguous downward daylight direction, but it does not yet prove that this was the sole cause of the original dark render. The EV100 0 setting remains provisional. A fresh CI run and inspected capture from the latest source head are required before further conclusions. M1 remains ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
