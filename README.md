@@ -55,9 +55,9 @@ Vivarium's visual identity is **refined stylised naturalism**: an illustrated tr
 
 ## Current milestone review
 
-**M1 — First rendered tropical-island vertical slice: ACTIVE / NOT ACCEPTED.** The island outline, beach and ocean are coherent, but the last inspected render [artifact 17977570229](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52109797124/artifacts/17977570229) still reads as a broad green cap rather than a sculpted tropical landform.
+**M1 — First rendered tropical-island vertical slice: ACTIVE / NOT ACCEPTED.** The latest inspected render [artifact 17977570229](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52109797124/artifacts/17977570229) has a coherent island outline, beach and ocean, but the upland remains too flat. A 3.2× vertical-scale experiment was rejected: it displaced the shoreline datum and lowered the world-space normal floor below its unchanged regression bound.
 
-Current source candidate: `163fddc75989045b69301439bafc8cc9548af38b`. The hidden radial upland dome has been removed so the separated summit and drainage field controls the interior. A 3.2× vertical-scale attempt failed shoreline alignment and the world-space normal gate; the current 2.2× transform restores the −1.12 shoreline exactly while retaining the unchanged normal threshold. Ambient fill is 1,400 lux with an elevation-responsive upland palette. Exact-head CI and a fresh render are pending. The [M1 visual review dossier](docs/reviews/m1-visual-review.md) records the inspected renders and corrective decisions. M1 remains ACTIVE / NOT ACCEPTED; M2 has not started.
+Current source candidate: `6756438df9938319ce33d82fcc609b26f9495916`. Vertical scale is moderated to 2.2× and the mesh origin shifted to y=0.046 to preserve the ocean datum; horizontal footprint and terrain field are unchanged. Exact-head CI and a fresh render are pending. The [M1 visual review dossier](docs/reviews/m1-visual-review.md) records inspected renders and corrective decisions. M1 remains ACTIVE / NOT ACCEPTED; M2 has not started.
 
 ## Simulation methods and composition
 
