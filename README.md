@@ -55,14 +55,16 @@ Vivarium's visual identity is **refined stylised naturalism**: an illustrated tr
 
 ## Current milestone review
 
-**M1 — First rendered tropical-island vertical slice: ACTIVE / NOT ACCEPTED.** The exact-head render from source `702ebee5d1c4d29c90510786cadf3ad355124ad4` is now available and has been inspected at 1280×720. Exposure and broad material separation are satisfactory, and the coastline is less regular; however, the interior still reads as a smooth dome, the beach is visually uniform, and the terrain lacks convincing landform structure. This is a direct visual rejection, not a CI failure.
+**M1 — First rendered tropical-island vertical slice: ACTIVE / NOT ACCEPTED.** The exact-head render from source `702ebee5d1c4d29c90510786cadf3ad355124ad4` was inspected at 1280×720 and rejected: exposure and broad material separation were satisfactory, but the interior still read as a smooth dome, the beach was visually uniform, and the terrain lacked convincing landform structure.
 
-- [Exact-head render artifact 17948382949](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52039546076) — source `702ebee`, 1280×720, inspected 2026-12-27.
-- CI [52039546076](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52039546076) and CodeQL [52039546039](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52039546039) passed. Linux and Windows compilation/Clippy, Linux and Windows tests, Linux smoke capture, Rust 1.97.1 MSRV and dependency policy all passed.
-- The next refinement is committed directly to `main`: terrain sampling increased to 256 angular × 64 radial segments; the upland now combines interlocking ridges, three broad summits and a shallow drainage hollow; canopy and sand colour fields have stronger but bounded tonal variation. Commits: `be52b58` and `2e8879a`.
-- Exact-head CI [52042073244](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52042073244) and CodeQL [52042073200](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52042073200) are pending at this documentation update. No build/test/render result is claimed for the new terrain refinement yet.
+The corrective candidate is now `d38cb078a6de30363a3c0b269cc3b941b34914eb` (directly on `main`). It increases terrain sampling to 256 angular × 64 radial segments and replaces the simple upland profile with interlocking ridges, three broad summit forms, a shoulder and a shallow drainage hollow. Material variation is stronger but bounded and deterministic. These are implementation changes awaiting visual validation, not accepted visual results.
 
-The [M1 visual review dossier](docs/reviews/m1-visual-review.md) records the evidence and visual decisions. The [implementation roadmap](docs/implementation-roadmap.md) governs milestone order. M2 has not started.
+- Rejected baseline: [run 52039546076](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52039546076), artifact [17948382949](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52039546076/artifacts/17948382949), source `702ebee`, 1280×720.
+- Candidate CI: [run 52042073244](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52042073244). Linux formatting, compilation and Clippy passed; Linux all-target tests are still running. Windows compilation, Clippy and tests passed. Rust 1.97.1 MSRV and dependency policy passed.
+- Candidate CodeQL: [run 52042073200](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52042073200) passed.
+- No render artifact for the sculpted-relief candidate is available yet. Its geometry and colour treatment remain unverified by image review.
+
+The [M1 visual review dossier](docs/reviews/m1-visual-review.md) records rejected evidence, candidate changes and acceptance criteria. The [implementation roadmap](docs/implementation-roadmap.md) governs milestone order. M2 has not started.
 
 ## Simulation methods and composition
 
