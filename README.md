@@ -55,9 +55,9 @@ Vivarium's visual identity is **refined stylised naturalism**: an illustrated tr
 
 ## Current milestone review
 
-**M1 — First rendered tropical-island vertical slice: ACTIVE / NOT ACCEPTED.** The island silhouette, beach and ocean are coherent, but the inspected 1280×720 render [artifact 17978562524](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52114148645/artifacts/17978562524) still reads as a broad green plateau.
+**M1 — First rendered tropical-island vertical slice: ACTIVE / NOT ACCEPTED.** The latest inspected render [artifact 17980846429](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52119344163/artifacts/17980846429) improves relief and coastal definition, but the interior still reads as a connected plateau rather than distinct hills.
 
-Current source candidate: `ad0addacd90c76138a86a5496f2e4019ad2017e4`. This pass broadens summit and drainage features, strengthens low-frequency relief, and maps a narrower elevation interval to the upland colour gradient. The first stronger-relief attempt exposed a world-space normal regression; the current candidate widens the outer relief fade to retain the unchanged normal floor while keeping the 2.55× gain. Exact-head CI and a fresh render are pending. The [M1 visual review dossier](docs/reviews/m1-visual-review.md) records inspected renders and corrective decisions. M1 remains ACTIVE / NOT ACCEPTED; M2 has not started.
+Current source candidate: `c74f30dcd936e68d3eb87138d9301cb001b7bb8c`. It replaces the connected uplift with three separated hills and a stronger central drainage saddle, retains a broad low-gradient outer fade, and maps elevation colour across a wider height interval. A new mesh-level test measures the actual generated interior peak-to-saddle range and absolute height bounds; existing world-space normal and shoreline gates remain unchanged. Exact-head CI and a fresh render are pending. The [M1 visual review dossier](docs/reviews/m1-visual-review.md) records inspected renders and corrective decisions. M1 remains ACTIVE / NOT ACCEPTED; M2 has not started.
 
 ## Simulation methods and composition
 
