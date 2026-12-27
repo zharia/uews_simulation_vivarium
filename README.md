@@ -55,9 +55,9 @@ Vivarium's visual identity is **refined stylised naturalism**: an illustrated tr
 
 ## Current milestone review
 
-**M1 — First rendered tropical-island vertical slice: ACTIVE / NOT ACCEPTED.** The latest inspected render [artifact 17977570229](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52109797124/artifacts/17977570229) has a coherent island outline, beach and ocean, but the upland remains too flat. A 3.2× vertical-scale experiment was rejected: it displaced the shoreline datum and lowered the world-space normal floor below its unchanged regression bound.
+**M1 — First rendered tropical-island vertical slice: ACTIVE / NOT ACCEPTED.** The datum-preserving 2.2× vertical-scale render [artifact 17978562524](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52114148645/artifacts/17978562524) passes the Windows geometry tests, but visual inspection still finds a flat green upland cap. The source relief taper was attenuating the authored summit field across the whole interior.
 
-Current source candidate: `6756438df9938319ce33d82fcc609b26f9495916`. Vertical scale is moderated to 2.2× and the mesh origin shifted to y=0.046 to preserve the ocean datum; horizontal footprint and terrain field are unchanged. Exact-head CI and a fresh render are pending. The [M1 visual review dossier](docs/reviews/m1-visual-review.md) records inspected renders and corrective decisions. M1 remains ACTIVE / NOT ACCEPTED; M2 has not started.
+Current source candidate: `d61715d90998d322a83e68572f9e57477f55896f`. Full summit relief is now preserved through the central 78% of the upland, with a smooth cubic taper confined to the outer 22%. The 2.2× transform and shoreline compensation remain; exact-head CI and a fresh render are pending. The [M1 visual review dossier](docs/reviews/m1-visual-review.md) records inspected renders and corrective decisions. M1 remains ACTIVE / NOT ACCEPTED; M2 has not started.
 
 ## Simulation methods and composition
 
