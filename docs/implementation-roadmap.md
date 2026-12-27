@@ -50,7 +50,7 @@ Only one milestone may be **ACTIVE** at a time. Statuses are `DONE`, `ACTIVE`, `
 | ID | Milestone | Status | Completion evidence |
 |---|---|---|---|
 | M0 | Establish a verified, reproducible baseline | DONE | Lockfile and workspace checks are reproducible; current app launches; Linux and Windows CI, MSRV, dependency audit and CodeQL pass |
-| M1 | First rendered tropical-island vertical slice | ACTIVE | App displays a coherent island, ocean, sky, lighting and fixed observer camera; establish Bevy scene/import baseline without integrating the external production tools |
+| M1 | First rendered tropical-island vertical slice | ACTIVE | App displays a coherent island, ocean, sky, lighting and fixed observer camera; RootCause's pinned terrain library supplies base geomorphology, while the M3 offline production pipeline remains deferred |
 | M2 | Dynamic weather and environmental systems | PENDING | Seeded, spatially varying weather evolves unattended across representative tropical conditions; wind, clouds, rain and ocean are coherent; rainfall has tested persistent hydrological consequences; transitions, causal tests and performance evidence are recorded. Vivarium/Bevy owns runtime weather; RootCause weather/sky outputs are offline references only |
 | M3 | Reproducible asset production and first accepted asset family | PENDING | Pinned RootCause produces a deterministic shoreline geology/coastal family; Sculta remains available as the designated hard-surface/parametric geometry producer for designed assets when a milestone calls for them (not as a mandatory M3 step); Hullyeah is used only for demonstrated static-mesh issues; Jolteon is optional diagnostic evidence; provenance/rights validate; accepted GLB assets import and render in Bevy |
 | M4 | Vegetation and environmental motion | PENDING | RootCause-derived vegetation family is habitat/composition reviewed; shader and bounded kinematic wind responses are profiled; BoneDry is used only if a specific articulated vegetation asset justifies it |
@@ -238,8 +238,8 @@ Tasks, in order:
 - [ ] Observe the running scene long enough to identify obvious rendering instability or disproportionate idle cost.
 - [ ] Update documentation and mark M1 complete only after the running application demonstrates the accepted scene and all exit evidence is recorded.
 
-**Immediate next task:** finish current-head CI/CodeQL verification, then capture and inspect the rendered scene. Do not add vegetation, fauna, dynamic weather, external asset tooling or M2 systems while this acceptance work is outstanding.
-**Do not add:** fauna, complex vegetation, dynamic weather, procedural asset tooling integration, a user camera, controls beyond essential operation, or a general terrain framework. M1 establishes the Bevy scene and asset-import baseline only; RootCause, Sculta, Hullyeah, BoneDry and Jolteon production workflows begin only at their explicitly authorised later milestones.
+**Immediate next task:** finish current-head CI/CodeQL verification, then capture and inspect the RootCause-backed rendered scene. Correct the landform/coastline from the actual image, not by adding another bespoke terrain generator. Do not add vegetation, fauna, dynamic weather, RootCause CLI/MCP/WASM execution, other asset-production tools or M2 systems while this acceptance work is outstanding.
+**M1 RootCause exception:** the pinned `rootcause-terrain` library is the authoritative base geomorphology source for the active island landform task. This does not advance M3 or authorise the RootCause CLI/MCP/WASM surface, offline recipe/GLB production, Sculta, Hullyeah, BoneDry or Jolteon workflows. **Do not add:** fauna, complex vegetation, dynamic weather, a user camera, controls beyond essential operation, or a general terrain framework. M1 remains focused on the first rendered island scene.
 
 ## M2 — Dynamic weather and environmental systems
 
@@ -271,7 +271,7 @@ Tasks, in order:
 
 Tasks, in order:
 
-- [ ] Install/build the exact RootCause revision recorded in the toolchain lock; keep it external to the Vivarium Cargo workspace.
+- [ ] Install/build the exact RootCause CLI revision recorded in the toolchain lock for the offline M3 recipe/GLB workflow; the M1 `rootcause-terrain` library dependency is a separate, already-pinned geomorphology source and does not satisfy this task.
 - [ ] Read the RootCause spec and inspect tropical-moist, tropical-dry, mangrove and coastal-headland support plus available tropical flora. Record species or landform gaps; do not infer coverage from biome names.
 - [ ] Create one small, reviewable `.rcp` recipe for the first shoreline geology/coastal-landform family, with fixed seed, units and explicit parameters.
 - [ ] Generate candidate GLB/world outputs and a manifest/look-development preview from the same recipe.
