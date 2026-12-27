@@ -44,15 +44,15 @@ Current validation:
 | Dependency policy | PASS | CI 52132919314 |
 | Linux workspace compilation | PASS | CI 52132919314 |
 | Linux Clippy | PASS | CI 52132919314 |
-| Linux Bevy application build | IN PROGRESS | CI 52149710053 |
-| Linux runtime smoke and 1280×720 capture | PENDING | Follows application build in CI 52149710053 |
-| Linux all-target tests | PENDING | Follows capture in CI 52149710053 |
+| Linux Bevy application build | PENDING | Replacement CI 52152018697; prior run 52149710053 cancelled |
+| Linux runtime smoke and 1280×720 capture | PENDING | Follows application build in CI 52152018697 |
+| Linux all-target tests | PENDING | Follows capture in CI 52152018697 |
 | Windows toolchain installation | PASS | CI 52132919314 |
 | Windows compilation | PASS | CI 52132919314 |
 | Windows Clippy | PASS | CI 52132919314 |
 | Windows all-target tests | PASS | CI 52132919314 |
 | CodeQL — Actions | PASS | Run 52149709970 |
-| CodeQL — Rust | PASS | Run 52149709970 |
+| CodeQL — Rust | PASS | Run 52149709970; replacement run 52152018708 in progress |
 | Fresh current-head application capture | NOT AVAILABLE | Must be uploaded by CI 52149710053 |
 | Native-resolution visual review | PENDING | Requires fresh current-head capture |
 | M1 acceptance | **NOT ACCEPTED** | Visual review and full CI incomplete |
