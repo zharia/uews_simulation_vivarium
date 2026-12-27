@@ -738,3 +738,10 @@ The exact-head workflow [52072281752](https://github.com/zharia/uews_simulation_
 **Result:** the two dark upland regions have disappeared in the restored PBR render. The explicit angular/radial finite-difference normal field resolves the lighting defect. The unlit diagnostic has been removed; authored terrain colours and PBR shading are restored. The remaining visual deficiency is now terrain articulation: the green interior reads as a shallow, mostly smooth plateau with only a small visible summit, while the beach is broad and tonally uniform. This is an improvement, not M1 acceptance.
 
 Next art-direction pass: increase the scale and visual prominence of the ridge/summit system while broadening features enough to preserve upward-facing world normals; introduce modest low-frequency material variation rather than noisy texture. Keep the fixed camera and composition unchanged during this pass so visual comparisons remain controlled. M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
+
+
+## 46. Art-direction pass: broad ridge system and elevation-responsive vegetation — 2026-12-27
+
+The explicit-normal PBR capture removed the black facets but left the island too shallow and visually homogeneous. The next art-direction pass widens and strengthens three overlapping summit shoulders, adds broader rolling structure and a shallow drainage hollow, and softens the boundary fade so relief remains visible across more of the upland. The normal regression remains in place to reject slopes that become too steep after the island's non-uniform scale.
+
+The vertex palette now uses the actual heightfield elevation to vary the upland greens: lower terrain is darker and higher shoulders are lighter, while the beach remains on its warm sand palette. Low-frequency material variation has been increased but remains bounded. Camera, coastline, ocean and overall composition are unchanged for controlled comparison. Candidate e1c438a9; exact-head CI and new render pending. M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
