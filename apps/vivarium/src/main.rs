@@ -112,8 +112,8 @@ fn spawn_island_landform(
 /// inland relief. Extent controls radial coverage; vegetated adds the low-
 /// frequency upland shape while preserving beach elevation at its edge.
 fn build_coastal_surface(extent: f32, vegetated: f32) -> Mesh {
-    const ANGULAR_SEGMENTS: usize = 160;
-    const RADIAL_SEGMENTS: usize = 32;
+    const ANGULAR_SEGMENTS: usize = 192;
+    const RADIAL_SEGMENTS: usize = 40;
 
     let mut positions = Vec::with_capacity(1 + ANGULAR_SEGMENTS * RADIAL_SEGMENTS);
     let mut uvs = Vec::with_capacity(positions.capacity());
@@ -189,10 +189,11 @@ fn upland_relief(radial: f32, radius: f32, angle: f32) -> f32 {
 /// dominate, while weaker harmonics prevent a repeated scallop.
 fn island_radius(angle: f32, latitude: f32, layer: f32) -> f32 {
     let coastal_band = (1.0 - latitude.abs()).clamp(0.0, 1.0).powf(0.7);
-    let broad = 0.12 * (2.0 * angle + 0.42).sin()
-        + 0.06 * (3.0 * angle - 1.1).sin()
-        + 0.035 * (5.0 * angle + 0.8).cos();
-    let detail = 0.018 * (9.0 * angle - 0.3).sin();
+    let broad = 0.16 * (2.0 * angle + 0.42).sin()
+        + 0.08 * (3.0 * angle - 1.1).sin()
+        + 0.045 * (5.0 * angle + 0.8).cos();
+    let detail = 0.025 * (9.0 * angle - 0.3).sin()
+        + 0.012 * (13.0 * angle + 0.65).cos();
     let layer_variation =
         layer * (0.035 * (4.0 * angle + 0.9).cos() + 0.018 * (7.0 * angle - 0.5).sin());
     1.0 + coastal_band * (broad + detail + layer_variation)
@@ -282,9 +283,9 @@ mod tests {
         let minimum = radii.iter().copied().fold(f32::INFINITY, f32::min);
         let maximum = radii.iter().copied().fold(f32::NEG_INFINITY, f32::max);
 
-        assert!(minimum > 0.75);
-        assert!(maximum < 1.25);
-        assert!(maximum - minimum > 0.20);
+        assert!(minimum > 0.60);
+        assert!(maximum < 1.40);
+        assert!(maximum - minimum > 0.35);
         assert_eq!(island_radius(0.0, 1.0, 0.0), 1.0);
         assert_eq!(island_radius(0.0, -1.0, 0.0), 1.0);
     }
@@ -310,8 +311,8 @@ mod tests {
 
     #[test]
     fn every_generated_shoreline_vertex_meets_the_ocean_waterline() {
-        const ANGULAR_SEGMENTS: usize = 160;
-        const RADIAL_SEGMENTS: usize = 32;
+        const ANGULAR_SEGMENTS: usize = 192;
+        const RADIAL_SEGMENTS: usize = 40;
         let mesh = build_coastal_surface(1.0, 0.0);
         let Some(VertexAttributeValues::Float32x3(positions)) =
             mesh.attribute(Mesh::ATTRIBUTE_POSITION)
