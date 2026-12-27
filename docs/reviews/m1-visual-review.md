@@ -891,3 +891,12 @@ The datum-preserving 2.2× candidate passes the Windows geometry suite (includin
 Candidate d61715d90998d322a83e68572f9e57477f55896 preserves full relief through the central 78% of the upland and applies a smooth cubic taper only across the outer 22% boundary band. The three summit locations, drainage channel, 2.2× transform, compensated shoreline datum, lighting and all test thresholds are unchanged. This should expose the authored peaks without steepening their local slopes; exact-head CI and capture must verify this. The previous render remains rejected as too flat.
 
 M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
+
+
+## 58. Keep the outer-band relief expansion inside the world-normal contract — 2026-12-27
+
+The first outer-band taper candidate confirmed the diagnosis but failed one of 12 Windows tests: the minimum world-space normal Y was 0.5424 against the unchanged ≥0.55 requirement. All shoreline, colour, ridge/valley, camera and remaining normal checks passed. The normal contract remains unchanged.
+
+Candidate 72ae51dd8410237634dd1c532953714e9e8c9403 retains the new 78% full-relief plateau and 22% outer taper, but reduces the relief multiplier from 2.2 to 2.0. This is a narrow correction to the slope magnitude, not a return to the earlier over-attenuated radial fade. The new amplitude remains above the existing relief-spread floor by design; exact-head CI and capture must verify. The failed run is [52115985948](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52115985948).
+
+M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
