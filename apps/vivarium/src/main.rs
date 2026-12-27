@@ -30,6 +30,7 @@ const ROOTCAUSE_HEIGHTFIELD_SIZE: usize = 129;
 const ROOTCAUSE_HEIGHTFIELD_R16: &[u8] =
     include_bytes!("../../../assets/generated/rootcause/m1/island_height.r16");
 #[cfg(test)]
+#[cfg(test)]
 const ROOTCAUSE_SOURCE_METADATA: &str =
     include_str!("../../../assets/generated/rootcause/m1/island_source.json");
 const OCEAN_LEVEL: f32 = -1.12;
