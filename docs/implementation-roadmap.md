@@ -763,3 +763,7 @@ Inspected the actual 1280×720 unlit diagnostic artifact from CI run 52023102900
 Committed `e5af46d461a64477199dafea8b0103bb3341ef8b`: restore lit terrain materials and change camera exposure alone from EV100 13 to EV100 0, leaving daylight, atmosphere, geometry, normals, ocean and camera fixed. This is a controlled exposure diagnostic, not a final art-direction setting. Hosted validation: [52028176313](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52028176313).
 
 M1 remains ACTIVE / NOT ACCEPTED. Inspect the new render and then correct the actual lighting cause; do not accept unlit flat colour or infer visual success from a passing smoke test. M2 remains NOT STARTED.
+
+### 2026-12-27 — review correction to exposure experiment
+
+Line-by-line review found the preceding exposure-isolation edit had changed only the sandy StandardMaterial. The vegetated material remained `unlit: true`, so the EV100 0 candidate was not a valid test of both surfaces under daylight. Corrected in `6dd2759f7197c1958d874aae3669d16291a89c01`: both terrain materials now explicitly use `unlit: false`; EV100 remains 0. Disregard run 52028176313 for conclusions about vegetated terrain lighting. Revalidate this corrected source and inspect a fresh render before changing lighting or accepting M1. M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
