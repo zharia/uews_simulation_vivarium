@@ -855,3 +855,12 @@ Native-resolution inspection of the separated-summit capture [17977570229](https
 Candidate 2aad6a7e0669bc5e6e22891166e22da029840659 removes that radial interior rise and holds the upland datum at 0.035. The separate ridge and drainage functions now supply all interior relief; the coastal shelf still rises continuously from the unchanged shoreline level (−0.53) to the upland datum, a 0.565-unit difference. Existing regression expectations for central continuity, beach rise, world-space normals, relief spread and valley/peak bounds are retained. Exact-head CI and a new render are pending. This is a structural correction to the heightfield, not a cosmetic colour adjustment.
 
 M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
+
+
+## 55. Render review identifies vertical-scale compression; exaggerate terrain in world transform — 2026-12-27
+
+The exact-head render for d32c866cb593e710c49c80defaf1f8e066fb8796 is 1280×720 and CI is green, but visual inspection still shows a broad, nearly featureless green plateau. The narrowed summit field is present in source, yet the rendered height variation is compressed by the island transform: horizontal scale is 12.0/8.5 while vertical scale is only 1.85. The current profile therefore has insufficient vertical prominence at the fixed observer camera distance.
+
+Candidate 70066d7584e5fcef7f43aad237e8f41c22579b70 changes only the island transform's vertical scale from 1.85 to 3.2; horizontal footprint, shoreline datum, camera, lighting, relief field and all regression gates remain unchanged. This is a controlled world-space vertical exaggeration, not an alteration to the validated heightfield. Exact-head CI and a new render must confirm that peaks and drainage become legible without damaging the beach transition or framing.
+
+M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
