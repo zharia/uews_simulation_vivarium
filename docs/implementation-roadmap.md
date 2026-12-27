@@ -994,3 +994,8 @@ The softened-relief capture [artifact 17957441481](https://github.com/zharia/uew
 The softened-relief capture [17957441481](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52060857210/artifacts/17957441481) shows two uniform near-black regions despite broader, lower-amplitude terrain. The previous relief-only diagnosis is withdrawn. The working hypothesis is insufficient ambient contribution at fixed EV100 13, with cast shadows disabled. The global fill was raised from 4,500 to 18,000 units, retaining the overhead direct-light direction and restrained material variation. This is an experiment, not an accepted visual fix; the next capture must decide it.
 
 The candidate's Windows, MSRV and dependency-policy checks were green; CodeQL completed successfully. Linux visual capture was still building when superseded. Current application candidate: `b960b0569d762801eb604374aa1c4b1d925a211d`. Fresh exact-head CI and render pending. M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
+
+
+### 2026-12-27 — ambient-fill hypothesis rejected; unlit isolation test
+
+The 18,000-unit ambient-fill render [17958594494](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52065353100/artifacts/17958594494) passed CI and was inspected at native resolution. The dark-green regions were essentially unchanged. Pixel samples distinguish them from both adjacent lit vegetation and ocean, so the ambient-fill change is not an adequate fix. The next diagnostic sets the terrain material to unlit while retaining geometry and vertex colours. This will determine whether the fault lies in material/vertex data/topology or PBR normals/lighting. Diagnostic commit a4e9556d; exact-head CI and capture pending. M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
