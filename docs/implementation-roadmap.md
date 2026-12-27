@@ -1094,3 +1094,8 @@ Source comparison with the last passing candidate found that the restored relief
 ### 2026-12-27 — return relief and palette to validated bounds
 
 The 2.0× broadened ridge pass and subsequent 2.2× restoration both failed the world-space normal regression (minimum upward component 0.299). The elevated material-variation pass also exceeded the painterly bounds. The thresholds remain unchanged. The current candidate returns to the proven baseline relief field with a modest 1.25× gain, retains 3,500-unit ambient fill and angled daylight, uses elevation-responsive green tones, and restores the original bounded variation. Candidate 9d24eeb18f549d4dec5c282e190d91e66f6270cd; exact-head CI and render pending. M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
+
+
+### 2026-12-27 — restore normal-validated relief profile
+
+The broad-shoulder 1.4× relief candidate failed the unchanged world-space normal gate (minimum upward component 0.245; required >0.55). Previous 2.2× and 2.4× attempts failed likewise. The normal gate remains intact; terrain relief is restored to the exact profile that passed with explicit normals on 20b114e3. Current art direction relies on 3,500-unit ambient fill, angled daylight and elevation-responsive vegetation colour within existing variation bounds. Candidate ca5259bfa96fc1c657c0d42a629c49a56cc85cf5; exact-head CI and render pending. M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
