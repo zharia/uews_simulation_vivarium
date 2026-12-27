@@ -3,25 +3,28 @@
 **Product:** Vivarium — *Life, unfolding.*  
 **Milestone:** M1 — fixed observer and first island scene  
 **Review date:** 2026-12-27  
-**Review status:** **NOT ACCEPTED — first current-head render reviewed; sculpted-terrain refinement awaiting validation**  
-**Current source head:** `d38cb078a6de30363a3c0b269cc3b941b34914eb`  
-**Current CI:** [Run 52042073244](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52042073244)  
+**Review status:** **NOT ACCEPTED — RootCause integration implemented; exact-head application CI and visual capture pending**  
+**Current source head:** `0eb605245c90d3db8b11f430ebfb797dfd640d93`  
+**Current CI:** [Run 52126917266](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52126917266)  
 **Companion record:** [Implementation roadmap](../implementation-roadmap.md)
 
 ---
 
 ## 1. Executive decision
 
-M1 remains **ACTIVE / NOT ACCEPTED**. The first current-source lit capture at EV100 13.0 corrected the severe overexposure of the EV100 0 candidate, and the scene's sky, ocean, sand and vegetated interior became distinguishable. Native-resolution inspection nevertheless found an overly uniform island silhouette and beach, with insufficiently legible upland relief.
+M1 remains **ACTIVE / NOT ACCEPTED**. The hand-authored upland field has been removed. The application now generates its base geomorphology with the pinned RootCause `rootcause-terrain` library: deterministic `generate_uplift_ridge` followed by `erode_analytical` (stream-power incision and Priority-Flood drainage). The initial `EmeraldCrags` alpine preset was rejected as an inappropriate tropical-island archetype; the active path uses RootCause's general tectonic-uplift model instead.
 
-The active refinement increases the coastal mesh from 160 × 32 to 192 × 40 samples and strengthens asymmetric headland/embayment variation with restrained higher-frequency contour detail. The current application source head is `be4ac178b4374824f8c1482925fb0396884e55de`; its final source change after the refinement was formatting-only. A fresh render from this exact source has not yet been produced, so no visual claim is made about the refinement.
+Vivarium adapts the RootCause Z-up metre heightfield to its Bevy Y-up continuous coastal mesh. It retains responsibility for the irregular island mask, shelf, beach, ocean datum, materials, camera, lighting and presentation. The application uses 256 angular segments and 64 radial rings; the shoreline remains tied to the fixed ocean datum. The source candidate is `0eb605245c90d3db8b11f430ebfb797dfd640d93`. Exact-head CI is running; no current-head application render has yet been visually reviewed.
+
+Separately, the pinned RootCause CLI recipe/export proof succeeded in [run 52126011513](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52126011513), producing [artifact 17982459167](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52126011513/artifacts/17982459167). It contains a tropical-moist biome GLB, heightfields, PBR maps, diagnostics and a six-view lookdev sheet. This is a generator/export reference, not the final runtime island asset: its terrain tile does not itself include Vivarium's coastline/ocean composition.
 
 Current validation:
-- CI [52037599410](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52037599410): Windows quality, MSRV 1.97.1 and dependency policy passed. Linux formatting, action-pin validation, compilation and Clippy passed; Linux all-target tests remained in progress at the last check.
-- CodeQL [52037599459](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52037599459): in progress at the last check.
-- No render artifact from the current source head was available at the last check.
+- RootCause CLI build, recipe evaluation and bundle export: PASS (run 52126011513).
+- Dependency policy and MSRV for the latest completed app run: PASS; Windows and Linux app quality were not yet fully green because the test-only sink validator import and formatting were being corrected.
+- Current exact-head CI: [52126917266](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52126917266), in progress.
+- No fresh 1280×720 application capture from the current source head is available yet.
 
-The previous EV100 13 image belongs to source `e051362da36100fe3642f7bfa8d4df87050b8f9f`. It is diagnostic evidence for exposure calibration only, not evidence of the refined coastline's appearance.
+No M2 work is authorised by this review.
 
 **No M2 work is authorised by this review.**
 
@@ -49,17 +52,17 @@ Earlier successful CI run 52034831859 validated source `e051362da36100fe3642f7bf
 
 ### 3.1 Terrain and coastline
 
-The landform is generated deterministically at startup as a radial heightfield with 160 angular segments and 32 radial rings. The coastline varies asymmetrically in the horizontal plane. Elevation is derived from the normalised radial coordinate so the entire shoreline meets a common ocean waterline.
+The base geomorphology is generated by RootCause's pinned `rootcause-terrain` library at startup. `generate_uplift_ridge` produces a seeded 128×128 tectonic-uplift heightfield (8.5 m cells, 195 m source relief, 28° ridge azimuth, seed 42); `erode_analytical` applies stream-power incision, Priority-Flood drainage and hillslope diffusion over 0.9 Myr / 16 stages. A mesh adapter samples this RootCause Z-up field into Bevy's Y-up coordinates.
 
-The sandy surface extends continuously from the coastal shelf toward the centre. The vegetated surface is an inset overlay using the same world transform and radial profile; its relief fades to zero at its boundary. It is intended to read as vegetation covering one landform, not as a second raised island platform.
+Vivarium, not RootCause, owns the island-specific radial mask, asymmetric coastline, coastal shelf, beach transition and common ocean datum. The sandy coast and vegetated upland are one continuous mesh with shared vertices, normals and a smooth material transition; there is no stacked green overlay. The mesh uses 256 angular segments and 64 radial rings.
 
-A regression test samples all 160 outer-ring vertices of the generated sandy mesh after world transformation and checks their elevation against the ocean level. Other tests cover coastline variation, camera orientation, central elevation, upland relief and the shared terrain transform.
+Regression tests cover deterministic RootCause output, generated peak/saddle range, finite elevations, shoreline alignment after world transformation, world-space normals, coastline variation and material continuity. The separate CLI recipe proof is recorded in the roadmap; its biome tile is not currently loaded as the runtime island mesh.
 
 ### 3.2 Materials and rendering
 
 The active scene currently uses separate Bevy `StandardMaterial` instances for the sandy coast and vegetated inset. Both are explicitly lit (`unlit: false`). The sandy base colour is warm ochre; the vegetated base colour is deep natural green. The active application candidate does not currently bind the WESL `natural_terrain.wesl` shader; that asset remains in the repository but was removed from the active scene during the earlier material-pipeline isolation experiment.
 
-Camera exposure is currently set to EV100 0 as a diagnostic value, not a final art-direction decision. Daylight is aimed with an explicit direction vector `(-0.35, -0.85, -0.4)`, installed through `Transform::IDENTITY.looking_to(..., Vec3::Y)`. A regression test verifies that the transformed local negative-Z axis points downward. The corrected lit render must be inspected before exposure, ambient fill, shadows or material treatment are tuned further.
+Camera exposure is currently EV100 13.0. Daylight is aimed with the explicit direction vector `(-0.32, -0.88, -0.35)`, installed through `Transform::IDENTITY.looking_to(..., Vec3::Y)`. The scene uses a broad cool ambient fill of 1,400 lux; directional cast shadows remain disabled because hard shadow silhouettes previously overwhelmed the low-relief terrain. The current RootCause-backed capture must be inspected before further art-direction changes.
 
 The current result is not visually accepted. A compiling material or passing unit test is not visual proof.
 
@@ -961,3 +964,12 @@ The first RootCause integration used `generate_alpine_massif(EmeraldCrags)`. Sou
 The current candidate instead calls the pinned RootCause terrain library's general `generate_uplift_ridge` and `erode_analytical` methods. The latter performs stream-power incision, Priority-Flood drainage and hillslope diffusion. The output is adapted to the island's radial coastline and coastal shelf; RootCause does not own the island outline, beach palette, Bevy coordinate conversion or presentation.
 
 Candidate source: `1d941bd43f412892ca9f1105022f600289d0fc9b`. The method correction is source-reviewed but not yet build- or render-verified. CI and a fresh 1280×720 current-head capture are mandatory. Existing visual evidence predates this candidate and cannot be used to accept it.
+
+
+## RootCause integration and CLI export proof — 2026-12-27
+
+The initial M1 terrain implementation used hand-authored rolling waves and summit/drainage Gaussians. That approach is superseded. The application now calls the pinned RootCause library's general `generate_uplift_ridge` and `erode_analytical` pipeline. The alpine `EmeraldCrags` experiment was rejected after source review because it is an alpine geomorphology archetype, not a suitable tropical-island base. The selected general terrain field is deterministic (128×128, 8.5 m cells, 195 m relief, 28° ridge azimuth, seed 42) and is eroded with 0.9 Myr / 16 stages.
+
+The RootCause CLI recipe `assets/recipes/m1-tropical-island.rcp` has also been evaluated successfully in [run 52126011513](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52126011513). [Artifact 17982459167](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52126011513/artifacts/17982459167) contains the generated GLB, R16/EXR heightfields, material maps, terrain diagnostics, six-view lookdev and manifest. RootCause reports 84,976 vertices, 121,648 triangles, 65.54 m relief, 40.16° maximum slope and 1,420 ecological instances. Inspection confirms a coherent tropical-moist biome terrain tile but not the final island-with-ocean composition. It is retained as a source-generation/export proof and reference; the app currently uses the direct library heightfield plus its own island coastline adapter.
+
+The exact application source candidate is `0eb605245c90d3db8b11f430ebfb797dfd640d93`; CI run 52126917266 is in progress. The latest render has not yet been produced and inspected. The 1280×720 image must be reviewed before M1 acceptance. M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
