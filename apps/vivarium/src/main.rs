@@ -112,8 +112,8 @@ fn spawn_island_landform(
 /// inland relief. Extent controls radial coverage; vegetated adds the low-
 /// frequency upland shape while preserving beach elevation at its edge.
 fn build_coastal_surface(extent: f32, vegetated: f32) -> Mesh {
-    const ANGULAR_SEGMENTS: usize = 192;
-    const RADIAL_SEGMENTS: usize = 40;
+    const ANGULAR_SEGMENTS: usize = 256;
+    const RADIAL_SEGMENTS: usize = 64;
 
     let mut positions = Vec::with_capacity(1 + ANGULAR_SEGMENTS * RADIAL_SEGMENTS);
     let mut uvs = Vec::with_capacity(positions.capacity());
@@ -192,20 +192,20 @@ fn terrain_vertex_tint(radial: f32, angle: f32, height: f32, vegetated: f32) -> 
     let fine = (3.0 * radial * (angle + 1.1).sin()).sin();
 
     let (red, green, blue) = if vegetated > 0.5 {
-        let canopy = 0.98 + 0.075 * broad + 0.035 * cross + 0.018 * fine;
-        let elevation = (height + 0.3).clamp(0.0, 1.2) * 0.035;
+        let canopy = 0.97 + 0.13 * broad + 0.065 * cross + 0.035 * fine;
+        let elevation = (height + 0.3).clamp(0.0, 1.2) * 0.045;
         (
-            canopy * (0.96 + elevation),
-            canopy * (1.02 + elevation * 0.55),
-            canopy * (0.94 + elevation * 0.25),
+            canopy * (0.94 + elevation),
+            canopy * (1.04 + elevation * 0.65),
+            canopy * (0.91 + elevation * 0.35),
         )
     } else {
-        let damp_edge = ((radial - 0.82) / 0.18).clamp(0.0, 1.0);
-        let grain = 0.018 * broad + 0.012 * cross + 0.006 * fine;
+        let damp_edge = ((radial - 0.76) / 0.24).clamp(0.0, 1.0);
+        let grain = 0.035 * broad + 0.022 * cross + 0.012 * fine;
         (
-            1.0 + grain - damp_edge * 0.045,
-            1.0 + grain * 0.72 - damp_edge * 0.035,
-            1.0 + grain * 0.42 - damp_edge * 0.02,
+            1.0 + grain - damp_edge * 0.075,
+            1.0 + grain * 0.78 - damp_edge * 0.055,
+            1.0 + grain * 0.48 - damp_edge * 0.03,
         )
     };
 
@@ -215,10 +215,27 @@ fn terrain_vertex_tint(radial: f32, angle: f32, height: f32, vegetated: f32) -> 
 /// Broad, low-frequency upland relief fades to zero at the vegetated boundary,
 /// so the green surface meets the underlying sandy terrain without a step.
 fn upland_relief(radial: f32, radius: f32, angle: f32) -> f32 {
-    let ridge = 0.22 * (1.35 * radius * angle.cos() + 0.72 * radius * angle.sin()).sin();
-    let cross_ridge = 0.12 * (2.1 * radius * (angle - 0.8).cos()).cos();
-    let valley = 0.06 * (3.0 * radius * (angle + 1.1).sin()).sin();
-    (ridge + cross_ridge + valley) * (1.0 - radial).max(0.0).powf(0.65)
+    let x = radius * angle.cos();
+    let z = radius * angle.sin();
+
+    // Interlocking rolling ridges establish a coherent landform rather than a
+    // single radial dome. Three broad summits and a shallow drainage hollow
+    // break the canopy into distinct, readable terrain masses.
+    let ridge = 0.20 * (4.0 * x + 1.3 * z).sin();
+    let cross_ridge = 0.11 * (2.6 * z - 1.1 * x).cos();
+    let shoulder = 0.15 * (7.0 * x - 2.5 * z).sin() * (5.0 * z + 0.7 * x).cos();
+    let summit_a = 0.42
+        * (-(((x + 0.22) / 0.20).powi(2) + ((z - 0.08) / 0.16).powi(2))).exp();
+    let summit_b = 0.31
+        * (-(((x - 0.20) / 0.18).powi(2) + ((z + 0.25) / 0.17).powi(2))).exp();
+    let summit_c = 0.23
+        * (-(((x - 0.02) / 0.16).powi(2) + ((z - 0.31) / 0.14).powi(2))).exp();
+    let drainage = 0.16
+        * (-(((x + 0.01) / 0.12).powi(2) + ((z + 0.02) / 0.28).powi(2))).exp();
+
+    let boundary_fade = (1.0 - radial).max(0.0).powf(0.55);
+    (ridge + cross_ridge + shoulder + summit_a + summit_b + summit_c - drainage)
+        * boundary_fade
 }
 
 /// Deterministic asymmetric radial profile: broad headlands and embayments
@@ -346,8 +363,8 @@ mod tests {
 
     #[test]
     fn every_generated_shoreline_vertex_meets_the_ocean_waterline() {
-        const ANGULAR_SEGMENTS: usize = 192;
-        const RADIAL_SEGMENTS: usize = 40;
+        const ANGULAR_SEGMENTS: usize = 256;
+        const RADIAL_SEGMENTS: usize = 64;
         let mesh = build_coastal_surface(1.0, 0.0);
         let Some(VertexAttributeValues::Float32x3(positions)) =
             mesh.attribute(Mesh::ATTRIBUTE_POSITION)
@@ -385,8 +402,8 @@ mod tests {
         let red_values: Vec<f32> = samples.iter().map(|colour| colour[0]).collect();
         let minimum = red_values.iter().copied().fold(f32::INFINITY, f32::min);
         let maximum = red_values.iter().copied().fold(f32::NEG_INFINITY, f32::max);
-        assert!(maximum - minimum > 0.04);
-        assert!(maximum - minimum < 0.20);
+        assert!(maximum - minimum > 0.07);
+        assert!(maximum - minimum < 0.28);
     }
 
     #[test]
@@ -424,9 +441,9 @@ mod tests {
         let minimum = samples.iter().copied().fold(f32::INFINITY, f32::min);
         let maximum = samples.iter().copied().fold(f32::NEG_INFINITY, f32::max);
 
-        assert!(maximum - minimum > 0.2);
-        assert!(maximum < 0.3);
-        assert!(minimum > -0.3);
+        assert!(maximum - minimum > 0.25);
+        assert!(maximum < 0.8);
+        assert!(minimum > -0.4);
     }
 
     #[test]
