@@ -487,3 +487,12 @@ Commit `565f63dd3a608f638ede06088a31f305703eabea` changes the terrain foundation
 This is a corrective candidate, not an accepted result. Fresh CI [52046271427](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52046271427) is queued against the new source. No render from this candidate is yet available.
 
 **Next gate:** pass exact-head Linux/Windows checks, obtain the new 1280×720 capture, inspect the landform and shadow behaviour, then continue refining until the beach, relief, material hierarchy and composition meet the visual rubric. M2 remains NOT STARTED.
+
+
+## 24. Rustfmt correction for the platform-profile candidate — 2026-12-27
+
+The first validation attempt for the new terrain profile, CI [52046271427](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52046271427), failed at `cargo fmt --all -- --check` only. The formatter identified one long assertion in the new sandy-material variation test. No Linux compilation, Clippy, smoke capture or Linux tests ran in that attempt. Windows and Rust 1.97.1 MSRV compilation/tests completed successfully; dependency policy passed.
+
+Commit `0008ff506ecd7e8e4c142027a048164c03f9eb7c` applies rustfmt's exact line wrapping without changing the test or terrain implementation. Fresh CI [52046358995](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52046358995) and CodeQL [52046358993](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52046358993) target this corrected head.
+
+**Next gate:** obtain exact-head formatting, compile, Clippy, test and render evidence; inspect the new image. The earlier rejected render remains rejected and is not reused as evidence. M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
