@@ -904,3 +904,10 @@ Commit `2bae79e5a3334d1718607869b215aeb2c94ea92c` reorders the Linux job: after 
 Fresh run [52043946403](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52043946403) is queued against the workflow change. No image is claimed until its artifact is downloaded and inspected.
 
 **Immediate task:** inspect the 52043946403 Linux job, retrieve its render artifact as soon as uploaded, and continue M1 refinement based on the actual image. M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
+
+
+### 2026-12-27 — artifact publication moved ahead of tests
+
+The prior workflow change moved smoke capture before tests but left artifact upload after the 60-minute test gate. That did not actually decouple artifact availability from a stalled test suite. Commit `4eedb4832b1228c92dd52999ba66c78f29f029be` corrects the ordering: capture, upload artifact, then run the unchanged all-target tests. Fresh runs [52044187878](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52044187878) and [52044187798](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52044187798) are queued. The earlier run [52043946403](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52043946403) was still compiling on Linux. No render is claimed until a fresh artifact is downloaded and visually inspected.
+
+**Immediate priority:** retrieve the new exact-head M1 capture as soon as upload completes, inspect it, and continue art-direction corrections. M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
