@@ -564,3 +564,10 @@ The unified geometry candidate remains the current visual implementation. The ne
 The first capture watchdog revision bounded each external command but still permitted the 30-attempt retry loop to accumulate time across repeated image checks. The next CI run again remained in the smoke stage without producing an artifact. Commit `d22499362c36bd5cd29eef0be146f5acce9a4296` adds a 35-second overall capture deadline; commit `1cba50552984ff70ae15d883b5a6abbb3ca877d7` checks that deadline between each pixel-classification operation as well as between capture attempts. This closes the cumulative-timeout gap. The actual image-classification outcome remains unknown until a bounded run reports its metrics or publishes a capture.
 
 M1 remains ACTIVE / NOT ACCEPTED. The unified-surface geometry is still awaiting its first inspected render. M2 NOT STARTED.
+
+
+## 31. CI smoke-step hard stop — 2026-12-27
+
+Even after bounding the capture loop, the Linux smoke step did not complete. The script's background `cargo run`/timeout process lifecycle remains the suspected area, but the unavailable job log prevents a definitive diagnosis. Commit `51cf92227694e127a0e6fbe6532b42fb2e08e192` adds a two-minute GitHub Actions step timeout to the smoke stage. This is an outer safety bound around the existing 45-second application observation and 35-second capture deadline. The artifact upload remains `if: always()`, so a timeout or capture failure will still be visible as a missing artifact rather than silently skipping the upload stage.
+
+The next run will determine whether the bounded capture completes or whether the smoke stage itself is terminated by the outer watchdog. No visual acceptance is implied. M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
