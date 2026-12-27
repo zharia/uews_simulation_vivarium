@@ -7,7 +7,7 @@
 **Current source candidate:** `cd17d207349e79ea42fedf930305f7b20a6f5c68` (six tonal bands, softened transitions, 0.30 shader blend; exact-head verification pending)  
 **Approved visual-reference head:** `2d67ead1660621fc2e2362c760b505ba454d0d09`; **current source:** `53dc4317f19ec4c53e141809c22a0d03f53d2b38` (camera restored)  
 **Latest completed visual baseline:** [CI 52144441788](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52144441788) — PASS · [CodeQL 52144441747](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52144441747) — PASS · [render artifact 17989419881](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52144441788/artifacts/17989419881)  
-**Current candidate verification:** [CI 52149710053](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52149710053) — IN PROGRESS · [CodeQL 52149709970](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52149709970) — IN PROGRESS; Linux application build and Rust analysis are still running. No capture for this candidate is available yet.  
+**Current candidate verification:** [CI 52149710053](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52149710053) — CANCELLED after Linux application-build step remained active without a capture · [CodeQL 52149709970](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52149709970) — IN PROGRESS; Linux application build and Rust analysis are still running. No capture for this candidate is available yet.  
 **Companion record:** [Implementation roadmap](../implementation-roadmap.md)
 
 ---
