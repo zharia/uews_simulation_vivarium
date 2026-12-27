@@ -301,7 +301,11 @@ fn spawn_atmosphere(
 /// One broad daylight source gives the first landform legible volume.
 fn spawn_daylight(mut commands: Commands) {
     commands.spawn((
-        DirectionalLight { illuminance: lux::RAW_SUNLIGHT, shadow_maps_enabled: true, ..default() },
+        // The current low-relief island is smaller than the directional
+        // shadow-map texel footprint at this observer scale. Hard shadow
+        // silhouettes overwhelm the terrain; retain direct daylight but
+        // disable cast shadows until a tuned cascade/bias configuration exists.
+        DirectionalLight { illuminance: lux::RAW_SUNLIGHT, shadow_maps_enabled: false, ..default() },
         Transform::IDENTITY.looking_to(DAYLIGHT_DIRECTION, Vec3::Y),
         SunDisk::EARTH,
         Name::new("Island daylight"),
