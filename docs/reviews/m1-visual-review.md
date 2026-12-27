@@ -3,9 +3,9 @@
 **Product:** Vivarium — *Life, unfolding.*  
 **Milestone:** M1 — fixed observer and first island scene  
 **Review date:** 2026-12-27  
-**Review status:** **NOT ACCEPTED — current render evidence outstanding**  
-**Current source head:** `1063194d6e28cf0c2a363c0f92f09a19ecfcb85b`  
-**Current CI:** [Run 52030261892](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52030261892)  
+**Review status:** **NOT ACCEPTED — coastline refinement awaiting fresh visual review**  
+**Current source head:** `d1a29842029a1b3c1a56aee7da6dd0d49109057b`  
+**Current CI:** [Run 52037519473](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52037519473)  
 **Companion record:** [Implementation roadmap](../implementation-roadmap.md)
 
 ---
@@ -267,3 +267,25 @@ Pixel analysis of the inspected image confirms the severity: mean RGB approximat
 Corrective candidate commit `e051362da36100fe3642f7bfa8d4df87050b8f9f` changes only camera exposure from EV100 0 to EV100 13.0. Terrain geometry, materials, daylight direction, atmosphere, ocean, camera position and tonemapping remain fixed. EV100 13.0 is a calibration candidate, not a claimed final value. Its own hosted render must be inspected before deciding whether to adjust exposure further or address the lighting/atmosphere balance.
 
 **Disposition:** M1 ACTIVE / NOT ACCEPTED. M2 NOT STARTED.
+
+
+## 10. Exposure calibration and first acceptable-lighting capture — 2026-12-27
+
+The EV100 0 capture was severely overexposed. The source candidate `e051362da36100fe3642f7bfa8d4df87050b8f9f` sets camera exposure to EV100 13.0 while retaining the daylight source, atmosphere, lit terrain and ACES-fitted tonemapping.
+
+- CI [52034831859](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52034831859): **SUCCESS**. Linux formatting, action-pin checks, compilation, Clippy, all-target tests, runtime smoke capture and artifact upload passed. Windows compilation, Clippy and tests passed. Rust 1.97.1 MSRV and dependency policy passed.
+- CodeQL [52034831839](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52034831839): **SUCCESS**.
+- Fresh capture artifact: [vivarium-m1-render, artifact 17946806506](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52034831859).
+- The 1280×720 capture was downloaded and inspected at native resolution. Sky, ocean, sand and green upland are now distinguishable; the previous near-white clipping is resolved.
+
+**Visual decision:** the exposure correction is accepted as a technical correction, not as M1 visual acceptance. The island still reads as a smooth, shallow oval; the beach is too uniform; and the vegetated surface lacks convincing natural shape variation. It does not yet meet the illustrated-naturalism art direction.
+
+## 11. Coastline refinement — current candidate
+
+Based on that inspected image, commit `d1a29842029a1b3c1a56aee7da6dd0d49109057b` increases coastal mesh sampling from 160×32 to 192×40, strengthens the broad asymmetric coastline harmonics, adds a restrained higher-frequency contour component, and tightens the coastline regression bounds. It changes only the M1 landform generator and its tests.
+
+- Current CI: [52037519473](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52037519473) — queued at the time of this entry.
+- Current CodeQL: [52037519523](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52037519523) — queued at the time of this entry.
+- A new capture from this exact source head is required before deciding whether the shoreline correction improves the composition.
+
+M1 remains **ACTIVE / NOT ACCEPTED**. No M2 work has started.
