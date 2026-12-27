@@ -322,3 +322,14 @@ Regression coverage added:
 Source commits: `f909e63b0acce039f91c9b044c877f6242b0cdd7` and `26ee31fca014a602c16bea794c4fbb9d62f26668` (documentation-comment correction only). The new CI [52038500847](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52038500847) and CodeQL [52038500746](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52038500746) were pending after the source push. The preceding CI [52037599410](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52037599410) had remained in progress at Linux all-target tests, with no render artifact. No claim is made that the new colour treatment compiles or looks correct until the fresh CI result and image are inspected.
 
 **Next gate:** validate the new source, obtain its own 1280×720 render, and inspect the material variation at native resolution. If it reads as blotchy, too subtle, or artificially striped, revise the colour field before acceptance. M1 remains ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
+
+
+## 14. Formatting correction and fresh validation attempt
+
+The first CI attempt for the vertex-colour candidate, [52038535346](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52038535346), failed at `cargo fmt --all -- --check`. The log identified two line-wrapping differences in the new colour helper and its test; no compiler or test result was reached on Linux. The source was corrected in commit `e890c4e13cc7ba5ba9d22f67c85ae6eccd23a140` to match rustfmt's exact output.
+
+Fresh validation now targets that corrected source:
+- CI [52038629342](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52038629342): queued/pending at the time of this record.
+- CodeQL [52038629344](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52038629344): queued at the time of this record.
+
+No new render has yet been produced. The earlier failed formatting run is not treated as a successful validation, and the preceding stalled run did not reach an artifact. M1 remains ACTIVE / NOT ACCEPTED.
