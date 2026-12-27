@@ -18,9 +18,9 @@ use bevy::{
 /// This is intentionally not user-controllable: Vivarium is an ambient world,
 /// not a game or scene editor. The values establish a calm elevated view over
 /// the initial scene origin and can be art-directed as the scene develops.
-const OBSERVER_CAMERA_POSITION: Vec3 = Vec3::new(0.0, 8.0, 16.0);
+const OBSERVER_CAMERA_POSITION: Vec3 = Vec3::new(0.0, 13.0, 24.0);
 /// Initial composition centre; the island and shoreline are laid out around it.
-const OBSERVER_CAMERA_TARGET: Vec3 = Vec3::new(0.0, 0.0, 0.0);
+const OBSERVER_CAMERA_TARGET: Vec3 = Vec3::new(0.0, 1.0, 0.0);
 
 /// Shared world transform for a compact offshore island, not a continent-scale landmass.
 /// The 11 × 8 m footprint leaves the observer composition dominated by surrounding ocean.
@@ -441,7 +441,7 @@ mod tests {
         let target_position = std::hint::black_box(OBSERVER_CAMERA_TARGET);
 
         assert!(camera_position.y > target_position.y);
-        assert!(camera_position.distance(target_position) > 17.0);
+        assert!(camera_position.distance(target_position) > 20.0);
     }
 
     #[test]
