@@ -393,9 +393,11 @@ fn spawn_ocean(
     // instead of making the beach meet the deep-ocean plane at one hard edge.
     let shelf_mesh = meshes.add(build_shallow_shelf());
     let shelf_material = materials.add(StandardMaterial {
+        // Match the open-ocean BRDF so the shelf's outer colour endpoint does
+        // not acquire a specular/roughness seam at the mesh boundary.
         base_color: Color::WHITE,
-        perceptual_roughness: 0.42,
-        metallic: 0.02,
+        perceptual_roughness: 0.32,
+        metallic: 0.08,
         ..default()
     });
     commands.spawn((
@@ -704,6 +706,48 @@ mod tests {
                 "shelf must sit four millimetres above the open-ocean plane"
             );
         }
+    }
+
+    #[test]
+    fn shallow_shelf_topology_is_closed_upward_and_in_bounds() {
+        const ANGULAR_SEGMENTS: usize = 256;
+        const RADIAL_RINGS: usize = 12;
+        let mesh = super::build_shallow_shelf();
+
+        let Some(VertexAttributeValues::Float32x3(normals)) =
+            mesh.attribute(Mesh::ATTRIBUTE_NORMAL)
+        else {
+            panic!("shallow shelf must expose float3 normals");
+        };
+        let Some(Indices::U32(indices)) = mesh.indices() else {
+            panic!("shallow shelf must use indexed triangle-list geometry");
+        };
+
+        let expected_vertices = ANGULAR_SEGMENTS * (RADIAL_RINGS + 1);
+        let expected_indices = ANGULAR_SEGMENTS * RADIAL_RINGS * 6;
+        assert_eq!(normals.len(), expected_vertices);
+        assert_eq!(indices.len(), expected_indices);
+        assert_eq!(indices.len() % 3, 0);
+        assert!(indices.iter().all(|index| (*index as usize) < expected_vertices));
+        assert!(normals.iter().all(|normal| {
+            normal.iter().all(|component| component.is_finite())
+                && (normal[0].abs() < 1.0e-6)
+                && (normal[1] - 1.0).abs() < 1.0e-6
+                && (normal[2].abs() < 1.0e-6)
+        }));
+
+        // The first triangle in each quad must face upward. This catches
+        // accidental index-order reversal, which would make the shelf back-facing.
+        let first = [indices[0] as usize, indices[1] as usize, indices[2] as usize];
+        let Some(VertexAttributeValues::Float32x3(positions)) =
+            mesh.attribute(Mesh::ATTRIBUTE_POSITION)
+        else {
+            panic!("shallow shelf must expose float3 positions");
+        };
+        let a = Vec3::from_array(positions[first[0]]);
+        let b = Vec3::from_array(positions[first[1]]);
+        let c = Vec3::from_array(positions[first[2]]);
+        assert!((b - a).cross(c - a).y > 0.0, "shelf triangle winding must face upward");
     }
 
     #[test]
