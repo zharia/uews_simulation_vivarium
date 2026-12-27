@@ -1039,3 +1039,8 @@ The unlit capture [17959870813](https://github.com/zharia/uews_simulation_vivari
 ### 2026-12-27 — world-space normal visualisation diagnostic
 
 A temporary unlit diagnostic encodes inverse-scale-transformed, normalised world-space terrain normals into RGB. This allows direct inspection of the generated normal field without PBR lighting. It is a diagnostic-only render and must be reverted before final M1. Current candidate 66cfe964; exact-head CI and capture pending.
+
+
+### 2026-12-27 — isolate runtime normal map from unit tests
+
+The normal-map diagnostic initially replaced authored vertex colours in test builds, correctly tripping the palette-transition regression on Windows. The RGB override is now compiled only outside cfg(test); unit tests continue to exercise the authored material palette. The failure is documented, not hidden by weakening the test. Fix commit fa7d4fd976d8d7707a53a8947e8aefe637ceb014. No exact-head run was yet associated with this commit; the following docs commit triggers a fresh CI run. M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
