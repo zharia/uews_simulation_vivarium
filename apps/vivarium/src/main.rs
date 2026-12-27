@@ -93,7 +93,9 @@ fn spawn_island_landform(
     let island_material = materials.add(StandardMaterial {
         base_color: Color::WHITE,
         perceptual_roughness: 0.92,
-        unlit: false,
+        // Diagnostic pass: bypass all lighting to distinguish vertex/material
+        // colour or topology defects from the PBR lighting pipeline.
+        unlit: true,
         ..default()
     });
     commands.spawn((
