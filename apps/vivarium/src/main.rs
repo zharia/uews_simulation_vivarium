@@ -243,7 +243,7 @@ fn terrain_vertex_colour(radial: f32, angle: f32, height: f32) -> [f32; 4] {
     let broad = (1.35 * radial * angle.cos() + 0.72 * radial * angle.sin()).sin();
     let cross = (2.1 * radial * (angle - 0.8).cos()).cos();
     let fine = (3.0 * radial * (angle + 1.1).sin()).sin();
-    let variation = (1.0 + 0.075 * broad + 0.04 * cross + 0.016 * fine).clamp(0.88, 1.12);
+    let variation = (1.0 + 0.055 * broad + 0.03 * cross + 0.012 * fine).clamp(0.90, 1.08);
 
     // The transition sits just inside the coastal shelf. Both palettes share
     // the same vertices and normals; there is no inset overlay to z-fight or
@@ -277,9 +277,9 @@ fn upland_relief(radial: f32, radius: f32, angle: f32) -> f32 {
     // sharp peaks. Wider Gaussian shoulders preserve gentle world-space slopes.
     let rolling = 0.09 * (1.25 * x + 0.42 * z).sin()
         + 0.055 * (0.82 * z - 0.36 * x).cos();
-    let summit_a = 0.30 * (-(((x + 0.26) / 0.44).powi(2) + ((z - 0.10) / 0.42).powi(2))).exp();
-    let summit_b = 0.25 * (-(((x - 0.30) / 0.43).powi(2) + ((z + 0.25) / 0.46).powi(2))).exp();
-    let summit_c = 0.20 * (-(((x - 0.02) / 0.42).powi(2) + ((z - 0.40) / 0.40).powi(2))).exp();
+    let summit_a = 0.28 * (-(((x + 0.26) / 0.48).powi(2) + ((z - 0.10) / 0.46).powi(2))).exp();
+    let summit_b = 0.23 * (-(((x - 0.30) / 0.47).powi(2) + ((z + 0.25) / 0.50).powi(2))).exp();
+    let summit_c = 0.18 * (-(((x - 0.02) / 0.46).powi(2) + ((z - 0.40) / 0.44).powi(2))).exp();
     let drainage = 0.09 * (-(((x + 0.02) / 0.28).powi(2) + ((z + 0.04) / 0.48).powi(2))).exp();
 
     let boundary = radial.clamp(0.0, 1.0);
