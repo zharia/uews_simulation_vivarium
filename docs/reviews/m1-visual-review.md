@@ -346,3 +346,10 @@ CI [52038629342](https://github.com/zharia/uews_simulation_vivarium/actions/runs
 - CodeQL [52038629344](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52038629344) remained in progress.
 
 This is a partial validation result only. The vertex-colour pass is not yet confirmed by compilation/tests and has no fresh visual evidence.
+
+
+## 16. Clippy correction and validation restart — 2026-12-27
+
+The exact-head CI attempt [52038629342](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52038629342) completed with failure in both Linux and Windows Clippy. Compilation passed on both platforms; the failure was `clippy::four_forward_slashes` on two malformed `////` lines in the documentation comment above `terrain_vertex_tint`. Formatting, MSRV and dependency policy passed. Tests and Linux smoke capture were skipped as downstream of Clippy; no render artifact exists. The source correction is committed directly to `main` as `702ebee5d1c4d29c90510786cadf3ad355124ad4`, converting those lines to proper `///` documentation comments without changing executable code or weakening lint policy.
+
+**Next gate:** validate this exact head through Linux and Windows Clippy/tests, obtain a fresh 1280×720 capture, and inspect the terrain colour treatment. M1 remains ACTIVE / NOT ACCEPTED; M2 remains NOT STARTED.
