@@ -4,8 +4,8 @@
 **Milestone:** M1 — fixed observer and first island scene  
 **Review date:** 2026-12-27  
 **Review status:** **NOT ACCEPTED — current render evidence outstanding**  
-**Current source head:** `0d9e505db2e7b4a56bd2844b8e601a04f395d695`  
-**Current CI:** [Run 52030134134](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52030134134)  
+**Current source head:** `1063194d6e28cf0c2a363c0f92f09a19ecfcb85b`  
+**Current CI:** [Run 52030261892](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52030261892)  
 **Companion record:** [Implementation roadmap](../implementation-roadmap.md)
 
 ---
