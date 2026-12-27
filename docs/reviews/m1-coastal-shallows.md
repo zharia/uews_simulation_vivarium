@@ -142,3 +142,17 @@ The corrected exact-head run [52174417229](https://github.com/zharia/uews_simula
 The consolidated [M1 Candidate Review Brief](m1-candidate-review-2026-12-27.md) is now the recommended entry point for reviewing this feature in context. It includes the design invariants, construction diagram, mesh budget, test coverage, exact-head evidence ledger and visual acceptance protocol.
 
 For candidate `cbcdca8d1dfdc78c678103cde706c7a1760d6309`, the corrected exact-head CI has passed Linux compilation and Clippy, Windows compilation/Clippy/all-target tests, MSRV and dependency-policy checks. Both CodeQL analyses have passed. The Linux render/smoke/runtime-capture step is still running; no fresh PNG/JSON artifact or Linux all-target test result is yet confirmed. The shelf is therefore an engineering candidate, not a visually accepted feature.
+
+## Exact-head evidence and source-audit update — 28 December 2026
+
+The corrected candidate `cbcdca8d1dfdc78c678103cde706c7a1760d6309` completed the full automated evidence path in [CI 52174417229](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52174417229), with [CodeQL 52174417331](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52174417331) passing both analyses.
+
+The Linux job built and launched the Bevy application on Mesa llvmpipe Vulkan, captured a non-blank 1280×720 frame, sustained a 60-second unattended observation, verified a second frame and clean shutdown, validated the runtime report (12 samples over 60 seconds), uploaded both evidence files and passed all-target tests (19 application + 2 core tests). Windows compilation/Clippy/tests, Rust 1.97.1 MSRV and dependency policy also passed. [Artifact 18003870254](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52174417229/artifacts/18003870254) contains the PNG and runtime JSON. Software-renderer measurements are not target-GPU performance evidence.
+
+### Corrected source audit
+
+The shelf palette conversion defect is fixed in [0a1322e](https://github.com/zharia/uews_simulation_vivarium/commit/0a1322e64ee31ed0561c2fc318a78ff1db623b7c): each sRGB endpoint is now converted to linear light before interpolation. Regression coverage now checks the conversion and midpoint, every triangle's upward/non-degenerate winding, finite position/colour attributes, and wraparound indices for every radial strip.
+
+Exact-head CI [52179422996](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52179422996) and CodeQL [52179422989](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52179422989) are running against this corrected head. The earlier artifact belongs to `cbcdca8d`; it is not a render of the linear-light correction.
+
+The visual compliance gap is unchanged: this remains an opaque, static annulus. It does not yet deliver transparent-looking substrate influence or broad slow water motion. A fresh corrected-head render must be examined before the shelf can be accepted. M1 remains ACTIVE / NOT ACCEPTED.
