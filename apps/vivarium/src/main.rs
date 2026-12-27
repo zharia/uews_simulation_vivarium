@@ -9,9 +9,31 @@ use bevy::{
         light_consts::lux,
     },
     mesh::{Indices, PrimitiveTopology},
-    pbr::AtmosphereSettings,
+    pbr::{AtmosphereSettings, ExtendedMaterial, MaterialExtension},
     prelude::*,
+    render::render_resource::AsBindGroup,
+    shader::ShaderRef,
 };
+
+/// Small forward-rendered material extension for the island's illustrated tonal treatment.
+#[derive(Asset, AsBindGroup, Reflect, Debug, Clone, Default)]
+struct NaturalTerrainExtension {
+    /// Four broad value groups preserve form without introducing hard posterisation.
+    #[uniform(100)]
+    tonal_bands: u32,
+}
+
+impl MaterialExtension for NaturalTerrainExtension {
+    fn fragment_shader() -> ShaderRef {
+        "shaders/natural_terrain.wesl".into()
+    }
+
+    // The custom shader deliberately applies its tonal treatment after forward PBR
+    // lighting. Disable the prepass path so it cannot silently bypass that treatment.
+    fn enable_prepass() -> bool {
+        false
+    }
+}
 
 /// Fixed observer position for the first island composition.
 ///
@@ -44,6 +66,9 @@ fn main() {
         .add_plugins(
             DefaultPlugins.set(AssetPlugin { file_path: "../../assets".to_string(), ..default() }),
         )
+        .add_plugins(MaterialPlugin::<
+            ExtendedMaterial<StandardMaterial, NaturalTerrainExtension>,
+        >::default())
         .insert_resource(ClearColor(Color::srgb(0.62, 0.79, 0.88)))
         // Broad cool skylight fills terrain facets turned away from the sun;
         // direct daylight still establishes the scene's primary direction.
@@ -89,7 +114,7 @@ fn spawn_observer_camera(mut commands: Commands) {
 fn spawn_island_landform(
     mut commands: Commands,
     mut meshes: ResMut<Assets<Mesh>>,
-    mut materials: ResMut<Assets<StandardMaterial>>,
+    mut materials: ResMut<Assets<ExtendedMaterial<StandardMaterial, NaturalTerrainExtension>>>,
 ) {
     // One continuous heightfield is essential here. The former implementation
     // laid a second green mesh over the sandy mesh; negative relief intersected
@@ -97,11 +122,14 @@ fn spawn_island_landform(
     // visible in the M1 captures. A single mesh owns both landform and material
     // boundaries, so no surface can occlude another.
     let island_mesh = meshes.add(build_coastal_surface(1.0, 1.0));
-    let island_material = materials.add(StandardMaterial {
-        base_color: Color::WHITE,
-        perceptual_roughness: 0.92,
-        unlit: false,
-        ..default()
+    let island_material = materials.add(ExtendedMaterial {
+        base: StandardMaterial {
+            base_color: Color::WHITE,
+            perceptual_roughness: 0.92,
+            unlit: false,
+            ..default()
+        },
+        extension: NaturalTerrainExtension { tonal_bands: 4 },
     });
     commands.spawn((
         Mesh3d(island_mesh),
