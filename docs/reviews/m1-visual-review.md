@@ -1414,3 +1414,9 @@ The previous source candidate [4340ff1](https://github.com/zharia/uews_simulatio
 The first water-candidate run [52183753732](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52183753732) stopped at rustfmt; formatting was corrected in [bf02d1e](https://github.com/zharia/uews_simulation_vivarium/commit/bf02d1e38f00918eb8a3aaf9f6a52128fa69374b). Replacement [CI 52183853012](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52183853012) and [CodeQL 52183853061](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52183853061) are pending. No fresh image or visual acceptance is claimed for this source head.
 
 **M1 remains ACTIVE / NOT ACCEPTED.** The current render must be inspected against the approved composition and water-specific criteria before the shelf can be accepted. Native desktop F11/window validation and target-GPU frame-pacing/idle-resource observations remain open. M2 remains NOT STARTED.
+
+### Material-uniform mutability correction — 28 December 2026
+
+The first replacement CI reached the MSRV compile and exposed a Rust mutability error in the time-uniform update: the material asset returned by `Assets::get_mut` must be bound as mutable before changing its extension field. Corrected directly in [e84d242](https://github.com/zharia/uews_simulation_vivarium/commit/e84d2420bb366316e959081edb8713a972e8d993). This is a compile correction; no shader, material response or geometry values changed.
+
+The prior `bf02d1e` CI [52183853012](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52183853012) is not a pass: its MSRV check failed on this error. Current exact-head [CI 52184008195](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52184008195) and [CodeQL 52184008134](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52184008134) are queued against `e84d242`. No render or visual acceptance is claimed until those gates and the fresh capture complete.
