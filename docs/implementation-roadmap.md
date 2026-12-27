@@ -1044,3 +1044,8 @@ A temporary unlit diagnostic encodes inverse-scale-transformed, normalised world
 ### 2026-12-27 — isolate runtime normal map from unit tests
 
 The normal-map diagnostic initially replaced authored vertex colours in test builds, correctly tripping the palette-transition regression on Windows. The RGB override is now compiled only outside cfg(test); unit tests continue to exercise the authored material palette. The failure is documented, not hidden by weakening the test. Fix commit fa7d4fd976d8d7707a53a8947e8aefe637ceb014. No exact-head run was yet associated with this commit; the following docs commit triggers a fresh CI run. M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
+
+
+### 2026-12-27 — restore PBR and authored palette after normal diagnosis
+
+The inverse-scale world-space normal regression passed on Windows. The temporary RGB normal-map encoding replaced terrain vertex colours and tripped the beach-palette test, as expected for a diagnostic. It has been removed; authored palette and PBR shading are restored while explicit heightfield normals remain. Candidate 20b114e3; exact-head CI and render pending.
