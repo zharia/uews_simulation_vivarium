@@ -805,3 +805,8 @@ M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
 Source review found a structural omission in the polar mesh generator: every ring vertex included the upland relief, but the single centre-fan vertex used only coastal_height(0). This left the centre disconnected from the authored relief field and made the centre fan inconsistent with the surrounding surface. The centre height now adds vegetated * upland_relief(0, 0, 0), using the same function and boundary semantics as every other interior vertex. This is a geometry correction, not a lighting adjustment.
 
 Candidate 288fd4eb43ece75e7e4243719ae98e935e0ae9ff is under exact-head CI. The latest render from the normal-validated baseline is still the pale/low-relief PBR capture [17961487863](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52072281752/artifacts/17961487863); a new capture is required to judge whether the centre correction materially improves the terrain silhouette. M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
+
+
+## 50. Centre-fan discontinuity corrected — 2026-12-27
+
+Further source inspection found a separate geometric discontinuity at the polar centre: ring vertices included the upland relief, but the single centre vertex used only the base coastal height. The centre therefore did not belong to the same heightfield function as its surrounding fan triangles. The latest change applies the same relief function to the centre vertex, removing that inconsistency while retaining the last validated gentle-relief profile and explicit world-space normals. Candidate 288fd4eb; exact-head CI and render pending.
