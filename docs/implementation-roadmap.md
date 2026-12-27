@@ -933,3 +933,10 @@ The broad-platform candidate `0008ff506ecd7e8e4c142027a048164c03f9eb7c` passed f
 Commit `12659044c15b5a8574070634c4893b6de8f6342b` changes the capture gate to require visible sky, ocean, sand and vegetation regions, as well as native 1280×720 dimensions and non-blank pixels. Fresh CI [52048514026](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52048514026) and CodeQL [52048513982](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52048513982) are queued.
 
 **Current task:** validate the stronger capture gate, inspect a complete scene frame, then correct the underlying camera/geometry/material issue. M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
+
+
+### 2026-12-27 — unified island surface candidate
+
+The exact-head image from `b6cd5b74` (CI [52050885765](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52050885765), artifact [17952833368](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52050885765/artifacts/17952833368)) was inspected and rejected. Disabling directional shadows did not remove the dark polygonal patches. Source inspection identified intersecting terrain surfaces: the inset green mesh's negative relief passed below the sandy mesh, which occluded it and created hard-edged patches.
+
+The corrective candidate at `9c6dd08da35f1cce3c12a2fc9f6455ee8a1d98f2` replaces the two overlapping surfaces with one continuous heightfield and a smooth linear-space vertex-colour transition. Regression coverage checks the unified surface and palette boundary. CI [52053030542](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52053030542) and CodeQL [52053030521](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52053030521) are validating it. No new image has yet been reviewed. The next gate remains exact-head render inspection; M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
