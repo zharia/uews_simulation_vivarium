@@ -936,3 +936,8 @@ The 17980846429 render demonstrated stronger elevation but still presented a con
 The new `generated_upland_mesh_has_real_peak_to_saddle_elevation_range` test measures every generated interior vertex, not a handful of hand-picked function samples. It requires the peak above 0.40, the saddle below datum, a peak-to-saddle range above 0.50, peak below 0.70 and saddle above −0.20. The first CI attempt was blocked by rustfmt only; the reported lines have been reformatted in commit `4127a2ee268c216f06aee5cb6fb5964478b46d3a`. Exact-head CI and fresh capture pending. The 17980846429 render remains a rejected comparison, not an M1 deliverable.
 
 M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
+
+
+## 61. Formatting-only CI correction for the three-hill candidate — 2026-12-27
+
+The first exact-head workflow for `c74f30dcd936e68d3eb87138d9301cb001b7bb8c` was blocked at rustfmt; Windows quality, MSRV and dependency policy passed. Rustfmt's canonical output folds two short iterator chains and two short assertions onto single lines. Those exact formatter changes are now applied in `a0d94b923025c230a939907e0869df22e80b2057`. No terrain parameters or test semantics changed. Exact-head CI and capture pending.
