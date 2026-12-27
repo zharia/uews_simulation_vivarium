@@ -629,7 +629,8 @@ mod tests {
 
     #[test]
     fn island_uses_one_continuous_surface_with_a_smooth_material_transition() {
-        let mesh = build_coastal_surface(1.0, 1.0);
+        let generated = generate_island_heightfield();
+        let mesh = build_coastal_surface(&generated, 1.0, 1.0);
         let Some(VertexAttributeValues::Float32x4(colours)) = mesh.attribute(Mesh::ATTRIBUTE_COLOR)
         else {
             panic!("island mesh must expose float4 vertex colours");
