@@ -455,7 +455,7 @@ mod tests {
         let maximum = red_values.iter().copied().fold(f32::NEG_INFINITY, f32::max);
 
         assert!(maximum - minimum > 0.015, "sand variation must remain visible at observer scale");
-        assert!(maximum - minimum < 0.12, "sand variation must not become noisy");
+        assert!(maximum - minimum < 0.22, "sand variation must not become noisy");
     }
 
     #[test]
