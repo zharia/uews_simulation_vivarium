@@ -436,3 +436,14 @@ The CI workflow is corrected in commit `2bae79e5a3334d1718607869b215aeb2c94ea92c
 A fresh CI run [52043946403](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52043946403) was created against the workflow correction. At documentation time it was queued, with no artifact yet. The earlier candidate run's missing artifact is not being misrepresented as a render result.
 
 **Next gate:** retrieve the artifact from run 52043946403 as soon as the Linux capture step uploads it; inspect the exact-head image at native resolution; then address visual deficiencies. Linux tests remain mandatory. M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
+
+
+## 21. Publish render before tests — 2026-12-27
+
+The previous workflow correction moved smoke capture before tests but left artifact upload after tests. That still made the image unavailable during a stalled test suite. This was an incomplete fix.
+
+Commit `4eedb4832b1228c92dd52999ba66c78f29f029be` moves **Upload M1 rendered-scene capture** immediately after smoke launch and before the all-target test command. The test command and its 60-minute timeout remain intact. The artifact is now published as soon as the capture step completes, while tests continue independently. Upload uses `if: always()`; if smoke capture fails, the step reports no file rather than fabricating evidence.
+
+Fresh workflow runs were queued against this commit: [52044187878](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52044187878) and [52044187798](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52044187798). The preceding run [52043946403](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52043946403) had not yet passed Linux compilation at the time of this correction. No render artifact is claimed.
+
+**Next gate:** monitor the new Linux quality job through compilation, Clippy and smoke capture; download and inspect the artifact immediately when published, without waiting for tests. Continue visual refinement against the actual image. M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
