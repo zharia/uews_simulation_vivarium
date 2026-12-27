@@ -810,3 +810,12 @@ Candidate 288fd4eb43ece75e7e4243719ae98e935e0ae9ff is under exact-head CI. The l
 ## 50. Centre-fan discontinuity corrected — 2026-12-27
 
 Further source inspection found a separate geometric discontinuity at the polar centre: ring vertices included the upland relief, but the single centre vertex used only the base coastal height. The centre therefore did not belong to the same heightfield function as its surrounding fan triangles. The latest change applies the same relief function to the centre vertex, removing that inconsistency while retaining the last validated gentle-relief profile and explicit world-space normals. Candidate 288fd4eb; exact-head CI and render pending.
+
+
+## 51. Restore the relief regression to the validated baseline amplitude — 2026-12-27
+
+The polar centre correction passed the world-space normal regression, confirming the centre-fan vertex now agrees with the surrounding relief field. The remaining Windows test failure was the relief-amplitude assertion: it had been raised to >0.20 for the rejected exaggerated-relief experiment, while the restored, previously validated baseline profile naturally spans >0.08. The threshold is restored to the original >0.08 contract; the independent world-space normal floor (>0.55), valley floor and peak ceiling remain intact. This is restoration of the baseline test contract, not suppression of a geometry failure.
+
+The failed run is [52076954223](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52076954223); 11 tests passed and only the now-overstrict relief amplitude threshold failed. Candidate 9cd2dc0e02dc83c81b1d9e72128e0b210c6cb75b includes the threshold correction and the centre-fan relief fix. Exact-head CI and visual capture pending.
+
+M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
