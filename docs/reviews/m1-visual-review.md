@@ -618,3 +618,12 @@ Changes are on `main`:
 - `b2b1a48969aa56ce73d5157f8df5c38d2db7bba7` — regression bounds for gentler relief.
 
 Exact-head CI and CodeQL are validating the current candidate. The final commit is `b2b1a48969aa56ce73d5157f8df5c38d2db7bba7`; its new render has not yet been inspected. M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
+
+
+## 34. Softened-relief render review; stronger sky fill candidate — 2026-12-27
+
+The softened-relief candidate at `9e31d2afe0593717bfdd3c7bdf38a788b5ddaf7f` passed the full CI workflow [52060857210](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52060857210). The exact-head capture [artifact 17957441481](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52060857210/artifacts/17957441481) was inspected at 1280 × 720. The large upland features are now broader and less angular, but two near-black regions remain conspicuous. The scene is still not ready for M1 acceptance; the current issue is contrast/lighting and insufficient landform/material articulation, not mesh intersection.
+
+The next candidate, `f92072e7fff530a5cbacfd5564d7619eb46ca4cf`, adds a much stronger cool sky-fill term (`GlobalAmbientLight`, 4,500 cd/m²), shifts the direct daylight closer to overhead, and increases broad, bounded material variation. It also removes the now-obsolete test-only colour helper. Exact-head CI [52063291178](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52063291178) and CodeQL [52063291205](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52063291205) are validating this candidate. Its render has not yet been produced or inspected.
+
+M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
