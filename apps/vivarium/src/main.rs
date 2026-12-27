@@ -29,6 +29,7 @@ const INTERIOR_FRACTION: f32 = 0.76;
 const ROOTCAUSE_HEIGHTFIELD_SIZE: usize = 129;
 const ROOTCAUSE_HEIGHTFIELD_R16: &[u8] =
     include_bytes!("../../../assets/generated/rootcause/m1/island_height.r16");
+#[cfg(test)]
 const ROOTCAUSE_SOURCE_METADATA: &str =
     include_str!("../../../assets/generated/rootcause/m1/island_source.json");
 const OCEAN_LEVEL: f32 = -1.12;
@@ -618,8 +619,10 @@ mod tests {
         assert!(ROOTCAUSE_SOURCE_METADATA.contains("\"seed\": 42"));
 
         let values: Vec<u16> = ROOTCAUSE_HEIGHTFIELD_R16
-            .chunks_exact(2)
-            .map(|bytes| u16::from_le_bytes([bytes[0], bytes[1]]))
+            .as_chunks::<2>()
+            .0
+            .iter()
+            .map(|bytes| u16::from_le_bytes(*bytes))
             .collect();
         let minimum = values.iter().copied().min().expect("heightfield must not be empty");
         let maximum = values.iter().copied().max().expect("heightfield must not be empty");
