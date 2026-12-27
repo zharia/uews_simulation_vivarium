@@ -541,6 +541,39 @@ mod tests {
     }
 
     #[test]
+    fn generated_upland_mesh_has_real_peak_to_saddle_elevation_range() {
+        const ANGULAR_SEGMENTS: usize = 256;
+        const RADIAL_SEGMENTS: usize = 64;
+        let mesh = build_coastal_surface(1.0, 1.0);
+        let Some(VertexAttributeValues::Float32x3(positions)) =
+            mesh.attribute(Mesh::ATTRIBUTE_POSITION)
+        else {
+            panic!("coastal mesh must expose float3 positions");
+        };
+
+        let interior_heights: Vec<f32> = positions
+            .iter()
+            .enumerate()
+            .filter_map(|(index, position)| {
+                let radial = if index == 0 {
+                    0.0
+                } else {
+                    ((index - 1) / ANGULAR_SEGMENTS + 1) as f32 / RADIAL_SEGMENTS as f32
+                };
+                (radial < INTERIOR_FRACTION).then_some(position[1])
+            })
+            .collect();
+        let minimum = interior_heights.iter().copied().fold(f32::INFINITY, f32::min);
+        let maximum = interior_heights.iter().copied().fold(f32::NEG_INFINITY, f32::max);
+
+        assert!(maximum > 0.40, "upland peaks must rise above the datum: {maximum}");
+        assert!(minimum < 0.0, "the drainage saddle must sit below the datum: {minimum}");
+        assert!(maximum - minimum > 0.50, "generated upland must retain sculptural relief: {minimum}..{maximum}");
+        assert!(maximum < 0.70, "upland peaks must remain within the authored height envelope: {maximum}");
+        assert!(minimum > -0.20, "drainage must remain shallow: {minimum}");
+    }
+
+    #[test]
     fn vegetated_upland_contains_a_visible_ridge_and_valley() {
         let samples = [
             upland_relief(0.25, 0.3, 0.0),
