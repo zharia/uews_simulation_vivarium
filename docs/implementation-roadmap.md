@@ -1179,3 +1179,8 @@ The exact-head 2.55× capture 17980846429 improved visible elevation but still r
 ### 2026-12-27 — discrete upland hills and mesh-wide relief assertion
 
 The latest inspected capture 17980846429 improved elevation but remained a connected plateau. Candidate `4127a2ee268c216f06aee5cb6fb5964478b46d3a` uses three separated summit masses, a central drainage saddle, 55%-to-edge fade and 2.5× relief. The elevation palette spans 0.05–0.60 local height. A new mesh-wide test validates every generated interior vertex's peak/saddle range and absolute bounds. A first CI attempt found rustfmt-only issues, now corrected. Exact-head CI and capture pending. M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
+
+
+### 2026-12-27 — switch the terrain source to Rootcause
+
+The bespoke hand-authored upland field duplicated the intended terrain engine. Vivarium now pins `wrong-nebula/rootcause` at `3c993c50bb1ac86576d937660b1fc7a65131b9a1` and uses `rootcause-terrain::generate_alpine_massif` with the EmeraldCrags preset (128², 1,080 m source extent, 195 m relief, seed 42). Rootcause generates the geomorphology, hydraulic incision and talus relaxation. Vivarium only adapts its Z-up metre heightfield to the Bevy Y-up island mesh and applies the coastline/beach envelope. The adapter is committed in `0208f99442fb8f78676f218e35688fc079f02efd`; the dependency pin is in the immediately preceding commit. Existing mesh tests now exercise Rootcause output; no visual acceptance is claimed until exact-head CI and a fresh capture are inspected. M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
