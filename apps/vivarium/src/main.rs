@@ -117,8 +117,8 @@ fn build_coastal_surface(extent: f32, vegetated: f32) -> Mesh {
         for segment in 0..ANGULAR_SEGMENTS {
             let angle = segment as f32 / ANGULAR_SEGMENTS as f32 * std::f32::consts::TAU;
             let coast = island_radius(angle, 0.0, 0.0);
-            // Both meshes share the exact same angular boundary profile; the
-            // interior is simply a smaller, conforming radial domain.
+            // The coastal outline is shared by the entire heightfield; the
+            // interior relief fades to zero before the beach material transition.
             let radius = radial * extent * coast;
             let x = angle.cos() * radius;
             let z = angle.sin() * radius;
@@ -217,8 +217,7 @@ fn terrain_vertex_colour(radial: f32, angle: f32, _height: f32) -> [f32; 4] {
     colour
 }
 
-#[cfg(test)]
-/// Deterministic material-aware colour modulation for the illustrated terrain.
+/// Deterministic material-aware colour modulation for terrain regression tests.
 ///
 /// Values are linear vertex-colour multipliers over the material's authored
 /// base colour. Broad fields establish natural tonal regions; smaller fields
