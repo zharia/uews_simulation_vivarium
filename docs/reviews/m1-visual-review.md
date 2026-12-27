@@ -864,3 +864,12 @@ The exact-head render for d32c866cb593e710c49c80defaf1f8e066fb8796 is 1280×720 
 Candidate 70066d7584e5fcef7f43aad237e8f41c22579b70 changes only the island transform's vertical scale from 1.85 to 3.2; horizontal footprint, shoreline datum, camera, lighting, relief field and all regression gates remain unchanged. This is a controlled world-space vertical exaggeration, not an alteration to the validated heightfield. Exact-head CI and a new render must confirm that peaks and drainage become legible without damaging the beach transition or framing.
 
 M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
+
+
+## 56. Reject 3.2× vertical exaggeration; retain a 2.2× scale within shoreline and normal limits — 2026-12-27
+
+The 3.2× vertical-scale experiment failed two independent Windows regressions. First, the world-space upward normal floor fell to 0.4315 (required >0.55). Second, the transformed shoreline sat 0.7155 units below the fixed ocean level. These are real geometry/transform failures; neither test is weakened.
+
+Candidate 163fddc75989045b69301439bafc8cc9548af38b reduces vertical scale to 2.2×. The island's vertical translation is recalculated to 0.046 so the local shoreline height −0.53 maps exactly to the unchanged ocean level −1.12. The normal gate is expected to retain a small margin (approximately 0.57 at the steepest world-space normal) while providing more vertical articulation than the original 1.85× transform. This is a deliberately bounded compromise; exact-head Windows/Linux CI and a fresh image are required before visual judgement.
+
+M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
