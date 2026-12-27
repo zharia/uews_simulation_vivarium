@@ -580,3 +580,10 @@ The bounded smoke stage [52056778160](https://github.com/zharia/uews_simulation_
 Commits `eacbd25d214c9c96de3f97270b7e2ca693502c4c` and `269afcbdc908ff8a6b507e6adbec22e5c892dd2f` split these phases: CI now performs an explicit `cargo build --locked --package vivarium` step, and the capture script launches the resulting `target/debug/vivarium` binary directly under the software Vulkan environment. The binary observation window is 60 seconds; the smoke stage retains its two-minute outer limit. This should isolate startup/capture from build latency and make a failed launch diagnosable.
 
 No new render has yet been inspected. M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
+
+
+## 29. Render build separated from bounded capture; smoke budget corrected — 2026-12-27
+
+The exact-head candidate at `51cf92227694e127a0e6fbe6532b42fb2e08e192` passed formatting, compilation, Clippy, Windows, MSRV and dependency policy. Its smoke step failed because the newly imposed two-minute limit expired during a clean code-generation build: logs show Cargo was still compiling Bevy dependencies when the step was terminated. This was an invalid timeout configuration, not a source failure.
+
+The workflow now has an explicit `Build application for visual capture` step and a 20-minute budget for the smoke stage. The capture scripts use the prebuilt executable, impose per-command and total capture deadlines, and bound the application observation window. The current workflow candidate is commit `23b8d42089c31470c2fe9a984a921af4946ac274`; exact-head CI [52057517510](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52057517510) is queued and CodeQL [52057517566](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52057517566) is running. The 20-minute smoke budget has not yet been validated. M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
