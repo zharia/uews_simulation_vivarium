@@ -1424,3 +1424,20 @@ The current application source head is `3b6ab52f238a87d93930e84daf470e0c72feeb1a
 The application now has explicit 1280×720 resizable-window defaults and F11 windowed/borderless-fullscreen transitions, covered by a two-direction regression test. The headless acceptance path checks the scene's sky/ocean/sand/vegetation regions, keeps the app alive for 60 seconds, checks a second frame and shuts down. Its CPU reporting uses `ps` process `%CPU`, which is a lifetime-average value rather than an interval-delta measurement; it must not be used as a rigorous five-second idle-CPU metric. This instrumentation limitation is recorded for correction before performance conclusions are drawn. RSS observations remain specific to the software-rendered CI runner.
 
 **Disposition:** M1 remains ACTIVE / NOT ACCEPTED. The next acceptance-critical deliverable is the current-head image and completed Linux test result, followed by native-resolution comparison and real-desktop/target-hardware validation. M2 remains PENDING.
+
+
+## M1 runtime evidence instrumentation correction — 2026-12-27
+
+A review of the sustained-render harness found that `ps -o %cpu` reports a process lifetime-average CPU percentage, not utilisation over the immediately preceding five-second interval. The old values were unsuitable as idle-CPU evidence. The measurement has been replaced rather than relabelled:
+
+- `scripts/measure-runtime.py` samples Linux `/proc/<pid>/stat` user+system CPU ticks and divides each tick delta by the actual monotonic elapsed interval. Percentages are relative to one logical CPU; multithreaded processes may exceed 100%.
+- RSS is read from `/proc/<pid>/status` at each sample. The report records each interval, CPU seconds, CPU percentage, RSS, observation duration, sampling interval and environment limitation.
+- `scripts/test-runtime-measurement.sh` runs a short live-process integration check and validates the JSON schema, sample count, interval and RSS values. CI syntax-checks the Bash harnesses, byte-compiles the Python helper and executes this integration test before the application build/capture stage.
+- The CI artifact now contains both `vivarium-m1.png` and `vivarium-m1-runtime.json`, allowing the visual frame and runtime measurements to be reviewed as one evidence set.
+- The old `ps %CPU` accumulator and its misleading summary have been removed.
+
+Implementation commits: telemetry helper `e7e297f`; capture integration `2ca257c`; artifact publication `6cd5a9b`; obsolete metric removal `50c828c`; telemetry integration test and CI gate `4659aa4`.
+
+The earlier exact-head CI [52154874841](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52154874841) never produced a terminal Linux render result or artifact. It is treated as inconclusive, not passed. The new corrected instrumentation is under exact-head verification in [CI 52157459613](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52157459613); [CodeQL 52157459643](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52157459643) is also queued. The 0.30 shader candidate still has no inspected render.
+
+**Disposition:** M1 ACTIVE / NOT ACCEPTED. Do not use software-rendered Lavapipe metrics as a proxy for target-GPU frame pacing, power or thermals. The next evidence gate is the exact-head render + JSON observation artifact, Linux all-target tests, then native-resolution comparison against the 0.38 baseline and direct desktop validation.
