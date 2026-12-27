@@ -96,7 +96,7 @@ fn spawn_island_landform(
 
     let interior_material = materials.add(StandardMaterial {
         base_color: Color::srgb_u8(40, 107, 80),
-        unlit: true,
+        unlit: false,
         ..default()
     });
     commands.spawn((
