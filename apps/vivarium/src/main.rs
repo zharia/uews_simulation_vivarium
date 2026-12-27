@@ -262,19 +262,18 @@ fn upland_relief(radial: f32, radius: f32, angle: f32) -> f32 {
     let x = radius * angle.cos();
     let z = radius * angle.sin();
 
-    // Interlocking rolling ridges establish a coherent landform rather than a
-    // single radial dome. Three broad summits and a shallow drainage hollow
-    // break the canopy into distinct, readable terrain masses.
-    let ridge = 0.20 * (4.0 * x + 1.3 * z).sin();
-    let cross_ridge = 0.11 * (2.6 * z - 1.1 * x).cos();
-    let shoulder = 0.15 * (7.0 * x - 2.5 * z).sin() * (5.0 * z + 0.7 * x).cos();
-    let summit_a = 0.42 * (-(((x + 0.22) / 0.20).powi(2) + ((z - 0.08) / 0.16).powi(2))).exp();
-    let summit_b = 0.31 * (-(((x - 0.20) / 0.18).powi(2) + ((z + 0.25) / 0.17).powi(2))).exp();
-    let summit_c = 0.23 * (-(((x - 0.02) / 0.16).powi(2) + ((z - 0.31) / 0.14).powi(2))).exp();
-    let drainage = 0.16 * (-(((x + 0.01) / 0.12).powi(2) + ((z + 0.02) / 0.28).powi(2))).exp();
+    // Low-frequency landforms use broad wavelengths and restrained amplitude.
+    // The former tightly spaced shoulder field produced facets steep enough
+    // to fall outside the available sky fill at the fixed observer exposure.
+    let rolling = 0.075 * (1.65 * x + 0.55 * z).sin()
+        + 0.045 * (1.05 * z - 0.42 * x).cos();
+    let summit_a = 0.24 * (-(((x + 0.28) / 0.34).powi(2) + ((z - 0.12) / 0.30).powi(2))).exp();
+    let summit_b = 0.19 * (-(((x - 0.30) / 0.32).powi(2) + ((z + 0.28) / 0.34).powi(2))).exp();
+    let summit_c = 0.14 * (-(((x - 0.04) / 0.30).powi(2) + ((z - 0.42) / 0.28).powi(2))).exp();
+    let drainage = 0.075 * (-(((x + 0.02) / 0.22).powi(2) + ((z + 0.04) / 0.42).powi(2))).exp();
 
-    let boundary_fade = (1.0 - radial).max(0.0).powf(0.55);
-    (ridge + cross_ridge + shoulder + summit_a + summit_b + summit_c - drainage) * boundary_fade
+    let boundary_fade = (1.0 - radial).max(0.0).powf(0.8);
+    (rolling + summit_a + summit_b + summit_c - drainage) * boundary_fade
 }
 
 /// Deterministic asymmetric radial profile: broad headlands and embayments
