@@ -1019,3 +1019,8 @@ The first normal test incorrectly classified area-weighted vectors with squared 
 ### 2026-12-27 — explicit heightfield normals replace degenerate smooth accumulation
 
 The unlit diagnostic isolated the dark patches to PBR lighting. A correctly normalised regression then identified zero-length normals on many innermost polar rings. The renderer now derives normals explicitly from angular and radial finite differences, assigns an up normal to the centre, and restores the PBR material. This directly addresses the identified defect rather than further tuning ambient light. Commit e9c43e17; exact-head CI and a fresh render pending. M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
+
+
+### 2026-12-27 — correct explicit-normal build ordering
+
+CI caught that positions were moved into the mesh before the explicit normal generator borrowed them, and rustfmt required a line wrap. Normals are now calculated before position ownership transfers to the mesh. This is a build correction, not yet a visually validated fix. Commit 2581a81e; exact-head CI pending.
