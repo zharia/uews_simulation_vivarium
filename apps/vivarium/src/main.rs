@@ -399,6 +399,21 @@ mod tests {
     }
 
     #[test]
+    fn generated_terrain_normals_remain_upward_facing() {
+        let mesh = build_coastal_surface(1.0, 1.0);
+        let Some(VertexAttributeValues::Float32x3(normals)) =
+            mesh.attribute(Mesh::ATTRIBUTE_NORMAL)
+        else {
+            panic!("coastal mesh must expose float3 normals");
+        };
+        let minimum_up = normals.iter().map(|normal| normal[1]).fold(f32::INFINITY, f32::min);
+        assert!(
+            minimum_up > 0.55,
+            "terrain normals must remain upward-facing; minimum Y component was {minimum_up}"
+        );
+    }
+
+    #[test]
     fn terrain_vertex_colours_have_visible_bounded_variation() {
         let samples: Vec<[f32; 4]> = (0..128)
             .map(|step| {
