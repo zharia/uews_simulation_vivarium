@@ -543,3 +543,10 @@ Commit `73f6084e6920a1836e915eade15d7f4d330ef100` replaces the overlapping pair 
 Commit `9c6dd08da35f1cce3c12a2fc9f6455ee8a1d98f2` removes redundant test attributes and clarifies the unified implementation. Exact-head CI [52053030542](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52053030542) and CodeQL [52053030521](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52053030521) are validating this candidate. No render from the unified-surface candidate is yet available.
 
 **Next gate:** complete exact-head validation, inspect the new native-resolution capture, then continue shaping the landform and refining the coastal palette from observed evidence. The shadow toggle is not accepted as a fix merely because it remains in the source. M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
+
+
+## 28. Unified-surface candidate formatting correction — 2026-12-27
+
+The first validation attempt for the unified island surface, CI [52053030542](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52053030542), stopped at `cargo fmt --all -- --check`. The formatter reported only line wrapping in the new colour conversion and regression-test imports/assertion; it did not reach compilation or rendering. Commit `a6046ba0595a2e18b8a76f5e699a7782640d2e57` applies those exact formatting changes without altering the geometry or palette implementation. The previous attempt was superseded and cancelled when this correction was pushed.
+
+Fresh exact-head CI [52053119945](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52053119945) and CodeQL [52053119910](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52053119910) are validating the corrected source. Linux compilation is in progress; MSRV and Windows checks are also in progress, and dependency policy has passed. No render is claimed until the new candidate's artifact is inspected. M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
