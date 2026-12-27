@@ -3,9 +3,9 @@
 **Product:** Vivarium — *Life, unfolding.*  
 **Milestone:** M1 — fixed observer and first island scene  
 **Review date:** 2026-12-27  
-**Review status:** **NOT ACCEPTED — refined coastline candidate awaiting fresh visual review**  
-**Current source head:** `be4ac178b4374824f8c1482925fb0396884e55de`  
-**Current CI:** [Run 52037599410](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52037599410)  
+**Review status:** **NOT ACCEPTED — first current-head render reviewed; sculpted-terrain refinement awaiting validation**  
+**Current source head:** `2e8879a24bd30dc5850920883bab4ce4b6b4844f`  
+**Current CI:** [Run 52041968123](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52041968123)  
 **Companion record:** [Implementation roadmap](../implementation-roadmap.md)
 
 ---
@@ -360,3 +360,45 @@ The exact-head CI attempt [52038629342](https://github.com/zharia/uews_simulatio
 The corrected source `702ebee5d1c4d29c90510786cadf3ad355124ad4` now clears the defect that blocked the previous attempt. CI [52039546076](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52039546076) reports successful Linux and Windows compilation and Clippy; Windows all-target tests pass. Rust 1.97.1 MSRV and dependency policy pass. CodeQL [52039546039](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52039546039) passes. Linux all-target tests remain in progress, so the Linux smoke launch/capture has not yet run and no artifact is available. The material-aware colour pass therefore has no current-head visual evidence.
 
 **Next gate:** finish Linux tests, run the smoke capture, download the exact-head 1280×720 PNG and inspect the composition/material treatment. M1 remains ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
+
+
+## 18. First current-head render reviewed; sculpted-terrain refinement underway — 2026-12-27
+
+### Render evidence and decision
+
+The exact-head CI run [52039546076](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52039546076) completed successfully on source `702ebee5d1c4d29c90510786cadf3ad355124ad4`. Linux and Windows formatting/compilation/Clippy/tests passed; the Linux application smoke launch and capture passed; Rust 1.97.1 MSRV, dependency policy and CodeQL [52039546039](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52039546039) passed. Artifact [17948382949](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52039546076) was downloaded and inspected at its native 1280×720 resolution.
+
+The render establishes several improvements over earlier rejected captures: exposure is controlled, sky/ocean/sand/vegetation are distinguishable, and the coastline is no longer a simple regular oval. It nevertheless fails the visual acceptance gate:
+
+- The vegetated interior reads as one broad smooth dome rather than a set of coherent natural terrain forms.
+- The beach is a largely uniform pale band; its material variation is too restrained to read at the presentation scale.
+- The landform lacks the sculptural hierarchy, ridge/valley definition and local tonal structure required by the refined-stylised-naturalism direction.
+- The image is clean and compositionally legible, but still resembles a simplified terrain blockout rather than a finished ambient-world establishing view.
+
+**Decision: reject this render as the M1 deliverable.** This is a visual-quality finding; the source and automated validation are successful. The vertex-colour pass did not provide enough visible structure on its own.
+
+### Implemented refinement candidate
+
+Two direct-to-`main` source commits now address the observed deficiencies:
+
+- `be52b58fb911181a5f2ad179e626826a5091dd2a` increases the terrain mesh density from 192 × 40 to 256 × 64 samples, adds three broad upland summits, interlocking ridges, a cross-ridge shoulder and a shallow drainage hollow, and strengthens bounded canopy/sand tonal variation.
+- `2e8879a24bd30dc5850920883bab4ce4b6b4844f` adjusts the canopy variation regression ceiling to match the intended, still-clamped colour field. No lint rule or test has been disabled.
+
+The relief remains deterministic and procedural. The vegetated boundary fade is retained so the interior continues to meet the underlying sandy surface without a vertical step. The shoreline waterline invariant remains in place, with its mesh-sampling constants updated for the denser grid.
+
+### Validation state
+
+- Current source head: `2e8879a24bd30dc5850920883bab4ce4b6b4844f`.
+- CI [52041968123](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52041968123): pending at the time of this update.
+- CodeQL [52041968108](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52041968108): pending at the time of this update.
+- The previous successful render is explicitly tied to `702ebee`; it is not evidence for the new geometry.
+- No current-head test result or new render is claimed for the sculpted-terrain candidate.
+
+### Next review gate
+
+1. Complete exact-head Linux/Windows CI and CodeQL.
+2. Inspect the new 1280×720 capture from `2e8879a`.
+3. Assess whether the ridges and summits read as coherent landforms rather than noisy bumps, whether the beach has visible but restrained tonal variation, and whether the whole composition has convincing depth.
+4. Continue M1 refinement if any of those criteria fail. Do not begin M2.
+
+**M1 remains ACTIVE / NOT ACCEPTED.**
