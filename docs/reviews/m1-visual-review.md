@@ -4,7 +4,7 @@
 **Milestone:** M1 — fixed observer and first island scene  
 **Review date:** 2026-12-27  
 **Review status:** **NOT ACCEPTED — offline RootCause R16 asset integrated; exact-head application CI and visual capture pending**  
-**Current source candidate:** `07a80677057d6728fea810412957a58c9c43dde4`  
+**Current source candidate:** `2ee6416dbf1af334ceb1bdd912a7370f173f3ab3`  
 **Current CI:** [Run 52126917266](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52126917266)  
 **Companion record:** [Implementation roadmap](../implementation-roadmap.md)
 
@@ -16,7 +16,7 @@ M1 remains **ACTIVE / NOT ACCEPTED**. The bespoke hand-authored upland field and
 
 The source asset and provenance are committed at `assets/generated/rootcause/m1/island_height.r16` and `island_source.json`. The application bilinearly samples the little-endian uint16 field and adapts it to the shallow island relief envelope. This removes the RootCause Cargo dependency and all terrain generation from application startup. Vivarium retains responsibility for the irregular island mask, shelf, beach, ocean datum, materials, camera, lighting and presentation.
 
-The RootCause CLI generation workflow is green and its full bundle is available in [artifact 17982459167](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52126011513/artifacts/17982459167). The CLI reported 84,976 vertices, 121,648 triangles, 65.54 m source relief, 40.16° maximum slope and 1,420 ecological instances. The six-view render confirms a coherent tropical-moist terrain tile, not a finished island; the Vivarium coastline adapter remains necessary.
+The RootCause CLI generation workflow is green and its full bundle is available in [artifact 17982248492](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52126566595/artifacts/17982248492). The CLI reported 84,976 vertices, 121,648 triangles, 65.54 m source relief, 40.16° maximum slope and 1,420 ecological instances. The six-view render confirms a coherent tropical-moist terrain tile, not a finished island; the Vivarium coastline adapter remains necessary.
 
 Current validation:
 - RootCause CLI build and recipe evaluation: PASS.
@@ -968,7 +968,7 @@ Candidate source: `1d941bd43f412892ca9f1105022f600289d0fc9b`. The method correct
 
 The initial M1 terrain implementation used hand-authored rolling waves and summit/drainage Gaussians. That approach is superseded. The application now calls the pinned RootCause library's general `generate_uplift_ridge` and `erode_analytical` pipeline. The alpine `EmeraldCrags` experiment was rejected after source review because it is an alpine geomorphology archetype, not a suitable tropical-island base. The selected general terrain field is deterministic (128×128, 8.5 m cells, 195 m relief, 28° ridge azimuth, seed 42) and is eroded with 0.9 Myr / 16 stages.
 
-The RootCause CLI recipe `assets/recipes/m1-tropical-island.rcp` has also been evaluated successfully in [run 52126011513](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52126011513). [Artifact 17982459167](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52126011513/artifacts/17982459167) contains the generated GLB, R16/EXR heightfields, material maps, terrain diagnostics, six-view lookdev and manifest. RootCause reports 84,976 vertices, 121,648 triangles, 65.54 m relief, 40.16° maximum slope and 1,420 ecological instances. Inspection confirms a coherent tropical-moist biome terrain tile but not the final island-with-ocean composition. It is retained as a source-generation/export proof and reference; the app currently uses the direct library heightfield plus its own island coastline adapter.
+The RootCause CLI recipe `assets/recipes/m1-tropical-island.rcp` has also been evaluated successfully in [run 52126566595](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52126566595). [Artifact 17982248492](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52126566595/artifacts/17982248492) contains the generated GLB, R16/EXR heightfields, material maps, terrain diagnostics, six-view lookdev and manifest. RootCause reports 84,976 vertices, 121,648 triangles, 65.54 m relief, 40.16° maximum slope and 1,420 ecological instances. Inspection confirms a coherent tropical-moist biome terrain tile but not the final island-with-ocean composition. It is retained as a source-generation/export proof and reference; the app currently uses the direct library heightfield plus its own island coastline adapter.
 
 The exact application source candidate is `0eb605245c90d3db8b11f430ebfb797dfd640d93`; CI run 52126917266 is in progress. The latest render has not yet been produced and inspected. The 1280×720 image must be reviewed before M1 acceptance. M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
 
