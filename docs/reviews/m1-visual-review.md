@@ -34,6 +34,7 @@ Current validation:
 | RootCause CLI build and recipe evaluation | PASS | Generation run 52126566595 |
 | Deterministic R16 regeneration | PASS | Generation run 52126566595 |
 | R16 source hash, recipe hash and pinned provenance validation | PASS | CI 52130054549 |
+| Cargo.lock regeneration and publication | PASS | Lockfile run 52129346043 |
 | Rust formatting | PASS | CI 52130054549 |
 | Action-pin validation | PASS | CI 52130054549 |
 | Rust 1.97.1 MSRV compilation | PASS | CI 52130054549 |
