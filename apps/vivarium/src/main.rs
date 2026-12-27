@@ -1,8 +1,7 @@
 //! Vivarium desktop application entry point.
 
 use rootcause_terrain::{
-    AnalyticalErosionParams, HeightField, UpliftParams, erode_analytical,
-    generate_uplift_ridge,
+    AnalyticalErosionParams, HeightField, UpliftParams, erode_analytical, generate_uplift_ridge,
 };
 
 use bevy::{
@@ -384,8 +383,9 @@ mod tests {
     use super::{
         DAYLIGHT_DIRECTION, INTERIOR_FRACTION, ISLAND_SHORE_POSITION, ISLAND_SHORE_SCALE,
         OBSERVER_CAMERA_POSITION, OBSERVER_CAMERA_TARGET, build_coastal_surface, coastal_height,
-        count_interior_sinks, generate_island_heightfield, island_radius, rootcause_upland_relief,
+        generate_island_heightfield, island_radius, rootcause_upland_relief,
     };
+    use rootcause_terrain::count_interior_sinks;
     use bevy::{
         mesh::VertexAttributeValues,
         prelude::{Mesh, Transform, Vec3},
