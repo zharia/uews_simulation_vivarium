@@ -1225,3 +1225,5 @@ Implementation commits: window configuration and F11 toggle 55b51cd / d0adc8f; r
 Exact-head CI 52154406037 and CodeQL 52154406114 were queued at the time of this review. No successful compilation, fullscreen operation, sustained runtime or new render is claimed until those checks complete. The latest inspected visual remains the six-band / 0.38 baseline; the 0.30 smooth-transition candidate still needs its own capture and native-resolution assessment.
 
 **Decision:** M1 remains ACTIVE / NOT ACCEPTED. The next evidence must include the current-head 0.30 render, completed cross-platform checks, direct F11 validation on a desktop display and target-hardware frame/idle measurements.
+
+The Xvfb runtime wrapper was increased to 180 seconds in 66e4808 because the prior 120-second ceiling was too close to the sum of the bounded first-frame search, 60-second stability interval and second-frame capture. The current exact-head verification is CI 52154759414 and CodeQL 52154759541; the previous 15ef0ef attempt was superseded after compiler diagnostics identified missing explicit window API imports, now supplied in b713501.
