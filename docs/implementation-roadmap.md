@@ -960,3 +960,8 @@ The first capture watchdog revision bounded individual external commands but lef
 ### 2026-12-27 — outer smoke-stage watchdog
 
 The Linux smoke step continued beyond the script's own capture deadline, with the background `cargo run`/timeout lifecycle the suspected but unconfirmed cause (job logs were unavailable). Commit `51cf9222` adds a two-minute workflow-step timeout. Artifact upload remains unconditional so failed captures are still surfaced. This is an execution bound, not a visual result; the unified-surface render remains unreviewed. M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
+
+
+### 2026-12-27 — separate build from renderer launch
+
+The smoke stage [52056778160](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52056778160) reached its two-minute timeout without an artifact. The combined `cargo run` path obscured whether build latency or renderer startup was responsible. Commits `eacbd25d` and `269afcbd` add a dedicated `cargo build --locked --package vivarium` step and launch `target/debug/vivarium` directly for capture. The smoke stage remains bounded at two minutes. Await the new exact-head render before assessing the geometry. M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
