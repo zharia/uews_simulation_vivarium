@@ -656,3 +656,10 @@ Pixel inspection confirms the dark regions are dark green, not ocean showing thr
 The next diagnostic candidate a4e9556d sets the terrain material to unlit while preserving the same geometry, vertex colours, camera and scene composition. This isolates the material/vertex-colour/topology path from PBR lighting. If the patches persist, investigate vertex data or mesh construction; if they disappear, investigate normals and lighting. This is diagnostic only and is not intended as the final material configuration. Its exact-head CI and capture are pending.
 
 M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
+
+
+## 37. Unlit diagnostic isolates PBR lighting; normal regression added — 2026-12-27
+
+The unlit diagnostic candidate a4e9556d passed the full CI workflow [52067259912](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52067259912), with Windows, MSRV, dependency policy and Linux compile/Clippy/build/capture/tests all successful. Its native 1280 × 720 capture [17959870813](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52067259912/artifacts/17959870813) removes the dark patches entirely while preserving the green interior, sandy beach, coastline and sky/ocean composition. The terrain geometry and vertex-colour field therefore render coherently when lighting is bypassed. The defect is isolated to the PBR lighting/normal interaction, not missing terrain triangles or the vertex-colour palette.
+
+The unlit setting is strictly diagnostic and must not ship as the M1 material. The next source change adds a mesh regression requiring generated terrain normals to remain upward-facing (minimum Y component above 0.55). This tests whether relief or normal generation is producing facets that turn away from the light. Exact-head CI for the normal regression is pending. The current unlit image is a diagnostic artifact, not a professional final render. M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
