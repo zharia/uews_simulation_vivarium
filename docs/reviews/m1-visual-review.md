@@ -819,3 +819,12 @@ The polar centre correction passed the world-space normal regression, confirming
 The failed run is [52076954223](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52076954223); 11 tests passed and only the now-overstrict relief amplitude threshold failed. Candidate 9cd2dc0e02dc83c81b1d9e72128e0b210c6cb75b includes the threshold correction and the centre-fan relief fix. Exact-head CI and visual capture pending.
 
 M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
+
+
+## 52. Centre-fan correction permits broader low-gradient landforms — 2026-12-27
+
+The 9cd2dc0e Windows run confirmed that the centre-fan correction resolves the world-space normal regression; the only remaining failure was the >0.20 relief-spread assertion, which has now been restored to its baseline >0.08 contract. This isolates the earlier steep-normal failure to the inconsistent centre vertex, rather than proving that all broader landforms are unsafe.
+
+A new candidate now uses broad overlapping shoulders, wider summit/drainage footprints and a cubic boundary fade at 1.4× relief gain. The geometry is intentionally lower-gradient than the rejected 2.0–2.4× variants. The mesh centre and surrounding rings now evaluate the same relief function. Existing normal, peak, valley and material-variation gates remain unchanged. Candidate b0d9eee45879ecf2bd84c4b9bb6d5be25546529c. Exact-head CI and fresh capture pending; the previous image [17964076041](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52077499887/artifacts/17964076041) is a successful but still low-relief baseline, not the new candidate.
+
+M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
