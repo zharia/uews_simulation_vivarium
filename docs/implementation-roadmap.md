@@ -876,6 +876,11 @@ The image is legible and correctly exposed, but is not a professional M1 deliver
 
 The next deterministic terrain refinement is committed directly to `main`:
 - `be52b58fb911181a5f2ad179e626826a5091dd2a`: terrain mesh increased to 256 angular × 64 radial samples; upland relief now combines interlocking ridges, three broad summits, a cross-ridge shoulder and a shallow drainage hollow; canopy and sand tonal fields are strengthened while remaining bounded.
-- `2e8879a24bd30dc5850920883bab4ce4b6b4844f`: regression-test range updated to reflect the deliberately stronger but clamped canopy field.
+- `d38cb078a6de30363a3c0b269cc3b941b34914eb`: regression-test range updated to reflect the deliberately stronger but clamped canopy field.
 
-Current source head is `2e8879a24bd30dc5850920883bab4ce4b6b4844f`. CI [52041968123](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52041968123) and CodeQL [52041968108](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52041968108) were pending when this entry was written. No new validation or visual result is claimed for the candidate. The next task is to complete those checks, inspect its exact-head render, and continue M1 art direction until the native-resolution acceptance rubric is met. M2 is NOT STARTED.
+Current source head is `d38cb078a6de30363a3c0b269cc3b941b34914eb`. CI [52042073244](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52042073244) and CodeQL [52042073200](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52042073200) were pending when this entry was written. No new validation or visual result is claimed for the candidate. The next task is to complete those checks, inspect its exact-head render, and continue M1 art direction until the native-resolution acceptance rubric is met. M2 is NOT STARTED.
+
+
+### 2026-12-27 — rustfmt correction and exact-head validation restart
+
+The first CI attempt [52041968123](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52041968123) for the sculpted-terrain candidate failed at formatting only; its log supplied the exact rustfmt changes. Commit `d38cb078a6de30363a3c0b269cc3b941b34914eb` applies those changes without altering the relief or material calculations. Corrected source head: `d38cb078a6de30363a3c0b269cc3b941b34914eb`. Fresh CI [52042073244](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52042073244) and CodeQL [52042073200](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52042073200) are queued. Continue from this exact head; do not treat the failed formatting attempt as validation. M1 remains ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
