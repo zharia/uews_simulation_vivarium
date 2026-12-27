@@ -82,8 +82,8 @@ jobs:
         shell: bash
         run: |
           test -s "${{ runner.temp }}/vivarium-m1.png"
-          test -s "${{ github.workspace }}/target/m1-evidence/vivarium-m1-runtime.json"
-          ls -lh "${{ runner.temp }}/vivarium-m1.png" "${{ github.workspace }}/target/m1-evidence/vivarium-m1-runtime.json"
+          test -s "$GITHUB_WORKSPACE/target/m1-evidence/vivarium-m1-runtime.json"
+          ls -lh "${{ runner.temp }}/vivarium-m1.png" "$GITHUB_WORKSPACE/target/m1-evidence/vivarium-m1-runtime.json"
 
       - name: Upload M1 rendered-scene capture and runtime evidence
         if: always()
@@ -92,7 +92,7 @@ jobs:
           name: vivarium-m1-render
           path: |
             ${{ runner.temp }}/vivarium-m1.png
-            ${{ github.workspace }}/target/m1-evidence/vivarium-m1-runtime.json
+            target/m1-evidence/vivarium-m1-runtime.json
           if-no-files-found: ignore
           retention-days: 7
 
