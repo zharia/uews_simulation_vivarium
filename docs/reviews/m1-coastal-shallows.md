@@ -106,3 +106,10 @@ The mesh dimensions provide a small, bounded static rendering cost:
 These figures are derived directly from the mesh constants and attribute formats. They exclude allocator capacity, Bevy asset bookkeeping, GPU alignment, upload staging and driver-specific allocation. They are therefore a useful geometry payload estimate, not a claim about total GPU memory consumption. The mesh is constructed once at startup and has no per-frame update system.
 
 The additional topology regression test verifies the expected index count and index bounds, checks every shelf normal for finite upward orientation, and confirms upward winding for a representative triangle. Exact-head CI is the authority for whether this test compiles and passes.
+
+
+## Exact-head verification run — 27 December 2026
+
+The hardening source commit [bee9db6](https://github.com/zharia/uews_simulation_vivarium/commit/bee9db67c692cb16298947228631524bfed3aecc) triggered [CI run 52174249451](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52174249451) and [CodeQL run 52174249409](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52174249409). At the latest checkpoint, dependency policy had passed; Linux compilation, Windows quality checks, MSRV verification and Rust CodeQL analysis were still running. GitHub Actions CodeQL analysis had passed. The Linux render/capture, two-file evidence upload and Linux tests had not yet run. No new candidate image is available at this checkpoint.
+
+This section is a live evidence ledger, not a completion claim. M1 remains ACTIVE / NOT ACCEPTED.
