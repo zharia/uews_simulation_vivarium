@@ -509,3 +509,16 @@ Commit `12659044c15b5a8574070634c4893b6de8f6342b` strengthens `scripts/capture-w
 Fresh CI [52048514026](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52048514026) and CodeQL [52048513982](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52048513982) target the stricter capture gate.
 
 **Next gate:** prove that the new capture gate waits for a complete rendered scene; inspect that image; then correct the actual camera/geometry/material issue revealed by it. M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
+
+
+## 26. Scene-complete capture inspected; hard-shadow failure isolated — 2026-12-27
+
+The stricter scene gate in commit `12659044c15b5a8574070634c4893b6de8f6342b` passed exact-head CI [52048514026](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52048514026): Linux formatting, compilation, Clippy, smoke capture and all-target tests passed; Windows quality, MSRV and dependency policy passed. The uploaded 1280×720 image [artifact 17952346149](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52048514026/artifacts/17952346149) was downloaded and inspected.
+
+The image proves that all scene layers are now present, but it is rejected as an M1 visual. The upland is obscured by large, sharply bounded dark regions that track the relief geometry. These are hard directional-light shadow silhouettes, not missing terrain or capture failure. They overwhelm the subtle ridge/valley relief and make the interior look broken. The beach and ocean are now clearly legible, so the remaining dominant defect is isolated to terrain shadowing.
+
+Commit `5e621c57e6770ba9be2a787c147e6a8bbfd257f4` disables directional cast shadows for this M1 composition while retaining direct daylight, terrain normals and material response. At this small terrain scale and fixed camera distance, the current shadow-map configuration produces more visual damage than useful depth information. A tuned shadow cascade/bias configuration can be reconsidered after the base composition is sound.
+
+Fresh exact-head CI [52050787274](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52050787274) and CodeQL [52050787244](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52050787244) are running. This shadow change is a candidate only; the next capture must be inspected before deciding whether to retain it.
+
+**Current gate:** clean continuous upland shading, readable sculptural relief, natural beach tonal variation, clear ocean/sky separation, native 1280×720. M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
