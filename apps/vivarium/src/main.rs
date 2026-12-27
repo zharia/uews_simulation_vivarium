@@ -84,7 +84,8 @@ fn spawn_island_landform(
     let interior_mesh = meshes.add(build_coastal_surface(INTERIOR_FRACTION, 1.0));
     // Lit terrain diagnostic: camera exposure is being isolated separately.
     let shore_material = materials.add(StandardMaterial {
-        base_color: Color::srgb_u8(217, 185, 130),
+        base_color: Color::srgb_u8(190, 148, 96),
+        perceptual_roughness: 0.92,
         unlit: false,
         ..default()
     });
@@ -177,8 +178,22 @@ fn build_coastal_surface(extent: f32, vegetated: f32) -> Mesh {
 /// Normalised elevation profile: a low coastal shelf rises continuously toward
 /// the centre, with asymmetric ridges and shallow valleys on vegetated land.
 fn coastal_height(normalised_radius: f32) -> f32 {
-    let inland = (1.0 - normalised_radius.clamp(0.0, 1.0)).max(0.0);
-    -0.53 + 1.65 * inland.powf(0.78)
+    let radius = normalised_radius.clamp(0.0, 1.0);
+    let interior_edge = INTERIOR_FRACTION;
+
+    if radius >= interior_edge {
+        // The outer 24% is a continuous beach ramp from the dry upland edge
+        // to the ocean waterline.
+        let beach = ((1.0 - radius) / (1.0 - interior_edge)).clamp(0.0, 1.0);
+        let eased = beach * beach * (3.0 - 2.0 * beach);
+        -0.53 + 0.565 * eased
+    } else {
+        // A broad, low upland platform replaces the old radial summit. The
+        // ridge/valley field now supplies the principal sculptural relief.
+        let plateau = ((interior_edge - radius) / 0.28).clamp(0.0, 1.0);
+        let eased = plateau * plateau * (3.0 - 2.0 * plateau);
+        0.035 + 0.30 * eased
+    }
 }
 
 /// Deterministic material-aware colour modulation for the illustrated terrain.
@@ -201,15 +216,17 @@ fn terrain_vertex_tint(radial: f32, angle: f32, height: f32, vegetated: f32) -> 
         )
     } else {
         let damp_edge = ((radial - 0.76) / 0.24).clamp(0.0, 1.0);
-        let grain = 0.035 * broad + 0.022 * cross + 0.012 * fine;
+        // Broad warm/cool fields are deliberately strong enough to survive
+        // the fixed observer distance; fine modulation remains subordinate.
+        let grain = 0.095 * broad + 0.060 * cross + 0.028 * fine;
         (
-            1.0 + grain - damp_edge * 0.075,
-            1.0 + grain * 0.78 - damp_edge * 0.055,
-            1.0 + grain * 0.48 - damp_edge * 0.03,
+            1.0 + grain - damp_edge * 0.105,
+            1.0 + grain * 0.76 - damp_edge * 0.075,
+            1.0 + grain * 0.50 - damp_edge * 0.045,
         )
     };
 
-    [red.clamp(0.82, 1.16), green.clamp(0.82, 1.16), blue.clamp(0.82, 1.16), 1.0]
+    [red.clamp(0.78, 1.20), green.clamp(0.78, 1.20), blue.clamp(0.78, 1.20), 1.0]
 }
 
 /// Broad, low-frequency upland relief fades to zero at the vegetated boundary,
@@ -391,7 +408,7 @@ mod tests {
             })
             .collect();
         for colour in &samples {
-            assert!(colour[..3].iter().all(|channel| (0.82..=1.16).contains(channel)));
+            assert!(colour[..3].iter().all(|channel| (0.78..=1.20).contains(channel)));
             assert_eq!(colour[3], 1.0);
         }
         let red_values: Vec<f32> = samples.iter().map(|colour| colour[0]).collect();
@@ -418,10 +435,33 @@ mod tests {
     }
 
     #[test]
-    fn central_upland_rises_above_the_coastal_shelf() {
+    fn central_upland_is_a_broad_platform_above_the_beach() {
         let centre = coastal_height(0.0);
-        let coast = coastal_height(1.0);
-        assert!(centre - coast > 1.5);
+        let inner = coastal_height(0.35);
+        let interior_edge = coastal_height(INTERIOR_FRACTION);
+        let shoreline = coastal_height(1.0);
+
+        assert!((centre - inner).abs() < 0.01, "upland interior must form a broad platform");
+        assert!(centre - interior_edge < 0.5, "base profile must not impose a central dome");
+        assert!(interior_edge - shoreline > 0.5, "the beach must rise continuously to the upland");
+        assert!((shoreline + 0.53).abs() < 1.0e-6, "shoreline height must remain at the waterline");
+    }
+
+    #[test]
+    fn sandy_material_has_visible_but_bounded_tonal_variation() {
+        let samples: Vec<[f32; 4]> = (0..128)
+            .map(|step| {
+                let angle = step as f32 / 128.0 * std::f32::consts::TAU;
+                super::terrain_vertex_tint(0.72, angle, 0.1, 0.0)
+            })
+            .collect();
+        let red_values: Vec<f32> = samples.iter().map(|colour| colour[0]).collect();
+        let minimum = red_values.iter().copied().fold(f32::INFINITY, f32::min);
+        let maximum = red_values.iter().copied().fold(f32::NEG_INFINITY, f32::max);
+
+        assert!(maximum - minimum > 0.12, "sand variation must remain visible at observer scale");
+        assert!(maximum - minimum < 0.40, "sand variation must not become noisy");
+        assert!(samples.iter().all(|colour| colour[..3].iter().all(|channel| (0.78..=1.20).contains(channel))));
     }
 
     #[test]
