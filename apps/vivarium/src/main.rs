@@ -674,7 +674,7 @@ mod tests {
         );
 
         let inner = colours[0];
-        let outer = colours[(RADIAL_RINGS * ANGULAR_SEGMENTS)];
+        let outer = colours[RADIAL_RINGS * ANGULAR_SEGMENTS];
         assert!(inner[1] > outer[1], "shallows should grade from turquoise to ocean blue");
         assert!(inner[2] > outer[2], "inner shelf should retain a lagoon hue");
     }
@@ -689,8 +689,7 @@ mod tests {
             panic!("shallow shelf must expose float3 positions");
         };
 
-        for segment in 0..ANGULAR_SEGMENTS {
-            let position = positions[segment];
+        for (segment, position) in positions.iter().take(ANGULAR_SEGMENTS).enumerate() {
             let angle = segment as f32 / ANGULAR_SEGMENTS as f32 * std::f32::consts::TAU;
             let expected_radius = super::island_radius(angle, 0.0, 0.0);
             let actual_radius = position[0].hypot(position[2]);
