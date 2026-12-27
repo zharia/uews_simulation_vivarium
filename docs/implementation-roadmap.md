@@ -1218,4 +1218,11 @@ The source/provenance pair is `assets/generated/rootcause/m1/island_height.r16` 
 
 Review of exact-head CI [52127526237](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52127526237) found rustfmt-only source differences and a stale lockfile retaining the removed `rootcause-core` and `rootcause-terrain` packages. The formatting was corrected and `Cargo.lock` reconciled. The earlier Windows failure was a Rust toolchain download/checksum failure before compilation, not a compile diagnostic. Exact-head CI [52129452543](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52129452543) is the verification run for the corrected source and lockfile. Do not mark this task complete until all required jobs finish successfully and the capture is inspected.
 
-**Current source candidate:** `bb10c93f920c1530c53400380fe612f9ecf7bd4b`. **Status:** CI pending; fresh 1280×720 capture pending; M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
+**Current source candidate:** `c71d9512cbf046fcbf1296707da1629d6232cf00`. **Status:** CI run 52129896135 queued; fresh 1280×720 capture pending; M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
+
+
+### 2026-12-27 — correct RootCause relief gain against transformed normal regression
+
+The first completed Windows test suite for the R16 integration passed 13/14 application tests. The failing test, `generated_terrain_normals_remain_upward_facing`, measured minimum world-space normal Y=0.49466 against the unchanged >0.55 floor. This is a genuine geometry regression, not a toolchain or dependency issue.
+
+The source heightfield remains unchanged and valid. Vivarium's adapter gain was reduced from 0.90 to 0.75; the normal threshold was not weakened. A numerical reproduction of the committed 129×129 R16 data, 256×64 polar mesh, and non-uniform island transform predicts minimum world-up 0.5640, mesh relief spread 0.5887 and observer-scale ring spread 0.5425. Exact-head tests must confirm these values within floating-point tolerance. Candidate `c71d9512cbf046fcbf1296707da1629d6232cf00`; CI [52129896135](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52129896135) queued. No visual acceptance is claimed; a fresh 1280×720 capture remains mandatory.
