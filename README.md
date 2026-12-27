@@ -55,9 +55,9 @@ Vivarium's visual identity is **refined stylised naturalism**: an illustrated tr
 
 ## Current milestone review
 
-**M1 — First rendered tropical-island vertical slice: ACTIVE / NOT ACCEPTED.** The latest inspected render [artifact 17980846429](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52119344163/artifacts/17980846429) improves relief and coastal definition, but the interior still reads as a connected plateau rather than distinct hills.
+**M1 — First rendered tropical-island vertical slice: ACTIVE / NOT ACCEPTED.** The latest inspected render [artifact 17980846429](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52119344163/artifacts/17980846429) has stronger relief, but its interior still reads as a connected plateau rather than distinct hills.
 
-Current source candidate: `c74f30dcd936e68d3eb87138d9301cb001b7bb8c`. It replaces the connected uplift with three separated hills and a stronger central drainage saddle, retains a broad low-gradient outer fade, and maps elevation colour across a wider height interval. A new mesh-level test measures the actual generated interior peak-to-saddle range and absolute height bounds; existing world-space normal and shoreline gates remain unchanged. Exact-head CI and a fresh render are pending. The [M1 visual review dossier](docs/reviews/m1-visual-review.md) records inspected renders and corrective decisions. M1 remains ACTIVE / NOT ACCEPTED; M2 has not started.
+Current source candidate: `4127a2ee268c216f06aee5cb6fb5964478b46d3a`. It replaces the connected uplift with three separated summit masses around a central drainage saddle, uses a broad outer fade, and maps elevation colour across a wider range. A new mesh-wide regression measures every generated interior vertex to enforce peak/saddle separation and absolute height bounds; existing world-space normal and shoreline gates remain unchanged. Exact-head CI and a fresh render are pending. The [M1 visual review dossier](docs/reviews/m1-visual-review.md) records inspected renders and corrective decisions. M1 remains ACTIVE / NOT ACCEPTED; M2 has not started.
 
 ## Simulation methods and composition
 
