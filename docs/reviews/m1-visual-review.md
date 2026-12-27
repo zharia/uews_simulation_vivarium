@@ -425,3 +425,14 @@ Validation for CI [52042073244](https://github.com/zharia/uews_simulation_vivari
 **Next gate:** finish Linux tests; obtain and inspect the exact-head 1280×720 render. Assess whether the ridges read as coherent terrain rather than noise, whether summits and drainage are legible, whether the beach has natural variation, and whether the composition has convincing depth. Revise the landform rather than merely amplifying colour if the dome persists.
 
 **M1 remains ACTIVE / NOT ACCEPTED. M2 remains NOT STARTED.**
+
+
+## 20. Render capture moved ahead of the all-target test gate — 2026-12-27
+
+The exact-head candidate CI run [52042073244](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52042073244) remained blocked in the Linux `cargo test --workspace --all-targets` step. Its smoke-launch and artifact-upload steps were ordered after that test command, so a slow or stalled test suite prevented the visual evidence from becoming available. The workflow's 60-minute test timeout did not solve the practical review bottleneck.
+
+The CI workflow is corrected in commit `2bae79e5a3334d1718607869b215aeb2c94ea92c`: the Linux smoke launch and 1280×720 render capture now run immediately after successful compilation/Clippy and before the all-target test suite. Artifact upload remains unconditional (`if: always()`) after tests. This separates the visual review deliverable from the duration of the test suite without weakening or removing any test gate. The job still fails if tests fail; the capture simply becomes available earlier.
+
+A fresh CI run [52043946403](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52043946403) was created against the workflow correction. At documentation time it was queued, with no artifact yet. The earlier candidate run's missing artifact is not being misrepresented as a render result.
+
+**Next gate:** retrieve the artifact from run 52043946403 as soon as the Linux capture step uploads it; inspect the exact-head image at native resolution; then address visual deficiencies. Linux tests remain mandatory. M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
