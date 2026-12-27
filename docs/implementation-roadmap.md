@@ -1455,3 +1455,20 @@ The updated workflow is source head `f00cbe9f21f384c85f9e1fa9d297e9109527e1a6`, 
 ## M1 execution audit — 2026-12-27
 
 The current exact-head gate state, shader-source comparison, capture/telemetry methodology and outstanding acceptance checklist are recorded in [M1 execution audit](reviews/m1-execution-audit-2026-12-27.md). CI 52157730263 has passed provenance, formatting, action-pin validation, smoke/telemetry script checks, Linux workspace compilation and Clippy, Windows compilation/Clippy/tests, MSRV and dependency policy. CodeQL 52157730273 has completed successfully for both Rust and GitHub Actions. At the latest observation (19:23 UTC), the Linux application build/smoke/capture step remained in progress; artifact upload and Linux all-target tests were pending. The job-log endpoint returned BlobNotFound, so no root cause is inferred. The audit and README were corrected on main in commits e80c1c4 and 5c21c27. M1 remains ACTIVE / NOT ACCEPTED; M2 remains NOT STARTED.
+
+
+## M1 candidate render and exact-head verification — 2026-12-27
+
+The 0.30 smoothstep candidate has now been rendered and inspected. Exact-head CI [52157730263](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52157730263) completed successfully on `f00cbe9`; CodeQL [52157730273](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52157730273) passed for Rust and Actions.
+
+- Linux: provenance, formatting, action pins, smoke/telemetry script validation, workspace compilation, Clippy, Bevy application build, llvmpipe Vulkan startup, full-scene 1280×720 capture, 60-second unattended observation, second-frame verification, clean shutdown and all-target tests passed.
+- Linux tests: 16 Vivarium application tests and 2 core tests passed.
+- Windows: compilation, Clippy and all-target tests passed.
+- Rust 1.97.1 MSRV, dependency policy and CodeQL passed.
+- Fresh candidate image: [artifact 17995483979](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52157730263/artifacts/17995483979). Approved 0.38 baseline: [artifact 17989419881](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52144441788/artifacts/17989419881).
+
+The candidate preserves the approved miniature-world framing and softens the dark tonal discontinuity on the upland. Review prefers the 0.30 blend over the 0.38 baseline; maintainer visual acceptance remains open. CI llvmpipe telemetry reported 274.05% CPU relative to one logical CPU and maximum RSS 511,292 KiB over 60 seconds/12 samples. These software-rendering measurements are not target-hardware performance evidence.
+
+**Evidence defect found:** artifact 17995483979 contains the PNG but not the runtime JSON, although the measurement process wrote the report. The CI log confirms the 60-second observation and aggregate values, but the raw sample series is not downloadable. This is now corrected in source: `af542fb` writes telemetry to the ignored workspace `target/m1-evidence/` directory and validates its schema/sample count; `d7f34a1` adds a mandatory evidence-file check and uploads the workspace JSON path. Replacement CI [52160419747](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52160419747) is queued on the corrected source/workflow head; CodeQL [52160419735](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52160419735) is running.
+
+**Disposition:** M1 remains ACTIVE / NOT ACCEPTED. The next task is to verify the replacement artifact contains both PNG and runtime JSON. Then complete real-desktop resizable/windowed and F11 fullscreen checks and target-GPU frame-pacing/idle-resource observations. M2 remains NOT STARTED.
