@@ -815,3 +815,15 @@ M1 remains ACTIVE / NOT ACCEPTED. Do not begin M2 until a fresh, correctly expos
 - **Refinement committed:** `d1a29842029a1b3c1a56aee7da6dd0d49109057b` increases coastline mesh resolution to 192 angular segments × 40 radial rings, strengthens asymmetric headland/embayment harmonics and adds a restrained 13th-order contour variation. The shoreline-shape regression bounds were updated to test the intended stronger variation.
 - **Current validation:** CI [52037519473](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52037519473) and CodeQL [52037519523](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52037519523) were queued when this record was written. A fresh capture from the refined head is mandatory.
 - **Task pointer:** M1 CI and initial render inspection are complete. The active task is the coastline/landform refinement, followed by another native-resolution capture and review. M1 remains ACTIVE / NOT ACCEPTED; M2 has not started.
+
+
+### 2026-12-27 — refined coastline source review and current validation
+
+The current `main` head is `be4ac178b4374824f8c1482925fb0396884e55de`. It includes the M1 coastline refinement introduced in `d1a29842029a1b3c1a56aee7da6dd0d49109057b`: mesh sampling increased to 192 angular segments × 40 radial rings, the broad asymmetric coastline harmonics were strengthened, and restrained 9th/13th-order contour detail was added. The subsequent source change only applied rustfmt's line-wrapping correction to the harmonic expression; it did not change the calculation.
+
+- CI [52037599410](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52037599410): Windows quality passed, including tests; MSRV 1.97.1 and dependency policy passed. Linux formatting, action-pin validation, compilation and Clippy passed. Linux all-target tests remained in progress at this checkpoint; no smoke capture or artifact was yet available.
+- CodeQL [52037599459](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52037599459): in progress at this checkpoint.
+- The previous EV100 13 capture is from the earlier source head and is not evidence of the refined coastline's appearance. The current-head render must be downloaded and reviewed before the refinement is accepted.
+- Review note: higher mesh resolution and harmonic variation are implementation facts, not proof of a naturally convincing silhouette. The next decision is image-led. If the beach remains uniformly elliptical or the upland remains visually flat, continue M1 art direction rather than marking the milestone complete.
+
+**Task pointer:** complete current-head CI/CodeQL, inspect the fresh render, and continue M1 refinement until the visual acceptance rubric is met. M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
