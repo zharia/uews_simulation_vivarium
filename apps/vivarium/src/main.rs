@@ -192,8 +192,7 @@ fn island_radius(angle: f32, latitude: f32, layer: f32) -> f32 {
     let broad = 0.16 * (2.0 * angle + 0.42).sin()
         + 0.08 * (3.0 * angle - 1.1).sin()
         + 0.045 * (5.0 * angle + 0.8).cos();
-    let detail = 0.025 * (9.0 * angle - 0.3).sin()
-        + 0.012 * (13.0 * angle + 0.65).cos();
+    let detail = 0.025 * (9.0 * angle - 0.3).sin() + 0.012 * (13.0 * angle + 0.65).cos();
     let layer_variation =
         layer * (0.035 * (4.0 * angle + 0.9).cos() + 0.018 * (7.0 * angle - 0.5).sin());
     1.0 + coastal_band * (broad + detail + layer_variation)
