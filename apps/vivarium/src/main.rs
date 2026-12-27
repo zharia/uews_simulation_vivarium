@@ -408,15 +408,15 @@ fn spawn_ocean(
     ));
 }
 
-/// Construct a narrow submerged shelf that follows the exact irregular island
-/// outline. The vertex-colour gradient transitions from lagoon turquoise at
-/// the beach to the open-ocean palette at its outer edge. Geometry is static
-/// and generated once; it adds no per-frame CPU work or weather simulation.
 /// Convert an authored sRGB channel to linear-light intensity.
 fn srgb_to_linear(channel: f32) -> f32 {
     if channel <= 0.04045 { channel / 12.92 } else { ((channel + 0.055) / 1.055).powf(2.4) }
 }
 
+/// Construct a narrow submerged shelf that follows the exact irregular island
+/// outline. The vertex-colour gradient transitions from lagoon turquoise at
+/// the beach to the open-ocean palette at its outer edge. Geometry is static
+/// and generated once; it adds no per-frame CPU work or weather simulation.
 fn build_shallow_shelf() -> Mesh {
     const ANGULAR_SEGMENTS: usize = 256;
     const RADIAL_RINGS: usize = 12;
@@ -427,6 +427,10 @@ fn build_shallow_shelf() -> Mesh {
     let mut positions = Vec::with_capacity(ANGULAR_SEGMENTS * (RADIAL_RINGS + 1));
     let mut colours = Vec::with_capacity(positions.capacity());
     let mut indices = Vec::with_capacity(ANGULAR_SEGMENTS * RADIAL_RINGS * 6);
+    let inner_srgb = [0.10_f32, 0.43, 0.46];
+    let outer_srgb = [0.035_f32, 0.27, 0.34];
+    let inner_linear: [f32; 3] = std::array::from_fn(|channel| srgb_to_linear(inner_srgb[channel]));
+    let outer_linear: [f32; 3] = std::array::from_fn(|channel| srgb_to_linear(outer_srgb[channel]));
 
     for ring in 0..=RADIAL_RINGS {
         let blend = ring as f32 / RADIAL_RINGS as f32;
@@ -443,13 +447,9 @@ fn build_shallow_shelf() -> Mesh {
             // Convert each authored sRGB endpoint first, then interpolate
             // linear-light values. Interpolating sRGB and converting afterwards
             // produces a different, perceptually darker ramp.
-            let inner_srgb = [0.10_f32, 0.43, 0.46];
-            let outer_srgb = [0.035_f32, 0.27, 0.34];
             let mut colour = [0.0; 4];
             for channel in 0..3 {
-                let inner_linear = srgb_to_linear(inner_srgb[channel]);
-                let outer_linear = srgb_to_linear(outer_srgb[channel]);
-                colour[channel] = inner_linear * (1.0 - blend) + outer_linear * blend;
+                colour[channel] = inner_linear[channel] * (1.0 - blend) + outer_linear[channel] * blend;
             }
             colour[3] = 1.0;
             colours.push(colour);
@@ -775,7 +775,7 @@ mod tests {
         }));
 
         // Check both triangles in every quad for non-degenerate upward winding.
-        for triangle in indices.chunks_exact(3) {
+        for triangle in indices.as_chunks::<3>().0 {
             let a = Vec3::from_array(positions[triangle[0] as usize]);
             let b = Vec3::from_array(positions[triangle[1] as usize]);
             let c = Vec3::from_array(positions[triangle[2] as usize]);
