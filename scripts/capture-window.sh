@@ -52,7 +52,13 @@ ocean_fraction="0"
 sand_fraction="0"
 vegetation_fraction="0"
 captured=false
+# A per-command timeout is not sufficient: repeated slow-but-successful
+# image operations can accumulate. Bound the complete capture phase as well.
+capture_deadline=$((SECONDS + 35))
 for attempt in $(seq 1 30); do
+  if (( SECONDS >= capture_deadline )); then
+    break
+  fi
   if ! kill -0 "$app_pid" 2>/dev/null; then
     set +e
     wait "$app_pid"
@@ -73,6 +79,9 @@ for attempt in $(seq 1 30); do
   # server must not leave the entire CI job waiting indefinitely.
   window_id="$(timeout 5s xwininfo -root -tree 2>/dev/null | awk '/"vivarium"/ { print $1; exit }' || true)"
   if [[ -n "$window_id" ]]; then
+    if (( SECONDS >= capture_deadline )); then
+      break
+    fi
     if ! timeout 8s xwd -id "$window_id" -silent -out "$xwd_file" 2>/dev/null ||
       ! timeout 12s convert "$xwd_file" "$screenshot_file" 2>/dev/null; then
       sleep 1
@@ -94,6 +103,9 @@ for attempt in $(seq 1 30); do
     # A sky-only or single-material frame is not a scene capture. Require
     # representative sky, ocean, sand and vegetation pixels before accepting
     # the image; this prevents a premature first frame from passing on variance.
+    if (( SECONDS >= capture_deadline )); then
+      break
+    fi
     sky_fraction="$(timeout 8s convert "$screenshot_file" -resize '160x90!' -fx '((r>0.25)&&(g>r*1.15)&&(b>g*1.03)&&(g>0.31)&&(b>0.39))?1:0' -format '%[fx:mean]' info:)"
     ocean_fraction="$(timeout 8s convert "$screenshot_file" -resize '160x90!' -fx '((r<0.24)&&(g>0.22)&&(g<0.67)&&(b>g*1.10))?1:0' -format '%[fx:mean]' info:)"
     sand_fraction="$(timeout 8s convert "$screenshot_file" -resize '160x90!' -fx '((r>0.59)&&(g>0.51)&&(b>0.35)&&(r>g*1.02)&&(g>b*1.05))?1:0' -format '%[fx:mean]' info:)"
