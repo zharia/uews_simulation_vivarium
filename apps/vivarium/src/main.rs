@@ -243,7 +243,7 @@ fn terrain_vertex_colour(radial: f32, angle: f32, height: f32) -> [f32; 4] {
     let broad = (1.35 * radial * angle.cos() + 0.72 * radial * angle.sin()).sin();
     let cross = (2.1 * radial * (angle - 0.8).cos()).cos();
     let fine = (3.0 * radial * (angle + 1.1).sin()).sin();
-    let variation = (1.0 + 0.065 * broad + 0.032 * cross + 0.014 * fine).clamp(0.89, 1.10);
+    let variation = (1.0 + 0.055 * broad + 0.03 * cross + 0.012 * fine).clamp(0.90, 1.08);
 
     // The transition sits just inside the coastal shelf. Both palettes share
     // the same vertices and normals; there is no inset overlay to z-fight or
@@ -283,7 +283,7 @@ fn upland_relief(radial: f32, radius: f32, angle: f32) -> f32 {
     let drainage = 0.075 * (-(((x + 0.02) / 0.22).powi(2) + ((z + 0.04) / 0.42).powi(2))).exp();
 
     let boundary_fade = (1.0 - radial).max(0.0).powf(0.8);
-    2.2 * (rolling + summit_a + summit_b + summit_c - drainage) * boundary_fade
+    (rolling + summit_a + summit_b + summit_c - drainage) * boundary_fade
 }
 
 /// Deterministic asymmetric radial profile: broad headlands and embayments
