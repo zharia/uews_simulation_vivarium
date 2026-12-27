@@ -1084,3 +1084,8 @@ The first stronger-ridge candidate failed world-space normal orientation (minimu
 ### 2026-12-27 — restore validated slope envelope; articulate with palette
 
 The broadened summit candidate remained too steep (world-space normal minimum Y 0.122) and failed the gentle-peak bound. The smoothstep boundary fade was insufficient. The revision restores the last known passing relief function and uses a stronger but bounded height-responsive green palette, with only modestly increased low-frequency colour modulation. Candidate a3af692e; exact-head CI and fresh render pending.
+
+
+### 2026-12-27 — remove accidental relief multiplier
+
+Source comparison with the last passing candidate found that the restored relief formula had retained an extra 2.2 multiplier, amplifying slopes beyond the validated normal envelope. The current revision removes that multiplier, restores the known passing colour-variation limits, and retains only a modest elevation-responsive green tint. Candidate ee900a11; exact-head CI and render pending.
