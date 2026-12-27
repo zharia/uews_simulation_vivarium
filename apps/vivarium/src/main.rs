@@ -304,7 +304,7 @@ fn rootcause_upland_relief(
         / stats.relief_m.max(1.0))
         .clamp(0.0, 1.0);
 
-    let relief = (normalised - 0.18) * 0.82;
+    let relief = (normalised - 0.18) * 0.78;
     let taper = ((radial.clamp(0.0, 1.0) - 0.55) / 0.45).clamp(0.0, 1.0);
     let taper = taper * taper * (3.0 - 2.0 * taper);
     relief * (1.0 - taper)
@@ -524,7 +524,8 @@ mod tests {
 
     #[test]
     fn generated_mesh_carries_one_colour_per_vertex() {
-        let mesh = build_coastal_surface(1.0, 0.0);
+        let generated = generate_island_heightfield();
+        let mesh = build_coastal_surface(&generated, 1.0, 0.0);
         let Some(VertexAttributeValues::Float32x4(colours)) = mesh.attribute(Mesh::ATTRIBUTE_COLOR)
         else {
             panic!("coastal mesh must expose float4 vertex colours");
@@ -571,7 +572,8 @@ mod tests {
     fn generated_upland_mesh_has_real_peak_to_saddle_elevation_range() {
         const ANGULAR_SEGMENTS: usize = 256;
         const RADIAL_SEGMENTS: usize = 64;
-        let mesh = build_coastal_surface(1.0, 1.0);
+        let generated = generate_island_heightfield();
+        let mesh = build_coastal_surface(&generated, 1.0, 1.0);
         let Some(VertexAttributeValues::Float32x3(positions)) =
             mesh.attribute(Mesh::ATTRIBUTE_POSITION)
         else {
