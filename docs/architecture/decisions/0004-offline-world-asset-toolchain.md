@@ -1,6 +1,6 @@
 # ADR-0004: Complementary offline asset-production toolchain
 
-- **Status:** Accepted production direction; integration proof pending
+- **Status:** Accepted production direction; M1 RootCause CLI-to-R16 source integration proven; final island visual acceptance and broader M3 asset-family proof pending
 - **Date:** 2026-12-26
 - **Decision owners:** Vivarium maintainers
 
@@ -8,13 +8,13 @@
 
 Vivarium needs a coherent tropical-island environment and a small number of articulated inhabitants. A single heavyweight authoring application is not necessary if a small set of headless tools provides distinct, interoperable production stages. The toolchain must remain subordinate to the ambient-world product, avoid runtime cost and preserve exact asset provenance.
 
-Review of the current upstream repositories found complementary responsibilities: RootCause for procedural nature/world construction; Sculta for hard-surface, parametric and CSG geometry production; Hullyeah for conditional static mesh conditioning; BoneDry for rigging and animation; Jolteon for offline render diagnostics; and Goal Planner for optional cross-tool orchestration. RootCause's catalogue includes tropical, mangrove and coastal biomes and relevant tropical flora, but the actual island-to-Bevy compatibility path remains unproven.
+Review of the current upstream repositories found complementary responsibilities: RootCause for procedural nature/world construction; Sculta for hard-surface, parametric and CSG geometry production; Hullyeah for conditional static mesh conditioning; BoneDry for rigging and animation; Jolteon for offline render diagnostics; and Goal Planner for optional cross-tool orchestration. RootCause's catalogue includes tropical, mangrove and coastal biomes and relevant tropical flora. The M1 CLI-to-normalized-R16-to-Bevy-mesh source path is now implemented with a committed 129×129 asset and provenance. The finished island composition has not yet passed current-head visual acceptance; broader M3 GLB/asset-family compatibility remains unproven.
 
 Sculta provides capable hard-surface, parametric, polyhedral and CAD/CSG operations. Its current repository declares GPL-3.0-or-later, requiring a separate licence/distribution review. That consideration does not erase its distinct geometry role, and the absence of a hard-surface requirement in the first natural environment does not make it redundant. GeoMeshy is no longer the preferred natural-world generator.
 
 ## Decision
 
-1. Adopt RootCause as the preferred offline procedural world/nature generator, subject to an M3 tropical-island and Bevy compatibility proof.
+1. Adopt RootCause as the preferred offline procedural world/nature generator. M1 proves the CLI-to-R16 source-data path; M3 must still prove the broader tropical/coastal asset family and GLB-to-Bevy path.
 2. Adopt Hullyeah as a conditional offline conditioner for static meshes only. It is not a mandatory stage and must not be applied to skinned/animated assets without a proven preservation path.
 3. Retain BoneDry as the preferred offline rigging/skin/animation producer, with M4/M5 gates and actual Bevy playback validation.
 4. Adopt Jolteon as an optional offline diagnostic renderer. Its output is not final visual approval or a Bevy compatibility test.
@@ -42,7 +42,7 @@ Sculta provides capable hard-surface, parametric, polyhedral and CAD/CSG operati
 - M5 uses BoneDry for the first inhabitant's rig-to-Bevy proof.
 - Sculta produces designed geometry; Hullyeah conditionally conditions existing static meshes. These roles are distinct. Hullyeah must preserve the intended form and is not a substitute geometry authoring tool.
 - Jolteon can improve repeatable visual inspection but cannot replace Bevy review.
-- The repository gains a pinned toolchain register and operational runbooks. The pins are review baselines; successful local builds and Bevy integration remain unverified until evidence is recorded.
+- The repository has a pinned toolchain register and operational runbooks. RootCause's pinned CLI has been built and its deterministic M1 R16 output has been integrated into the Bevy scene source. Final visual acceptance and the wider M3 asset pipeline remain gated on fresh evidence.
 - No external tool binary, Cargo dependency, MCP server, WASM runtime or workflow orchestrator is added to the Vivarium application.
 
 ## References
