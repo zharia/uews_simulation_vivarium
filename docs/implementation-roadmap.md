@@ -1323,3 +1323,11 @@ A further isolated shader refinement is committed as `cd17d207349e79ea42fedf9303
 - CodeQL run [52149709970](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52149709970) has now completed successfully for both Rust and GitHub Actions analysis.
 - CI [52149710053](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52149710053) remains in progress at the Linux `cargo build --locked --package vivarium` step. Formatting, action-pin validation, asset provenance, workspace compilation and Clippy have passed; Windows compilation, Clippy and all-target tests have passed; MSRV and dependency policy have passed. The Bevy application build has not yet completed, so runtime smoke, render upload and Linux all-target tests remain pending. No candidate render is available and no visual acceptance is claimed.
 - The current documentation head is `2e8990c9786ba31cbc98cd41c9abb5d25e1f29c8`; the source candidate under CI remains `cd17d207349e79ea42fedf930305f7b20a6f5c68`. The intervening commits update documentation only.
+
+
+### 2026-12-27 — native-resolution baseline review
+
+- Re-opened the six-band / 0.38 baseline PNG at its native 1280×720 resolution. The approved compact island/ocean composition is intact: asymmetric sand rim, raised green interior, broad cool negative space, continuous-looking beach and no obvious floating shoreline edge or stacked terrain surface.
+- The image's remaining weakness is material nuance: upland tonal boundaries remain perceptible and some facets read as discrete patches. The next isolated shader candidate (`cd17d207349e79ea42fedf930305f7b20a6f5c68`) addresses only that issue by smoothstep-softening the six bands and lowering the blend to 0.30. Do not change the approved camera, island scale, coastline, shoreline datum or ocean composition to compensate for a material-only issue.
+- Updated the visual-review dossier with the actual baseline observations and rubric statuses. This is an evaluation of the 0.38 baseline, not acceptance of the 0.30 candidate or closure of M1.
+- CodeQL `52149709970` is now fully PASS (Rust and Actions). CI `52149710053` still reports the Linux `cargo build --locked --package vivarium` step in progress; Linux application smoke, current-candidate render upload and Linux all-target tests remain pending. Windows, MSRV and dependency-policy gates have passed.
