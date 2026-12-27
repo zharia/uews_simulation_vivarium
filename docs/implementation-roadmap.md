@@ -1164,3 +1164,8 @@ The outer-band taper exposed the intended summits but one Windows regression mea
 ### 2026-12-27 — strengthen terrain form at observer scale
 
 Inspection of exact-head render 17978562524 found that the island interior still reads as a broad plateau despite green/beach/ocean separation. Candidate `2c3a7e63ecffb1162d3aa589a4ce8a0997b01514` broadens summit and drainage features, increases rolling relief, and raises relief gain to 2.55× (bounded by the existing sample maximum <0.60 and spread >0.20 tests). The upland colour gradient now spans a narrower 0.10–0.44 local-height interval. No regression gates are relaxed. Exact-head CI and capture pending. M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
+
+
+### 2026-12-27 — widen relief fade to retain normal margin
+
+The strengthened summit/valley candidate passed 11/12 Windows tests; the sole failure was the unchanged world-space normal floor (0.3969 vs >0.55). Relief-spread and peak-ceiling tests passed. Candidate `ad0addacd90c76138a86a5496f2e4019ad2017e4` keeps the 2.55× relief and broad summits but widens the outer fade from 22% to 38% of the vegetated interior. Numerical reproduction of the polar finite-difference normal calculation estimates minimum world-up ≈0.595. No test thresholds are relaxed. Exact-head CI and capture pending. M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
