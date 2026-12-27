@@ -3,9 +3,9 @@
 **Product:** Vivarium — *Life, unfolding.*  
 **Milestone:** M1 — fixed observer and first island scene  
 **Review date:** 2026-12-27  
-**Review status:** **NOT ACCEPTED — coastline refinement awaiting fresh visual review**  
-**Current source head:** `d1a29842029a1b3c1a56aee7da6dd0d49109057b`  
-**Current CI:** [Run 52037519473](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52037519473)  
+**Review status:** **NOT ACCEPTED — refined coastline candidate awaiting fresh visual review**  
+**Current source head:** `be4ac178b4374824f8c1482925fb0396884e55de`  
+**Current CI:** [Run 52037599410](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52037599410)  
 **Companion record:** [Implementation roadmap](../implementation-roadmap.md)
 
 ---
@@ -289,3 +289,15 @@ Based on that inspected image, commit `d1a29842029a1b3c1a56aee7da6dd0d49109057b`
 - A new capture from this exact source head is required before deciding whether the shoreline correction improves the composition.
 
 M1 remains **ACTIVE / NOT ACCEPTED**. No M2 work has started.
+
+
+## 12. Refined coastline candidate — current validation checkpoint
+
+The current `main` head is `be4ac178b4374824f8c1482925fb0396884e55de`. It contains the coastline refinement introduced in `d1a29842029a1b3c1a56aee7da6dd0d49109057b` (192 angular segments × 40 radial rings, stronger asymmetric contour harmonics and a restrained higher-frequency component), followed by documentation updates and a formatting-only correction to the source expression. The formatting correction does not alter geometry.
+
+- CI [52037599410](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52037599410): Windows compilation, Clippy and all-target tests passed; Rust 1.97.1 MSRV and dependency-policy checks passed. Linux formatting, action-pin validation, compilation and Clippy passed. Linux all-target tests were still running at this checkpoint.
+- CodeQL [52037599459](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52037599459): in progress at this checkpoint.
+- No artifact from this source head was yet available. The earlier EV100 13 render belongs to source `e051362da36100fe3642f7bfa8d4df87050b8f9f` and must not be represented as a render of the refined candidate.
+- Next gate: complete Linux tests and smoke capture, download the exact current-head artifact, inspect it at native resolution, then decide whether the coastline change is sufficient or requires another M1 refinement.
+
+M1 remains **ACTIVE / NOT ACCEPTED**. M2 remains **NOT STARTED**.
