@@ -113,3 +113,10 @@ The additional topology regression test verifies the expected index count and in
 The hardening source commit [bee9db6](https://github.com/zharia/uews_simulation_vivarium/commit/bee9db67c692cb16298947228631524bfed3aecc) triggered [CI run 52174249451](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52174249451) and [CodeQL run 52174249409](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52174249409). At the latest checkpoint, dependency policy had passed; Linux compilation, Windows quality checks, MSRV verification and Rust CodeQL analysis were still running. GitHub Actions CodeQL analysis had passed. The Linux render/capture, two-file evidence upload and Linux tests had not yet run. No new candidate image is available at this checkpoint.
 
 This section is a live evidence ledger, not a completion claim. M1 remains ACTIVE / NOT ACCEPTED.
+
+
+### Verification correction — test namespace
+
+The first hardening CI [52174249451](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52174249451) exposed a compile error in the new topology test: the Indices enum was not visible through the test module's imports. This was a test namespace issue, not a runtime mesh failure. The test now qualifies the enum through its parent module (super::Indices). Correction: [cbcdca8](https://github.com/zharia/uews_simulation_vivarium/commit/cbcdca8d1dfdc78c678103cde706c7a1760d6309).
+
+The failed run is not acceptance evidence. A fresh exact-head CI and CodeQL run is required for this correction and the full candidate.
