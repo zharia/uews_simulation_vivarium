@@ -836,3 +836,12 @@ The current M1 source now adds deterministic vertex colours to both generated la
 Source commits: `f909e63b0acce039f91c9b044c877f6242b0cdd7` and `26ee31fca014a602c16bea794c4fbb9d62f26668`. CI [52038500847](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52038500847) and CodeQL [52038500746](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52038500746) were pending after the source update. Earlier CI [52037599410](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52037599410) remained stalled at Linux all-target tests; it has no render artifact. The new source must pass its own validation and produce a fresh image before any visual acceptance.
 
 **Task pointer:** inspect the new CI and CodeQL runs, then download and assess the exact-head render. The colour pass is a candidate, not accepted art direction. Continue adjusting M1 landform/material presentation until the scene satisfies the visual review dossier. M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
+
+
+### 2026-12-27 — formatting defect corrected; exact-head validation restarted
+
+The first CI run for the new terrain vertex-colour pass, [52038535346](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52038535346), failed at the formatting gate. Its log isolated two rustfmt line-wrapping differences in the new helper and test; compilation, tests and smoke capture were therefore not reached on Linux. Commit `e890c4e13cc7ba5ba9d22f67c85ae6eccd23a140` applies the exact formatting correction without changing the colour calculation.
+
+Fresh current-head checks: CI [52038629342](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52038629342) and CodeQL [52038629344](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52038629344) were queued/pending at documentation time. No artifact is available from the vertex-colour candidate yet.
+
+**Task pointer:** complete exact-head CI and CodeQL; inspect compiler/test results; obtain and visually review a fresh capture. Do not accept the vertex-colour treatment on code inspection alone. M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
