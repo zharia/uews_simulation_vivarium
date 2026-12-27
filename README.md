@@ -55,9 +55,9 @@ Vivarium's visual identity is **refined stylised naturalism**: an illustrated tr
 
 ## Current milestone review
 
-**M1 — First rendered tropical-island vertical slice: ACTIVE / NOT ACCEPTED.** The latest inspected 1280×720 render [artifact 17978562524](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52114148645/artifacts/17978562524) still shows a flattened upland. Source review traced this to a relief fade applied across the whole interior. Moving the taper to the outer boundary exposed the peaks but narrowly breached the world-space normal floor (0.5424 vs. ≥0.55); the regression threshold was retained.
+**M1 — First rendered tropical-island vertical slice: ACTIVE / NOT ACCEPTED.** The island silhouette, beach and ocean are coherent, but the inspected 1280×720 render [artifact 17978562524](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52114148645/artifacts/17978562524) still reads as a broad green plateau.
 
-Current source candidate: `72ae51dd8410237634dd1c532953714e9e8c9403`. It preserves full relief through the central 78%, tapers over the outer 22%, and reduces relief gain from 2.2 to 2.0 to remain within the normal contract. Exact-head CI and a fresh render are pending. The [M1 visual review dossier](docs/reviews/m1-visual-review.md) records inspected renders and corrective decisions. M1 remains ACTIVE / NOT ACCEPTED; M2 has not started.
+Current source candidate: `2c3a7e63ecffb1162d3aa589a4ce8a0997b01514`. This pass broadens the three summit forms and drainage channel, strengthens low-frequency rolling relief, and increases relief gain to 2.55× within the existing geometry-test envelope. The upland colour gradient is also mapped to a narrower elevation interval to make landform differences legible at the fixed observer scale. Existing world-space normal, shoreline and relief bounds are unchanged. Exact-head CI and a fresh render are pending. The [M1 visual review dossier](docs/reviews/m1-visual-review.md) records inspected renders and corrective decisions. M1 remains ACTIVE / NOT ACCEPTED; M2 has not started.
 
 ## Simulation methods and composition
 
