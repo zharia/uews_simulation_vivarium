@@ -1114,3 +1114,8 @@ Source inspection found that the centre vertex omitted the upland relief while a
 ### 2026-12-27 — restore baseline relief regression
 
 The polar centre relief correction passed the world-space normal test. The remaining Windows failure was the relief-amplitude threshold, which had been raised to >0.20 for the rejected exaggerated-relief experiment. The restored baseline profile is validated against >0.08; this threshold is restored while retaining the world-space normal floor, valley floor and peak ceiling. Run 52076954223 had 11/12 tests pass; only the stale threshold failed. Candidate 9cd2dc0e02dc83c81b1d9e72128e0b210c6cb75b; exact-head CI and render pending. M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
+
+
+### 2026-12-27 — broad low-gradient ridges with consistent centre fan
+
+The centre-fan correction resolves the world-space normal regression; the 9cd2dc0e Windows run had 11/12 tests pass, with only the stale >0.20 relief-spread threshold failing. The threshold has returned to the validated >0.08 contract. A new terrain candidate uses broad overlapping shoulders, wider summit/drainage footprints and cubic boundary fade at 1.4× relief gain. Existing normal, peak, valley and palette gates remain unchanged. Candidate b0d9eee45879ecf2bd84c4b9bb6d5be25546529c; exact-head CI and fresh capture pending. M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
