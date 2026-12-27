@@ -55,11 +55,13 @@ Vivarium's visual identity is **refined stylised naturalism**: an illustrated tr
 
 ## Current milestone review
 
-**M1 — First rendered tropical-island vertical slice: ACTIVE / NOT ACCEPTED.** The continuous coastal heightfield, conforming vegetated inset, ocean, atmosphere and fixed observer are implemented. The unlit diagnostic proved that both terrain surfaces and their material assignments are present, but that flat image is rejected as a final presentation.
+**M1 — First rendered tropical-island vertical slice: ACTIVE / NOT ACCEPTED.** The first fresh lit capture at EV100 13.0 resolves the severe overexposure seen at EV100 0. The sky, ocean, sand and vegetated interior are now separately legible. However, native-resolution review found the island silhouette and beach too uniformly oval and the upland too smooth to meet the illustrated-naturalism art direction.
 
-A source review found that the vegetated material had inadvertently remained unlit in the first exposure diagnostic. Both terrain materials are now explicitly lit. The daylight transform is also defined by an explicit downward travel vector, with a regression test checking the transformed local -Z direction. Current source head: `1063194d6e28cf0c2a363c0f92f09a19ecfcb85b`. Hosted validation: [CI run 52030261892](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52030261892); CodeQL: [run 52030261906](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52030261906). Both are pending/queued; no pass is claimed yet.
+The inspected source head `e051362da36100fe3642f7bfa8d4df87050b8f9f` passed CI [52034831859](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52034831859) and CodeQL [52034831839](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52034831839). The fresh 1280×720 render is artifact [17946806506](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52034831859); it is a diagnostic milestone capture, not an accepted final image.
 
-The previous dark render remains rejected. A fresh capture from the corrected source must be inspected at native resolution before the lighting diagnosis is considered resolved. The [M1 visual review dossier](docs/reviews/m1-visual-review.md) records the experiments, corrections and evidence. The [implementation roadmap](docs/implementation-roadmap.md) governs milestone order. M2 has not started.
+The next source candidate, commit `d1a29842029a1b3c1a56aee7da6dd0d49109057b`, increases coastal mesh sampling and strengthens the asymmetric coastline profile. Its CI [52037519473](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52037519473) and CodeQL [52037519523](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52037519523) are queued. A fresh render from this exact source must be inspected before judging the refinement. M1 remains open; M2 has not started.
+
+The [M1 visual review dossier](docs/reviews/m1-visual-review.md) records the evidence and visual decisions. The [implementation roadmap](docs/implementation-roadmap.md) governs milestone order.
 
 ## Simulation methods and composition
 
