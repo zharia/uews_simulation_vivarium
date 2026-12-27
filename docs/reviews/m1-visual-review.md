@@ -768,3 +768,10 @@ M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
 The first stronger-ridge candidate e1c438a9 failed the existing guardrails: world-space normal Y fell to 0.106, sampled upland relief exceeded the gentle-peak bound, and the expanded colour variation exceeded the painterly limits. This is a useful rejection; the first attempt increased slope and colour amplitude too aggressively.
 
 The revised candidate 6a8cbf92 retains broader summit shoulders and height-responsive green palette, but restores the original bounded low-frequency colour modulation, reduces summit amplitudes slightly, and replaces the power-law boundary fade with a cubic smoothstep. The smoothstep has zero slope at the upland boundary and should prevent a steep normal discontinuity there. The ridge/valley contrast test remains in force. Exact-head CI and a fresh render are pending.
+
+
+## 48. Return to validated slope envelope; use elevation shading for articulation — 2026-12-27
+
+The wider/stronger summit pass still failed the world-space normal guardrail (minimum Y 0.122) and the gentle-peak bound. The smoothstep boundary fade alone did not cure the steepness; the amplitude/width combination remained excessive. The candidate is rejected.
+
+The current revision restores the last known passing relief field (2.2 scale, original broad low-frequency terms and 0.8 boundary fade) and moves the next visual improvement into the material palette: height now drives a larger but bounded green tonal range, while low-frequency beach/terrain modulation is increased only modestly. This keeps the tested geometric slope envelope intact while making the existing topography more legible. Candidate a3af692e; exact-head CI and fresh render pending.
