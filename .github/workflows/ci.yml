@@ -62,15 +62,11 @@ jobs:
       - name: Run Clippy
         run: cargo clippy --locked --workspace --all-targets -- -D warnings
 
-      # Capture the visual milestone before the potentially long all-target
-      # test suite. This keeps the review artifact available even when a test
-      # hangs or reaches its timeout; tests still remain a required CI gate.
-      - name: Build application for visual capture
-        timeout-minutes: 30
-        run: cargo build --locked --package vivarium
-
-      - name: Smoke-test application startup
-        timeout-minutes: 20
+      # Build exactly once, then launch and capture before the potentially
+      # long all-target test suite. smoke-launch.sh owns the bounded build,
+      # Vulkan smoke test and full-scene image verification as one operation.
+      - name: Build, smoke-test and capture M1 scene
+        timeout-minutes: 35
         run: bash scripts/smoke-launch.sh
 
       - name: Upload M1 rendered-scene capture
