@@ -55,9 +55,9 @@ Vivarium's visual identity is **refined stylised naturalism**: an illustrated tr
 
 ## Current milestone review
 
-**M1 — First rendered tropical-island vertical slice: ACTIVE / NOT ACCEPTED.** The island outline, beach and ocean are coherent, but the latest inspected render [artifact 17977570229](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52109797124/artifacts/17977570229) still reads as a broad green cap rather than a sculpted tropical landform.
+**M1 — First rendered tropical-island vertical slice: ACTIVE / NOT ACCEPTED.** The latest inspected 1280×720 render [artifact 17977570229](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52109797124/artifacts/17977570229) has a coherent island outline, beach and ocean, but the upland remains too flat and featureless. The source heightfield has three separated summit forms and a central drainage, yet its world-space vertical scale compressed the landform at the fixed observer distance.
 
-Current source candidate: `2aad6a7e0669bc5e6e22891166e22da029840659`. The interior heightfield previously combined a radial dome with the authored summits and drainage valley; the dome visually overwhelmed those features. It is now removed, leaving a constant upland datum and making the separate ridge/valley field responsible for the interior form. The 1,400-lux ambient fill and elevation-responsive upland palette remain. Existing normal, relief, valley and peak bounds are unchanged. Exact-head CI and a fresh render are pending. The [M1 visual review dossier](docs/reviews/m1-visual-review.md) records the inspected renders and corrective decisions. M1 remains ACTIVE / NOT ACCEPTED; M2 has not started.
+Current source candidate: `70066d7584e5fcef7f43aad237e8f41c22579b70`. The island transform's vertical scale has been raised from 1.85 to 3.2; horizontal footprint, heightfield, shoreline, camera, lighting and regression gates are unchanged. Exact-head CI and a fresh render are pending. The [M1 visual review dossier](docs/reviews/m1-visual-review.md) records inspected renders and corrective decisions. M1 remains ACTIVE / NOT ACCEPTED; M2 has not started.
 
 ## Simulation methods and composition
 
