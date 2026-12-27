@@ -1079,3 +1079,8 @@ The 2.4× relief candidate failed the world-space normal gate (minimum Y 0.299, 
 ### 2026-12-27 — constrain ridge art-direction after regression feedback
 
 The first stronger-ridge candidate failed world-space normal orientation (minimum Y 0.106), the gentle-peak bound, and painterly colour limits. The revision retains broader shoulders but reduces peak amplitudes, restores bounded low-frequency material variation, and uses cubic smoothstep at the upland boundary to avoid a steep fade derivative. Existing geometry and normal guardrails remain unchanged. Candidate 6a8cbf92; exact-head CI and capture pending.
+
+
+### 2026-12-27 — restore validated slope envelope; articulate with palette
+
+The broadened summit candidate remained too steep (world-space normal minimum Y 0.122) and failed the gentle-peak bound. The smoothstep boundary fade was insufficient. The revision restores the last known passing relief function and uses a stronger but bounded height-responsive green palette, with only modestly increased low-frequency colour modulation. Candidate a3af692e; exact-head CI and fresh render pending.
