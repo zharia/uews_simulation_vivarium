@@ -232,3 +232,5 @@ The [M1 Visual Review Dossier](docs/reviews/m1-visual-review.md) records inspect
 ## License
 
 Unless a file or asset states otherwise, project source is licensed under [Apache License 2.0](LICENSE).
+
+**Source review correction (2026-12-27):** review of the EV100 0 diagnostic found the vegetated material had inadvertently remained unlit. Commit `6dd2759f7197c1958d874aae3669d16291a89c01` corrects this: both sand and vegetation now use lit StandardMaterials. The earlier EV100 0 run is not valid evidence for vegetation lighting; only a fresh CI render from the corrected head can establish the result. M1 remains NOT ACCEPTED.
