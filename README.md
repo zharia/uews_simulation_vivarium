@@ -261,3 +261,12 @@ The candidate frame appeared after 3 seconds. Scene checks measured sky 22.03%, 
 The shallow-water annulus has undergone a further source review. Its material response now matches the open-ocean surface at the outer colour endpoint, addressing a potential specular seam. Regression tests additionally verify annular index counts and bounds, upward-facing normals, and triangle winding. These changes are recorded in [the coastal-shallows engineering dossier](docs/reviews/m1-coastal-shallows.md) and [the implementation roadmap](docs/implementation-roadmap.md).
 
 This is not an M1 acceptance declaration. The new hardening commit [bee9db6](https://github.com/zharia/uews_simulation_vivarium/commit/bee9db67c692cb16298947228631524bfed3aecc) requires its own exact-head CI and rendered evidence. M1 remains ACTIVE / NOT ACCEPTED; native desktop behaviour, target-GPU performance, visual sign-off and the rendered candidate review remain open.
+
+
+## Consolidated M1 candidate review — 27 December 2026
+
+A professional, consolidated review brief now captures the current candidate's design invariants, coastal-shelf construction, geometry/resource budget, rendering architecture, regression coverage, exact-head verification ledger, visual inspection protocol and outstanding acceptance gates:
+
+**[M1 Candidate Review Brief](docs/reviews/m1-candidate-review-2026-12-27.md)**
+
+The current application candidate is `cbcdca8d1dfdc78c678103cde706c7a1760d6309`. Its Linux compilation and Clippy, Windows compilation/Clippy/tests, Rust 1.97.1 MSRV, dependency policy and both CodeQL analyses have passed in the corrected exact-head verification. The Linux render/runtime capture is the active CI stage; the fresh PNG/JSON evidence and Linux all-target tests are not yet confirmed. M1 remains ACTIVE / NOT ACCEPTED. This latest review brief supersedes earlier README statements that described the pre-shelf candidate or its evidence as current.
