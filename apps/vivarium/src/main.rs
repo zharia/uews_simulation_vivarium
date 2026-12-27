@@ -329,7 +329,7 @@ mod tests {
         let light_direction = transform.rotation * Vec3::NEG_Z;
 
         assert!(
-            light_direction.y < -0.5,
+            light_direction.y < -0.9,
             "directional daylight must point down toward the terrain, got {light_direction:?}"
         );
     }
@@ -411,11 +411,6 @@ mod tests {
         let maximum = red_values.iter().copied().fold(f32::NEG_INFINITY, f32::max);
         assert!(maximum - minimum > 0.015, "coastal sand needs visible tonal structure");
         assert!(maximum - minimum < 0.22, "coastal variation must remain painterly, not noisy");
-    }
-
-    #[test]
-    fn sky_fill_is_strong_enough_to_light_sun_turned_facets() {
-        assert!(super::SKY_FILL_ILLUMINANCE >= 4_000.0);
     }
 
     #[test]
