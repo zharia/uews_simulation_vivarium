@@ -1080,3 +1080,14 @@ Committed directly to `main` as [`e8ecd4d`](https://github.com/zharia/uews_simul
 Exact-head CI [52135521404](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52135521404) and CodeQL [52135521377](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52135521377) are running. The new capture must be inspected before deciding whether the camera correction is sufficient. If the landform remains visually weak, the next change must address the heightfield adaptation and/or terrain material hierarchy rather than further zoom alone.
 
 **Disposition:** M1 ACTIVE / NOT ACCEPTED. M2 NOT STARTED.
+
+
+## 2026-12-27 — maintainer visual decision: original composition approved
+
+The maintainer reviewed the 1280×720 render from source `2d67ead1660621fc2e2362c760b505ba454d0d09` and explicitly described it as “fucking gorgeous”. This is the controlling product decision. The initial reviewer rejection above is retained as a record of the internal critique, but it is superseded as the acceptance judgement for the composition. The restrained island scale, soft upland relief, pale sandy perimeter, green centre and broad atmospheric negative space are now the approved visual reference. The miniature-world character is intentional, not a defect to be corrected by indiscriminate zoom or terrain enlargement.
+
+The closer-camera experiment in `e8ecd4d373bcfb91459be1d29dab0d0c93044af7` remains in CI because the source commit was already made. Its capture is a comparison candidate only. It must be assessed against the approved `2d67ead` render; if it weakens the calm scale, tonal balance or negative-space composition, restore the approved camera values rather than rationalising the change. Do not alter the terrain footprint, source heightfield, shoreline datum or palette merely to make the island fill more of the frame.
+
+This approval is specifically for the composition and visual character of the inspected image. It does not waive the remaining M1 technical/material acceptance items documented elsewhere in this dossier (including the intended material-aware illustrated rendering standard), nor does it claim that unimplemented weather, water motion or later milestones are complete.
+
+**Disposition:** Original `2d67ead` composition: MAINTAINER-APPROVED VISUAL REFERENCE. Camera candidate `e8ecd4d`: comparison pending. M1 remains ACTIVE until its remaining applicable acceptance criteria and exact-head evidence are closed. M2 NOT STARTED.
