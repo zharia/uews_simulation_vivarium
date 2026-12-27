@@ -775,3 +775,7 @@ Bevy 0.20.1 documents DirectionalLight as shining along the entity transform's f
 ### 2026-12-27 — daylight direction expressed as an explicit vector; diagnosis corrected
 
 Review found that the previous Euler X-rotation sign interpretation was wrong; the claim that the original `-PI/4` necessarily pointed upward is withdrawn. Replaced the Euler transform with explicit light-travel direction `(-0.35, -0.85, -0.4)` using `Transform::IDENTITY.looking_to(DAYLIGHT_DIRECTION, Vec3::Y)` in `30f51f54ed747cb9d3b8d255d7cc5adfbaadb702`. The regression test now checks the transformed local -Z vector itself, not a presumed Euler sign. Removed the obsolete PI import in `0d9e505db2e7b4a56bd2844b8e601a04f395d695`. Prior sign-based diagnosis is withdrawn; fresh CI and image inspection must establish whether this correction improves the lit terrain. M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
+
+### 2026-12-27 — resolve rustfmt gate
+
+CI run 52030134134 caught only rustfmt import ordering/wrapping in the daylight regression-test module. Formatting failed before compile/test/render, so the run provides no runtime evidence. Applied the exact formatter diff in `a2468df357e8c9a7a2326595a8aafbc19bdcde0e`; validate this head afresh.
