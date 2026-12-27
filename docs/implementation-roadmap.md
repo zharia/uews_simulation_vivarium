@@ -827,3 +827,12 @@ The current `main` head is `be4ac178b4374824f8c1482925fb0396884e55de`. It includ
 - Review note: higher mesh resolution and harmonic variation are implementation facts, not proof of a naturally convincing silhouette. The next decision is image-led. If the beach remains uniformly elliptical or the upland remains visually flat, continue M1 art direction rather than marking the milestone complete.
 
 **Task pointer:** complete current-head CI/CodeQL, inspect the fresh render, and continue M1 refinement until the visual acceptance rubric is met. M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
+
+
+### 2026-12-27 — material-aware terrain colour candidate
+
+The current M1 source now adds deterministic vertex colours to both generated land meshes. The green inset receives broad canopy variation and restrained elevation response; the sand receives subtle warm variation and a damp-edge darkening. RGB multipliers are bounded to 0.82–1.16 and alpha is fixed at 1.0. Two tests cover colour variation bounds and vertex/colour cardinality.
+
+Source commits: `f909e63b0acce039f91c9b044c877f6242b0cdd7` and `26ee31fca014a602c16bea794c4fbb9d62f26668`. CI [52038500847](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52038500847) and CodeQL [52038500746](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52038500746) were pending after the source update. Earlier CI [52037599410](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52037599410) remained stalled at Linux all-target tests; it has no render artifact. The new source must pass its own validation and produce a fresh image before any visual acceptance.
+
+**Task pointer:** inspect the new CI and CodeQL runs, then download and assess the exact-head render. The colour pass is a candidate, not accepted art direction. Continue adjusting M1 landform/material presentation until the scene satisfies the visual review dossier. M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
