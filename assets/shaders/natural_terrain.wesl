@@ -40,15 +40,15 @@ fn fragment(
 } @else {
     out.color = apply_pbr_lighting(pbr_input);
 
-    // Group lit terrain into three restrained tonal regions while retaining
-    // part of the continuous PBR result for softer natural transitions.
+    // Group lit terrain into restrained tonal regions while retaining most
+    // of the continuous PBR result for soft, natural transitions.
     let luminance = dot(out.color.rgb, vec3<f32>(0.2126, 0.7152, 0.0722));
     let band_count = max(f32(natural_terrain.tonal_bands), 1.0);
     let band_index = floor(clamp(luminance, 0.0, 1.0) * band_count);
     let band_luminance = clamp((band_index + 0.5) / band_count, 0.14, 1.0);
     let shade_scale = band_luminance / max(luminance, 0.08);
     let cel_colour = out.color.rgb * shade_scale;
-    out.color = vec4<f32>(mix(out.color.rgb, cel_colour, 0.82), out.color.a);
+    out.color = vec4<f32>(mix(out.color.rgb, cel_colour, 0.38), out.color.a);
 
     out.color = main_pass_post_lighting_processing(pbr_input, out.color);
 }
