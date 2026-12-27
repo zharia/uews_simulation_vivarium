@@ -37,6 +37,14 @@ fn main() {
             DefaultPlugins.set(AssetPlugin { file_path: "../../assets".to_string(), ..default() }),
         )
         .insert_resource(ClearColor(Color::srgb(0.62, 0.79, 0.88)))
+        // A restrained cool sky fill prevents unshadowed upland facets that
+        // turn away from the sun from collapsing to near-black. The atmosphere
+        // and direct solar source remain the primary lighting model.
+        .insert_resource(GlobalAmbientLight {
+            color: Color::srgb(0.58, 0.72, 0.86),
+            brightness: 180.0,
+            ..default()
+        })
         .add_systems(
             Startup,
             (
