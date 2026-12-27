@@ -204,3 +204,8 @@ This assessment is based on the source and the canonical style guide, not a subj
 ### Additional source-review finding: colour interpolation
 
 The shelf builder's comment claims linear-light interpolation, but the current implementation blends the authored sRGB endpoint values and then converts that blended value to linear. Correct linear-light interpolation requires converting each endpoint to linear first, then blending those linear values. The difference is limited to the colour ramp, but the code and documentation should agree and the mathematically correct operation is straightforward. This correction is queued behind the currently running exact-head render job so it does not cancel the active evidence run. The present candidate's render must not be treated as the final colour-ramp candidate after that correction is made.
+
+
+### Additional source-review finding: winding-test coverage
+
+The topology test verifies the expected index count and bounds and checks the winding of the first triangle. Its inline comment currently describes a broader per-quad check than the assertion actually performs. This does not invalidate the mesh-count assertions, but the regression test should be strengthened to evaluate every triangle (including both triangles in every quad) and explicitly verify the angular wrap at the coastline seam. This test improvement is queued behind the active exact-head render job to avoid cancelling the current evidence run.
