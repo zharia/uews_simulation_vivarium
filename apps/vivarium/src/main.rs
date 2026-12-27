@@ -434,7 +434,7 @@ fn toggle_fullscreen(
     let Some(mut window) = windows.iter_mut().next() else {
         return;
     };
-    window.mode = match window.mode {
+    window.mode = match &window.mode {
         WindowMode::Windowed => WindowMode::BorderlessFullscreen(MonitorSelection::Current),
         _ => WindowMode::Windowed,
     };
