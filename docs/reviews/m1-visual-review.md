@@ -692,3 +692,12 @@ The first explicit-normal commit did not reach visual capture: CI caught a Rust 
 ## 42. Normal regression corrected for non-uniform world scale — 2026-12-27
 
 The explicit-normal implementation compiled, but its first orientation test failed at local-space minimum Y = 0.148. The island is non-uniformly scaled (12.0, 1.85, 8.5), so a local-space normal's Y component is not the relevant lighting direction after the inverse-transpose normal transform. The test now evaluates the normal after applying the inverse world scale and normalising it, matching the rendered world-space orientation. The explicit normal calculation remains unchanged. The same CI run also had an unrelated transient dependency-policy failure because GitHub returned HTTP 403 while fetching the RustSec advisory database; this must be rerun. Commit d6018d39. Exact-head CI pending.
+
+
+## 37. Unlit isolation confirms PBR lighting path; normal-map diagnostic — 2026-12-27
+
+The unlit capture [17959870813](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52067259912/artifacts/17959870813) was inspected at native 1280 × 720. The near-black regions disappear completely when the terrain material is unlit. The continuous island and beach silhouette remain intact. This establishes that the dark patches are produced by the lit material pipeline, not by missing geometry, overlapping surfaces, or vertex-colour discontinuities. The image also reveals a second quality defect: the upland reads as a flat green plateau, so the current relief is too subtle at observer scale.
+
+The next diagnostic retains the unlit material but replaces terrain vertex colours with an RGB encoding of the generated normal direction (normal * 0.5 + 0.5). This directly exposes the normal field in the capture. It will establish whether the PBR artefact is caused by bad normals or by the lighting/exposure configuration. This is a diagnostic-only candidate, not a proposed final material. The unlit source candidate passed the complete exact-head CI [52067259912](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52067259912): Linux, Windows, MSRV and dependency policy all succeeded; CodeQL [52067259828](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52067259828) was still running Rust analysis at last inspection.
+
+Diagnostic commit: 252e80e14ea72b2ba6275b23edf577c3161f3fb1. Exact-head CI and render pending. M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
