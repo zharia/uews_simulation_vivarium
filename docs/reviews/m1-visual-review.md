@@ -39,8 +39,8 @@ Current validation:
 | Action-pin validation | PASS | CI 52130054549 |
 | Rust 1.97.1 MSRV compilation | PASS | CI 52130054549 |
 | Dependency policy | PASS | CI 52130054549 |
-| Linux workspace compilation | IN PROGRESS | CI 52130054549 |
-| Linux Clippy | PENDING | Follows compilation |
+| Linux workspace compilation | PASS | CI 52130054549 |
+| Linux Clippy | PASS | CI 52130054549 |
 | Linux Bevy build and 1280×720 runtime capture | PENDING | Follows Clippy |
 | Linux all-target tests | PENDING | Follows capture |
 | Windows toolchain installation | PASS | CI 52130054549 |
