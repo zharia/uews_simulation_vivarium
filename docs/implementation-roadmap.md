@@ -1184,3 +1184,14 @@ The latest inspected capture 17980846429 improved elevation but remained a conne
 ### 2026-12-27 — switch the terrain source to Rootcause
 
 The bespoke hand-authored upland field duplicated the intended terrain engine. Vivarium now pins `wrong-nebula/rootcause` at `3c993c50bb1ac86576d937660b1fc7a65131b9a1` and uses `rootcause-terrain::generate_alpine_massif` with the EmeraldCrags preset (128², 1,080 m source extent, 195 m relief, seed 42). Rootcause generates the geomorphology, hydraulic incision and talus relaxation. Vivarium only adapts its Z-up metre heightfield to the Bevy Y-up island mesh and applies the coastline/beach envelope. The adapter is committed in `0208f99442fb8f78676f218e35688fc079f02efd`; the dependency pin is in the immediately preceding commit. Existing mesh tests now exercise Rootcause output; no visual acceptance is claimed until exact-head CI and a fresh capture are inspected. M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
+
+
+### 2026-12-27 — correct RootCause terrain method for a tropical island
+
+Review of the first RootCause-backed candidate found that `EmeraldCrags` belongs to the explicitly alpine `generate_alpine_massif` generator. Although it is snow-free at the selected parameter, it remains an alpine highland archetype and is not the appropriate geomorphology source for a tropical island.
+
+The integration now uses RootCause's general `generate_uplift_ridge` field followed by `erode_analytical` (Braun–Willett stream-power incision with Priority-Flood drainage and hillslope diffusion). The source field is deterministic (128×128, 8.5 m cells, 195 m uplift envelope, 28° ridge azimuth, seed 42); erosion uses 0.9 Myr and 16 stages with the pinned library defaults for the remaining coefficients. Vivarium retains only the island-specific radial coastline, coastal shelf, beach transition, Bevy mesh adaptation and presentation. The change removes the alpine preset and its snow/rock-specific model from the tropical-island path.
+
+Implementation commit: `1d941bd43f412892ca9f1105022f600289d0fc9b`. The earlier RootCause-backed candidate and its alpine method are superseded. Exact-head build, tests, CI and a fresh rendered capture are required; no visual or runtime acceptance is claimed yet. Existing peak/saddle and world-space-normal tests remain acceptance gates and must be corrected in source—not weakened—if the new general terrain exposes a real mismatch.
+
+M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
