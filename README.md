@@ -239,3 +239,4 @@ The [M1 Visual Review Dossier](docs/reviews/m1-visual-review.md) records the exp
 Unless a file or asset states otherwise, project source is licensed under [Apache License 2.0](LICENSE).
 
 **Review correction (2026-12-27):** an earlier directional-light Euler-angle diagnosis was incorrect and has been withdrawn. The current implementation uses an explicit downward sunlight-travel vector and tests the transformed local -Z direction. This removes ambiguity but does not establish the cause of the earlier dark render. A fresh lit capture from the current source remains mandatory; M1 is NOT ACCEPTED.
+
