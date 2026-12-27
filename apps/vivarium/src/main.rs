@@ -29,8 +29,8 @@ const INTERIOR_FRACTION: f32 = 0.76;
 const OCEAN_LEVEL: f32 = -1.12;
 const OCEAN_EXTENT: f32 = 240.0;
 /// Direction in which sunlight travels through the scene (local -Z).
-const DAYLIGHT_DIRECTION: Vec3 = Vec3::new(-0.18, -0.96, -0.22);
-const SKY_FILL_ILLUMINANCE: f32 = 18_000.0;
+const DAYLIGHT_DIRECTION: Vec3 = Vec3::new(-0.32, -0.88, -0.35);
+const SKY_FILL_ILLUMINANCE: f32 = 3_500.0;
 
 fn main() {
     App::new()
@@ -278,7 +278,7 @@ fn upland_relief(radial: f32, radius: f32, angle: f32) -> f32 {
     let drainage = 0.075 * (-(((x + 0.02) / 0.22).powi(2) + ((z + 0.04) / 0.42).powi(2))).exp();
 
     let boundary_fade = (1.0 - radial).max(0.0).powf(0.8);
-    (rolling + summit_a + summit_b + summit_c - drainage) * boundary_fade
+    2.2 * (rolling + summit_a + summit_b + summit_c - drainage) * boundary_fade
 }
 
 /// Deterministic asymmetric radial profile: broad headlands and embayments
@@ -369,7 +369,7 @@ mod tests {
         let light_direction = transform.rotation * Vec3::NEG_Z;
 
         assert!(
-            light_direction.y < -0.9,
+            light_direction.y < -0.8,
             "directional daylight must point down toward the terrain, got {light_direction:?}"
         );
     }
@@ -548,8 +548,8 @@ mod tests {
         let minimum = samples.iter().copied().fold(f32::INFINITY, f32::min);
         let maximum = samples.iter().copied().fold(f32::NEG_INFINITY, f32::max);
 
-        assert!(maximum - minimum > 0.08, "upland must retain visible broad relief");
-        assert!(maximum < 0.35, "upland peaks must remain gently sloped");
+        assert!(maximum - minimum > 0.20, "upland must retain visible broad relief at observer scale");
+        assert!(maximum < 0.60, "upland peaks must remain gently sloped");
         assert!(minimum > -0.2, "upland valleys must not form deep, shadow-prone cuts");
     }
 
