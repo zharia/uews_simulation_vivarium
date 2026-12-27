@@ -1192,3 +1192,13 @@ A portable visual-review package was assembled with the baseline PNG, a detailed
 **Current verification:** replacement CI [52152018697](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52152018697) has passed Windows compilation, Clippy and all-target tests; Linux asset provenance, formatting, action-pin validation, workspace compilation and Clippy; MSRV; and dependency policy. The Linux Bevy application build remains in progress, so no 0.30 capture or Linux all-target test result is available. Replacement CodeQL [52152018708](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52152018708) has passed Actions analysis; Rust analysis remains in progress. See the live run records for current state.
 
 **Disposition:** baseline composition approved; baseline material improved but not final; 0.30 candidate awaiting its own render; M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
+
+## 8. Continued audit — 2026-12-27
+
+The current 0.30 shader candidate has not yet produced a render. Replacement CI 52152018697 remains active at the Linux Bevy application-build step. The completed evidence is unchanged: Windows compilation, Clippy and all-target tests pass; Linux provenance, formatting, action-pin validation, workspace compilation and Clippy pass; MSRV and dependency policy pass. CodeQL 52152018708 passes both Rust and Actions analyses. The Linux runtime smoke, candidate capture and Linux all-target tests remain pending. No visual conclusion about the 0.30 candidate is warranted.
+
+A documentation consistency audit found and corrected a README status sentence that had inadvertently attributed the completed 0.38 baseline capture to the unverified 0.30 candidate. The README now identifies the 0.38 image as the latest inspected render and links the active candidate CI separately. The implementation roadmap records the correction and the current gate state.
+
+The CI workflow review also identified a duplicate application compilation: the Linux workflow has a dedicated `cargo build --package vivarium` step, while `scripts/smoke-launch.sh` invokes the same build before launching. This does not change runtime behaviour, but it needlessly duplicates the build invocation and complicates timeout accounting. The active CI run is being left undisturbed. Once it concludes, consolidate this into one bounded compile-and-smoke step, retaining the requirement that the render artifact is uploaded before the longer all-target test suite.
+
+**Review decision:** M1 remains ACTIVE / NOT ACCEPTED. The 0.38 baseline is the only currently inspected material render. Candidate acceptance requires an exact-head capture, native-resolution side-by-side review, and completion of all required CI gates.
