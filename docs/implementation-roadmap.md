@@ -987,3 +987,10 @@ Commits: `87c5d5c5` (terrain relief), `01fb686e` (capture lifecycle), `b2b1a489`
 ### 2026-12-27 — sky-fill and material variation candidate
 
 The softened-relief capture [artifact 17957441481](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52060857210/artifacts/17957441481) is a clear improvement in landform scale, but retains two large near-black regions. Candidate `f92072e7fff530a5cbacfd5564d7619eb46ca4cf` adds a strong cool global sky-fill term (4,500 cd/m²), shifts sunlight closer to overhead and increases broad bounded vertex-colour variation. Exact-head CI [52063291178](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52063291178) and CodeQL [52063291205](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52063291205) are running. No render from this candidate has yet been reviewed. M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
+
+
+### 2026-12-27 — revise dark-upland diagnosis and increase ambient fill
+
+The softened-relief capture [17957441481](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52060857210/artifacts/17957441481) shows two uniform near-black regions despite broader, lower-amplitude terrain. The previous relief-only diagnosis is withdrawn. The working hypothesis is insufficient ambient contribution at fixed EV100 13, with cast shadows disabled. The global fill was raised from 4,500 to 18,000 units, retaining the overhead direct-light direction and restrained material variation. This is an experiment, not an accepted visual fix; the next capture must decide it.
+
+The candidate's Windows, MSRV and dependency-policy checks were green; CodeQL completed successfully. Linux visual capture was still building when superseded. Current application candidate: `b960b0569d762801eb604374aa1c4b1d925a211d`. Fresh exact-head CI and render pending. M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
