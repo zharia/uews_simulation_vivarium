@@ -57,7 +57,7 @@ Vivarium's visual identity is **refined stylised naturalism**: an illustrated tr
 
 **M1 — First rendered tropical-island vertical slice: ACTIVE / NOT ACCEPTED.** The island silhouette, beach and ocean are coherent, but the inspected 1280×720 render [artifact 17978562524](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52114148645/artifacts/17978562524) still reads as a broad green plateau.
 
-Current source candidate: `2c3a7e63ecffb1162d3aa589a4ce8a0997b01514`. This pass broadens the three summit forms and drainage channel, strengthens low-frequency rolling relief, and increases relief gain to 2.55× within the existing geometry-test envelope. The upland colour gradient is also mapped to a narrower elevation interval to make landform differences legible at the fixed observer scale. Existing world-space normal, shoreline and relief bounds are unchanged. Exact-head CI and a fresh render are pending. The [M1 visual review dossier](docs/reviews/m1-visual-review.md) records inspected renders and corrective decisions. M1 remains ACTIVE / NOT ACCEPTED; M2 has not started.
+Current source candidate: `ad0addacd90c76138a86a5496f2e4019ad2017e4`. This pass broadens summit and drainage features, strengthens low-frequency relief, and maps a narrower elevation interval to the upland colour gradient. The first stronger-relief attempt exposed a world-space normal regression; the current candidate widens the outer relief fade to retain the unchanged normal floor while keeping the 2.55× gain. Exact-head CI and a fresh render are pending. The [M1 visual review dossier](docs/reviews/m1-visual-review.md) records inspected renders and corrective decisions. M1 remains ACTIVE / NOT ACCEPTED; M2 has not started.
 
 ## Simulation methods and composition
 
