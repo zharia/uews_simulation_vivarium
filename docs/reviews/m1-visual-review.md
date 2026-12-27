@@ -1202,3 +1202,12 @@ A documentation consistency audit found and corrected a README status sentence t
 The CI workflow review also identified a duplicate application compilation: the Linux workflow has a dedicated `cargo build --package vivarium` step, while `scripts/smoke-launch.sh` invokes the same build before launching. This does not change runtime behaviour, but it needlessly duplicates the build invocation and complicates timeout accounting. The active CI run is being left undisturbed. Once it concludes, consolidate this into one bounded compile-and-smoke step, retaining the requirement that the render artifact is uploaded before the longer all-target test suite.
 
 **Review decision:** M1 remains ACTIVE / NOT ACCEPTED. The 0.38 baseline is the only currently inspected material render. Candidate acceptance requires an exact-head capture, native-resolution side-by-side review, and completion of all required CI gates.
+
+
+## 9. Build-path correction and next visual gate — 2026-12-27
+
+The Linux capture workflow was audited beyond its status labels. It was compiling the Bevy application in a dedicated `cargo build` step and then compiling it again because `scripts/smoke-launch.sh` also owns a build. This duplicated expensive work and split timeout accounting across two steps. The workflow now has one 35-minute `Build, smoke-test and capture M1 scene` step invoking the existing script. The script still verifies Lavapipe, application startup, actual 1280×720 full-scene pixels, and clean shutdown. Artifact upload remains before the all-target test suite.
+
+The correction is commit `25dbef2179e67aea3268ca067af05aefa8ec0aba`; the roadmap records the rationale and superseded run. This removes redundant compilation; it does not establish that the Bevy build or render completes within the consolidated bound. That must be demonstrated by the replacement CI run.
+
+**Visual status is unchanged:** the six-band / 0.38 render is the latest inspected image. The six-band / 0.30 smooth-transition shader candidate remains unrendered until the replacement run uploads a current-head capture. M1 remains ACTIVE / NOT ACCEPTED.
