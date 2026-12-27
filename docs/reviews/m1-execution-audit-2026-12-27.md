@@ -27,7 +27,7 @@ The CI run is on the exact workflow-only head `f00cbe9`; the application source 
 | Linux Bevy application build + capture | IN PROGRESS |
 | Render artifact upload | PENDING |
 | Linux all-target tests | PENDING |
-| CodeQL Rust and Actions | Separate run; latest known analyses passed |
+| CodeQL Rust and Actions | IN PROGRESS on run 52157730273; no terminal result claimed |
 
 At the last API observation, CI run 52157730263 remained `in_progress`, and its Linux job was still in step 12, **Build, smoke-test and capture M1 scene**. The run's `updated_at` field had not advanced from 19:11:29 UTC. The job-log download endpoint returned `BlobNotFound`; there is therefore no accessible compiler or runtime output from which to diagnose a more specific cause. No artifact had been published. This is an observability limitation, not evidence of a particular compiler or renderer failure.
 
