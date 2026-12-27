@@ -278,3 +278,15 @@ A professional, consolidated review brief now captures the current candidate's d
 **[M1 Candidate Review Brief](docs/reviews/m1-candidate-review-2026-12-27.md)**
 
 The current application candidate is `cbcdca8d1dfdc78c678103cde706c7a1760d6309`. Its Linux compilation and Clippy, Windows compilation/Clippy/tests, Rust 1.97.1 MSRV, dependency policy and both CodeQL analyses have passed in the corrected exact-head verification. The Linux render/runtime capture is the active CI stage; the fresh PNG/JSON evidence and Linux all-target tests are not yet confirmed. M1 remains ACTIVE / NOT ACCEPTED. This latest review brief supersedes earlier README statements that described the pre-shelf candidate or its evidence as current.
+
+
+## Exact-head verification update — 28 December 2026
+
+Current source head: [e84d2420bb366316e959081edb8713a972e8d993](https://github.com/zharia/uews_simulation_vivarium/commit/e84d2420bb366316e959081edb8713a972e8d993).
+
+- Exact-head CI [52184008195](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52184008195): Windows compilation, Clippy and tests **PASS**; Rust 1.97.1 minimum-version check **PASS**; dependency policy **PASS**; Linux workspace compilation and Clippy **PASS**. The Linux build/smoke/capture step is still running. Artifact publication and Linux all-target tests have not yet run; no artifact is currently listed.
+- Exact-head CodeQL [52184008134](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52184008134): GitHub Actions analysis **PASS**; Rust analysis remains in progress.
+- No fresh render, runtime JSON, or visual judgement of the translucent-water candidate is available yet. The earlier 4340ff1 artifact remains historical evidence for the previous opaque-shelf candidate only and must not be presented as evidence for this water shader.
+- M1 remains **ACTIVE / NOT ACCEPTED**. M2 remains **NOT STARTED**. Native desktop window/F11 validation, target-GPU frame-pacing/idle observations and maintainer visual acceptance remain open.
+
+The water candidate itself is unchanged by this verification update. Its purpose is to keep the verification ledger current without conflating source compilation with rendered-scene acceptance.
