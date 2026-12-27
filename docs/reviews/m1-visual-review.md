@@ -6,7 +6,8 @@
 **Review status:** **M1 ACTIVE / NOT ACCEPTED — original composition approved; softened illustrated material under review; runtime stability and remaining scene acceptance outstanding**  
 **Current source candidate:** `cd17d207349e79ea42fedf930305f7b20a6f5c68` (six tonal bands, softened transitions, 0.30 shader blend; exact-head verification pending)  
 **Approved visual-reference head:** `2d67ead1660621fc2e2362c760b505ba454d0d09`; **current source:** `53dc4317f19ec4c53e141809c22a0d03f53d2b38` (camera restored)  
-**Current CI:** [52144441788](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52144441788) — PASS · CodeQL [52144441747](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52144441747) — PASS · refined render artifact [17989419881](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52144441788/artifacts/17989419881)  
+**Latest completed visual baseline:** [CI 52144441788](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52144441788) — PASS · [CodeQL 52144441747](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52144441747) — PASS · [render artifact 17989419881](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52144441788/artifacts/17989419881)  
+**Current candidate verification:** [CI 52149710053](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52149710053) — IN PROGRESS · [CodeQL 52149709970](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52149709970) — IN PROGRESS; Linux application build and Rust analysis are still running. No capture for this candidate is available yet.  
 **Companion record:** [Implementation roadmap](../implementation-roadmap.md)
 
 ---
@@ -22,9 +23,11 @@ The RootCause CLI generation workflow is green and its full bundle is available 
 Current validation:
 - RootCause CLI build and recipe evaluation: PASS.
 - Deterministic R16 regeneration and provenance commit: PASS.
-- Runtime integration: implemented; current exact-head CI 52132919314.
-- Fresh 1280×720 application-window capture: pending; current CI must complete Linux build and smoke capture.
-- M1 acceptance: NOT ACCEPTED until current-head render inspection and all required CI gates pass.
+- Runtime integration: implemented; latest completed full verification is CI 52144441788.
+- Six-band / 0.38 visual baseline: inspected at native resolution; technically verified and visually improved, but not final material acceptance.
+- Current smooth-transition / 0.30 candidate: source `cd17d207349e79ea42fedf930305f7b20a6f5c68`; exact-head CI 52149710053 and CodeQL 52149709970 are in progress.
+- Current candidate's Linux Bevy application build: IN PROGRESS; smoke capture, artifact upload and Linux tests have not yet run.
+- M1 acceptance: NOT ACCEPTED until current-head render inspection and remaining scene/runtime acceptance gates pass.
 
 
 ## 2. Current evidence
@@ -41,17 +44,17 @@ Current validation:
 | Dependency policy | PASS | CI 52132919314 |
 | Linux workspace compilation | PASS | CI 52132919314 |
 | Linux Clippy | PASS | CI 52132919314 |
-| Linux Bevy application build | IN PROGRESS | CI 52132919314 |
-| Linux runtime smoke and 1280×720 capture | PENDING | Follows application build |
-| Linux all-target tests | PENDING | Follows capture |
+| Linux Bevy application build | IN PROGRESS | CI 52149710053 |
+| Linux runtime smoke and 1280×720 capture | PENDING | Follows application build in CI 52149710053 |
+| Linux all-target tests | PENDING | Follows capture in CI 52149710053 |
 | Windows toolchain installation | PASS | CI 52132919314 |
 | Windows compilation | PASS | CI 52132919314 |
 | Windows Clippy | PASS | CI 52132919314 |
 | Windows all-target tests | PASS | CI 52132919314 |
-| CodeQL — Actions | PASS | Run 52132919329 |
-| CodeQL — Rust | PASS | Run 52132919329 |
-| Fresh current-head application capture | NOT AVAILABLE | Must be uploaded by CI 52132919314 |
-| Native-resolution visual review | NOT STARTED | Requires fresh current-head capture |
+| CodeQL — Actions | PASS | Run 52149709970 |
+| CodeQL — Rust | IN PROGRESS | Run 52149709970 |
+| Fresh current-head application capture | NOT AVAILABLE | Must be uploaded by CI 52149710053 |
+| Native-resolution visual review | PENDING | Requires fresh current-head capture |
 | M1 acceptance | **NOT ACCEPTED** | Visual review and full CI incomplete |
 
 Earlier successful CI run 52034831859 validated source `e051362da36100fe3642f7bfa8d4df87050b8f9f` and uploaded artifact 17946806506. That image resolved the overexposure but exposed the remaining art-direction deficiencies. The active refinement is deliberately limited to M1 coastline/landform geometry; no weather, ecology or later-milestone functionality has been started.
@@ -70,11 +73,11 @@ Regression tests cover the R16 dimensions and normalized range, pinned generator
 
 ### 3.2 Materials and rendering
 
-The active scene currently uses separate Bevy `StandardMaterial` instances for the sandy coast and vegetated inset. Both are explicitly lit (`unlit: false`). The sandy base colour is warm ochre; the vegetated base colour is deep natural green. The active application candidate does not currently bind the WESL `natural_terrain.wesl` shader; that asset remains in the repository but was removed from the active scene during the earlier material-pipeline isolation experiment.
+The active island is bound to Bevy 0.20.1 `ExtendedMaterial<StandardMaterial, NaturalTerrainExtension>`. Its extension supplies six tonal groups at material binding 100, and the custom WESL fragment shader applies a smoothstep-softened tonal treatment after forward PBR lighting. Material prepass is disabled to ensure the intended fragment path is used; the ocean remains on its existing standard material. The current candidate reduces the treatment blend to 0.30. Its predecessor, six bands at 0.38, is the latest fully verified and inspected baseline; the 0.30 candidate is awaiting exact-head CI and a fresh native-resolution render.
 
-Camera exposure is currently EV100 13.0. Daylight is aimed with the explicit direction vector `(-0.32, -0.88, -0.35)`, installed through `Transform::IDENTITY.looking_to(..., Vec3::Y)`. The scene uses a broad cool ambient fill of 1,400 lux; directional cast shadows remain disabled because hard shadow silhouettes previously overwhelmed the low-relief terrain. The current RootCause-backed capture must be inspected before further art-direction changes.
+Camera exposure is EV100 13.0. Daylight uses direction `(-0.32, -0.88, -0.35)` and the scene has a broad cool ambient fill of 1,400 lux. The approved observer camera, RootCause heightfield, mesh topology, island transform, shoreline datum, vertex colours and ocean are unchanged by the shader refinement. Directional cast shadows remain disabled because hard shadow silhouettes previously overwhelmed the low-relief terrain.
 
-The current result is not visually accepted. A compiling material or passing unit test is not visual proof.
+The six-band / 0.38 capture was visually improved but still showed tonal boundaries that read somewhat discretely. The smooth-transition / 0.30 candidate is a controlled refinement, not yet accepted. A compiling shader or passing unit test is not visual proof; the current candidate must be judged from its actual capture.
 
 ### 3.3 Environment and composition
 
@@ -91,8 +94,8 @@ The image must be inspected at its native 1280×720 resolution. Automated checks
 | Sandy littoral | Continuous, readable beach shelf; no detached rim or abrupt geometric step | Awaiting image |
 | Vegetated boundary | Reads as ground cover conforming to the landform, not a second platform | Awaiting image |
 | Shore/water contact | Coherent waterline around the complete coastline; no visible gaps or floating edge | Awaiting image |
-| Material character | Distinct sand and vegetation with restrained, nuanced tonal grouping | Awaiting image |
-| Atmosphere and light | Depth and daylight support form without washing out colour or hiding relief | Awaiting image |
+| Material character | Distinct sand and vegetation with restrained, nuanced tonal grouping | Six-band / 0.38 baseline improved; 0.30 candidate pending image |
+| Atmosphere and light | Depth and daylight support form without washing out colour or hiding relief | Approved composition reference retained; current capture pending |
 | Composition | Island is deliberately framed, with useful negative space and a convincing observer angle | Awaiting image |
 | Capture integrity | Fresh current-head application-window capture, 1280×720, no shader errors or blank image | Awaiting CI |
 | Overall identity | Reads as an ambient illustrated natural world, not a game prototype, editor or generic low-poly scene | Awaiting image |
