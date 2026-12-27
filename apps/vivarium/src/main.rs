@@ -453,9 +453,8 @@ mod tests {
     use super::{
         DAYLIGHT_DIRECTION, INTERIOR_FRACTION, ISLAND_SHORE_POSITION, ISLAND_SHORE_SCALE,
         OBSERVER_CAMERA_POSITION, OBSERVER_CAMERA_TARGET, ROOTCAUSE_HEIGHTFIELD_R16,
-        next_window_mode,
         ROOTCAUSE_HEIGHTFIELD_SIZE, ROOTCAUSE_SOURCE_METADATA, build_coastal_surface,
-        coastal_height, island_radius, rootcause_upland_relief,
+        coastal_height, island_radius, next_window_mode, rootcause_upland_relief,
     };
     use bevy::{
         mesh::VertexAttributeValues,
