@@ -1009,3 +1009,8 @@ The unlit diagnostic capture [17959870813](https://github.com/zharia/uews_simula
 ### 2026-12-27 — generated-normal regression finds zero-Y normals
 
 The first terrain-normal regression failed on Windows with minimum normal Y = 0. The dark regions are therefore plausibly caused by generated normals, not insufficient ambient fill. The test now reports zero-length normal vertex indices separately from downward/horizontal normals. Commit 81dde0ec is awaiting exact-head CI. The next fix will target mesh/normal generation. M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
+
+
+### 2026-12-27 — correct normal test magnitude assumption
+
+The first normal test incorrectly classified area-weighted vectors with squared magnitude below 0.5 as degenerate. The revised test checks true zero-length vectors separately and normalises nonzero vectors before checking upward orientation. This corrects the test, not the renderer. Commit 0130b80c is awaiting exact-head CI; PBR fix remains open.
