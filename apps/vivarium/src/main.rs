@@ -275,8 +275,7 @@ fn upland_relief(radial: f32, radius: f32, angle: f32) -> f32 {
 
     // Broad, overlapping ridges create a coherent upland rather than isolated
     // sharp peaks. Wider Gaussian shoulders preserve gentle world-space slopes.
-    let rolling = 0.09 * (1.25 * x + 0.42 * z).sin()
-        + 0.055 * (0.82 * z - 0.36 * x).cos();
+    let rolling = 0.09 * (1.25 * x + 0.42 * z).sin() + 0.055 * (0.82 * z - 0.36 * x).cos();
     let summit_a = 0.28 * (-(((x + 0.26) / 0.48).powi(2) + ((z - 0.10) / 0.46).powi(2))).exp();
     let summit_b = 0.23 * (-(((x - 0.30) / 0.47).powi(2) + ((z + 0.25) / 0.50).powi(2))).exp();
     let summit_c = 0.18 * (-(((x - 0.02) / 0.46).powi(2) + ((z - 0.40) / 0.44).powi(2))).exp();
@@ -554,7 +553,10 @@ mod tests {
         let minimum = samples.iter().copied().fold(f32::INFINITY, f32::min);
         let maximum = samples.iter().copied().fold(f32::NEG_INFINITY, f32::max);
 
-        assert!(maximum - minimum > 0.20, "upland must retain visible broad relief at observer scale");
+        assert!(
+            maximum - minimum > 0.20,
+            "upland must retain visible broad relief at observer scale"
+        );
         assert!(maximum < 0.60, "upland peaks must remain gently sloped");
         assert!(minimum > -0.2, "upland valleys must not form deep, shadow-prone cuts");
     }
