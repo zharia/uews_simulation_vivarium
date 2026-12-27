@@ -719,7 +719,7 @@ mod tests {
         else {
             panic!("shallow shelf must expose float3 normals");
         };
-        let Some(Indices::U32(indices)) = mesh.indices() else {
+        let Some(super::Indices::U32(indices)) = mesh.indices() else {
             panic!("shallow shelf must use indexed triangle-list geometry");
         };
 
