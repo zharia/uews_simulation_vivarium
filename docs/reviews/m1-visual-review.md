@@ -496,3 +496,16 @@ The first validation attempt for the new terrain profile, CI [52046271427](https
 Commit `0008ff506ecd7e8e4c142027a048164c03f9eb7c` applies rustfmt's exact line wrapping without changing the test or terrain implementation. Fresh CI [52046358995](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52046358995) and CodeQL [52046358993](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52046358993) target this corrected head.
 
 **Next gate:** obtain exact-head formatting, compile, Clippy, test and render evidence; inspect the new image. The earlier rejected render remains rejected and is not reused as evidence. M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
+
+
+## 25. False-positive render capture identified; smoke gate now checks scene composition — 2026-12-27
+
+The corrected terrain candidate at source `0008ff506ecd7e8e4c142027a048164c03f9eb7c` passed Linux formatting, compilation, Clippy, smoke process supervision and all 11 application tests plus 2 core tests. Windows quality, Rust 1.97.1 MSRV and dependency policy passed in CI [52046358995](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52046358995).
+
+However, the exact-head artifact [17951271245](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52046358995/artifacts/17951271245) was visually inspected and rejected: it contains an almost uniform warm-tan frame, with no visible ocean, vegetation or island composition. The smoke script had accepted it after three seconds because it tested only global pixel mean and variance. Those conditions prove only that a window is non-blank; they do not prove that the scene has rendered.
+
+Commit `12659044c15b5a8574070634c4893b6de8f6342b` strengthens `scripts/capture-window.sh`: a capture is now accepted only when the image contains measurable representative sky, ocean, sand and vegetation regions, in addition to the existing native-resolution and non-blank checks. The poll continues while the application runs, rather than freezing the first varied frame. This is a verification correction, not a claim that the scene is now visually acceptable.
+
+Fresh CI [52048514026](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52048514026) and CodeQL [52048513982](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52048513982) target the stricter capture gate.
+
+**Next gate:** prove that the new capture gate waits for a complete rendered scene; inspect that image; then correct the actual camera/geometry/material issue revealed by it. M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
