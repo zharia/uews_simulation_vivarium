@@ -893,3 +893,14 @@ Current M1 source candidate: `d38cb078a6de30363a3c0b269cc3b941b34914eb`. The pre
 CI [52042073244](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52042073244): Linux formatting, compilation and Clippy passed; Windows compilation, Clippy and tests passed; MSRV and dependency policy passed. Linux all-target tests remain in progress. CodeQL [52042073200](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52042073200) passed. The Linux smoke capture has not yet run and no candidate render artifact is available.
 
 **Next task:** complete Linux tests, inspect the exact-head 1280 × 720 capture, and continue M1 terrain/art-direction work until the review rubric is met. M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
+
+
+### 2026-12-27 — visual evidence decoupled from long-running tests
+
+CI run [52042073244](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52042073244) remained in the Linux all-target test step, with the smoke capture sequenced after it. This meant a stalled/slow test suite withheld the visual artifact even though formatting, compilation, Clippy, Windows tests, MSRV and dependency policy had passed.
+
+Commit `2bae79e5a3334d1718607869b215aeb2c94ea92c` reorders the Linux job: after compile and Clippy, it now builds and smoke-renders the application, then runs the unchanged all-target tests. The capture upload remains unconditional after the test step. This makes the visual review artifact available independently of test-suite duration while retaining tests as a required gate.
+
+Fresh run [52043946403](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52043946403) is queued against the workflow change. No image is claimed until its artifact is downloaded and inspected.
+
+**Immediate task:** inspect the 52043946403 Linux job, retrieve its render artifact as soon as uploaded, and continue M1 refinement based on the actual image. M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
