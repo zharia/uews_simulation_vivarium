@@ -1472,3 +1472,12 @@ The candidate preserves the approved miniature-world framing and softens the dar
 **Evidence defect found:** artifact 17995483979 contains the PNG but not the runtime JSON, although the measurement process wrote the report. The CI log confirms the 60-second observation and aggregate values, but the raw sample series is not downloadable. This is now corrected in source: `af542fb` writes telemetry to the ignored workspace `target/m1-evidence/` directory and validates its schema/sample count; `d7f34a1` adds a mandatory evidence-file check and uploads the workspace JSON path. Replacement CI [52160419747](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52160419747) is queued on the corrected source/workflow head; CodeQL [52160419735](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52160419735) is running.
 
 **Disposition:** M1 remains ACTIVE / NOT ACCEPTED. The next task is to verify the replacement artifact contains both PNG and runtime JSON. Then complete real-desktop resizable/windowed and F11 fullscreen checks and target-GPU frame-pacing/idle-resource observations. M2 remains NOT STARTED.
+
+
+## M1 evidence-path correction — 2026-12-27
+
+Replacement CI [52160419747](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52160419747) proved that the telemetry JSON is generated and validated inside the job container (12 samples over 60 seconds), but its evidence-verification step used the host-expanded `github.workspace` path. That path did not resolve to the container's `$GITHUB_WORKSPACE` mount, so the step failed, only the PNG was uploaded, and Linux all-target tests were skipped. The render and telemetry generation themselves passed.
+
+Workflow commit `3f1b6d0` now verifies the JSON using the container's `$GITHUB_WORKSPACE` environment variable and uploads the file via a workspace-relative path. The next exact-head run must pass the evidence check, upload both PNG and JSON, and complete Linux tests before this subtask is closed.
+
+**Disposition:** M1 remains ACTIVE / NOT ACCEPTED. The fresh 0.30 candidate image is available and visually preferred in review; the remaining automated evidence task is to prove two-file artifact publication and the full Linux test gate. Real-desktop F11/window behaviour and target-hardware performance remain outstanding.
