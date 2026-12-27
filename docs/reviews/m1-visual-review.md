@@ -952,3 +952,12 @@ Vivarium pins Rootcause commit `3c993c50bb1ac86576d937660b1fc7a65131b9a1` and de
 The source change is committed as `0208f99442fb8f78676f218e35688fc079f02efd`; the pinned dependency manifest was committed immediately before it. Existing mesh-level tests now exercise the actual Rootcause-generated field, including peak/saddle range, shoreline alignment, normals and material continuity. Exact-head CI is required to validate dependency resolution, build cost and the new generated terrain. Previous manual-relief captures remain historical comparisons only, not candidates for M1 acceptance.
 
 M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
+
+
+## 2026-12-27 — RootCause generator suitability correction
+
+The first RootCause integration used `generate_alpine_massif(EmeraldCrags)`. Source inspection of the pinned upstream implementation confirms that this is an alpine-massif generator: its model includes alpine ridge archetypes, hydraulic/talus erosion and a snow mask. Setting its snowline above the normalised terrain suppresses snow but does not change the generator's geomorphological identity. It is therefore not retained as the tropical island source.
+
+The current candidate instead calls the pinned RootCause terrain library's general `generate_uplift_ridge` and `erode_analytical` methods. The latter performs stream-power incision, Priority-Flood drainage and hillslope diffusion. The output is adapted to the island's radial coastline and coastal shelf; RootCause does not own the island outline, beach palette, Bevy coordinate conversion or presentation.
+
+Candidate source: `1d941bd43f412892ca9f1105022f600289d0fc9b`. The method correction is source-reviewed but not yet build- or render-verified. CI and a fresh 1280×720 current-head capture are mandatory. Existing visual evidence predates this candidate and cannot be used to accept it.
