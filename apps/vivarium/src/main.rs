@@ -282,7 +282,7 @@ fn upland_relief(radial: f32, radius: f32, angle: f32) -> f32 {
     let taper = ((boundary - 0.78) / 0.22).clamp(0.0, 1.0);
     let taper = taper * taper * (3.0 - 2.0 * taper);
     let boundary_fade = 1.0 - taper;
-    2.65 * (rolling + summit_a + summit_b + summit_c - drainage) * boundary_fade
+    2.55 * (rolling + summit_a + summit_b + summit_c - drainage) * boundary_fade
 }
 
 /// Deterministic asymmetric radial profile: broad headlands and embayments
