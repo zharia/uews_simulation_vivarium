@@ -1345,3 +1345,11 @@ A further isolated shader refinement is committed as `cd17d207349e79ea42fedf9303
 - Replacement CI [52152018697](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52152018697) is now running on `main` with the explicit 30-minute Bevy application-build timeout. The dependency-policy job has passed; MSRV has passed; Windows and Linux quality jobs are progressing, with Linux still at workspace compilation. The Linux application capture and tests have not yet run.
 - Replacement CodeQL [52152018708](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52152018708): Actions analysis passed; Rust analysis remains in progress. The earlier candidate CodeQL run `52149709970` passed both analyses.
 - The current inspectable render remains the verified six-band / 0.38 baseline. The 0.30 smooth-transition candidate has not yet produced its own render. The review pack remains explicitly labelled as baseline evidence, not the unverified successor.
+
+
+### 2026-12-27 — replacement CI advances through Linux quality gates
+
+- On workflow head `39f0d76c48c212e3262dea53c1117ceb62a2aa79`, replacement CI [52152018697](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52152018697) has passed Linux asset provenance, formatting, action-pin validation, workspace compilation and Clippy. Windows compilation, Clippy and all-target tests passed; Rust 1.97.1 MSRV and dependency policy passed.
+- The Linux Bevy application build is now running. The runtime smoke/capture and Linux all-target tests remain pending; no artifact exists for this candidate yet.
+- Replacement CodeQL [52152018708](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52152018708): GitHub Actions analysis passed; Rust analysis remains in progress.
+- The source candidate remains `cd17d207349e79ea42fedf930305f7b20a6f5c68`; the current head commit changes only CI timeout policy and documentation. The six-band / 0.38 image remains the latest inspectable render. The smooth-transition / 0.30 candidate is not visually judged until its own current-head capture is retrieved and inspected.
