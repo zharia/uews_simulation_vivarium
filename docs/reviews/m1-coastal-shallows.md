@@ -125,3 +125,8 @@ The failed run is not acceptance evidence. A fresh exact-head CI and CodeQL run 
 ### Corrected exact-head run
 
 The namespace correction at [cbcdca8](https://github.com/zharia/uews_simulation_vivarium/commit/cbcdca8d1dfdc78c678103cde706c7a1760d6309) triggered [CI 52174417229](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52174417229) and [CodeQL 52174417331](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52174417331). Both are running against the corrected source. No result from the earlier failed/cancelled run is carried forward as evidence for this head.
+
+
+### Corrected run checkpoint — automated gates progressing
+
+In corrected exact-head CI [52174417229](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52174417229), formatting, action-pin validation, smoke/telemetry script validation, dependency policy and Rust 1.97.1 MSRV all pass. Linux workspace compilation and Windows quality checks are still running; render capture, artifact publication and tests remain downstream. [CodeQL 52174417331](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52174417331) has passed GitHub Actions analysis; Rust analysis remains in progress. No capture or full CI pass is claimed yet.
