@@ -5,7 +5,7 @@
 **Review date:** 2026-12-27  
 **Review status:** **NOT ACCEPTED — offline RootCause R16 asset integrated; exact-head application CI and visual capture pending**  
 **Current source candidate:** `c71d9512cbf046fcbf1296707da1629d6232cf00`  
-**Current CI:** [Run 52129896135](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52129896135)  
+**Current CI:** [Run 52130054549](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52130054549)  
 **Companion record:** [Implementation roadmap](../implementation-roadmap.md)
 
 ---
@@ -21,7 +21,7 @@ The RootCause CLI generation workflow is green and its full bundle is available 
 Current validation:
 - RootCause CLI build and recipe evaluation: PASS.
 - Deterministic R16 regeneration and provenance commit: PASS.
-- Runtime integration: implemented; exact-head CI run 52129896135 queued at dossier update.
+- Runtime integration: implemented; exact-head CI run 52130054549 queued at dossier update.
 - Fresh 1280×720 application-window capture: pending; current CI must complete Linux build and smoke capture.
 - M1 acceptance: NOT ACCEPTED until current-head render inspection and all required CI gates pass.
 
@@ -1001,4 +1001,4 @@ The first complete Windows test execution of the offline R16 adapter passed 13 o
 
 The adapter's relief gain has been reduced from 0.90 to 0.75. The normal test remains unchanged at >0.55. A numerical reproduction using the committed R16 bytes and the exact 256×64 polar mesh construction predicts minimum world-up 0.5640, mesh interior relief spread 0.5887, and the existing observer-scale ring spread 0.5425. This preserves broad, legible source relief while restoring margin above the normal constraint. These are pre-CI calculations, not a substitute for the test result.
 
-Current candidate: `c71d9512cbf046fcbf1296707da1629d6232cf00`. Exact-head CI [52129896135](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52129896135) is queued. M1 remains ACTIVE / NOT ACCEPTED; no visual claim is made until a fresh application capture is inspected.
+Current candidate: `c71d9512cbf046fcbf1296707da1629d6232cf00`. Exact-head CI [52130054549](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52130054549) is queued. M1 remains ACTIVE / NOT ACCEPTED; no visual claim is made until a fresh application capture is inspected.
