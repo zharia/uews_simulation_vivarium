@@ -999,3 +999,8 @@ The candidate's Windows, MSRV and dependency-policy checks were green; CodeQL co
 ### 2026-12-27 — ambient-fill hypothesis rejected; unlit isolation test
 
 The 18,000-unit ambient-fill render [17958594494](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52065353100/artifacts/17958594494) passed CI and was inspected at native resolution. The dark-green regions were essentially unchanged. Pixel samples distinguish them from both adjacent lit vegetation and ocean, so the ambient-fill change is not an adequate fix. The next diagnostic sets the terrain material to unlit while retaining geometry and vertex colours. This will determine whether the fault lies in material/vertex data/topology or PBR normals/lighting. Diagnostic commit a4e9556d; exact-head CI and capture pending. M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
+
+
+### 2026-12-27 — unlit isolation confirms PBR lighting/normal defect
+
+The unlit diagnostic capture [17959870813](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52067259912/artifacts/17959870813) removes the dark regions while preserving the terrain palette and topology. This isolates the defect to PBR lighting or generated normals rather than vertex colour or missing geometry. Unlit is diagnostic only. A regression test now checks that every generated terrain normal remains upward-facing (Y component above 0.55). Exact-head CI pending. M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
