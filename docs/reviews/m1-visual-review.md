@@ -837,3 +837,12 @@ The exact-head capture for 20d13180662f2025987331bab05df66706764af6 is 1280×720
 Candidate da8d40f11188ff9f3d5be9e29460a79db4e126dd reduces global ambient fill to 1,400 lux while retaining the existing downward daylight direction and shadow-free lighting (avoids the previously rejected hard shadow silhouettes). It also widens the green palette's elevation response, from a narrow mid-green range to a deeper lowland / brighter highland progression. Geometry and all normal, relief, valley, peak and palette bounds are unchanged. Exact-head CI and a fresh capture are pending. The 20d131 render is retained as a rejected visual comparison, not an M1 deliverable.
 
 M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
+
+
+## 54. Split the upland plateau into distinct peaks and a drainage valley — 2026-12-27
+
+The 1,400-lux lighting and deeper elevation palette improved tonal separation, but the new render still needs a recognisable landform rather than a single smooth green cap. Review of the height function identified the underlying cause: three wide Gaussian summits overlap so extensively that they merge into one broad plateau, while the drainage depression is too diffuse to read as a valley.
+
+Candidate d32c866cb593e710c49c80defaf1f8e066fb8796 separates the three summit centres and narrows their footprints (A: −0.36/0.16, B: 0.36/−0.30, C: 0.02/0.52), and gives the central drainage a more definite channel. Peak amplitudes are reduced to keep the landform within the existing slope envelope. The current five-point regression samples are expected to span approximately 0.22–0.26 units with a maximum below 0.34; the world-space normal floor, valley floor, peak ceiling and all other gates remain unchanged. This expectation must be confirmed by exact-head CI and visual inspection. The previous 1,400-lux render [17975642833](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52107315761/artifacts/17975642833) is retained as a tonal comparison, not an accepted deliverable.
+
+M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
