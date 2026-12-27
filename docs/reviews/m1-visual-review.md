@@ -4,9 +4,9 @@
 **Milestone:** M1 — fixed observer and first island scene  
 **Review date:** 2026-12-27  
 **Review status:** **NOT ACCEPTED — compact-island scale correction committed; exact-head CI and fresh visual capture pending**  
-**Current source candidate:** `fd33808c0a42d0eeea0f85ab65540139392ac492`  
-**Verification head:** `fd33808c0a42d0eeea0f85ab65540139392ac492` (compact-island transform and footprint regression test)  
-**Current CI:** [Run 52130054549](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52130054549)  
+**Current source candidate:** `348bf635e258bc0e053a2276686119f4142d641c`  
+**Verification head:** `348bf635e258bc0e053a2276686119f4142d641c` (compact horizontal footprint; restored vertical datum/normal scale)  
+**Current CI:** [Run 52132630267](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52132630267) · [CodeQL 52132630356](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52132630356)  
 **Companion record:** [Implementation roadmap](../implementation-roadmap.md)
 
 ---
@@ -22,7 +22,7 @@ The RootCause CLI generation workflow is green and its full bundle is available 
 Current validation:
 - RootCause CLI build and recipe evaluation: PASS.
 - Deterministic R16 regeneration and provenance commit: PASS.
-- Runtime integration: implemented; exact-head CI run 52130054549 running at dossier update.
+- Runtime integration: implemented; exact-head CI run 52132630267 running at dossier update.
 - Fresh 1280×720 application-window capture: pending; current CI must complete Linux build and smoke capture.
 - M1 acceptance: NOT ACCEPTED until current-head render inspection and all required CI gates pass.
 
@@ -33,9 +33,9 @@ Current validation:
 |---|---|---|
 | RootCause CLI build and recipe evaluation | PASS | Generation run 52126566595 |
 | Deterministic R16 regeneration | PASS | Generation run 52126566595 |
-| R16 source hash, recipe hash and pinned provenance validation | PASS | CI 52130054549 |
+| R16 source hash, recipe hash and pinned provenance validation | PASS | CI 52132630267 |
 | Cargo.lock regeneration and publication | PASS | Lockfile run 52129346043 |
-| Rust formatting | PASS | CI 52130054549 |
+| Rust formatting | PASS | CI 52132630267 |
 | Action-pin validation | PASS | CI 52130054549 |
 | Rust 1.97.1 MSRV compilation | PASS | CI 52130054549 |
 | Dependency policy | PASS | CI 52130054549 |
@@ -64,7 +64,7 @@ The source geomorphology is generated offline by the pinned RootCause CLI recipe
 
 The application embeds the R16 asset and bilinearly samples it. No RootCause crate or terrain generation runs at startup. Vivarium owns the island-specific radial mask, asymmetric coastline, coastal shelf, beach transition and common ocean datum. The sandy coast and vegetated upland are one continuous mesh with shared vertices, normals and a smooth material transition; there is no stacked green overlay. The mesh uses 256 angular segments and 64 radial rings.
 
-The adapter is deliberately narrow and deterministic. For normalized R16 sample (H(u,v)), the interior relief is `(H - 0.22) × 0.75 × (1 - smoothstep(0.55, 1.0, r))`, where (r) is the normalized interior radius. The sample coordinates are derived from the irregular island radius and mapped into the source tile; the outer 24% of the island is a separate continuous beach ramp from local height −0.53 to 0.035. The complete mesh is transformed by scale `(5.5, 1.5, 4.0)` and translation `(0, 0.046, 0)`, preserving the ocean datum at −1.12. Its resulting footprint is approximately 11 × 8 m; this is intentionally a small offshore island rather than a broad landmass. The 0.75 relief gain is a measured correction to the initial 0.90 adapter: it restores the world-space normal invariant (>0.55) without sacrificing the mesh-wide peak/saddle range. Numerical reproduction from the committed R16 bytes predicts minimum world-up 0.5640 and mesh relief spread 0.5887; the unchanged Windows regression test has passed on the current candidate.
+The adapter is deliberately narrow and deterministic. For normalized R16 sample (H(u,v)), the interior relief is `(H - 0.22) × 0.75 × (1 - smoothstep(0.55, 1.0, r))`, where (r) is the normalized interior radius. The sample coordinates are derived from the irregular island radius and mapped into the source tile; the outer 24% of the island is a separate continuous beach ramp from local height −0.53 to 0.035. The complete mesh is transformed by scale `(5.5, 2.2, 4.0)` and translation `(0, 0.046, 0)`, preserving the ocean datum at −1.12. Its resulting footprint is approximately 11 × 8 m; this is intentionally a small offshore island rather than a broad landmass. The 0.75 relief gain is a measured correction to the initial 0.90 adapter. The compact-footprint candidate's temporary vertical-scale reduction to 1.5 was rejected by exact-head Windows tests (shoreline +0.371 m; minimum world-up 0.42625). The corrective source restores vertical scale 2.2 while retaining the compact horizontal footprint; exact-head test confirmation is pending.
 
 Regression tests cover the R16 dimensions and normalized range, pinned generator revision and seed, peak/saddle relief, finite elevations, shoreline alignment after world transformation, world-space normals, coastline variation and material continuity. The full RootCause CLI bundle is retained as a CI artifact for source inspection; its biome tile is not treated as the finished island.
 
