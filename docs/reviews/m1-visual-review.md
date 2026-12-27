@@ -627,3 +627,21 @@ The softened-relief candidate at `9e31d2afe0593717bfdd3c7bdf38a788b5ddaf7f` pass
 The next candidate, `f92072e7fff530a5cbacfd5564d7619eb46ca4cf`, adds a much stronger cool sky-fill term (`GlobalAmbientLight`, 4,500 cd/m²), shifts the direct daylight closer to overhead, and increases broad, bounded material variation. It also removes the now-obsolete test-only colour helper. Exact-head CI [52063291178](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52063291178) and CodeQL [52063291205](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52063291205) are validating this candidate. Its render has not yet been produced or inspected.
 
 M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
+
+
+## 35. Render diagnosis revised; stronger ambient fill under validation — 2026-12-27
+
+### Evidence and correction
+
+The 1280 × 720 render from artifact [17957441481](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52060857210/artifacts/17957441481) has broad, softened landforms, but the upland retains two conspicuous, sharply bounded, near-black regions. Inspection of the actual image shows these are not merely steep silhouette facets; the green landform remains broadly flat, and the dark regions are too uniform to justify the earlier terrain-relief-only diagnosis. The previous assertion that reducing relief amplitude would resolve them is withdrawn.
+
+Source inspection shows the scene is rendered with fixed exposure `EV100 13`, no directional cast shadows, and global ambient fill of only `4,500` (the previous 180-unit fill was already inadequate). At this exposure, the ambient contribution is still too weak to preserve the intended green palette on faces receiving little direct light. This is now the primary working hypothesis; it must be confirmed by the next image, not treated as established fact.
+
+### Current candidate
+
+- `f92072e7`: added a 4,500-unit cool global fill, shifted the sun closer to overhead, and increased broad material variation.
+- `b960b056`: raises global fill to 18,000 units while retaining fixed photographic exposure and overhead daylight; removes obsolete diagnostic wording.
+- `4905940c`: changes the daylight-direction regression to assert a strongly downward direction and removes a Clippy-rejected assertion on a constant.
+- `264ad78c`: widens the bounded sand-variation regression range after the previous threshold proved too restrictive.
+
+The exact-head run for `264ad78c` had Windows, MSRV and dependency-policy checks passing, and its CodeQL workflow completed successfully. Linux was still building the visual-capture executable when the ambient-fill change superseded it. The new exact-head CI and fresh render for `b960b056` are pending. The softened-relief image remains a rejected diagnostic, not a deliverable. M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
