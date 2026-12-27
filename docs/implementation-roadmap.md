@@ -1109,3 +1109,8 @@ The mesh centre-fan vertex previously used only coastal_height(0), while all sur
 ### 2026-12-27 — correct polar centre height continuity
 
 Source inspection found that the centre vertex omitted the upland relief while adjacent ring vertices included it. The centre fan therefore did not sample the same heightfield function as the rest of the mesh. The centre now applies the same relief term; the validated low-frequency profile and explicit normals remain. Candidate 288fd4eb; exact-head CI and render pending.
+
+
+### 2026-12-27 — restore baseline relief regression
+
+The polar centre relief correction passed the world-space normal test. The remaining Windows failure was the relief-amplitude threshold, which had been raised to >0.20 for the rejected exaggerated-relief experiment. The restored baseline profile is validated against >0.08; this threshold is restored while retaining the world-space normal floor, valley floor and peak ceiling. Run 52076954223 had 11/12 tests pass; only the stale threshold failed. Candidate 9cd2dc0e02dc83c81b1d9e72128e0b210c6cb75b; exact-head CI and render pending. M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
