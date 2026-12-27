@@ -7,7 +7,7 @@
 **Current source candidate:** `cd17d207349e79ea42fedf930305f7b20a6f5c68` (six tonal bands, softened transitions, 0.30 shader blend; exact-head verification pending)  
 **Approved visual-reference head:** `2d67ead1660621fc2e2362c760b505ba454d0d09`; **current source:** `53dc4317f19ec4c53e141809c22a0d03f53d2b38` (camera restored)  
 **Latest completed visual baseline:** [CI 52144441788](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52144441788) — PASS · [CodeQL 52144441747](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52144441747) — PASS · [render artifact 17989419881](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52144441788/artifacts/17989419881)  
-**Current candidate verification:** [CI 52149710053](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52149710053) — CANCELLED after Linux application-build step remained active without a capture · [CodeQL 52149709970](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52149709970) — IN PROGRESS; Linux application build and Rust analysis are still running. No capture for this candidate is available yet.  
+**Current candidate verification:** [CI 52152018697](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52152018697) — IN PROGRESS on workflow head `39f0d76c48c212e3262dea53c1117ceb62a2aa79`; Linux workspace compilation and Clippy have passed, and the Bevy application build is running · [CodeQL 52152018708](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52152018708) — Actions analysis PASS; Rust analysis IN PROGRESS. The earlier run 52149710053 was cancelled before producing a capture.  
 **Companion record:** [Implementation roadmap](../implementation-roadmap.md)
 
 ---
@@ -25,8 +25,9 @@ Current validation:
 - Deterministic R16 regeneration and provenance commit: PASS.
 - Runtime integration: implemented; latest completed full verification is CI 52144441788.
 - Six-band / 0.38 visual baseline: inspected at native resolution; technically verified and visually improved, but not final material acceptance.
-- Current smooth-transition / 0.30 candidate: source `cd17d207349e79ea42fedf930305f7b20a6f5c68`; exact-head CI 52149710053 and CodeQL 52149709970 are in progress.
-- Current candidate's Linux Bevy application build: IN PROGRESS; smoke capture, artifact upload and Linux tests have not yet run. Windows tests, MSRV and dependency policy have passed; CodeQL Rust and Actions have both passed.
+- Current smooth-transition / 0.30 candidate: source `cd17d207349e79ea42fedf930305f7b20a6f5c68`; source is unchanged by workflow-only commit `39f0d76c48c212e3262dea53c1117ceb62a2aa79`.
+- Replacement CI 52152018697: Windows compilation, Clippy and tests PASS; Linux provenance, formatting, action-pin validation, workspace compilation and Clippy PASS; Linux Bevy application build IN PROGRESS. Runtime smoke, capture upload and Linux tests have not yet run. MSRV and dependency policy PASS.
+- Replacement CodeQL 52152018708: Actions analysis PASS; Rust analysis IN PROGRESS. The earlier candidate run 52149710053 was cancelled before producing a capture.
 - M1 acceptance: NOT ACCEPTED until current-head render inspection and remaining scene/runtime acceptance gates pass.
 
 
@@ -44,16 +45,16 @@ Current validation:
 | Dependency policy | PASS | CI 52132919314 |
 | Linux workspace compilation | PASS | CI 52132919314 |
 | Linux Clippy | PASS | CI 52132919314 |
-| Linux Bevy application build | PENDING | Replacement CI 52152018697; prior run 52149710053 cancelled |
+| Linux Bevy application build | IN PROGRESS | Replacement CI 52152018697; workspace compilation and Clippy passed |
 | Linux runtime smoke and 1280×720 capture | PENDING | Follows application build in CI 52152018697 |
 | Linux all-target tests | PENDING | Follows capture in CI 52152018697 |
 | Windows toolchain installation | PASS | CI 52132919314 |
 | Windows compilation | PASS | CI 52132919314 |
 | Windows Clippy | PASS | CI 52132919314 |
 | Windows all-target tests | PASS | CI 52132919314 |
-| CodeQL — Actions | PASS | Run 52149709970 |
-| CodeQL — Rust | PASS | Run 52149709970; replacement run 52152018708 in progress |
-| Fresh current-head application capture | NOT AVAILABLE | Must be uploaded by CI 52149710053 |
+| CodeQL — Actions | PASS | Replacement run 52152018708 |
+| CodeQL — Rust | IN PROGRESS | Replacement run 52152018708 |
+| Fresh current-head application capture | NOT AVAILABLE | Awaiting build, smoke test and upload in CI 52152018697 |
 | Native-resolution visual review | PENDING | Requires fresh current-head capture |
 | M1 acceptance | **NOT ACCEPTED** | Visual review and full CI incomplete |
 
