@@ -55,9 +55,9 @@ Vivarium's visual identity is **refined stylised naturalism**: an illustrated tr
 
 ## Current milestone review
 
-**M1 — First rendered tropical-island vertical slice: ACTIVE / NOT ACCEPTED.** The first PBR render with explicit world-space-correct finite-difference normals [artifact 17961487863](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52072281752/artifacts/17961487863) removed the large near-black regions. The scene remains too pale and the upland still needs stronger visual hierarchy.
+**M1 — First rendered tropical-island vertical slice: ACTIVE / NOT ACCEPTED.** The first PBR render with explicit world-space-correct finite-difference normals [artifact 17961487863](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52072281752/artifacts/17961487863) removed the large near-black regions. The image remains too pale and the upland needs stronger visual hierarchy.
 
-Current source candidate: `9d24eeb18f549d4dec5c282e190d91e66f6270cd`. The attempted high-relief passes failed the unchanged world-space normal gate (minimum upward component 0.299) and exceeded the material-variation bounds. The current correction returns to the proven gentle ridge field with a 1.25× gain, retains the reduced 3,500-unit ambient fill and angled daylight, and uses elevation-responsive vegetation tones without increasing material noise. Exact-head CI and a fresh render are pending. The [M1 visual review dossier](docs/reviews/m1-visual-review.md) records the inspected renders and corrective decisions. M1 remains ACTIVE / NOT ACCEPTED; M2 has not started.
+Current source candidate: `ca5259bfa96fc1c657c0d42a629c49a56cc85cf5`. Higher-relief variants failed the unchanged world-space normal regression (minimum upward components 0.299 and 0.245; required >0.55), so the terrain profile has been restored to the version validated with explicit normals. The current art-direction pass instead uses 3,500-unit ambient fill, slightly angled daylight and elevation-responsive vegetation tones within the existing material-variation bounds. Exact-head CI and a fresh render are pending. The [M1 visual review dossier](docs/reviews/m1-visual-review.md) records the inspected renders and corrective decisions. M1 remains ACTIVE / NOT ACCEPTED; M2 has not started.
 
 ## Simulation methods and composition
 
