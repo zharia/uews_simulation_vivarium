@@ -64,7 +64,7 @@ The shelf is a static annular mesh that follows the same angular coastline profi
 | Generation | Once at startup |
 | Per-frame shelf update | None |
 
-The vertex-colour ramp moves from lagoon turquoise at the shoreline to the authored open-ocean colour at the outer edge. Colour interpolation is performed in linear light after conversion from the authored sRGB values.
+The vertex-colour ramp moves from lagoon turquoise at the shoreline to the authored open-ocean colour at the outer edge. A source audit found that the current implementation interpolates the authored sRGB components first and linearizes the interpolated result; despite the source comment, this is not true linear-light interpolation. Correct endpoint conversion followed by linear interpolation is a pending source correction.
 
 The shelf and ocean now share the same material roughness (0.32) and metallic value (0.08). This removes the known material-parameter mismatch at the colour-matched boundary. It is a seam-reduction measure, not proof of a visually seamless result.
 
@@ -199,3 +199,8 @@ M2 remains **NOT STARTED**. No subsequent milestone should obscure or bypass the
 | Avoid hard waterline boundary | Annular colour gradient and matched outer BRDF parameters | Intent addressed; image review required |
 
 This assessment is based on the source and the canonical style guide, not a subjective judgement of an unavailable candidate screenshot. It prevents a technically valid mesh from being mistaken for complete art-direction compliance.
+
+
+### Additional source-review finding: colour interpolation
+
+The shelf builder's comment claims linear-light interpolation, but the current implementation blends the authored sRGB endpoint values and then converts that blended value to linear. Correct linear-light interpolation requires converting each endpoint to linear first, then blending those linear values. The difference is limited to the colour ramp, but the code and documentation should agree and the mathematically correct operation is straightforward. This correction is queued behind the currently running exact-head render job so it does not cancel the active evidence run. The present candidate's render must not be treated as the final colour-ramp candidate after that correction is made.
