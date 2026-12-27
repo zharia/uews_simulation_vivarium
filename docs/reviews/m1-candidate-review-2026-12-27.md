@@ -122,7 +122,7 @@ These are geometry and data-integrity checks. They do not substitute for visual 
 
 ## 6. Verification ledger
 
-The ledger below distinguishes completed evidence from work still running. It refers to the exact candidate head above, not to earlier screenshots or previous commits.
+The table below is the completed verification ledger for the last fully evidenced candidate, `cbcdca8d`. It is historical evidence and does not verify the corrected current source candidate `4340ff1`; current-head verification is tracked in Section 11 and its subsequent correction addenda.
 
 | Gate | Current result | Evidence |
 |---|---|---|
@@ -179,7 +179,8 @@ M2 remains **NOT STARTED**. No subsequent milestone should obscure or bypass the
 
 ## 9. Source and review links
 
-- [Candidate source commit](https://github.com/zharia/uews_simulation_vivarium/commit/cbcdca8d1dfdc78c678103cde706c7a1760d6309)
+- [Current corrected source commit](https://github.com/zharia/uews_simulation_vivarium/commit/4340ff1569acfc862ebacc7c977295e7c23e2027)
+- [Last fully evidenced source commit](https://github.com/zharia/uews_simulation_vivarium/commit/cbcdca8d1dfdc78c678103cde706c7a1760d6309)
 - [Exact-head CI run](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52174417229)
 - [Exact-head CodeQL run](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52174417331)
 - [Coastal-shallows engineering dossier](m1-coastal-shallows.md)
