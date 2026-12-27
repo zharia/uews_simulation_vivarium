@@ -1104,3 +1104,8 @@ The broad-shoulder 1.4× relief candidate failed the unchanged world-space norma
 ### 2026-12-27 — apply relief consistently to the polar centre
 
 The mesh centre-fan vertex previously used only coastal_height(0), while all surrounding ring vertices also included upland relief. The centre now evaluates the same upland_relief(0, 0, 0) contribution as the rest of the interior. This removes an inconsistent centre point in the heightfield. Candidate 288fd4eb43ece75e7e4243719ae98e935e0ae9ff; exact-head CI and fresh visual capture pending. M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
+
+
+### 2026-12-27 — correct polar centre height continuity
+
+Source inspection found that the centre vertex omitted the upland relief while adjacent ring vertices included it. The centre fan therefore did not sample the same heightfield function as the rest of the mesh. The centre now applies the same relief term; the validated low-frequency profile and explicit normals remain. Candidate 288fd4eb; exact-head CI and render pending.
