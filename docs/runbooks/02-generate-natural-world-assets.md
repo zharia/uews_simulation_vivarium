@@ -8,7 +8,7 @@ Use RootCause to create reproducible candidate assets for the tropical-island en
 
 The M1 island uses the dedicated recipe `assets/recipes/m1-tropical-island.rcp`, evaluated by the workflow `.github/workflows/rootcause-m1.yml` at the exact RootCause revision recorded in the toolchain lock. The workflow builds the native CLI, evaluates the tropical-moist biome at seed 42, exports a GLB, normalized 129×129 R16 heightfield, EXR, PBR maps, diagnostics, six-view lookdev and manifest, then repeats the evaluation and byte-compares the R16 output.
 
-The workflow uploads the complete review bundle and commits only the runtime source heightfield plus its provenance sidecar to `assets/generated/rootcause/m1/`. The application embeds that R16 field; it does not link the RootCause crate or launch the CLI. Vivarium remains responsible for the island coastline, shelf, beach, ocean and Bevy presentation. The exported biome tile is not accepted as the finished island.
+The workflow uploads the complete review bundle and commits only the runtime source heightfield plus its provenance sidecar to `assets/generated/rootcause/m1/`. The application embeds that R16 field; it does not link the RootCause crate or launch the CLI. Vivarium remains responsible for the island coastline, shelf, beach, ocean and Bevy presentation. The exported biome tile is not accepted as the finished island. The CI asset validator additionally checks the immutable generator revision, recipe SHA-256, 129×129 R16 byte length and committed heightfield SHA-256 against the provenance JSON.
 
 ## Inputs
 
