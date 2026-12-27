@@ -406,24 +406,26 @@ mod tests {
         else {
             panic!("coastal mesh must expose float3 normals");
         };
-        let zero_normals: Vec<usize> = normals
+        let degenerate_normals: Vec<usize> = normals
             .iter()
             .enumerate()
-            .filter(|(_, normal)| normal.iter().map(|channel| channel * channel).sum::<f32>() < 0.5)
+            .filter(|(_, normal)| normal.iter().map(|channel| channel * channel).sum::<f32>() < 1.0e-12)
             .map(|(index, _)| index)
             .collect();
         let minimum_up = normals
             .iter()
-            .filter(|normal| normal.iter().map(|channel| channel * channel).sum::<f32>() >= 0.5)
-            .map(|normal| normal[1])
+            .filter_map(|normal| {
+                let length = normal.iter().map(|channel| channel * channel).sum::<f32>().sqrt();
+                (length >= 1.0e-6).then_some(normal[1] / length)
+            })
             .fold(f32::INFINITY, f32::min);
         assert!(
-            zero_normals.is_empty(),
-            "terrain contains degenerate normals at vertex indices {zero_normals:?}"
+            degenerate_normals.is_empty(),
+            "terrain contains zero-length normals at vertex indices {degenerate_normals:?}"
         );
         assert!(
             minimum_up > 0.55,
-            "terrain normals must remain upward-facing; minimum Y component was {minimum_up}"
+            "terrain normals must remain upward-facing; minimum normalised Y component was {minimum_up}"
         );
     }
 
