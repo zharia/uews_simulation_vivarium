@@ -62,12 +62,15 @@ jobs:
       - name: Run Clippy
         run: cargo clippy --locked --workspace --all-targets -- -D warnings
 
+      # Capture the visual milestone before the potentially long all-target
+      # test suite. This keeps the review artifact available even when a test
+      # hangs or reaches its timeout; tests still remain a required CI gate.
+      - name: Smoke-test application startup
+        run: bash scripts/smoke-launch.sh
+
       - name: Run tests
         timeout-minutes: 60
         run: cargo test --profile dev --locked --workspace --all-targets -- --nocapture
-
-      - name: Smoke-test application startup
-        run: bash scripts/smoke-launch.sh
 
       - name: Upload M1 rendered-scene capture
         if: always()
