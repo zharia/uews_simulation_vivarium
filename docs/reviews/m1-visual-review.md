@@ -752,3 +752,12 @@ The vertex palette now uses the actual heightfield elevation to vary the upland 
 The first contrast-refinement candidate c4fa2905 was rejected by CI before capture. The stronger 2.2× relief made the existing tight Gaussian ridges and the power-law fade at the vegetation boundary too steep: the world-space normal regression correctly measured a minimum upward component of 0.299 (required >0.55). Linux also caught one rustfmt line wrap. Neither failure is being worked around by weakening the normal gate.
 
 The follow-up changes the relief field itself: rolling wavelengths are longer, summit and drainage footprints are broader, and the boundary fade is a cubic smoothstep with zero slope at both ends rather than a power-law fade with a steep terminal gradient. The amplitude remains 2.2× so the image can retain a meaningful vertical hierarchy. Candidate commit 630b2df2607de5401b08338bc909e8663f625b36. Exact-head CI and visual capture pending. M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
+
+
+## 47. Preserve normal-quality gate while easing high-gradient terrain — 2026-12-27
+
+The c4fa2905 contrast candidate failed two independent gates: rustfmt required a multiline assertion, and Windows' world-space normal test measured a minimum upward component of 0.299 against the 0.55 floor. This was a real geometry regression, not a reason to relax the normal test. Review of the current art-directed relief showed that the 2.4× multiplier combined with a power-law boundary fade (exponent 0.55) produced an unnecessarily sharp terminal slope.
+
+The current follow-up retains the broad overlapping ridge shapes and 3,500-unit ambient fill, but replaces the power-law boundary with cubic smoothstep and reduces relief gain from 2.4× to 2.0×. This preserves a stronger-than-original landform while restoring a zero-gradient transition at the vegetation boundary. The normal regression remains unchanged. Candidate c73a94118c335398846635ad78d3060ddf5ba59f. Exact-head CI and a fresh image are pending.
+
+M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
