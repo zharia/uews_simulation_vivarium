@@ -884,3 +884,12 @@ Current source head is `d38cb078a6de30363a3c0b269cc3b941b34914eb`. CI [520420732
 ### 2026-12-27 — rustfmt correction and exact-head validation restart
 
 The first CI attempt [52041968123](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52041968123) for the sculpted-terrain candidate failed at formatting only; its log supplied the exact rustfmt changes. Commit `d38cb078a6de30363a3c0b269cc3b941b34914eb` applies those changes without altering the relief or material calculations. Corrected source head: `d38cb078a6de30363a3c0b269cc3b941b34914eb`. Fresh CI [52042073244](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52042073244) and CodeQL [52042073200](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52042073200) are queued. Continue from this exact head; do not treat the failed formatting attempt as validation. M1 remains ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
+
+
+### 2026-12-27 — sculpted-relief candidate validation checkpoint
+
+Current M1 source candidate: `d38cb078a6de30363a3c0b269cc3b941b34914eb`. The previous exact-head image was rejected for its smooth-dome interior and uniform beach. The candidate now uses a denser 256 × 64 terrain grid, interlocking ridges, three broad summits, a shoulder, a shallow drainage hollow and stronger bounded material variation. Shoreline continuity and conforming interior geometry remain regression-tested.
+
+CI [52042073244](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52042073244): Linux formatting, compilation and Clippy passed; Windows compilation, Clippy and tests passed; MSRV and dependency policy passed. Linux all-target tests remain in progress. CodeQL [52042073200](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52042073200) passed. The Linux smoke capture has not yet run and no candidate render artifact is available.
+
+**Next task:** complete Linux tests, inspect the exact-head 1280 × 720 capture, and continue M1 terrain/art-direction work until the review rubric is met. M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
