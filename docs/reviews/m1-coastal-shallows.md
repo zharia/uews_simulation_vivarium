@@ -120,3 +120,8 @@ This section is a live evidence ledger, not a completion claim. M1 remains ACTIV
 The first hardening CI [52174249451](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52174249451) exposed a compile error in the new topology test: the Indices enum was not visible through the test module's imports. This was a test namespace issue, not a runtime mesh failure. The test now qualifies the enum through its parent module (super::Indices). Correction: [cbcdca8](https://github.com/zharia/uews_simulation_vivarium/commit/cbcdca8d1dfdc78c678103cde706c7a1760d6309).
 
 The failed run is not acceptance evidence. A fresh exact-head CI and CodeQL run is required for this correction and the full candidate.
+
+
+### Corrected exact-head run
+
+The namespace correction at [cbcdca8](https://github.com/zharia/uews_simulation_vivarium/commit/cbcdca8d1dfdc78c678103cde706c7a1760d6309) triggered [CI 52174417229](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52174417229) and [CodeQL 52174417331](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52174417331). Both are running against the corrected source. No result from the earlier failed/cancelled run is carried forward as evidence for this head.
