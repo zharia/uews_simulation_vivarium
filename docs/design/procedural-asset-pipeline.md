@@ -8,7 +8,7 @@
 
 Vivarium uses a reproducible, offline production toolchain with complementary geometry producers. **RootCause is the preferred natural-world generator**; **Sculta is the designated hard-surface, parametric and CSG geometry producer**; **Hullyeah** is the conditional static-mesh conditioner; **BoneDry** is the specialist rigging and animation authoring tool; **Jolteon** is an optional offline render/diagnostic tool. The production deliverable is a validated GLB (or a deliberately selected supported interchange format) with a complete `.asset.json` provenance sidecar.
 
-The tools are separate native developer utilities. They are not Vivarium Cargo dependencies, shipped application components or runtime services. The pipeline is a chain of specialist responsibilities, not a requirement to pass every asset through every tool. Bevy is the final compatibility gate; Vivarium owns ecological, weather and behavioural truth.
+The CLI/MCP/WASM production-tool surfaces are separate native developer utilities, not shipped application components or runtime services. **M1 exception:** the Bevy application uses the pinned `rootcause-terrain` Rust library API for its base island geomorphology; it does not invoke RootCause's CLI, MCP server or WASM package at runtime. The M1 library call is a bounded, deterministic terrain source, while M3's recipe-driven GLB production remains an offline workflow. The pipeline is a chain of specialist responsibilities, not a requirement to pass every asset through every tool. Bevy is the final compatibility gate; Vivarium owns ecological, weather and behavioural truth.
 
 - [RootCause](https://github.com/wrong-nebula/rootcause) generates terrain, coastal landforms, geology, biome vegetation, water features and reproducible world assets. Its current catalogue includes tropical-moist, tropical-dry, mangrove and coastal-headland biomes, and tropical plant forms. This makes it the preferred generator to prove against the island brief, **not a turnkey guarantee that its output already matches the complete Vivarium island**.
 - [Sculta](https://github.com/wrong-nebula/sculta) produces designed hard-surface, parametric, polyhedral and CSG geometry: constructed props, architectural elements, fixtures, engineered structures and constrained assemblies. It complements RootCause rather than replacing it. Sculta is optional per asset, not excluded from the toolchain or superseded. Its GPL-3.0-or-later licence requires review of tool distribution, code incorporation and input/output rights for the intended deliverable; separate offline execution does not automatically relicense independently generated assets.
@@ -22,6 +22,12 @@ Sculta is a retained, designated producer in the toolchain, but it is not a comp
 The reviewed immutable revisions, licence declarations and adoption states are recorded in the [toolchain register](../toolchain/README.md) and [toolchain lock](../toolchain/toolchain-lock.toml). These are review pins, not evidence that a tool has already been built or integrated successfully. Follow the [runbooks](../runbooks/README.md) for every production operation.
 
 [NeDO-Web-Sim](https://github.com/scottstts/NeDO-Web-Sim) remains research-only. It is not a replacement for the tiered Bevy shader/kinematic motion strategy and is not part of this asset-production chain.
+
+## M1 RootCause terrain-library use
+
+The active M1 island landform uses the pinned `rootcause-terrain` crate directly. It calls `generate_uplift_ridge` and `erode_analytical` with explicit grid dimensions, cell size, uplift envelope, ridge azimuth, seed, erosion duration and stage count. This replaces the previous hand-authored upland field and the unsuitable alpine `EmeraldCrags` preset.
+
+This is deliberately narrower than the M3 offline production pipeline: RootCause supplies the deterministic geomorphology field; Vivarium supplies the island outline, coastal shelf, beach/material transition, Bevy mesh and presentation. The runtime does not start an external process or include the RootCause CLI/MCP/WASM surface. The library computation currently runs once during scene startup and must remain within the M1 startup/performance budget. M3 still evaluates reproducible offline recipes, GLB interchange, asset provenance and acceptance.
 
 ## Pipeline
 
