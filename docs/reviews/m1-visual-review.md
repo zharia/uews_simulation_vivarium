@@ -3,9 +3,9 @@
 **Product:** Vivarium — *Life, unfolding.*  
 **Milestone:** M1 — fixed observer and first island scene  
 **Review date:** 2026-12-27  
-**Review status:** **NOT ACCEPTED — offline RootCause R16 asset integrated; exact-head application CI and visual capture pending**  
-**Current source candidate:** `c71d9512cbf046fcbf1296707da1629d6232cf00`  
-**Verification head:** `4bfcecaa498b18c0093433770bfcdaa4a79f4cd4` (includes source-hash/provenance validator; application source unchanged)  
+**Review status:** **NOT ACCEPTED — compact-island scale correction committed; exact-head CI and fresh visual capture pending**  
+**Current source candidate:** `fd33808c0a42d0eeea0f85ab65540139392ac492`  
+**Verification head:** `fd33808c0a42d0eeea0f85ab65540139392ac492` (compact-island transform and footprint regression test)  
 **Current CI:** [Run 52130054549](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52130054549)  
 **Companion record:** [Implementation roadmap](../implementation-roadmap.md)
 
@@ -64,7 +64,7 @@ The source geomorphology is generated offline by the pinned RootCause CLI recipe
 
 The application embeds the R16 asset and bilinearly samples it. No RootCause crate or terrain generation runs at startup. Vivarium owns the island-specific radial mask, asymmetric coastline, coastal shelf, beach transition and common ocean datum. The sandy coast and vegetated upland are one continuous mesh with shared vertices, normals and a smooth material transition; there is no stacked green overlay. The mesh uses 256 angular segments and 64 radial rings.
 
-The adapter is deliberately narrow and deterministic. For normalized R16 sample (H(u,v)), the interior relief is `(H - 0.22) × 0.75 × (1 - smoothstep(0.55, 1.0, r))`, where (r) is the normalized interior radius. The sample coordinates are derived from the irregular island radius and mapped into the source tile; the outer 24% of the island is a separate continuous beach ramp from local height −0.53 to 0.035. The complete mesh is transformed by scale `(12.0, 2.2, 8.5)` and translation `(0, 0.046, 0)`, preserving the ocean datum at −1.12. The 0.75 relief gain is a measured correction to the initial 0.90 adapter: it restores the world-space normal invariant (>0.55) without sacrificing the mesh-wide peak/saddle range. Numerical reproduction from the committed R16 bytes predicts minimum world-up 0.5640 and mesh relief spread 0.5887; the unchanged Windows regression test has passed on the current candidate.
+The adapter is deliberately narrow and deterministic. For normalized R16 sample (H(u,v)), the interior relief is `(H - 0.22) × 0.75 × (1 - smoothstep(0.55, 1.0, r))`, where (r) is the normalized interior radius. The sample coordinates are derived from the irregular island radius and mapped into the source tile; the outer 24% of the island is a separate continuous beach ramp from local height −0.53 to 0.035. The complete mesh is transformed by scale `(5.5, 1.5, 4.0)` and translation `(0, 0.046, 0)`, preserving the ocean datum at −1.12. Its resulting footprint is approximately 11 × 8 m; this is intentionally a small offshore island rather than a broad landmass. The 0.75 relief gain is a measured correction to the initial 0.90 adapter: it restores the world-space normal invariant (>0.55) without sacrificing the mesh-wide peak/saddle range. Numerical reproduction from the committed R16 bytes predicts minimum world-up 0.5640 and mesh relief spread 0.5887; the unchanged Windows regression test has passed on the current candidate.
 
 Regression tests cover the R16 dimensions and normalized range, pinned generator revision and seed, peak/saddle relief, finite elevations, shoreline alignment after world transformation, world-space normals, coastline variation and material continuity. The full RootCause CLI bundle is retained as a CI artifact for source inspection; its biome tile is not treated as the finished island.
 
@@ -1014,3 +1014,13 @@ The first complete Windows test execution of the offline R16 adapter passed 13 o
 The adapter's relief gain has been reduced from 0.90 to 0.75. The normal test remains unchanged at >0.55. A numerical reproduction using the committed R16 bytes and the exact 256×64 polar mesh construction predicts minimum world-up 0.5640, mesh interior relief spread 0.5887, and the existing observer-scale ring spread 0.5425. This preserves broad, legible source relief while restoring margin above the normal constraint. These are pre-CI calculations, not a substitute for the test result.
 
 Current candidate: `c71d9512cbf046fcbf1296707da1629d6232cf00`. Exact-head CI [52130054549](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52130054549) is queued. M1 remains ACTIVE / NOT ACCEPTED; no visual claim is made until a fresh application capture is inspected.
+
+## 2026-12-27 — island footprint corrected
+
+The previous world transform `(12.0, 2.2, 8.5)` produced a landform approximately 24 × 17 m. In the fixed observer composition that scale read as an oversized landmass rather than a small island. The application transform is now `(5.5, 1.5, 4.0)`, giving an approximately 11 × 8 m footprint while leaving the ocean plane, camera position, coastline profile, RootCause source field and material treatment unchanged. The reduced vertical scale also avoids exaggerating the source tile's relief at the smaller footprint.
+
+A new regression test, `island_footprint_remains_compact_against_the_ocean`, bounds the maximum island diameter to 12 m and to 5% of the 240 m ocean plane width. Existing shoreline waterline and world-space normal tests remain unchanged. This is a deliberate composition/scale correction, not a claim that the visual acceptance gate has passed.
+
+The terrain source remains the pinned [`wrong-nebula/rootcause`](https://github.com/wrong-nebula/rootcause) CLI output. The application still consumes the offline normalized R16 asset; it does not regenerate terrain at runtime. The exact-head CI run and fresh 1280×720 render must now verify the revised scale. Review the resulting image for a clearly bounded island with generous surrounding water, readable shoreline, and no loss of legible terrain relief.
+
+**Disposition:** M1 ACTIVE / NOT ACCEPTED pending exact-head CI and visual inspection. M2 NOT STARTED.
