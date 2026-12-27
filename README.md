@@ -55,19 +55,9 @@ Vivarium's visual identity is **refined stylised naturalism**: an illustrated tr
 
 ## Current milestone review
 
-**M1 — First rendered tropical-island vertical slice: ACTIVE / NOT ACCEPTED.** The exact-head render from source `702ebee5d1c4d29c90510786cadf3ad355124ad4` was inspected at 1280×720 and rejected: exposure and broad material separation were satisfactory, but the interior still read as a smooth dome, the beach was visually uniform, and the terrain lacked convincing landform structure.
+**M1 — First rendered tropical-island vertical slice: ACTIVE / NOT ACCEPTED.** The unified-surface candidate produced a full-scene 1280 × 720 capture, [artifact 17955952561](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52057517510/artifacts/17955952561), which was inspected and rejected: the two-surface intersection is gone, but the upland still contains sharply delineated near-black facets and the beach remains too uniform. The relief has since been rebuilt with broad, lower-amplitude rolling forms and wide summits. The capture workflow now terminates the application cleanly immediately after the verified frame is saved; its previous nested timeout caused a false smoke failure after successful capture.
 
-The 256 × 64 sculpted-relief candidate in source `d38cb078a6de30363a3c0b269cc3b941b34914eb` was validated in exact-head run `52044187798` (head `4eedb4832b1228c92dd52999ba66c78f29f029be`). Its 1280×720 render, artifact [17950391498](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52044187798/artifacts/17950391498), was inspected and rejected: the interior still reads as a radial mound, the beach is nearly uniform, and a hard shadow patch and angular shoreline inset detract from the composition.
-
-Source review found that the base height profile and its regression test explicitly preserved the dome. Commit `565f63dd3a608f638ede06088a31f305703eabea` replaces it with a broad, low upland platform and continuous beach ramp, updates the terrain invariant, and strengthens bounded sand variation. The exact-head render was then rejected because the capture contained only a uniform tan frame: the smoke check had mistaken pixel variance for a complete scene. Commit `12659044c15b5a8574070634c4893b6de8f6342b` now requires visible sky, ocean, sand and vegetation before accepting a capture. This is a new candidate awaiting exact-head validation, not an accepted visual result.
-
-- Rejected earlier baseline: [run 52039546076](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52039546076), artifact [17948382949](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52039546076/artifacts/17948382949), source `702ebee`.
-- Rejected sculpted-relief render: [run 52044187798](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52044187798), artifact [17950391498](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52044187798/artifacts/17950391498).
-- Rejected platform candidate CI: [run 52046358995](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52046358995), passed; its render artifact [17951271245](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52046358995/artifacts/17951271245) was rejected as an incomplete scene capture.
-- Fresh capture-gate CI: [run 52048514026](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52048514026), queued.
-- The workflow publishes the image immediately after smoke capture and before the unchanged all-target test suite; the test gate remains mandatory.
-
-The [M1 visual review dossier](docs/reviews/m1-visual-review.md) records rejected evidence, candidate changes and acceptance criteria. The [implementation roadmap](docs/implementation-roadmap.md) governs milestone order. M2 has not started.
+Current source candidate: `b2b1a48969aa56ce73d5157f8df5c38d2db7bba7`. Exact-head CI and a fresh image are pending. The [M1 visual review dossier](docs/reviews/m1-visual-review.md) records the rejected render, diagnosis and corrective work. M2 has not started.
 
 ## Simulation methods and composition
 
