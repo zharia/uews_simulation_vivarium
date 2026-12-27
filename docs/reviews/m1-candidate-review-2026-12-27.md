@@ -225,7 +225,7 @@ The previous candidate `cbcdca8d1dfdc78c678103cde706c7a1760d6309` has now comple
 
 Evidence: [CI 52174417229](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52174417229) · [CodeQL 52174417331](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52174417331).
 
-The runtime capture used Mesa llvmpipe software Vulkan. It proves the automated Linux render/startup/stability/evidence path; it is not representative target-GPU performance evidence. The previous candidate's image is not a visual acceptance of the corrected source below.
+The runtime capture used Mesa llvmpipe software Vulkan. It proves the automated Linux render/startup/stability/evidence path; it is not representative target-GPU performance evidence. The 60-second report recorded 276.06% average CPU relative to one logical CPU and 548,748 KiB maximum RSS across 12 samples. This is software-renderer diagnostic data from a two-vCPU CI runner, not a target-GPU efficiency, power or thermal result. The previous candidate's image is not a visual acceptance of the corrected source below.
 
 ### Corrected source candidate
 
