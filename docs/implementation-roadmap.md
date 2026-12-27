@@ -1064,3 +1064,8 @@ The exact-head workflow [52072281752](https://github.com/zharia/uews_simulation_
 ### 2026-12-27 — broaden upland articulation and elevation palette
 
 The first PBR render with explicit normals is free of dark patches but remains too smooth. The new art-direction candidate widens and strengthens overlapping summits, broadens rolling ridges, softens the upland boundary fade, and uses height-driven green palette variation while keeping the beach warm. Normal-orientation regression remains the guardrail. Candidate e1c438a9; exact-head CI and capture pending.
+
+
+### 2026-12-27 — broaden relief and smooth its boundary
+
+The first 2.2× relief experiment failed the world-space normal regression (minimum upward component 0.299 versus required >0.55), showing that narrow summits and a power-law boundary fade created excessively steep slopes. The gate is retained. Rolling wavelengths and summit/drainage footprints are broadened, and the boundary fade is changed to cubic smoothstep so its slope returns to zero at the vegetation edge. A rustfmt wrap was corrected. Candidate 630b2df2607de5401b08338bc909e8663f625b36; exact-head CI and capture pending. M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
