@@ -955,3 +955,8 @@ The unified-surface candidate passed compilation and Clippy, but its Linux smoke
 ### 2026-12-27 — whole-phase capture deadline
 
 The first capture watchdog revision bounded individual external commands but left cumulative retry time unbounded. Commits `d2249936` and `1cba5055` add a 35-second whole-phase deadline and check it between pixel-classification operations. This prevents repeated slow image checks from extending the smoke stage indefinitely. The visual outcome is still unknown; the unified-surface candidate requires a fresh inspected render. M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
+
+
+### 2026-12-27 — outer smoke-stage watchdog
+
+The Linux smoke step continued beyond the script's own capture deadline, with the background `cargo run`/timeout lifecycle the suspected but unconfirmed cause (job logs were unavailable). Commit `51cf9222` adds a two-minute workflow-step timeout. Artifact upload remains unconditional so failed captures are still surfaced. This is an execution bound, not a visual result; the unified-surface render remains unreviewed. M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
