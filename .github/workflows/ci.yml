@@ -43,12 +43,15 @@ jobs:
       - name: Validate asset provenance records
         run: python3 scripts/validate-assets.py
 
-      - name: Generate lockfile only for the initial bootstrap
-        shell: bash
-        run: |
-          if [ ! -f Cargo.lock ]; then
-            cargo generate-lockfile
-          fi
+      - name: Resolve and lock the pinned Rootcause dependency
+        run: cargo generate-lockfile
+
+      - name: Upload resolved Cargo.lock for review
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: rootcause-cargo-lock
+          path: Cargo.lock
+          retention-days: 7
 
       - name: Check formatting
         run: cargo fmt --all -- --check
@@ -103,10 +106,8 @@ jobs:
       - name: Cache Cargo
         uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
 
-      - name: Generate lockfile only for the initial bootstrap
-        shell: pwsh
-        run: |
-          if (-not (Test-Path Cargo.lock)) { cargo generate-lockfile }
+      - name: Resolve and lock the pinned Rootcause dependency
+        run: cargo generate-lockfile
 
       - name: Check compilation
         run: cargo check --locked --workspace --all-targets
@@ -137,12 +138,8 @@ jobs:
         with:
           shared-key: linux-msrv-1.97.1
 
-      - name: Generate lockfile only for the initial bootstrap
-        shell: bash
-        run: |
-          if [ ! -f Cargo.lock ]; then
-            cargo generate-lockfile
-          fi
+      - name: Resolve and lock the pinned Rootcause dependency
+        run: cargo generate-lockfile
 
       - name: Check minimum supported version
         run: cargo check --locked --workspace --all-targets
@@ -166,12 +163,8 @@ jobs:
         with:
           shared-key: linux-stable
 
-      - name: Generate lockfile only for the initial bootstrap
-        shell: bash
-        run: |
-          if [ ! -f Cargo.lock ]; then
-            cargo generate-lockfile
-          fi
+      - name: Resolve and lock the pinned Rootcause dependency
+        run: cargo generate-lockfile
 
       - name: Check licences, advisories, bans and sources
         run: cargo deny --all-features check
