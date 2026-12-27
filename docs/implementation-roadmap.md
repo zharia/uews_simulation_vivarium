@@ -1059,3 +1059,8 @@ The PBR capture [17961487863](https://github.com/zharia/uews_simulation_vivarium
 ### 2026-12-27 — explicit normals eliminate dark patches; terrain articulation remains
 
 The exact-head workflow [52072281752](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52072281752) passed Linux build/capture/tests, Windows, MSRV, dependency policy and CodeQL. Render [17961487863](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52072281752/artifacts/17961487863) was inspected at 1280 × 720: the dark patches are gone with PBR restored. The remaining deficiency is an overly shallow, smooth upland and uniform beach. Next pass will strengthen broad ridge/summit articulation and restrained low-frequency colour variation, preserving the fixed camera and upward-normal regression. M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
+
+
+### 2026-12-27 — broaden upland articulation and elevation palette
+
+The first PBR render with explicit normals is free of dark patches but remains too smooth. The new art-direction candidate widens and strengthens overlapping summits, broadens rolling ridges, softens the upland boundary fade, and uses height-driven green palette variation while keeping the beach warm. Normal-orientation regression remains the guardrail. Candidate e1c438a9; exact-head CI and capture pending.
