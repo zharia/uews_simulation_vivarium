@@ -23,6 +23,7 @@ fi
 log_file="$(mktemp)"
 xwd_file="$(mktemp --suffix=.xwd)"
 screenshot_file="${RUNNER_TEMP:-/tmp}/vivarium-m1.png"
+metrics_file="${RUNNER_TEMP:-/tmp}/vivarium-m1-runtime.json"
 mkdir -p "$(dirname "$screenshot_file")"
 trap 'rm -f "$log_file" "$xwd_file"' EXIT
 
@@ -30,7 +31,7 @@ trap 'rm -f "$log_file" "$xwd_file"' EXIT
 # independently and shader failures cannot be hidden by nested bash quoting.
 set +e
 timeout --signal=TERM --kill-after=5s 180s xvfb-run -a -s "-screen 0 1280x720x24" \
-  bash scripts/capture-window.sh "$log_file" "$xwd_file" "$screenshot_file" "$vulkan_icd"
+  bash scripts/capture-window.sh "$log_file" "$xwd_file" "$screenshot_file" "$vulkan_icd" "$metrics_file"
 status=$?
 set -e
 
@@ -45,4 +46,4 @@ if [[ ! -s "$screenshot_file" ]]; then
   exit 1
 fi
 
-echo "Vivarium initialised on Mesa llvmpipe Vulkan, remained running for a 60-second stability observation, and produced a verified non-blank 1280x720 application-window render capture."
+echo "Vivarium initialised on Mesa llvmpipe Vulkan, remained running for a 60-second stability observation, and produced a verified non-blank 1280x720 application-window render capture plus interval-based runtime telemetry."
