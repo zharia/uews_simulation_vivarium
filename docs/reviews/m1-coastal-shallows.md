@@ -130,3 +130,8 @@ The namespace correction at [cbcdca8](https://github.com/zharia/uews_simulation_
 ### Corrected run checkpoint — automated gates progressing
 
 In corrected exact-head CI [52174417229](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52174417229), formatting, action-pin validation, smoke/telemetry script validation, dependency policy and Rust 1.97.1 MSRV all pass. Linux workspace compilation and Windows quality checks are still running; render capture, artifact publication and tests remain downstream. [CodeQL 52174417331](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52174417331) has passed GitHub Actions analysis; Rust analysis remains in progress. No capture or full CI pass is claimed yet.
+
+
+### Corrected run checkpoint — cross-platform checks
+
+The corrected exact-head run [52174417229](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52174417229) has now passed dependency policy, Rust 1.97.1 MSRV, formatting, action pins, asset provenance, smoke/telemetry script validation, Windows compilation and Windows Clippy. Windows all-target tests are running. Linux workspace compilation remains in progress; Linux Clippy, render/smoke, evidence upload and Linux tests are downstream. CodeQL Actions analysis has passed; Rust analysis remains in progress. The render artifact is not yet available.
