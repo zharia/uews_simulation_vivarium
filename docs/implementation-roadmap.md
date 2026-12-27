@@ -924,3 +924,12 @@ CI [52044187798](https://github.com/zharia/uews_simulation_vivarium/actions/runs
 The source review found the structural cause: `coastal_height` encoded a 1.65-unit centre-to-shore rise and a test explicitly preserved it. Commit `565f63dd3a608f638ede06088a31f305703eabea` replaces that radial summit with a broad, low upland platform and continuous beach ramp, revises the terrain-profile invariant accordingly, and strengthens bounded sand material variation. These changes are a new candidate, not an accepted render.
 
 Fresh exact-head CI [52046271427](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52046271427) is queued. **Current task:** validate the candidate, obtain and inspect its own image, and continue art direction against the actual render. M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
+
+
+### 2026-12-27 — false-positive render capture corrected
+
+The broad-platform candidate `0008ff506ecd7e8e4c142027a048164c03f9eb7c` passed formatting, compilation, Clippy, all 13 tests, Windows quality, MSRV and dependency policy in CI [52046358995](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52046358995). Its render artifact [17951271245](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52046358995/artifacts/17951271245) was inspected and rejected: it is an almost uniform tan frame, with no visible ocean, vegetation or island. The existing smoke capture had accepted this premature frame because it measured only global mean and variance.
+
+Commit `12659044c15b5a8574070634c4893b6de8f6342b` changes the capture gate to require visible sky, ocean, sand and vegetation regions, as well as native 1280×720 dimensions and non-blank pixels. Fresh CI [52048514026](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52048514026) and CodeQL [52048513982](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52048513982) are queued.
+
+**Current task:** validate the stronger capture gate, inspect a complete scene frame, then correct the underlying camera/geometry/material issue. M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
