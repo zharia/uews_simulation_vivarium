@@ -55,9 +55,9 @@ Vivarium's visual identity is **refined stylised naturalism**: an illustrated tr
 
 ## Current milestone review
 
-**M1 — First rendered tropical-island vertical slice: ACTIVE / NOT ACCEPTED.** The first PBR render with explicit world-space-correct finite-difference normals [artifact 17961487863](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52072281752/artifacts/17961487863) removed the large near-black regions. The centre-fan correction then applied upland relief consistently to the polar mesh's central vertex and surrounding rings; the resulting capture [17964076041](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52077499887/artifacts/17964076041) passed CI but remains too flat for acceptance.
+**M1 — First rendered tropical-island vertical slice: ACTIVE / NOT ACCEPTED.** The current render has a coherent island outline, broad beach and ocean, but visual inspection found that the upland still reads as a smooth, uniformly lit green plateau. The 2.2× relief candidate [artifact 17964993787](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52081912745/artifacts/17964993787) passes CI but is rejected as the final visual.
 
-Current source candidate: `b0d9eee45879ecf2bd84c4b9bb6d5be25546529c`. It uses broad overlapping shoulders, wider summit/drainage footprints and cubic boundary fade at 1.4× relief gain. The stale relief-spread test has been restored to its validated >0.08 contract; world-space normal, peak, valley and palette bounds remain intact. Exact-head CI and a fresh render are pending. The [M1 visual review dossier](docs/reviews/m1-visual-review.md) records the inspected renders and corrective decisions. M1 remains ACTIVE / NOT ACCEPTED; M2 has not started.
+Current source candidate: `da8d40f11188ff9f3d5be9e29460a79db4e126dd`. This art-direction pass reduces global ambient fill from 3,500 to 1,400 lux and widens the elevation response of the upland palette. Geometry and normal/relief/valley/peak bounds are unchanged; hard shadows remain disabled. Exact-head CI and a fresh render are pending. The [M1 visual review dossier](docs/reviews/m1-visual-review.md) records the inspected renders and corrective decisions. M1 remains ACTIVE / NOT ACCEPTED; M2 has not started.
 
 ## Simulation methods and composition
 
