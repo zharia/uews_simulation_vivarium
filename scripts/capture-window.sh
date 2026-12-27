@@ -138,7 +138,7 @@ set +e
 wait "$app_pid"
 status=$?
 set -e
-if [[ "$status" -ne 124 && "$status" -ne 137 ]]; then
+if [[ "$status" -ne 124 && "$status" -ne 137 && "$status" -ne 143 ]]; then
   echo "Vivarium did not remain running for the full observation window (exit: $status)." >&2
   exit 1
 fi
