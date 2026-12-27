@@ -1099,3 +1099,8 @@ The 2.0× broadened ridge pass and subsequent 2.2× restoration both failed the 
 ### 2026-12-27 — restore normal-validated relief profile
 
 The broad-shoulder 1.4× relief candidate failed the unchanged world-space normal gate (minimum upward component 0.245; required >0.55). Previous 2.2× and 2.4× attempts failed likewise. The normal gate remains intact; terrain relief is restored to the exact profile that passed with explicit normals on 20b114e3. Current art direction relies on 3,500-unit ambient fill, angled daylight and elevation-responsive vegetation colour within existing variation bounds. Candidate ca5259bfa96fc1c657c0d42a629c49a56cc85cf5; exact-head CI and render pending. M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
+
+
+### 2026-12-27 — apply relief consistently to the polar centre
+
+The mesh centre-fan vertex previously used only coastal_height(0), while all surrounding ring vertices also included upland relief. The centre now evaluates the same upland_relief(0, 0, 0) contribution as the rest of the interior. This removes an inconsistent centre point in the heightfield. Candidate 288fd4eb43ece75e7e4243719ae98e935e0ae9ff; exact-head CI and fresh visual capture pending. M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
