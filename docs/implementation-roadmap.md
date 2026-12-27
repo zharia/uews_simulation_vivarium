@@ -1144,3 +1144,8 @@ The 1280×720 render from d32c866cb593e710c49c80defaf1f8e066fb8796 remained a ne
 ### 2026-12-27 — bound vertical terrain scale
 
 The 3.2× vertical-scale experiment failed the unchanged world-space normal floor (minimum Y 0.4315; required >0.55) and shoreline alignment (shoreline 0.7155 below ocean). Candidate 163fddc75989045b69301439bafc8cc9548af38b uses 2.2× vertical scale and translates the landform to Y=0.046, preserving the exact −1.12 waterline. No regression thresholds are relaxed. Exact-head CI and capture pending. M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
+
+
+### 2026-12-27 — constrain vertical exaggeration to geometry invariants
+
+The 3.2× vertical transform failed two genuine geometry invariants: it moved the shoreline from the ocean datum (sample −0.7155) and reduced the world-space normal floor to 0.4315 (<0.55). The tests remain unchanged. Candidate 6756438df9938319ce33d82fcc609b26f9495916 moderates vertical scale to 2.2× and moves the mesh origin to y=0.046 to preserve the shoreline at approximately −1.12. Exact-head CI must validate both the datum and normal floor before a new render is accepted. M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
