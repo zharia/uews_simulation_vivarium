@@ -16,6 +16,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Removed the superseded RootCause runtime crate and reconciled Cargo.lock to the application dependency graph; the app now embeds the generated R16 source asset instead of generating terrain at startup.
 - Corrected rustfmt differences in the RootCause heightfield adapter and asset regression tests without weakening verification.
 - Reduced the Vivarium adaptation gain for the RootCause heightfield after the world-space normal regression; retained the original >0.55 normal acceptance gate and verified the expected relief margin numerically.
+- Extended asset validation to verify the pinned RootCause revision, recipe digest, R16 byte length and committed heightfield SHA-256.
 - Corrected WESL conditional imports and hardened the Linux headless capture harness so shader/pipeline errors and blank captures fail the job instead of yielding a misleading artifact.
 - Increased Linux and Windows CI test-step timeouts from 10 to 30 minutes after the first full test-harness dependency build exceeded the prior limit before test execution; corrected the documented Cargo profile/cache expectations. No tests were removed or weakened.
 
