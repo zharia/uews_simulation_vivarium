@@ -179,7 +179,7 @@ M2 remains **NOT STARTED**. No subsequent milestone should obscure or bypass the
 
 ## 9. Source and review links
 
-- [Current corrected source commit](https://github.com/zharia/uews_simulation_vivarium/commit/4340ff1569acfc862ebacc7c977295e7c23e2027)
+- [Current source candidate](https://github.com/zharia/uews_simulation_vivarium/commit/e84d2420bb366316e959081edb8713a972e8d993)
 - [Last fully evidenced source commit](https://github.com/zharia/uews_simulation_vivarium/commit/cbcdca8d1dfdc78c678103cde706c7a1760d6309)
 - [Exact-head CI run](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52174417229)
 - [Exact-head CodeQL run](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52174417331)
