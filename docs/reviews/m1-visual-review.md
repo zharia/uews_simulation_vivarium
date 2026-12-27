@@ -2,19 +2,19 @@
 
 **Product:** Vivarium — *Life, unfolding.*  
 **Milestone:** M1 — fixed observer and first island scene  
-**Review date:** 2026-12-26  
+**Review date:** 2026-12-27  
 **Review status:** **NOT ACCEPTED — current render evidence outstanding**  
-**Source candidate:** `981128ea27beda2d1d4ee6ce17c68b3fb8ea9aa6`  
-**Current CI:** [Run 52015991069](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52015991069)  
+**Current source head:** `0d9e505db2e7b4a56bd2844b8e601a04f395d695`  
+**Current CI:** [Run 52030134134](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52030134134)  
 **Companion record:** [Implementation roadmap](../implementation-roadmap.md)
 
 ---
 
 ## 1. Executive decision
 
-M1 remains **ACTIVE**. The application source now contains a continuous coastal heightfield, a conforming vegetated upland, a material-extension shader candidate, an ocean plane, atmospheric scattering, directional daylight and a fixed observer camera. The source has passed the current Linux and Windows compilation and Clippy gates, but the full test suites have not yet completed. The runtime smoke test has not yet produced a current-head image.
+M1 remains **ACTIVE / NOT ACCEPTED**. The current source contains a continuous coastal heightfield, conforming vegetated inset, ocean, atmosphere, fixed observer and lit terrain materials. The unlit diagnostic capture established that the geometry and material assignments are present, but its flat appearance is rejected. A source review corrected the accidental unlit vegetated material and replaced the daylight Euler transform with an explicit downward light-travel vector plus a regression test.
 
-There is therefore no valid current render to evaluate. The earlier stacked-platform image and the later black shader-failure image are both rejected. Neither may be used as evidence of visual acceptance.
+Current source head: `0d9e505db2e7b4a56bd2844b8e601a04f395d695`. Hosted CI [52030134134](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52030134134) and CodeQL [52030134249](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52030134249) are in progress. No validation pass or fresh render is claimed yet. Previous dark and unlit diagnostic captures remain rejected.
 
 **No M2 work is authorised by this review.**
 
