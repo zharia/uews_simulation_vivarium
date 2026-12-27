@@ -458,3 +458,32 @@ A source-level review identified a likely structural contributor to the rejected
 The README and implementation roadmap have been synchronised with the current validation state in documentation commits `761d647d96be159bdf007a662bd090a849bd4e6d` and `98d96919bfc8549496226a607659e744c4b5d1f9`.
 
 **Next gate:** retrieve the exact-head 1280×720 artifact immediately after upload, inspect the image at native resolution, and continue visual refinement until the landform, beach, materials and composition meet the acceptance rubric. M1 remains ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
+
+
+## 23. Exact-head render inspected; radial-dome candidate rejected — 2026-12-27
+
+### Evidence
+
+CI [52044187798](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52044187798) completed successfully on source/workflow head `4eedb4832b1228c92dd52999ba66c78f29f029be`. Linux formatting, action-pin checks, asset provenance, compilation, Clippy, smoke launch/capture and all-target tests passed. Windows quality, Rust 1.97.1 MSRV, dependency policy and CodeQL [52044187878](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52044187878) also passed.
+
+The exact-head 1280×720 image was downloaded from artifact [17950391498](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52044187798/artifacts/17950391498) and inspected at native resolution.
+
+### Visual decision: reject
+
+The new image is not an acceptable M1 deliverable. It improves the island outline and provides basic sky/ocean/sand/vegetation separation, but the central landform still reads as a smooth radial mound. The intended ridges, summit forms and drainage are not legible at the fixed observer distance. The beach remains a nearly uniform pale band. A large, sharply bounded blue-green shadow patch dominates the upper central landform without a sufficiently legible ridge or summit to explain it. The near shoreline also has an abrupt angular inset that reads as a mesh boundary rather than a natural beach.
+
+The result is a clean prototype render, not the refined stylised-naturalism establishing view specified by the visual guide. M1 remains ACTIVE / NOT ACCEPTED.
+
+### Source-level cause and correction
+
+Review confirmed that `coastal_height` imposed a 1.65-unit centre-to-shore elevation difference, while the regression test explicitly required a rise greater than 1.5. The new ridge field was therefore layered onto a dome that the tests protected.
+
+Commit `565f63dd3a608f638ede06088a31f305703eabea` changes the terrain foundation:
+- replaces the radial summit with a broad, low upland platform and a continuous outer beach ramp;
+- changes the regression test to require a level interior platform, a bounded platform-to-edge rise and a preserved shoreline waterline;
+- increases deterministic broad-scale sand colour variation and darkens/roughens the sand material so its tonal character survives at observer scale;
+- adds a regression test for visible but bounded sand variation.
+
+This is a corrective candidate, not an accepted result. Fresh CI [52046271427](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52046271427) is queued against the new source. No render from this candidate is yet available.
+
+**Next gate:** pass exact-head Linux/Windows checks, obtain the new 1280×720 capture, inspect the landform and shadow behaviour, then continue refining until the beach, relief, material hierarchy and composition meet the visual rubric. M2 remains NOT STARTED.
