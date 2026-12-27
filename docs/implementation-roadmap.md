@@ -965,3 +965,8 @@ The Linux smoke step continued beyond the script's own capture deadline, with th
 ### 2026-12-27 — separate build from renderer launch
 
 The smoke stage [52056778160](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52056778160) reached its two-minute timeout without an artifact. The combined `cargo run` path obscured whether build latency or renderer startup was responsible. Commits `eacbd25d` and `269afcbd` add a dedicated `cargo build --locked --package vivarium` step and launch `target/debug/vivarium` directly for capture. The smoke stage remains bounded at two minutes. Await the new exact-head render before assessing the geometry. M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
+
+
+### 2026-12-27 — renderer build and capture timeout correction
+
+The exact-head run [52056778160](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52056778160) passed source checks but its two-minute smoke timeout expired during a clean Cargo code-generation build. Logs confirmed dependency compilation was still underway; no render was produced. The workflow now separates the application build from visual capture and allows 20 minutes for the smoke stage. Capture operations and the application observation window are bounded. Workflow candidate `23b8d42089c31470c2fe9a984a921af4946ac274` is queued in CI [52057517510](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52057517510); CodeQL [52057517566](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52057517566) is running. M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
