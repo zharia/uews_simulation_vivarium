@@ -779,3 +779,7 @@ Review found that the previous Euler X-rotation sign interpretation was wrong; t
 ### 2026-12-27 — resolve rustfmt gate
 
 CI run 52030134134 caught only rustfmt import ordering/wrapping in the daylight regression-test module. Formatting failed before compile/test/render, so the run provides no runtime evidence. Applied the exact formatter diff in `a2468df357e8c9a7a2326595a8aafbc19bdcde0e`; validate this head afresh.
+
+### 2026-12-27 — current validation candidate and evidence state
+
+Current source head: `1063194d6e28cf0c2a363c0f92f09a19ecfcb85b`. Current hosted CI: [52030261892](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52030261892); CodeQL: [52030261906](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52030261906). At last inspection, formatting, asset provenance, action-pin checks, dependency policy and Rust 1.97.1 MSRV had passed on the CI candidate; Linux compilation and Windows setup/compilation remained in progress. CodeQL Actions analysis had passed while Rust analysis remained in progress. No current-head all-target test, runtime capture or visual result is claimed. The M1 dossier and README have been reconciled to the active StandardMaterial implementation and current source SHA.
