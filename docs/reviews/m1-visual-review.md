@@ -1211,3 +1211,17 @@ The Linux capture workflow was audited beyond its status labels. It was compilin
 The correction is commit `25dbef2179e67aea3268ca067af05aefa8ec0aba`; the roadmap records the rationale and superseded run. This removes redundant compilation; it does not establish that the Bevy build or render completes within the consolidated bound. That must be demonstrated by the replacement CI run.
 
 **Visual status is unchanged:** the six-band / 0.38 render is the latest inspected image. The six-band / 0.30 smooth-transition shader candidate remains unrendered until the replacement run uploads a current-head capture. M1 remains ACTIVE / NOT ACCEPTED.
+
+## 10. M1 presentation and sustained-runtime work — 2026-12-27
+
+The first-scene application now declares its presentation contract explicitly: 1280×720 initial resolution, resizable window and product title. F11 switches between windowed and borderless fullscreen on the current monitor; it does not expose camera or simulation controls. The mode transition has a focused regression test for both directions. This closes an application-operation gap, but desktop-display behaviour remains to be observed directly after CI passes.
+
+The headless acceptance path has also been strengthened. It still verifies that the first captured frame contains sky, ocean, sand and vegetation regions. It now keeps the application alive for a further 60 seconds, samples process CPU and resident memory at five-second intervals, checks that the process remains alive, captures a second 1280×720 frame and verifies that it is non-blank before clean shutdown. These are Lavapipe/software-rendering observations, not claims about discrete-GPU utilisation, power draw or target-desktop frame pacing.
+
+The Linux workflow now compiles the application once through the smoke script instead of performing a standalone build and then repeating that build inside the script. The combined operation is bounded at 35 minutes; the smoke runtime wrapper allows 120 seconds for initial capture and the sustained observation. The render artifact is still uploaded before all-target tests.
+
+Implementation commits: window configuration and F11 toggle 55b51cd / d0adc8f; regression test d31107c; sustained-render harness c842a94 / ea0c5bc; single-build CI path 25dbef2. Current application source head: d31107c6dc8bc97fd39b1ac33e8b014dbc00516a.
+
+Exact-head CI 52154406037 and CodeQL 52154406114 were queued at the time of this review. No successful compilation, fullscreen operation, sustained runtime or new render is claimed until those checks complete. The latest inspected visual remains the six-band / 0.38 baseline; the 0.30 smooth-transition candidate still needs its own capture and native-resolution assessment.
+
+**Decision:** M1 remains ACTIVE / NOT ACCEPTED. The next evidence must include the current-head 0.30 render, completed cross-platform checks, direct F11 validation on a desktop display and target-hardware frame/idle measurements.
