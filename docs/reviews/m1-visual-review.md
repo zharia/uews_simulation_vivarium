@@ -1283,3 +1283,17 @@ The exact-head CI also passed the Linux full-scene pixel checks, 60-second unatt
 **Evidence publication defect:** artifact 17995483979 contains the PNG but not the runtime JSON. The log confirms the JSON was generated and reports 12 samples, but the raw sample series is not available for independent review. The artifact path has been corrected in commits `af542fb` and `d7f34a1`; replacement CI [52160419747](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52160419747) will verify that the next artifact contains both files.
 
 **Decision:** the candidate's visual direction is preferred in this review, but maintainer acceptance remains open. M1 remains ACTIVE / NOT ACCEPTED until the corrected artifact is verified, F11/window behaviour is checked on a real desktop, and target-hardware frame pacing and idle behaviour are measured.
+
+
+## 14. Two-file render and telemetry evidence — 2026-12-27
+
+The 0.30 candidate's visual review is complete at the software-rendered capture level. The subsequent evidence-path investigation established the following:
+
+- CI [52162648803](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52162648803) generated and schema-validated the 12-sample runtime JSON over 60 seconds.
+- The artifact uploader successfully found and published **both** the 1280×720 PNG and the runtime JSON in [artifact 17997613682](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52162648803/artifacts/17997613682).
+- That CI job nevertheless failed at a redundant host-shell verification step. The step evaluated a container workspace path in the host execution context; it was a path-boundary error, not a renderer or telemetry-generation failure. Linux all-target tests were skipped on that run.
+- Workflow commit `1ab18cd` removes the invalid host-shell check and makes the artifact uploader itself enforce both files with `if-no-files-found: error`. The Linux test stage follows successful evidence publication.
+
+The exact-head replacement CI [52167656256](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52167656256) and CodeQL [52167656321](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52167656321) are running on source head `1ab18cd2184373880214e96d02a5b6c27499c061`. At the latest observation, all jobs had started but Linux was still initializing its container; no outcome is claimed.
+
+**Review disposition:** the 0.30 candidate remains the preferred material treatment. The PNG and raw telemetry are available together in artifact 17997613682 for examination, but M1 remains ACTIVE / NOT ACCEPTED until the new exact-head CI completes, the application is checked on a real desktop display (including resize and F11), target-GPU frame pacing/idle resource use are measured, and the maintainer gives final visual acceptance. Lavapipe CPU/RSS readings must not be interpreted as target-hardware performance.
