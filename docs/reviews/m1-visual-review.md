@@ -557,3 +557,10 @@ Fresh exact-head CI [52053119945](https://github.com/zharia/uews_simulation_viva
 The unified-surface candidate passed compilation and Clippy, but the Linux smoke-capture step remained active without publishing its artifact. The step log endpoint was unavailable, so the precise blocked subprocess could not be established. The capture script invokes X11 window enumeration, XWD capture and several ImageMagick operations; these external commands previously had no individual time bounds. Commit `8c67dbf2ffe2ecc29fbe8332d6d29c544d131449` adds explicit per-command timeouts and retries transient capture failures, preventing an unresponsive X11/software-rendering operation from holding the workflow indefinitely. This is a CI reliability correction, not evidence that the scene itself has passed visual review.
 
 The unified geometry candidate remains the current visual implementation. The next exact-head workflow must demonstrate that the bounded capture completes and publishes a 1280 × 720 artifact. That artifact must then be downloaded and inspected before the terrain can be judged. M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
+
+
+## 30. Whole-phase capture deadline — 2026-12-27
+
+The first capture watchdog revision bounded each external command but still permitted the 30-attempt retry loop to accumulate time across repeated image checks. The next CI run again remained in the smoke stage without producing an artifact. Commit `d22499362c36bd5cd29eef0be146f5acce9a4296` adds a 35-second overall capture deadline; commit `1cba50552984ff70ae15d883b5a6abbb3ca877d7` checks that deadline between each pixel-classification operation as well as between capture attempts. This closes the cumulative-timeout gap. The actual image-classification outcome remains unknown until a bounded run reports its metrics or publishes a capture.
+
+M1 remains ACTIVE / NOT ACCEPTED. The unified-surface geometry is still awaiting its first inspected render. M2 NOT STARTED.
