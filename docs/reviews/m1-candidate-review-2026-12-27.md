@@ -1,24 +1,24 @@
 # Vivarium M1 — Candidate Review Brief
 
 **Review date:** 28 December 2026  
-**Current source candidate:** `4340ff1569acfc862ebacc7c977295e7c23e2027` (rustfmt-aligned, Clippy-corrected linear-light source)  
-**Last fully evidenced candidate:** `cbcdca8d1dfdc78c678103cde706c7a1760d6309`  
+**Current source candidate:** `bf02d1e38f00918eb8a3aaf9f6a52128fa69374b` (translucent, animated shallow-water material; rustfmt-aligned)  
+**Last fully evidenced candidate:** `4340ff1569acfc862ebacc7c977295e7c23e2027`  
 **Milestone:** M1 — first rendered tropical-island vertical slice  
 **Disposition:** **ACTIVE — NOT ACCEPTED**  
-**Current verification:** [CI 52180010127](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52180010127) · [CodeQL 52180010151](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52180010151)  
-**Prior evidence candidate:** [CI 52174417229](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52174417229) · [CodeQL 52174417331](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52174417331)
+**Current verification:** [CI 52183853012](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52183853012) · [CodeQL 52183853061](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52183853061)  
+**Last fully evidenced candidate:** [CI 52180010127](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52180010127) · [CodeQL 52180010151](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52180010151) · [artifact 18003199653](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52180010127/artifacts/18003199653)
 
 ---
 
 ## 1. Executive assessment
 
-The current M1 candidate is a compact, fixed-observer tropical island scene with one continuous sculpted landform and a static, coastline-conforming shallow-water annulus. The latest engineering pass addresses a potential material-response discontinuity at the annulus boundary and strengthens the mesh regression tests.
+The current M1 candidate is a compact, fixed-observer tropical island scene with a continuous sculpted landform and coastline-conforming shallow-water annulus. The latest source increment replaces the opaque static shelf treatment with a translucent material that reveals the underlying ocean through a shore-to-offshore opacity gradient, plus two restrained low-frequency wave fields evaluated in the fragment shader.
 
-The candidate is materially more complete than the earlier island-only baseline, but it is not yet a review-approved deliverable. Its exact-head Linux render and runtime capture are still being produced by CI. Native desktop behaviour and target-GPU performance also remain unverified.
+The previous source candidate `4340ff1` has complete automated evidence. The new water-material candidate `bf02d1e` is awaiting its own exact-head CI, shader/render smoke capture and CodeQL results. The new material has not yet been visually accepted. Native desktop behaviour and target-GPU performance remain unverified.
 
-**What this candidate is:** a carefully composed rendered environment and its first coastal treatment.
+**What this candidate is:** a carefully composed rendered environment with a lightweight, animated coastal-water treatment.
 
-**What it is not:** a weather, wave, fluid, ecology or general-purpose simulation engine. The coastal shelf is generated once and has no per-frame CPU update.
+**What it is not:** a weather, fluid-dynamics or general-purpose simulation engine. The shelf mesh remains static; each frame updates one material time uniform while the broad wave pattern is evaluated on the GPU.
 
 ## 2. Design intent and invariants
 
@@ -122,31 +122,31 @@ These are geometry and data-integrity checks. They do not substitute for visual 
 
 ## 6. Verification ledger
 
-The table below is the completed verification ledger for the last fully evidenced candidate, `cbcdca8d`. It is historical evidence and does not verify the corrected current source candidate `4340ff1`; current-head verification is tracked in Section 11 and its subsequent correction addenda.
+The table below records the completed verification ledger for `4340ff1`, the last fully evidenced source candidate. It does not verify the current translucent-water candidate `bf02d1e`; current-head verification is tracked in the latest addendum below.
 
 | Gate | Current result | Evidence |
 |---|---|---|
-| Formatting | PASS | CI 52174417229 |
-| Action SHA pin validation | PASS | CI 52174417229 |
-| Asset provenance validation | PASS | CI 52174417229 |
-| Smoke/telemetry script validation | PASS | CI 52174417229 |
-| Linux workspace compilation | PASS | CI 52174417229 |
-| Linux Clippy | PASS | CI 52174417229 |
-| Windows compilation | PASS | CI 52174417229 |
-| Windows Clippy | PASS | CI 52174417229 |
-| Windows all-target tests | PASS | CI 52174417229 |
-| Rust 1.97.1 MSRV | PASS | CI 52174417229 |
-| Dependency policy | PASS | CI 52174417229 |
-| CodeQL Rust analysis | PASS | CodeQL 52174417331 |
-| CodeQL Actions analysis | PASS | CodeQL 52174417331 |
-| Linux rendered-scene smoke and runtime capture | PASS (previous candidate) | CI 52174417229 |
-| PNG + runtime JSON publication | PASS — both files (artifact 18003870254) | CI 52174417229 |
-| Linux all-target tests | PASS — 19 app + 2 core | CI 52174417229 |
+| Formatting | PASS | CI 52180010127 |
+| Action SHA pin validation | PASS | CI 52180010127 |
+| Asset provenance validation | PASS | CI 52180010127 |
+| Smoke/telemetry script validation | PASS | CI 52180010127 |
+| Linux workspace compilation | PASS | CI 52180010127 |
+| Linux Clippy | PASS | CI 52180010127 |
+| Windows compilation | PASS | CI 52180010127 |
+| Windows Clippy | PASS | CI 52180010127 |
+| Windows all-target tests | PASS | CI 52180010127 |
+| Rust 1.97.1 MSRV | PASS | CI 52180010127 |
+| Dependency policy | PASS | CI 52180010127 |
+| CodeQL Rust analysis | PASS | CodeQL 52180010151 |
+| CodeQL Actions analysis | PASS | CodeQL 52180010151 |
+| Linux rendered-scene smoke and runtime capture | PASS (`4340ff1`) | CI 52180010127 |
+| PNG + runtime JSON publication | PASS — both files (artifact 18003199653) | CI 52180010127 |
+| Linux all-target tests | PASS — 20 app + 2 core | CI 52180010127 |
 | Native desktop resize and F11 validation | NOT RUN | Requires desktop validation |
 | Target-GPU frame pacing and idle-resource observation | NOT RUN | Requires target hardware |
 | Maintainer visual acceptance | NOT GRANTED | Fresh render required |
 
-The Linux compilation and lint stages have completed successfully. The Linux job has entered **Build, smoke-test and capture M1 scene**. No new image or runtime JSON is claimed as published at this point.
+For `4340ff1`, Linux build, rendered-scene smoke, 60-second observation, second-frame verification, clean shutdown, two-file artifact publication and all-target tests completed successfully. The current `bf02d1e` candidate has not yet cleared its own gates.
 
 ## 7. Visual acceptance protocol
 
@@ -221,11 +221,11 @@ The previous candidate `cbcdca8d1dfdc78c678103cde706c7a1760d6309` has now comple
 - Bevy application build and Vulkan startup passed on Mesa llvmpipe.
 - The scene produced a non-blank 1280×720 application-window capture; the application remained alive for the full 60-second observation, produced a second verified frame and shut down cleanly.
 - Runtime telemetry JSON passed schema validation with 12 samples over 60 seconds.
-- The mandatory artifact uploader published both files in [artifact 18003870254](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52174417229/artifacts/18003870254): the PNG and `vivarium-m1-runtime.json`.
+- The mandatory artifact uploader published both files in [artifact 18003199653](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52174417229/artifacts/18003870254): the PNG and `vivarium-m1-runtime.json`.
 - Linux all-target tests passed: 19 Vivarium application tests and 2 core tests.
 - Windows compilation, Clippy and all-target tests; Rust 1.97.1 MSRV; dependency policy; and both CodeQL analyses passed.
 
-Evidence: [CI 52174417229](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52174417229) · [CodeQL 52174417331](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52174417331).
+Evidence: [CI 52180010127](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52174417229) · [CodeQL 52180010151](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52174417331).
 
 The runtime capture used Mesa llvmpipe software Vulkan. It proves the automated Linux render/startup/stability/evidence path; it is not representative target-GPU performance evidence. The 60-second report recorded 276.06% average CPU relative to one logical CPU and 548,748 KiB maximum RSS across 12 samples. This is software-renderer diagnostic data from a two-vCPU CI runner, not a target-GPU efficiency, power or thermal result. The previous candidate's image is not a visual acceptance of the corrected source below.
 
@@ -258,3 +258,17 @@ Current exact-head verification: [CI 52179917238](https://github.com/zharia/uews
 The `b9214bc` candidate passed Windows compilation but the Linux formatting gate found one remaining line-wrap difference in the shelf interpolation expression. The expression has now been aligned with rustfmt's exact output, with no behavioural change. Current source: [4340ff1](https://github.com/zharia/uews_simulation_vivarium/commit/4340ff1569acfc862ebacc7c977295e7c23e2027).
 
 Replacement exact-head CI [52180010127](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52180010127) and CodeQL [52180010151](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52180010151) are queued against `4340ff1`. The `b9214bc` run is not a passing verification because the formatter gate stopped its Linux job. The next run must clear formatting, Windows Clippy, Linux/Windows tests, MSRV, dependency policy, CodeQL and the rendered-scene/telemetry evidence gates before the corrected candidate is considered verified.
+
+## 11. Translucent shallow-water candidate — 28 December 2026
+
+Source implementation is on `main` in [81937a8](https://github.com/zharia/uews_simulation_vivarium/commit/81937a823cdc0c6b5bba46b46d253a3afdb33041), with shader [c9e5c9a](https://github.com/zharia/uews_simulation_vivarium/commit/c9e5c9aec28d90962d2c089cb44450ceb5d8db04) and rustfmt correction [bf02d1e](https://github.com/zharia/uews_simulation_vivarium/commit/bf02d1e38f00918eb8a3aaf9f6a52128fa69374b).
+
+- The shelf retains its existing 256-segment, 12-strip static geometry and coastline conformity.
+- Vertex alpha now grades from 0.58 at the shore to 0.30 offshore. The material uses alpha blending so the deep-ocean plane beneath it contributes to the visible coastal colour; this is the first implementation of substrate/ocean influence, not a physically based underwater model.
+- A dedicated WESL material evaluates two broad, low-frequency directional wave fields. Their combined luminance modulation is restrained to ±3.5%; the mesh is not displaced and no CPU-side wave grid is updated.
+- One elapsed-time uniform is advanced per frame. Time is wrapped at 4,096 seconds to avoid unbounded growth. No new dependency, fluid solver, texture or additional geometry was introduced.
+- A regression test verifies monotonic shore-to-offshore opacity, endpoint values and midpoint interpolation; the existing linear-light palette, full-triangle winding, finite-attribute and seam tests remain in place.
+
+The first exact-head CI [52183753732](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52183753732) stopped at rustfmt only; the reported differences were formatting in the plugin tuple, one blank line and an assertion layout. These were corrected without behavioural changes in [bf02d1e](https://github.com/zharia/uews_simulation_vivarium/commit/bf02d1e38f00918eb8a3aaf9f6a52128fa69374b). Replacement CI [52183853012](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52183853012) and CodeQL [52183853061](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52183853061) are queued against the corrected source.
+
+**Visual disposition remains pending.** The alpha blend and wave treatment must be judged from the fresh exact-head render. A successful shader compile is not sufficient: inspect for a visible turquoise plate, excessive transparency, alpha sorting artefacts, an obvious annular edge, noisy shimmer or a water treatment that competes with the island. M1 remains ACTIVE / NOT ACCEPTED.
