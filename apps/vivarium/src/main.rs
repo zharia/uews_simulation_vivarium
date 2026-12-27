@@ -236,7 +236,7 @@ fn spawn_atmosphere(
 fn spawn_daylight(mut commands: Commands) {
     commands.spawn((
         DirectionalLight { illuminance: lux::RAW_SUNLIGHT, shadow_maps_enabled: true, ..default() },
-        Transform::from_rotation(Quat::from_euler(EulerRot::XYZ, -PI / 4.0, PI / 8.0, 0.0)),
+        Transform::from_rotation(Quat::from_euler(EulerRot::XYZ, PI / 4.0, PI / 8.0, 0.0)),
         SunDisk::EARTH,
         Name::new("Island daylight"),
     ));
