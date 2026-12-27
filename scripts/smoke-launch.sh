@@ -23,8 +23,10 @@ fi
 log_file="$(mktemp)"
 xwd_file="$(mktemp --suffix=.xwd)"
 screenshot_file="${RUNNER_TEMP:-/tmp}/vivarium-m1.png"
-metrics_file="${RUNNER_TEMP:-/tmp}/vivarium-m1-runtime.json"
-mkdir -p "$(dirname "$screenshot_file")"
+evidence_dir="${GITHUB_WORKSPACE:-$PWD}/target/m1-evidence"
+metrics_file="$evidence_dir/vivarium-m1-runtime.json"
+mkdir -p "$(dirname "$screenshot_file")" "$evidence_dir"
+rm -f "$metrics_file"
 trap 'rm -f "$log_file" "$xwd_file"' EXIT
 
 # The capture logic lives in its own script so its shell quoting is checked
@@ -45,5 +47,22 @@ if [[ ! -s "$screenshot_file" ]]; then
   echo "The M1 rendered-scene capture was not produced." >&2
   exit 1
 fi
+if [[ ! -s "$metrics_file" ]]; then
+  echo "The M1 runtime telemetry report was not produced at the workspace evidence path: $metrics_file" >&2
+  exit 1
+fi
+python3 - "$metrics_file" <<'PY'
+import json
+import sys
+from pathlib import Path
+
+report = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
+assert report["schema"] == "vivarium.runtime-observation.v1"
+assert report["observation_seconds"] >= 59.0
+assert report["sample_count"] >= 10
+assert len(report["samples"]) == report["sample_count"]
+assert report["maximum_rss_kib"] > 0
+print(f"Verified runtime evidence JSON: {report['sample_count']} samples over {report['observation_seconds']:.1f}s")
+PY
 
 echo "Vivarium initialised on Mesa llvmpipe Vulkan, remained running for a 60-second stability observation, and produced a verified non-blank 1280x720 application-window render capture plus interval-based runtime telemetry."
