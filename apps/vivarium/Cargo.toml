@@ -12,3 +12,5 @@ authors.workspace = true
 
 [dependencies]
 bevy.workspace = true
+# Rootcause supplies the deterministic geomorphology; Vivarium only adapts its heightfield to the island coastline.
+rootcause-terrain = { git = "https://github.com/wrong-nebula/rootcause", rev = "3c993c50bb1ac86576d937660b1fc7a65131b9a1" }
