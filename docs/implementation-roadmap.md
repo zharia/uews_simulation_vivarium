@@ -1399,3 +1399,5 @@ The smooth-transition terrain shader candidate remains the active M1 visual refi
 **Disposition:** M1 remains ACTIVE / NOT ACCEPTED. This increment closes a real product-operation gap and makes the acceptance harness measure sustained execution rather than merely the first frame; visual material acceptance and target-desktop profiling remain open.
 
 - First exact-head attempt [52154406037](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52154406037) exposed one rustfmt-only import-order correction in the new test module. Applied the formatter's requested ordering in 15ef0ef; no compilation had yet run on that attempt. Replacement exact-head CI/CodeQL must verify the corrected source.
+
+- Exact-head CI [52154534492](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52154534492) passed formatting and asset provenance but exposed missing explicit imports for Bevy 0.20.1 window types in the new presentation system. The compiler diagnostics were retrieved and the imports added explicitly from Bevy's window module in b713501. This is corrected source, not yet verified; the replacement run must compile the new head.
