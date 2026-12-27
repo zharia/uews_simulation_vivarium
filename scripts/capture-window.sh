@@ -107,8 +107,14 @@ for attempt in $(seq 1 30); do
       break
     fi
     sky_fraction="$(timeout 8s convert "$screenshot_file" -resize '160x90!' -fx '((r>0.25)&&(g>r*1.15)&&(b>g*1.03)&&(g>0.31)&&(b>0.39))?1:0' -format '%[fx:mean]' info:)"
+    if (( SECONDS >= capture_deadline )); then break; fi
+    ocean_fraction=
     ocean_fraction="$(timeout 8s convert "$screenshot_file" -resize '160x90!' -fx '((r<0.24)&&(g>0.22)&&(g<0.67)&&(b>g*1.10))?1:0' -format '%[fx:mean]' info:)"
+    if (( SECONDS >= capture_deadline )); then break; fi
+    sand_fraction=
     sand_fraction="$(timeout 8s convert "$screenshot_file" -resize '160x90!' -fx '((r>0.59)&&(g>0.51)&&(b>0.35)&&(r>g*1.02)&&(g>b*1.05))?1:0' -format '%[fx:mean]' info:)"
+    if (( SECONDS >= capture_deadline )); then break; fi
+    vegetation_fraction=
     vegetation_fraction="$(timeout 8s convert "$screenshot_file" -resize '160x90!' -fx '((g>0.27)&&(g>r*1.30)&&(g>b*1.10)&&(r<0.59)&&(b<0.75))?1:0' -format '%[fx:mean]' info:)"
 
     if awk -v mean="$mean" -v deviation="$deviation" -v sky="$sky_fraction" -v ocean="$ocean_fraction" -v sand="$sand_fraction" -v vegetation="$vegetation_fraction" 'BEGIN { exit !(mean > 0.01 && deviation > 0.01 && sky > 0.005 && ocean > 0.005 && sand > 0.005 && vegetation > 0.005) }'; then
