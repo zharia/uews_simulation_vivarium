@@ -1298,3 +1298,32 @@ The exact-head replacement CI [52167656256](https://github.com/zharia/uews_simul
 
 **Review disposition:** the 0.30 candidate remains the preferred material treatment. The PNG and raw telemetry are available together in artifact 17997613682 for examination, but M1 remains ACTIVE / NOT ACCEPTED until the new exact-head CI completes, the application is checked on a real desktop display (including resize and F11), target-GPU frame pacing/idle resource use are measured, and the maintainer gives final visual acceptance. Lavapipe CPU/RSS readings must not be interpreted as target-hardware performance.
 undefined
+
+## Coastal-shallows candidate — 2026-12-27
+
+### Problem
+
+The previous scene used a single open-ocean plane meeting the sandy beach at the island's waterline. Although the island silhouette and beach were approved, the transition had no intermediate shallow-water cue. The beach therefore read as a land mesh terminating against one uniform water material.
+
+### Implementation
+
+Commit [0585ce0](https://github.com/zharia/uews_simulation_vivarium/commit/0585ce0d2517a8e0d3f03d9748a1e3d941b57444) adds a static coastal shelf:
+
+- 256 angular segments and 12 radial intervals;
+- inner boundary follows the existing irregular island radius function;
+- outer boundary extends to 1.22 times the local shoreline radius;
+- shelf surface sits 0.004 m above the open-ocean plane to prevent coplanar overlap;
+- vertex colours transition from a lagoon-turquoise inner edge to the existing deep-ocean colour at the outer edge;
+- mesh is created once at startup and uses the island's existing transform.
+
+The change does not alter terrain, camera, lighting, RootCause source data, sea datum or the six-band terrain shader. It adds no per-frame animation or weather behaviour and no dependency.
+
+### Regression coverage
+
+Two tests were added to the application test module. They check the expected vertex count, matching position/colour arrays, finite vertex data, opaque colour values, turquoise-to-blue progression, exact coastline conformity and the four-millimetre world-space offset above the ocean plane.
+
+### Review required
+
+This is a render candidate, not a visually accepted result. The next evidence must include a fresh 1280×720 capture from the exact implementation head. Inspect whether the shelf reads as a shallow coastal transition at the approved observer distance, whether its outer edge disappears naturally into open water, and whether it avoids looking like a bright outline or detached annulus. Compare it directly with the previous capture; do not alter the approved camera or island scale to make the shelf more prominent.
+
+**Disposition:** source implementation committed; automated verification and visual inspection pending. M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
