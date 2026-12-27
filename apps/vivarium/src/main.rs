@@ -412,6 +412,15 @@ fn spawn_ocean(
 /// outline. The vertex-colour gradient transitions from lagoon turquoise at
 /// the beach to the open-ocean palette at its outer edge. Geometry is static
 /// and generated once; it adds no per-frame CPU work or weather simulation.
+/// Convert an authored sRGB channel to linear-light intensity.
+fn srgb_to_linear(channel: f32) -> f32 {
+    if channel <= 0.04045 {
+        channel / 12.92
+    } else {
+        ((channel + 0.055) / 1.055).powf(2.4)
+    }
+}
+
 fn build_shallow_shelf() -> Mesh {
     const ANGULAR_SEGMENTS: usize = 256;
     const RADIAL_RINGS: usize = 12;
@@ -435,15 +444,16 @@ fn build_shallow_shelf() -> Mesh {
                 angle.sin() * radius * coast,
             ]);
 
-            // Interpolate in linear colour space after converting the authored
-            // sRGB palette, matching the terrain mesh's vertex-colour convention.
-            let inner = [0.10_f32, 0.43, 0.46];
-            let outer = [0.035_f32, 0.27, 0.34];
+            // Convert each authored sRGB endpoint first, then interpolate
+            // linear-light values. Interpolating sRGB and converting afterwards
+            // produces a different, perceptually darker ramp.
+            let inner_srgb = [0.10_f32, 0.43, 0.46];
+            let outer_srgb = [0.035_f32, 0.27, 0.34];
             let mut colour = [0.0; 4];
             for channel in 0..3 {
-                let srgb = inner[channel] * (1.0 - blend) + outer[channel] * blend;
-                colour[channel] =
-                    if srgb <= 0.04045 { srgb / 12.92 } else { ((srgb + 0.055) / 1.055).powf(2.4) };
+                let inner_linear = srgb_to_linear(inner_srgb[channel]);
+                let outer_linear = srgb_to_linear(outer_srgb[channel]);
+                colour[channel] = inner_linear * (1.0 - blend) + outer_linear * blend;
             }
             colour[3] = 1.0;
             colours.push(colour);
@@ -709,6 +719,25 @@ mod tests {
     }
 
     #[test]
+    fn shallow_shelf_palette_interpolates_in_linear_light() {
+        let inner = super::srgb_to_linear(0.10);
+        let outer = super::srgb_to_linear(0.035);
+        assert!((inner - 0.0100228).abs() < 1.0e-5);
+        assert!((outer - 0.002708).abs() < 1.0e-5);
+
+        let mesh = super::build_shallow_shelf();
+        let Some(VertexAttributeValues::Float32x4(colours)) = mesh.attribute(Mesh::ATTRIBUTE_COLOR)
+        else {
+            panic!("shallow shelf must expose float4 vertex colours");
+        };
+        const ANGULAR_SEGMENTS: usize = 256;
+        const RADIAL_RINGS: usize = 12;
+        let middle = colours[(RADIAL_RINGS / 2) * ANGULAR_SEGMENTS];
+        let expected = inner * 0.5 + outer * 0.5;
+        assert!((middle[0] - expected).abs() < 1.0e-6);
+    }
+
+    #[test]
     fn shallow_shelf_topology_is_closed_upward_and_in_bounds() {
         const ANGULAR_SEGMENTS: usize = 256;
         const RADIAL_RINGS: usize = 12;
@@ -719,35 +748,66 @@ mod tests {
         else {
             panic!("shallow shelf must expose float3 normals");
         };
+        let Some(VertexAttributeValues::Float32x3(positions)) =
+            mesh.attribute(Mesh::ATTRIBUTE_POSITION)
+        else {
+            panic!("shallow shelf must expose float3 positions");
+        };
+        let Some(VertexAttributeValues::Float32x4(colours)) = mesh.attribute(Mesh::ATTRIBUTE_COLOR)
+        else {
+            panic!("shallow shelf must expose float4 colours");
+        };
         let Some(super::Indices::U32(indices)) = mesh.indices() else {
             panic!("shallow shelf must use indexed triangle-list geometry");
         };
 
         let expected_vertices = ANGULAR_SEGMENTS * (RADIAL_RINGS + 1);
         let expected_indices = ANGULAR_SEGMENTS * RADIAL_RINGS * 6;
+        assert_eq!(positions.len(), expected_vertices);
         assert_eq!(normals.len(), expected_vertices);
+        assert_eq!(colours.len(), expected_vertices);
         assert_eq!(indices.len(), expected_indices);
         assert_eq!(indices.len() % 3, 0);
         assert!(indices.iter().all(|index| (*index as usize) < expected_vertices));
+        assert!(positions.iter().flatten().all(|value| value.is_finite()));
+        assert!(colours.iter().flatten().all(|value| value.is_finite()));
         assert!(normals.iter().all(|normal| {
             normal.iter().all(|component| component.is_finite())
-                && (normal[0].abs() < 1.0e-6)
+                && normal[0].abs() < 1.0e-6
                 && (normal[1] - 1.0).abs() < 1.0e-6
-                && (normal[2].abs() < 1.0e-6)
+                && normal[2].abs() < 1.0e-6
         }));
 
-        // The first triangle in each quad must face upward. This catches
-        // accidental index-order reversal, which would make the shelf back-facing.
-        let first = [indices[0] as usize, indices[1] as usize, indices[2] as usize];
-        let Some(VertexAttributeValues::Float32x3(positions)) =
-            mesh.attribute(Mesh::ATTRIBUTE_POSITION)
-        else {
-            panic!("shallow shelf must expose float3 positions");
-        };
-        let a = Vec3::from_array(positions[first[0]]);
-        let b = Vec3::from_array(positions[first[1]]);
-        let c = Vec3::from_array(positions[first[2]]);
-        assert!((b - a).cross(c - a).y > 0.0, "shelf triangle winding must face upward");
+        // Check both triangles in every quad for non-degenerate upward winding.
+        for triangle in indices.chunks_exact(3) {
+            let a = Vec3::from_array(positions[triangle[0] as usize]);
+            let b = Vec3::from_array(positions[triangle[1] as usize]);
+            let c = Vec3::from_array(positions[triangle[2] as usize]);
+            let upward_area = (b - a).cross(c - a).y;
+            assert!(
+                upward_area > 1.0e-8,
+                "every shelf triangle must be non-degenerate and face upward; got {upward_area}"
+            );
+        }
+
+        // The final quad of every radial strip must wrap segment 255 to segment 0.
+        for ring in 0..RADIAL_RINGS {
+            let quad = (ring * ANGULAR_SEGMENTS + ANGULAR_SEGMENTS - 1) * 6;
+            let inner_start = ring * ANGULAR_SEGMENTS;
+            let outer_start = (ring + 1) * ANGULAR_SEGMENTS;
+            assert_eq!(
+                &indices[quad..quad + 6],
+                &[
+                    (inner_start + ANGULAR_SEGMENTS - 1) as u32,
+                    inner_start as u32,
+                    (outer_start + ANGULAR_SEGMENTS - 1) as u32,
+                    inner_start as u32,
+                    outer_start as u32,
+                    (outer_start + ANGULAR_SEGMENTS - 1) as u32,
+                ],
+                "angular seam must close for radial strip {ring}"
+            );
+        }
     }
 
     #[test]
