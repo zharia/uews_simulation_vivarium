@@ -401,8 +401,7 @@ fn spawn_ocean(
     commands.spawn((
         Mesh3d(shelf_mesh),
         MeshMaterial3d(shelf_material),
-        Transform::from_translation(ISLAND_SHORE_POSITION)
-            .with_scale(ISLAND_SHORE_SCALE),
+        Transform::from_translation(ISLAND_SHORE_POSITION).with_scale(ISLAND_SHORE_SCALE),
         Name::new("Turquoise coastal shallows"),
     ));
 }
@@ -441,11 +440,8 @@ fn build_shallow_shelf() -> Mesh {
             let mut colour = [0.0; 4];
             for channel in 0..3 {
                 let srgb = inner[channel] * (1.0 - blend) + outer[channel] * blend;
-                colour[channel] = if srgb <= 0.04045 {
-                    srgb / 12.92
-                } else {
-                    ((srgb + 0.055) / 1.055).powf(2.4)
-                };
+                colour[channel] =
+                    if srgb <= 0.04045 { srgb / 12.92 } else { ((srgb + 0.055) / 1.055).powf(2.4) };
             }
             colour[3] = 1.0;
             colours.push(colour);
@@ -660,8 +656,7 @@ mod tests {
         else {
             panic!("shallow shelf must expose float3 positions");
         };
-        let Some(VertexAttributeValues::Float32x4(colours)) =
-            mesh.attribute(Mesh::ATTRIBUTE_COLOR)
+        let Some(VertexAttributeValues::Float32x4(colours)) = mesh.attribute(Mesh::ATTRIBUTE_COLOR)
         else {
             panic!("shallow shelf must expose float4 vertex colours");
         };
@@ -672,9 +667,11 @@ mod tests {
             (position[1] - (-0.526)).abs() < 1.0e-6
                 && position.iter().all(|value| value.is_finite())
         }));
-        assert!(colours.iter().all(|colour| {
-            colour[3] == 1.0 && colour.iter().all(|value| value.is_finite())
-        }));
+        assert!(
+            colours
+                .iter()
+                .all(|colour| { colour[3] == 1.0 && colour.iter().all(|value| value.is_finite()) })
+        );
 
         let inner = colours[0];
         let outer = colours[(RADIAL_RINGS * ANGULAR_SEGMENTS)];
@@ -701,8 +698,8 @@ mod tests {
                 (actual_radius - expected_radius).abs() < 1.0e-5,
                 "inner shelf edge must follow coastline at segment {segment}"
             );
-            let world_height = super::ISLAND_SHORE_POSITION.y
-                + super::ISLAND_SHORE_SCALE.y * position[1];
+            let world_height =
+                super::ISLAND_SHORE_POSITION.y + super::ISLAND_SHORE_SCALE.y * position[1];
             assert!(
                 (world_height - super::OCEAN_LEVEL - 0.004).abs() < 1.0e-5,
                 "shelf must sit four millimetres above the open-ocean plane"
