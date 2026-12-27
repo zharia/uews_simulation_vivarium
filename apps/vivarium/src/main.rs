@@ -12,7 +12,6 @@ use bevy::{
     pbr::AtmosphereSettings,
     prelude::*,
 };
-use std::f32::consts::PI;
 
 /// Fixed observer position for the first island composition.
 ///
