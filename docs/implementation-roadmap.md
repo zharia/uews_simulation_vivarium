@@ -1520,3 +1520,13 @@ Implemented on main in [0585ce0](https://github.com/zharia/uews_simulation_vivar
 **Verification state:** implementation commit is 0585ce0d2517a8e0d3f03d9748a1e3d941b57444. The new tests and full Linux/Windows/MSRV/dependency/CodeQL checks must pass on this code before it is considered technically verified. A fresh 1280×720 render must be inspected against the prior candidate to determine whether the shallow shelf improves the coast or creates an artificial halo. No visual acceptance is claimed from source inspection alone. See [M1 coastal-shallows review](reviews/m1-coastal-shallows.md).
 
 **M1 disposition:** ACTIVE / NOT ACCEPTED. This is a candidate shoreline refinement, not a milestone completion. Native desktop window/F11 validation, target-GPU performance observations and final visual sign-off remain open. M2 remains NOT STARTED.
+
+
+## Automated review corrections — 2026-12-27
+
+The first candidate run identified two source-quality issues before rendering:
+
+- CI [52171272766](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52171272766) stopped at rustfmt. The formatter corrections were applied in [c75e2ef](https://github.com/zharia/uews_simulation_vivarium/commit/c75e2ef6331f62996ce07e55db830b07b72a6e6b); the corrected run passed formatting, provenance validation, action-pin checks and smoke-script validation.
+- Windows compilation then passed, but Clippy identified an unnecessary index-expression parenthesis and a range loop indexing the position array. Both were corrected without suppressing lints in [24833a6](https://github.com/zharia/uews_simulation_vivarium/commit/24833a624e323e9ee3268109f20716c486bafc74).
+
+The next exact-head CI [52171637354](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52171637354) and CodeQL [52171637375](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52171637375) are queued on the corrected source. The preceding c75e2ef run is not acceptance evidence because Windows Clippy failed and Linux compilation/capture had not completed. The coastal-shallows candidate remains unverified and unreviewed until the corrected run produces its render artifact.
