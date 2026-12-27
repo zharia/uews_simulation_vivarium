@@ -1159,3 +1159,8 @@ The 2.2× datum-preserving render passes Windows geometry tests and preserves th
 ### 2026-12-27 — tune expanded relief to preserve world-space normals
 
 The outer-band taper exposed the intended summits but one Windows regression measured minimum world-space normal Y=0.5424 (<0.55); the other 11 tests passed. The threshold remains unchanged. Candidate 72ae51dd8410237634dd1c532953714e9e8c9403 keeps the full-relief central 78% and 22% outer taper while reducing relief gain from 2.2 to 2.0. Exact-head CI and render pending. M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
+
+
+### 2026-12-27 — strengthen terrain form at observer scale
+
+Inspection of exact-head render 17978562524 found that the island interior still reads as a broad plateau despite green/beach/ocean separation. Candidate `2c3a7e63ecffb1162d3aa589a4ce8a0997b01514` broadens summit and drainage features, increases rolling relief, and raises relief gain to 2.55× (bounded by the existing sample maximum <0.60 and spread >0.20 tests). The upland colour gradient now spans a narrower 0.10–0.44 local-height interval. No regression gates are relaxed. Exact-head CI and capture pending. M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
