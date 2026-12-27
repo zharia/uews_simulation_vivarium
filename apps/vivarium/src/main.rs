@@ -30,7 +30,7 @@ const OCEAN_LEVEL: f32 = -1.12;
 const OCEAN_EXTENT: f32 = 240.0;
 /// Direction in which sunlight travels through the scene (local -Z).
 const DAYLIGHT_DIRECTION: Vec3 = Vec3::new(-0.18, -0.96, -0.22);
-const SKY_FILL_ILLUMINANCE: f32 = 4_500.0;
+const SKY_FILL_ILLUMINANCE: f32 = 18_000.0;
 
 fn main() {
     App::new()
@@ -67,8 +67,7 @@ fn spawn_observer_camera(mut commands: Commands) {
             .looking_at(OBSERVER_CAMERA_TARGET, Vec3::Y),
         AtmosphereSettings::default(),
         AtmosphereEnvironmentMapLight::default(),
-        // Diagnostic M1 pass: isolate camera exposure while retaining the real
-        // daylight, atmosphere, terrain normals and shadow pipeline.
+        // Fixed photographic exposure keeps the first composition repeatable.
         Exposure { ev100: 13.0 },
         Tonemapping::AcesFitted,
     ));
