@@ -3,10 +3,10 @@
 **Product:** Vivarium — *Life, unfolding.*  
 **Milestone:** M1 — fixed observer and first island scene  
 **Review date:** 2026-12-27  
-**Review status:** **NOT ACCEPTED — compact-island scale correction committed; exact-head CI and fresh visual capture pending**  
+**Review status:** **NOT ACCEPTED — Windows suite and core Linux quality checks pass; Linux render capture and visual review pending**  
 **Current source candidate:** `2d67ead1660621fc2e2362c760b505ba454d0d09`  
 **Verification head:** `2d67ead1660621fc2e2362c760b505ba454d0d09` (compact horizontal footprint; reduced vertical relief and translated ocean datum)  
-**Current CI:** Awaiting the workflow run triggered by 2d67ead; prior run [52132630267](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52132630267) rejected vertical normal margin.  
+**Current CI:** [52132919314](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52132919314) · [CodeQL 52132919329](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52132919329)  
 **Companion record:** [Implementation roadmap](../implementation-roadmap.md)
 
 ---
@@ -22,7 +22,7 @@ The RootCause CLI generation workflow is green and its full bundle is available 
 Current validation:
 - RootCause CLI build and recipe evaluation: PASS.
 - Deterministic R16 regeneration and provenance commit: PASS.
-- Runtime integration: implemented; exact-head CI run 52132630267 running at dossier update.
+- Runtime integration: implemented; current exact-head CI 52132919314.
 - Fresh 1280×720 application-window capture: pending; current CI must complete Linux build and smoke capture.
 - M1 acceptance: NOT ACCEPTED until current-head render inspection and all required CI gates pass.
 
@@ -33,24 +33,24 @@ Current validation:
 |---|---|---|
 | RootCause CLI build and recipe evaluation | PASS | Generation run 52126566595 |
 | Deterministic R16 regeneration | PASS | Generation run 52126566595 |
-| R16 source hash, recipe hash and pinned provenance validation | PASS | CI 52132630267 |
+| R16 source hash, recipe hash and pinned provenance validation | PASS | CI 52132919314 |
 | Cargo.lock regeneration and publication | PASS | Lockfile run 52129346043 |
-| Rust formatting | PASS | CI 52132630267 |
-| Action-pin validation | PASS | CI 52130054549 |
-| Rust 1.97.1 MSRV compilation | PASS | CI 52130054549 |
-| Dependency policy | PASS | CI 52130054549 |
-| Linux workspace compilation | PASS | CI 52130054549 |
-| Linux Clippy | PASS | CI 52130054549 |
-| Linux Bevy application build | IN PROGRESS | CI 52130054549 |
+| Rust formatting | PASS | CI 52132919314 |
+| Action-pin validation | PASS | CI 52132919314 |
+| Rust 1.97.1 MSRV compilation | PASS | CI 52132919314 |
+| Dependency policy | PASS | CI 52132919314 |
+| Linux workspace compilation | PASS | CI 52132919314 |
+| Linux Clippy | PASS | CI 52132919314 |
+| Linux Bevy application build | IN PROGRESS | CI 52132919314 |
 | Linux runtime smoke and 1280×720 capture | PENDING | Follows application build |
 | Linux all-target tests | PENDING | Follows capture |
-| Windows toolchain installation | PASS | CI 52130054549 |
-| Windows compilation | PASS | CI 52130054549 |
-| Windows Clippy | PASS | CI 52130054549 |
-| Windows all-target tests | PASS | CI 52130054549 |
-| CodeQL — Actions | PASS | Run 52130054620 |
-| CodeQL — Rust | PASS | Run 52130054620 |
-| Fresh current-head application capture | NOT AVAILABLE | Must be uploaded by CI 52130054549 |
+| Windows toolchain installation | PASS | CI 52132919314 |
+| Windows compilation | PASS | CI 52132919314 |
+| Windows Clippy | PASS | CI 52132919314 |
+| Windows all-target tests | PASS | CI 52132919314 |
+| CodeQL — Actions | PASS | Run 52132919329 |
+| CodeQL — Rust | PASS | Run 52132919329 |
+| Fresh current-head application capture | NOT AVAILABLE | Must be uploaded by CI 52132919314 |
 | Native-resolution visual review | NOT STARTED | Requires fresh current-head capture |
 | M1 acceptance | **NOT ACCEPTED** | Visual review and full CI incomplete |
 
@@ -1042,3 +1042,16 @@ The first corrective attempt restored vertical scale to 2.2 and correctly return
 The current source candidate is 2d67ead1660621fc2e2362c760b505ba454d0d09. It keeps the compact horizontal scale (5.5, 4.0), reduces vertical scale to 1.0, and translates the landform to Y=−0.59 so the beach remains on the −1.12 ocean datum (local shoreline height −0.53). No test threshold is relaxed. Exact-head Windows/Linux tests and the fresh 1280×720 application capture must establish whether the reduced relief retains sufficient visible terrain form and normal margin.
 
 **Disposition:** M1 ACTIVE / NOT ACCEPTED. M2 NOT STARTED.
+
+
+## 2026-12-27 — exact-head verification of compact relief candidate
+
+**Candidate:** `2d67ead1660621fc2e2362c760b505ba454d0d09`  
+**CI:** [52132919314](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52132919314)  
+**CodeQL:** [52132919329](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52132919329)
+
+The corrected compact-island candidate has now passed Windows compilation, Clippy and the complete all-target test suite. The Rust 1.97.1 MSRV job and dependency-policy audit passed. CodeQL passed for both Actions and Rust. On Linux, asset provenance validation, formatting, action-pin validation, workspace compilation and Clippy passed. At this review update, Linux was building the Bevy application for the visual capture; the smoke launch, artifact upload and Linux all-target tests had not yet completed. No image artifact was yet published.
+
+The candidate retains the approximately 11 × 8 m footprint using transform scale `(5.5, 1.0, 4.0)` and translation `(0, −0.59, 0)`. The shoreline datum remains −1.12 m; the vertical scale is deliberately moderated to address the world-space normal regression caused by horizontal compression. Existing geometric thresholds remain unchanged. Windows all-target success is evidence that the source-side geometry invariants now hold on that platform; Linux and the visual image remain independent gates.
+
+**Disposition:** M1 ACTIVE / NOT ACCEPTED. Inspect the fresh 1280×720 Linux capture as soon as uploaded. Do not accept the scene on CI alone: verify the island silhouette, visible broad relief, continuous sandy shelf, vegetation boundary, water contact, material character and negative-space composition. M2 NOT STARTED.
