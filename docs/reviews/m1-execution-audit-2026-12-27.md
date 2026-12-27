@@ -115,7 +115,7 @@ The failed run's rendered PNG is valid and visually matches the candidate review
 
 CI [52162648803](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52162648803) isolated the remaining failure to the separate host-shell evidence-verification step. The Bevy render, 60-second observation, twelve-sample telemetry generation and JSON schema validation all succeeded. The artifact uploader itself found **two files** and published artifact [17997613682](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52162648803/artifacts/17997613682). The immediately preceding verification step nevertheless failed because it tested the container workspace path from the host shell; this is the same host/container path boundary that the prior correction had not fully removed. Consequently the Linux job stopped before all-target tests, even though the artifact upload contained both evidence files. Windows, MSRV, dependency policy and CodeQL passed on this source head.
 
-Workflow commit `5389673` removes that invalid host-shell check and makes the artifact upload action the enforcing gate:
+Workflow commit `1ab18cd` removes that invalid host-shell check and makes the artifact upload action the enforcing gate:
 - Upload is conditional on the render/smoke stage having succeeded.
 - Both the runner-temporary PNG and workspace-relative runtime JSON are mandatory.
 - `if-no-files-found: error` makes a missing file fail the upload itself, using the path resolver already demonstrated to locate both files.
@@ -123,4 +123,4 @@ Workflow commit `5389673` removes that invalid host-shell check and makes the ar
 
 This removes the duplicate cross-container path interpretation rather than adding another path workaround. A fresh exact-head CI run must now prove that the two-file artifact uploads and Linux tests complete. The previous two-file artifact demonstrates that the data is already being produced and can be packaged; it does not count as a successful job because the redundant verification step failed.
 
-**Disposition:** M1 remains ACTIVE / NOT ACCEPTED. The candidate image has been rendered and visually reviewed; raw telemetry is now present in artifact 17997613682. The outstanding automated gate is a green run after commit 5389673. Native desktop behaviour, target-GPU performance and maintainer acceptance remain open.
+**Disposition:** M1 remains ACTIVE / NOT ACCEPTED. The candidate image has been rendered and visually reviewed; raw telemetry is now present in artifact 17997613682. The outstanding automated gate is a green run after commit 1ab18cd. Native desktop behaviour, target-GPU performance and maintainer acceptance remain open.
