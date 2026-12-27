@@ -906,8 +906,12 @@ Fresh run [52043946403](https://github.com/zharia/uews_simulation_vivarium/actio
 **Immediate task:** inspect the 52043946403 Linux job, retrieve its render artifact as soon as uploaded, and continue M1 refinement based on the actual image. M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
 
 
-### 2026-12-27 — artifact publication moved ahead of tests
+### 2026-12-27 — artifact publication moved ahead of tests; exact-head validation underway
 
-The prior workflow change moved smoke capture before tests but left artifact upload after the 60-minute test gate. That did not actually decouple artifact availability from a stalled test suite. Commit `4eedb4832b1228c92dd52999ba66c78f29f029be` corrects the ordering: capture, upload artifact, then run the unchanged all-target tests. Fresh runs [52044187878](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52044187878) and [52044187798](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52044187798) are queued. The earlier run [52043946403](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52043946403) was still compiling on Linux. No render is claimed until a fresh artifact is downloaded and visually inspected.
+The prior workflow change moved smoke capture before tests but left artifact upload after the 60-minute test gate. That did not actually decouple artifact availability from a stalled test suite. Commit `4eedb4832b1228c92dd52999ba66c78f29f029be` corrects the ordering: capture, upload artifact, then run the unchanged all-target tests.
 
-**Immediate priority:** retrieve the new exact-head M1 capture as soon as upload completes, inspect it, and continue art-direction corrections. M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
+Exact-head CI [52044187798](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52044187798) is running on `main`. Linux asset provenance, formatting, action-pin checks, compilation and Clippy have passed. Windows compilation, Clippy and tests have passed; Rust 1.97.1 MSRV and dependency policy have passed. Linux is in the smoke-test step; artifact upload and the unchanged all-target test suite are downstream. No render is claimed until the exact-head artifact is downloaded and visually inspected. CodeQL [52044187878](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52044187878) is the companion analysis.
+
+The README was synchronized in documentation commit `761d647d96be159bdf007a662bd090a849bd4e6d`. This does not alter the application source or the CI head being validated.
+
+**Immediate priority:** obtain the fresh 1280×720 capture, inspect it at native resolution against the M1 visual rubric, revise the terrain/materials based on the actual deficiencies, and repeat exact-head validation. Do not start M2. M1 ACTIVE / NOT ACCEPTED.
