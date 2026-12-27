@@ -234,3 +234,5 @@ The [M1 Visual Review Dossier](docs/reviews/m1-visual-review.md) records inspect
 Unless a file or asset states otherwise, project source is licensed under [Apache License 2.0](LICENSE).
 
 **Source review correction (2026-12-27):** review of the EV100 0 diagnostic found the vegetated material had inadvertently remained unlit. Commit `6dd2759f7197c1958d874aae3669d16291a89c01` corrects this: both sand and vegetation now use lit StandardMaterials. The earlier EV100 0 run is not valid evidence for vegetation lighting; only a fresh CI render from the corrected head can establish the result. M1 remains NOT ACCEPTED.
+
+**Lighting diagnosis (2026-12-27):** Bevy directional light follows the transform's local -Z forward axis. The original rotation pointed that vector upward, away from the island. Commit `c95eb77f103e41ebc61ba26122e4c1614c74bb6a` corrects the direction; a regression test in `6853b4c0430d9ee50023056609cd5ca0f930dca1` and `49e5db027fbb132438a7530e6f29553fa8ad16e2` now guards it. This is a source-level diagnosis awaiting hosted CI and a fresh lit render, not yet visual acceptance. M1 remains NOT ACCEPTED.
