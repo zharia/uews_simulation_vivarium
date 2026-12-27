@@ -117,8 +117,11 @@ fn build_coastal_surface(extent: f32, vegetated: f32) -> Mesh {
 
     let mut positions = Vec::with_capacity(1 + ANGULAR_SEGMENTS * RADIAL_SEGMENTS);
     let mut uvs = Vec::with_capacity(positions.capacity());
-    positions.push([0.0, coastal_height(0.0), 0.0]);
+    let mut colours = Vec::with_capacity(positions.capacity());
+    let centre_height = coastal_height(0.0);
+    positions.push([0.0, centre_height, 0.0]);
     uvs.push([0.5, 0.5]);
+    colours.push(terrain_vertex_tint(0.0, 0.0, centre_height, vegetated));
 
     for ring in 1..=RADIAL_SEGMENTS {
         let radial = ring as f32 / RADIAL_SEGMENTS as f32;
@@ -137,6 +140,7 @@ fn build_coastal_surface(extent: f32, vegetated: f32) -> Mesh {
                 coastal_height(radial * extent) + vegetated * upland_relief(radial, radius, angle);
             positions.push([x, y, z]);
             uvs.push([0.5 + x * 0.5, 0.5 + z * 0.5]);
+            colours.push(terrain_vertex_tint(radial, angle, y, vegetated));
         }
     }
 
@@ -164,6 +168,7 @@ fn build_coastal_surface(extent: f32, vegetated: f32) -> Mesh {
     );
     mesh.insert_attribute(Mesh::ATTRIBUTE_POSITION, positions);
     mesh.insert_attribute(Mesh::ATTRIBUTE_UV_0, uvs);
+    mesh.insert_attribute(Mesh::ATTRIBUTE_COLOR, colours);
     mesh.insert_indices(Indices::U32(indices));
     mesh.compute_smooth_normals();
     mesh
@@ -174,6 +179,42 @@ fn build_coastal_surface(extent: f32, vegetated: f32) -> Mesh {
 fn coastal_height(normalised_radius: f32) -> f32 {
     let inland = (1.0 - normalised_radius.clamp(0.0, 1.0)).max(0.0);
     -0.53 + 1.65 * inland.powf(0.78)
+}
+
+/// Deterministic material-aware colour modulation for the illustrated terrain.
+////
+//// Values are linear vertex-colour multipliers over the material's authored
+//// base colour. Broad fields establish natural tonal regions; smaller fields
+//// add restrained variation without noisy per-triangle speckling.
+fn terrain_vertex_tint(radial: f32, angle: f32, height: f32, vegetated: f32) -> [f32; 4] {
+    let broad = (1.35 * radial * angle.cos() + 0.72 * radial * angle.sin()).sin();
+    let cross = (2.1 * radial * (angle - 0.8).cos()).cos();
+    let fine = (3.0 * radial * (angle + 1.1).sin()).sin();
+
+    let (red, green, blue) = if vegetated > 0.5 {
+        let canopy = 0.98 + 0.075 * broad + 0.035 * cross + 0.018 * fine;
+        let elevation = (height + 0.3).clamp(0.0, 1.2) * 0.035;
+        (
+            canopy * (0.96 + elevation),
+            canopy * (1.02 + elevation * 0.55),
+            canopy * (0.94 + elevation * 0.25),
+        )
+    } else {
+        let damp_edge = ((radial - 0.82) / 0.18).clamp(0.0, 1.0);
+        let grain = 0.018 * broad + 0.012 * cross + 0.006 * fine;
+        (
+            1.0 + grain - damp_edge * 0.045,
+            1.0 + grain * 0.72 - damp_edge * 0.035,
+            1.0 + grain * 0.42 - damp_edge * 0.02,
+        )
+    };
+
+    [
+        red.clamp(0.82, 1.16),
+        green.clamp(0.82, 1.16),
+        blue.clamp(0.82, 1.16),
+        1.0,
+    ]
 }
 
 /// Broad, low-frequency upland relief fades to zero at the vegetated boundary,
@@ -332,6 +373,42 @@ mod tests {
                 edge_world_y - super::OCEAN_LEVEL
             );
         }
+    }
+
+    #[test]
+    fn terrain_vertex_colours_have_bounded_material_specific_variation() {
+        let samples: Vec<[f32; 4]> = (0..64)
+            .map(|step| {
+                let angle = step as f32 / 64.0 * std::f32::consts::TAU;
+                super::terrain_vertex_tint(0.7, angle, 0.8, 1.0)
+            })
+            .collect();
+        for colour in &samples {
+            assert!(colour[..3].iter().all(|channel| (0.82..=1.16).contains(channel)));
+            assert_eq!(colour[3], 1.0);
+        }
+        let red_values: Vec<f32> = samples.iter().map(|colour| colour[0]).collect();
+        let minimum = red_values.iter().copied().fold(f32::INFINITY, f32::min);
+        let maximum = red_values.iter().copied().fold(f32::NEG_INFINITY, f32::max);
+        assert!(maximum - minimum > 0.04);
+        assert!(maximum - minimum < 0.20);
+    }
+
+    #[test]
+    fn generated_mesh_carries_one_colour_per_vertex() {
+        let mesh = build_coastal_surface(1.0, 0.0);
+        let Some(VertexAttributeValues::Float32x4(colours)) =
+            mesh.attribute(Mesh::ATTRIBUTE_COLOR)
+        else {
+            panic!("coastal mesh must expose float4 vertex colours");
+        };
+        let Some(VertexAttributeValues::Float32x3(positions)) =
+            mesh.attribute(Mesh::ATTRIBUTE_POSITION)
+        else {
+            panic!("coastal mesh must expose float3 positions");
+        };
+        assert_eq!(colours.len(), positions.len());
+        assert!(colours.iter().all(|colour| colour[3] == 1.0));
     }
 
     #[test]
