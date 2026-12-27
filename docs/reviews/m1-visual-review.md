@@ -12,35 +12,38 @@
 
 ## 1. Executive decision
 
-M1 remains **ACTIVE / NOT ACCEPTED**. The current source contains a continuous coastal heightfield, conforming vegetated inset, ocean, atmosphere, fixed observer and lit terrain materials. The unlit diagnostic capture established that the geometry and material assignments are present, but its flat appearance is rejected. A source review corrected the accidental unlit vegetated material and replaced the daylight Euler transform with an explicit downward light-travel vector plus a regression test.
+M1 remains **ACTIVE / NOT ACCEPTED**. The first current-source lit capture at EV100 13.0 corrected the severe overexposure of the EV100 0 candidate, and the scene's sky, ocean, sand and vegetated interior became distinguishable. Native-resolution inspection nevertheless found an overly uniform island silhouette and beach, with insufficiently legible upland relief.
 
-Current source head: `1063194d6e28cf0c2a363c0f92f09a19ecfcb85b`. Hosted CI [52030261892](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52030261892) and CodeQL [52030261906](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52030261906) are queued/in progress. An earlier attempt at the explicit-vector test was stopped by rustfmt before compilation; the import-order correction is committed. No current-head validation pass or fresh render is claimed. Previous dark and unlit diagnostic captures remain rejected.
+The active refinement increases the coastal mesh from 160 × 32 to 192 × 40 samples and strengthens asymmetric headland/embayment variation with restrained higher-frequency contour detail. The current application source head is `be4ac178b4374824f8c1482925fb0396884e55de`; its final source change after the refinement was formatting-only. A fresh render from this exact source has not yet been produced, so no visual claim is made about the refinement.
+
+Current validation:
+- CI [52037599410](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52037599410): Windows quality, MSRV 1.97.1 and dependency policy passed. Linux formatting, action-pin validation, compilation and Clippy passed; Linux all-target tests remained in progress at the last check.
+- CodeQL [52037599459](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52037599459): in progress at the last check.
+- No render artifact from the current source head was available at the last check.
+
+The previous EV100 13 image belongs to source `e051362da36100fe3642f7bfa8d4df87050b8f9f`. It is diagnostic evidence for exposure calibration only, not evidence of the refined coastline's appearance.
 
 **No M2 work is authorised by this review.**
 
 ## 2. Current evidence
 
-**Current source candidate:** `1063194d6e28cf0c2a363c0f92f09a19ecfcb85b`. The current validation runs are [CI 52030261892](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52030261892) and [CodeQL 52030261906](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52030261906). The CI run is queued/in progress; CodeQL is pending/in progress. Neither has completed for this source head.
-
-| Gate | Current-head result | Last relevant evidence |
+| Gate | Current-head result | Evidence |
 |---|---|---|
-| Rust formatting | PENDING | The prior candidate failed only on rustfmt import ordering; corrected in `a2468df`, then clarified in `1063194d` |
-| Asset provenance | PENDING | Passed on prior validated source run 52023102900 |
-| GitHub Actions pin validation | PENDING | Passed on prior validated source run 52023102900 |
-| Linux compilation and Clippy | PENDING | Passed on prior validated source run 52023102900 |
-| Linux all-target tests | PENDING | Passed on prior validated source run 52023102900 |
-| Windows compilation, Clippy and tests | PENDING | Passed on prior validated source run 52023102900 |
-| Rust 1.97.1 MSRV | PENDING | Passed on prior validated source run 52023102900 |
-| Dependency policy | PENDING | Passed on prior validated source run 52023102900 |
-| CodeQL — Rust and Actions | PENDING | Passed on prior CodeQL run 52023102940 |
-| Runtime smoke and shader diagnostics | PENDING | Must run on current source head |
-| Fresh 1280×720 capture | PENDING | Must run on current source head |
-| Native-resolution visual review | NOT STARTED | Requires fresh current-head capture |
-| M1 acceptance | **NOT ACCEPTED** | Visual and current-head evidence incomplete |
+| Rust formatting | PASS | CI 52037599410 |
+| Action-pin validation | PASS | CI 52037599410 |
+| Linux compilation | PASS | CI 52037599410 |
+| Linux Clippy | PASS | CI 52037599410 |
+| Linux all-target tests | IN PROGRESS at last check | CI 52037599410 |
+| Linux runtime smoke and capture | NOT YET RUN | Follows Linux tests |
+| Windows compilation, Clippy and tests | PASS | CI 52037599410 |
+| Rust 1.97.1 MSRV | PASS | CI 52037599410 |
+| Dependency policy | PASS | CI 52037599410 |
+| CodeQL — Rust and Actions | IN PROGRESS at last check | Run 52037599459 |
+| Fresh 1280×720 capture from current head | NOT AVAILABLE | Must be uploaded by current CI run |
+| Native-resolution visual review of refined candidate | NOT STARTED | Requires fresh current-head capture |
+| M1 acceptance | **NOT ACCEPTED** | Visual review incomplete |
 
-The prior successful diagnostic source run 52023102900 passed Linux and Windows quality gates, all-target tests, MSRV and dependency policy. Its unlit diagnostic capture clearly showed the sandy perimeter, green inset, ocean and sky, proving that the meshes and material assignments are present. That capture is diagnostic only: its flat, unlit appearance is not the required final presentation.
-
-The subsequent EV100 0 run 52028176313 was cancelled before a valid render and its source had an accidental unlit vegetated material. It is explicitly excluded from evidence about lit vegetation. The current candidate corrects both materials to `unlit: false`, uses an explicit downward daylight vector, and includes a direction regression test. The current candidate's own CI and capture remain outstanding.
+Earlier successful CI run 52034831859 validated source `e051362da36100fe3642f7bfa8d4df87050b8f9f` and uploaded artifact 17946806506. That image resolved the overexposure but exposed the remaining art-direction deficiencies. The active refinement is deliberately limited to M1 coastline/landform geometry; no weather, ecology or later-milestone functionality has been started.
 
 ## 3. Implemented scene
 
