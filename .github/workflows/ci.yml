@@ -66,6 +66,7 @@ jobs:
       # test suite. This keeps the review artifact available even when a test
       # hangs or reaches its timeout; tests still remain a required CI gate.
       - name: Build application for visual capture
+        timeout-minutes: 30
         run: cargo build --locked --package vivarium
 
       - name: Smoke-test application startup
