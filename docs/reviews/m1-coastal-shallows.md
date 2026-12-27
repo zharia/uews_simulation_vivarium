@@ -156,3 +156,9 @@ The shelf palette conversion defect is fixed in [0a1322e](https://github.com/zha
 Exact-head CI [52179422996](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52179422996) and CodeQL [52179422989](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52179422989) are running against this corrected head. The earlier artifact belongs to `cbcdca8d`; it is not a render of the linear-light correction.
 
 The visual compliance gap is unchanged: this remains an opaque, static annulus. It does not yet deliver transparent-looking substrate influence or broad slow water motion. A fresh corrected-head render must be examined before the shelf can be accepted. M1 remains ACTIVE / NOT ACCEPTED.
+
+### Formatting correction and replacement verification head — 28 December 2026
+
+The first exact-head run for the linear-light source correction, [CI 52179422996](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52179422996), stopped at `cargo fmt --check`. The reported difference was limited to rustfmt's preferred one-line layout for the new sRGB conversion helper; provenance validation, dependency policy and MSRV had passed. The helper has been formatted without changing its behaviour in [7221a94](https://github.com/zharia/uews_simulation_vivarium/commit/7221a943cc699daa1d118feb1d24e9fba45971ac).
+
+Replacement exact-head CI [52179624660](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52179624660) and CodeQL [52179624691](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52179624691) are queued against `7221a94`. The prior run is not a passing verification of the corrected candidate. Await the replacement run's full Linux render/evidence/tests and cross-platform gates before treating this source revision as verified.
