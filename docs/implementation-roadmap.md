@@ -866,3 +866,16 @@ CI [52038629342](https://github.com/zharia/uews_simulation_vivarium/actions/runs
 The new exact-head CI run [52039546076](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52039546076) has passed Linux and Windows compilation and Clippy, Windows all-target tests, Rust 1.97.1 MSRV and dependency policy. CodeQL [52039546039](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52039546039) passed. Linux all-target tests are still running; smoke launch/capture has not yet been reached and there is no render artifact. The vertex-colour treatment remains a candidate until its own image is inspected.
 
 **Task pointer:** complete Linux tests, obtain and inspect the exact-head render, and continue visual refinement against the M1 rubric. M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
+
+
+### 2026-12-27 — native-resolution render rejected; upland sculpting is the active M1 task
+
+The exact source head `702ebee5d1c4d29c90510786cadf3ad355124ad4` passed the complete hosted verification pipeline: Linux and Windows compilation, Clippy and tests; Linux application smoke/capture; Rust 1.97.1 MSRV; dependency policy; and CodeQL. CI [52039546076](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52039546076), CodeQL [52039546039](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52039546039). Its exact-head 1280×720 image, artifact [17948382949](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52039546076), was downloaded and inspected.
+
+The image is legible and correctly exposed, but is not a professional M1 deliverable: the green interior reads as a smooth dome, the beach is too uniform, and the terrain lacks a convincing ridge/valley hierarchy. M1 therefore remains ACTIVE / NOT ACCEPTED. This review supersedes earlier notes that said the first current-head capture was still unavailable.
+
+The next deterministic terrain refinement is committed directly to `main`:
+- `be52b58fb911181a5f2ad179e626826a5091dd2a`: terrain mesh increased to 256 angular × 64 radial samples; upland relief now combines interlocking ridges, three broad summits, a cross-ridge shoulder and a shallow drainage hollow; canopy and sand tonal fields are strengthened while remaining bounded.
+- `2e8879a24bd30dc5850920883bab4ce4b6b4844f`: regression-test range updated to reflect the deliberately stronger but clamped canopy field.
+
+Current source head is `2e8879a24bd30dc5850920883bab4ce4b6b4844f`. CI [52041968123](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52041968123) and CodeQL [52041968108](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52041968108) were pending when this entry was written. No new validation or visual result is claimed for the candidate. The next task is to complete those checks, inspect its exact-head render, and continue M1 art direction until the native-resolution acceptance rubric is met. M2 is NOT STARTED.
