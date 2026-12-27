@@ -22,8 +22,9 @@ const OBSERVER_CAMERA_POSITION: Vec3 = Vec3::new(0.0, 13.0, 24.0);
 /// Initial composition centre; the island and shoreline are laid out around it.
 const OBSERVER_CAMERA_TARGET: Vec3 = Vec3::new(0.0, 1.0, 0.0);
 
-/// Shared world transform for the continuous coastal landform.
-const ISLAND_SHORE_SCALE: Vec3 = Vec3::new(12.0, 2.2, 8.5);
+/// Shared world transform for a compact offshore island, not a continent-scale landmass.
+/// The 11 × 8 m footprint leaves the observer composition dominated by surrounding ocean.
+const ISLAND_SHORE_SCALE: Vec3 = Vec3::new(5.5, 1.5, 4.0);
 const ISLAND_SHORE_POSITION: Vec3 = Vec3::new(0.0, 0.046, 0.0);
 const INTERIOR_FRACTION: f32 = 0.76;
 const ROOTCAUSE_HEIGHTFIELD_SIZE: usize = 129;
@@ -442,6 +443,19 @@ mod tests {
 
         assert!(camera_position.y > target_position.y);
         assert!(camera_position.distance(target_position) > 20.0);
+    }
+
+    #[test]
+    fn island_footprint_remains_compact_against_the_ocean() {
+        let diameter = 2.0 * ISLAND_SHORE_SCALE.x.max(ISLAND_SHORE_SCALE.z);
+        assert!(
+            diameter <= 12.0,
+            "island must remain a compact offshore landform, got {diameter} m diameter"
+        );
+        assert!(
+            diameter / super::OCEAN_EXTENT <= 0.05,
+            "island must occupy no more than five percent of the ocean plane's width"
+        );
     }
 
     #[test]
