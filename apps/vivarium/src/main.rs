@@ -1,6 +1,8 @@
 //! Vivarium desktop application entry point.
 
-use rootcause_terrain::{AlpineMassifParams, AlpinePreset, HeightField, generate_alpine_massif};
+use rootcause_terrain::{
+    AnalyticalErosionParams, HeightField, UpliftParams, erode_analytical, generate_uplift_ridge,
+};
 
 use bevy::{
     asset::RenderAssetUsages,
@@ -266,22 +268,27 @@ fn terrain_vertex_colour(radial: f32, angle: f32, height: f32) -> [f32; 4] {
     colour
 }
 
-/// Generate the island's underlying geomorphology with Rootcause's Emerald Crags
-/// preset. Rootcause owns ridge formation, domain warping, hydraulic incision and
-/// talus relaxation; Vivarium applies only the island coastline and coastal shelf.
+/// Generate the island's underlying geomorphology with RootCause's general
+/// tectonic-uplift and stream-power erosion methods. These are not alpine presets:
+/// they provide a seedable landform and drainage field suitable for Vivarium's
+/// tropical coastal adaptation. Vivarium owns the island outline, shelf and beach.
 fn generate_island_heightfield() -> HeightField {
-    let params = AlpineMassifParams {
-        preset: AlpinePreset::EmeraldCrags,
-        size: 128,
-        world_size_m: 1_080.0,
+    let params = UpliftParams {
+        width: 128,
+        height: 128,
+        cell_size_m: 8.5,
         peak_height_m: 195.0,
-        snowline: 1.08,
-        snow_max_slope_deg: 42.0,
-        droplets: 18_000,
-        talus_iters: 12,
+        ridge_azimuth_deg: 28.0,
         seed: 42,
     };
-    generate_alpine_massif(&params).heightfield
+    let (mut heightfield, uplift_rate) = generate_uplift_ridge(&params);
+    let erosion = AnalyticalErosionParams {
+        time_myr: 0.9,
+        stages: 16,
+        ..default()
+    };
+    erode_analytical(&mut heightfield, Some(&uplift_rate), &erosion);
+    heightfield
 }
 
 /// Sample Rootcause's eroded Z-up heightfield and adapt its metre elevations to
