@@ -1055,3 +1055,28 @@ The corrected compact-island candidate has now passed Windows compilation, Clipp
 The candidate retains the approximately 11 × 8 m footprint using transform scale `(5.5, 1.0, 4.0)` and translation `(0, −0.59, 0)`. The shoreline datum remains −1.12 m; the vertical scale is deliberately moderated to address the world-space normal regression caused by horizontal compression. Existing geometric thresholds remain unchanged. Windows all-target success is evidence that the source-side geometry invariants now hold on that platform; Linux and the visual image remain independent gates.
 
 **Disposition:** M1 ACTIVE / NOT ACCEPTED. Inspect the fresh 1280×720 Linux capture as soon as uploaded. Do not accept the scene on CI alone: verify the island silhouette, visible broad relief, continuous sandy shelf, vegetation boundary, water contact, material character and negative-space composition. M2 NOT STARTED.
+
+
+## 2026-12-27 — first native application render inspected
+
+**Source:** `2d67ead1660621fc2e2362c760b505ba454d0d09`  
+**CI:** [52132919314](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52132919314)  
+**Capture:** [vivarium-m1-render artifact 17985922646](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52132919314/artifacts/17985922646) — `vivarium-m1.png`, 1280×720  
+**Decision:** **REJECTED — technically valid render, composition not yet professional**
+
+The Linux exact-head job completed successfully. Asset provenance, formatting, action-pin validation, workspace compilation, Clippy, Bevy application build, runtime smoke test, capture upload and Linux all-target tests passed. Windows compilation, Clippy and all-target tests passed; Rust 1.97.1 MSRV and dependency policy passed. CodeQL passed for Rust and Actions.
+
+The image was downloaded from the exact run artifact and inspected at native resolution. The application is visible and lit; the island has a continuous sandy perimeter and vegetated centre, with no blank-frame or shader failure. However, the composition leaves too much undifferentiated blue negative space, the landform occupies too little of the frame, and the central relief reads as a low, softly textured mound rather than a deliberate sculpted island. The beach is broad and legible, but the vegetation boundary is too uniformly oval and the overall silhouette lacks a strong visual hierarchy. This is sufficient to reject the candidate without pretending the render pipeline failed.
+
+### Corrective iteration
+
+Committed directly to `main` as [`e8ecd4d`](https://github.com/zharia/uews_simulation_vivarium/commit/e8ecd4d373bcfb91459be1d29dab0d0c93044af7):
+
+- Observer camera moved from `(0, 13, 24)` to `(0, 8, 16)`.
+- Composition target moved from `(0, 1, 0)` to the island origin `(0, 0, 0)`.
+- The island's world-space footprint, shoreline datum, heightfield, mesh topology and material system were left unchanged. This is a framing correction, not an attempt to conceal terrain geometry defects by enlarging the landform.
+- The camera-distance regression assertion was updated to match the deliberate closer observer position; it still requires a meaningful elevated viewing distance.
+
+Exact-head CI [52135521404](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52135521404) and CodeQL [52135521377](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52135521377) are running. The new capture must be inspected before deciding whether the camera correction is sufficient. If the landform remains visually weak, the next change must address the heightfield adaptation and/or terrain material hierarchy rather than further zoom alone.
+
+**Disposition:** M1 ACTIVE / NOT ACCEPTED. M2 NOT STARTED.
