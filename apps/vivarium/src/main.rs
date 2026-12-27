@@ -536,5 +536,4 @@ mod tests {
         assert!(outer_beach[0] > outer_beach[1], "beach palette must be warm-dominant");
         assert!(colours.iter().flatten().all(|value| value.is_finite()));
     }
-}    }
 }
