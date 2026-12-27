@@ -135,3 +135,10 @@ In corrected exact-head CI [52174417229](https://github.com/zharia/uews_simulati
 ### Corrected run checkpoint — cross-platform checks
 
 The corrected exact-head run [52174417229](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52174417229) has now passed dependency policy, Rust 1.97.1 MSRV, formatting, action pins, asset provenance, smoke/telemetry script validation, Windows compilation and Windows Clippy. Windows all-target tests are running. Linux workspace compilation remains in progress; Linux Clippy, render/smoke, evidence upload and Linux tests are downstream. CodeQL Actions analysis has passed; Rust analysis remains in progress. The render artifact is not yet available.
+
+
+## Current candidate review entry point — 27 December 2026
+
+The consolidated [M1 Candidate Review Brief](m1-candidate-review-2026-12-27.md) is now the recommended entry point for reviewing this feature in context. It includes the design invariants, construction diagram, mesh budget, test coverage, exact-head evidence ledger and visual acceptance protocol.
+
+For candidate `cbcdca8d1dfdc78c678103cde706c7a1760d6309`, the corrected exact-head CI has passed Linux compilation and Clippy, Windows compilation/Clippy/all-target tests, MSRV and dependency-policy checks. Both CodeQL analyses have passed. The Linux render/smoke/runtime-capture step is still running; no fresh PNG/JSON artifact or Linux all-target test result is yet confirmed. The shelf is therefore an engineering candidate, not a visually accepted feature.
