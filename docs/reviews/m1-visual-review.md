@@ -1024,3 +1024,12 @@ A new regression test, `island_footprint_remains_compact_against_the_ocean`, bou
 The terrain source remains the pinned [`wrong-nebula/rootcause`](https://github.com/wrong-nebula/rootcause) CLI output. The application still consumes the offline normalized R16 asset; it does not regenerate terrain at runtime. The exact-head CI run and fresh 1280×720 render must now verify the revised scale. Review the resulting image for a clearly bounded island with generous surrounding water, readable shoreline, and no loss of legible terrain relief.
 
 **Disposition:** M1 ACTIVE / NOT ACCEPTED pending exact-head CI and visual inspection. M2 NOT STARTED.
+
+
+## 2026-12-27 — preserve geometric invariants while compacting the island
+
+The first exact-head Windows run for the compact footprint (52131881040) passed compilation and Clippy but failed two unchanged geometry tests (13/15 passed): the shoreline was 0.371 m above the ocean datum, and the minimum world-space normal Y was 0.42625 against the >0.55 requirement. The failure was caused by reducing vertical scale from 2.2 to 1.5 along with the horizontal footprint. The footprint test itself passed.
+
+Corrective source commit 348bf635e258bc0e053a2276686119f4142d641c retains the compact horizontal transform (5.5, 4.0), restores the validated vertical scale to 2.2, and removes a duplicated test-only cfg attribute. This restores the prior shoreline datum by construction while retaining the smaller island footprint. No geometry acceptance threshold has been changed. Exact-head Windows tests, Linux tests, application smoke test, capture and CodeQL remain to be checked on the corrected commit.
+
+**Disposition:** M1 ACTIVE / NOT ACCEPTED. The next visual gate is a fresh 1280×720 Bevy capture at the corrected commit, inspected for compact island scale, generous surrounding ocean, a continuous readable beach, and legible upland relief. M2 NOT STARTED.
