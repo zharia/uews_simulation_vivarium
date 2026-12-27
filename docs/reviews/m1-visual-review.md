@@ -7,7 +7,7 @@
 **Current source candidate:** `cd17d207349e79ea42fedf930305f7b20a6f5c68` (six tonal bands, softened transitions, 0.30 shader blend; exact-head verification pending)  
 **Approved visual-reference head:** `2d67ead1660621fc2e2362c760b505ba454d0d09`; **current source:** `53dc4317f19ec4c53e141809c22a0d03f53d2b38` (camera restored)  
 **Latest completed visual baseline:** [CI 52144441788](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52144441788) — PASS · [CodeQL 52144441747](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52144441747) — PASS · [render artifact 17989419881](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52144441788/artifacts/17989419881)  
-**Current candidate verification:** [CI 52152018697](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52152018697) — IN PROGRESS on workflow head `39f0d76c48c212e3262dea53c1117ceb62a2aa79`; Linux workspace compilation and Clippy have passed, and the Bevy application build is running · [CodeQL 52152018708](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52152018708) — Actions analysis PASS; Rust analysis IN PROGRESS. The earlier run 52149710053 was cancelled before producing a capture.  
+**Current candidate verification:** [CI 52152018697](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52152018697) — IN PROGRESS on workflow head `39f0d76c48c212e3262dea53c1117ceb62a2aa79`; Linux workspace compilation and Clippy have passed, and the Bevy application build is running · [CodeQL 52152018708](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52152018708) — Actions analysis PASS; Rust analysis PASS. The earlier run 52149710053 was cancelled before producing a capture.  
 **Companion record:** [Implementation roadmap](../implementation-roadmap.md)
 
 ---
@@ -27,7 +27,7 @@ Current validation:
 - Six-band / 0.38 visual baseline: inspected at native resolution; technically verified and visually improved, but not final material acceptance.
 - Current smooth-transition / 0.30 candidate: source `cd17d207349e79ea42fedf930305f7b20a6f5c68`; source is unchanged by workflow-only commit `39f0d76c48c212e3262dea53c1117ceb62a2aa79`.
 - Replacement CI 52152018697: Windows compilation, Clippy and tests PASS; Linux provenance, formatting, action-pin validation, workspace compilation and Clippy PASS; Linux Bevy application build IN PROGRESS. Runtime smoke, capture upload and Linux tests have not yet run. MSRV and dependency policy PASS.
-- Replacement CodeQL 52152018708: Actions analysis PASS; Rust analysis IN PROGRESS. The earlier candidate run 52149710053 was cancelled before producing a capture.
+- Replacement CodeQL 52152018708: Actions analysis PASS; Rust analysis PASS. The earlier candidate run 52149710053 was cancelled before producing a capture.
 - M1 acceptance: NOT ACCEPTED until current-head render inspection and remaining scene/runtime acceptance gates pass.
 
 
@@ -53,7 +53,7 @@ Current validation:
 | Windows Clippy | PASS | CI 52132919314 |
 | Windows all-target tests | PASS | CI 52132919314 |
 | CodeQL — Actions | PASS | Replacement run 52152018708 |
-| CodeQL — Rust | IN PROGRESS | Replacement run 52152018708 |
+| CodeQL — Rust | PASS | Replacement run 52152018708 |
 | Fresh current-head application capture | NOT AVAILABLE | Awaiting build, smoke test and upload in CI 52152018697 |
 | Native-resolution visual review | PENDING | Requires fresh current-head capture |
 | M1 acceptance | **NOT ACCEPTED** | Visual review and full CI incomplete |
