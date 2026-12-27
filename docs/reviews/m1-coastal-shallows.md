@@ -67,3 +67,10 @@ The first candidate run identified two source-quality issues before rendering:
 - Windows compilation then passed, but Clippy identified an unnecessary index-expression parenthesis and a range loop indexing the position array. Both were corrected without suppressing lints in [24833a6](https://github.com/zharia/uews_simulation_vivarium/commit/24833a624e323e9ee3268109f20716c486bafc74).
 
 The next exact-head CI [52171637354](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52171637354) and CodeQL [52171637375](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52171637375) are queued on the corrected source. The preceding c75e2ef run is not acceptance evidence because Windows Clippy failed and Linux compilation/capture had not completed. The coastal-shallows candidate remains unverified and unreviewed until the corrected run produces its render artifact.
+
+
+## Corrected exact-head verification checkpoint — 2026-12-27
+
+The corrected implementation head `24833a624e323e9ee3268109f20716c486bafc74` has passed the following checks in [CI 52171637354](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52171637354): formatting, action SHA pins, asset provenance, smoke/telemetry script validation, Linux workspace compilation and Clippy, Windows workspace compilation/Clippy/all-target tests, Rust 1.97.1 MSRV compilation, and dependency policy. [CodeQL 52171637375](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52171637375) passed both Rust and GitHub Actions analyses.
+
+At this checkpoint the Linux `Build, smoke-test and capture M1 scene` step is still running. The required PNG + runtime JSON upload and Linux all-target tests have not yet run. There is no new render artifact to inspect. This is an honest partial verification checkpoint, not a green exact-head result and not visual acceptance. M1 remains ACTIVE / NOT ACCEPTED.
