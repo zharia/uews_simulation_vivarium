@@ -1244,3 +1244,13 @@ The current application-operation implementation is at source commit `3b6ab52f23
 The runtime harness's CPU field currently uses the process-level `%CPU` value reported by `ps`; this is a lifetime-average metric, not a true five-second interval sample. Until the sampling implementation is corrected, those values must not be treated as a rigorous idle-CPU measurement. RSS samples remain useful as observed resident-set readings on the Lavapipe runner. This distinction is recorded to prevent an apparently precise but methodologically incorrect performance claim.
 
 **Decision:** M1 remains ACTIVE / NOT ACCEPTED. Exact-head visual inspection, Linux tests, real desktop F11 validation and target-hardware performance observation remain open.
+
+## 12. Runtime telemetry methodology correction — 2026-12-27
+
+The previous harness sampled `ps -o %cpu`, which is a lifetime-average process statistic. It did not measure CPU use during each five-second observation interval. That field and its derived average have been removed; earlier values must not be used as idle-performance evidence.
+
+The replacement `scripts/measure-runtime.py` computes CPU use from deltas of `/proc/<pid>/stat` user+system CPU ticks over actual monotonic intervals. It reports each interval, CPU seconds, percentage relative to one logical CPU, RSS from `/proc/<pid>/status`, sample count and total observation duration. The Linux smoke path writes `vivarium-m1-runtime.json` and uploads it in the same CI artifact as `vivarium-m1.png`. A short integration test exercises a live process and validates the report before the expensive render step.
+
+This is still a software-rendered Lavapipe observation. It does not establish target-GPU frame pacing, power draw, thermals or production idle resource use. The new implementation is awaiting exact-head CI in [52157459613](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52157459613); CodeQL [52157459643](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52157459643) is queued. The previous exact-head run [52154874841](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52154874841) did not yield a terminal Linux render result or artifact and is classified as inconclusive.
+
+**Review gate:** no new visual conclusion is possible until the 0.30 candidate render is available. The included PNG remains the 0.38 baseline. M1 remains ACTIVE / NOT ACCEPTED.
