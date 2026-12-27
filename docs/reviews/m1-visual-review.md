@@ -41,7 +41,8 @@ Current validation:
 | Dependency policy | PASS | CI 52130054549 |
 | Linux workspace compilation | PASS | CI 52130054549 |
 | Linux Clippy | PASS | CI 52130054549 |
-| Linux Bevy build and 1280×720 runtime capture | PENDING | Follows Clippy |
+| Linux Bevy application build | IN PROGRESS | CI 52130054549 |
+| Linux runtime smoke and 1280×720 capture | PENDING | Follows application build |
 | Linux all-target tests | PENDING | Follows capture |
 | Windows toolchain installation | PASS | CI 52130054549 |
 | Windows compilation | PASS | CI 52130054549 |
