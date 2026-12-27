@@ -1384,3 +1384,9 @@ Source candidate [0a1322e](https://github.com/zharia/uews_simulation_vivarium/co
 ### Review decision
 
 M1 remains ACTIVE / NOT ACCEPTED. The previous candidate's image and telemetry prove the automated render path, but visual acceptance of the corrected source requires its own fresh capture. The opaque/static shelf still falls short of the style guide's transparent-looking, substrate-aware shallow water and broad slow water structure. Native desktop resize/F11 validation, target-GPU frame-pacing and idle-resource observations, and maintainer sign-off remain open. M2 remains NOT STARTED.
+
+### Formatting correction and replacement verification head — 28 December 2026
+
+The first exact-head run for the linear-light source correction, [CI 52179422996](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52179422996), stopped at `cargo fmt --check`. The reported difference was limited to rustfmt's preferred one-line layout for the new sRGB conversion helper; provenance validation, dependency policy and MSRV had passed. The helper has been formatted without changing its behaviour in [7221a94](https://github.com/zharia/uews_simulation_vivarium/commit/7221a943cc699daa1d118feb1d24e9fba45971ac).
+
+Replacement exact-head CI [52179624660](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52179624660) and CodeQL [52179624691](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52179624691) are queued against `7221a94`. The prior run is not a passing verification of the corrected candidate. Await the replacement run's full Linux render/evidence/tests and cross-platform gates before treating this source revision as verified.
