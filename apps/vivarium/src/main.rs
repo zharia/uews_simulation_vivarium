@@ -25,9 +25,6 @@ const OBSERVER_CAMERA_TARGET: Vec3 = Vec3::new(0.0, 1.0, 0.0);
 /// Shared world transform for the continuous coastal landform.
 const ISLAND_SHORE_SCALE: Vec3 = Vec3::new(12.0, 1.85, 8.5);
 const ISLAND_SHORE_POSITION: Vec3 = Vec3::new(0.0, -0.1395, 0.0);
-/// The vegetated interior is a conforming inset surface, not a second ellipsoid.
-const ISLAND_INTERIOR_SCALE: Vec3 = ISLAND_SHORE_SCALE;
-const ISLAND_INTERIOR_POSITION: Vec3 = ISLAND_SHORE_POSITION;
 const INTERIOR_FRACTION: f32 = 0.76;
 const OCEAN_LEVEL: f32 = -1.12;
 const OCEAN_EXTENT: f32 = 240.0;
@@ -80,32 +77,23 @@ fn spawn_island_landform(
     mut meshes: ResMut<Assets<Mesh>>,
     mut materials: ResMut<Assets<StandardMaterial>>,
 ) {
-    let shore_mesh = meshes.add(build_coastal_surface(1.0, 0.0));
-    let interior_mesh = meshes.add(build_coastal_surface(INTERIOR_FRACTION, 1.0));
-    // Lit terrain diagnostic: camera exposure is being isolated separately.
-    let shore_material = materials.add(StandardMaterial {
-        base_color: Color::srgb_u8(190, 148, 96),
+    // One continuous heightfield is essential here. The former implementation
+    // laid a second green mesh over the sandy mesh; negative relief intersected
+    // the underlying surface and produced the large, hard-edged colour islands
+    // visible in the M1 captures. A single mesh owns both landform and material
+    // boundaries, so no surface can occlude another.
+    let island_mesh = meshes.add(build_coastal_surface(1.0, 1.0));
+    let island_material = materials.add(StandardMaterial {
+        base_color: Color::WHITE,
         perceptual_roughness: 0.92,
         unlit: false,
         ..default()
     });
     commands.spawn((
-        Mesh3d(shore_mesh),
-        MeshMaterial3d(shore_material),
+        Mesh3d(island_mesh),
+        MeshMaterial3d(island_material),
         Transform::from_translation(ISLAND_SHORE_POSITION).with_scale(ISLAND_SHORE_SCALE),
-        Name::new("Island — continuous sculpted sandy coast"),
-    ));
-
-    let interior_material = materials.add(StandardMaterial {
-        base_color: Color::srgb_u8(40, 107, 80),
-        unlit: false,
-        ..default()
-    });
-    commands.spawn((
-        Mesh3d(interior_mesh),
-        MeshMaterial3d(interior_material),
-        Transform::from_translation(ISLAND_INTERIOR_POSITION).with_scale(ISLAND_INTERIOR_SCALE),
-        Name::new("Island — conforming vegetated upland"),
+        Name::new("Island — continuous sculpted landform and coastal shelf"),
     ));
 }
 
@@ -122,7 +110,7 @@ fn build_coastal_surface(extent: f32, vegetated: f32) -> Mesh {
     let centre_height = coastal_height(0.0);
     positions.push([0.0, centre_height, 0.0]);
     uvs.push([0.5, 0.5]);
-    colours.push(terrain_vertex_tint(0.0, 0.0, centre_height, vegetated));
+    colours.push(terrain_vertex_colour(0.0, 0.0, centre_height));
 
     for ring in 1..=RADIAL_SEGMENTS {
         let radial = ring as f32 / RADIAL_SEGMENTS as f32;
@@ -137,11 +125,16 @@ fn build_coastal_surface(extent: f32, vegetated: f32) -> Mesh {
             // Elevation follows the normalised ring, not the irregular
             // horizontal radius. This keeps every shoreline vertex on one
             // waterline while preserving the asymmetric coastline in X/Z.
-            let y =
-                coastal_height(radial * extent) + vegetated * upland_relief(radial, radius, angle);
+            let normalised_interior = (radial * extent / INTERIOR_FRACTION).clamp(0.0, 1.0);
+            let relief = if radial * extent < INTERIOR_FRACTION {
+                upland_relief(normalised_interior, radius, angle)
+            } else {
+                0.0
+            };
+            let y = coastal_height(radial * extent) + vegetated * relief;
             positions.push([x, y, z]);
             uvs.push([0.5 + x * 0.5, 0.5 + z * 0.5]);
-            colours.push(terrain_vertex_tint(radial, angle, y, vegetated));
+            colours.push(terrain_vertex_colour(radial * extent, angle, y));
         }
     }
 
@@ -196,11 +189,41 @@ fn coastal_height(normalised_radius: f32) -> f32 {
     }
 }
 
+/// Smoothly blend authored upland and beach palettes on the same continuous mesh.
+/// Vertex colours are emitted in linear space, as required by the PBR material path.
+fn terrain_vertex_colour(radial: f32, angle: f32, _height: f32) -> [f32; 4] {
+    let broad = (1.35 * radial * angle.cos() + 0.72 * radial * angle.sin()).sin();
+    let cross = (2.1 * radial * (angle - 0.8).cos()).cos();
+    let fine = (3.0 * radial * (angle + 1.1).sin()).sin();
+    let variation = 1.0 + 0.035 * broad + 0.018 * cross + 0.008 * fine;
+
+    // The transition sits just inside the coastal shelf. Both palettes share
+    // the same vertices and normals; there is no inset overlay to z-fight or
+    // expose the lower surface through negative relief.
+    let blend = ((radial - 0.715) / 0.075).clamp(0.0, 1.0);
+    let blend = blend * blend * (3.0 - 2.0 * blend);
+    let upland = [0.17_f32, 0.46_f32, 0.34_f32];
+    let beach = [0.79_f32, 0.67_f32, 0.46_f32];
+    let mut colour = [0.0; 4];
+    for channel in 0..3 {
+        let srgb = (upland[channel] * (1.0 - blend) + beach[channel] * blend) * variation;
+        colour[channel] = if srgb <= 0.04045 {
+            srgb / 12.92
+        } else {
+            ((srgb + 0.055) / 1.055).powf(2.4)
+        };
+    }
+    colour[3] = 1.0;
+    colour
+}
+
+#[cfg(test)]
 /// Deterministic material-aware colour modulation for the illustrated terrain.
 ///
 /// Values are linear vertex-colour multipliers over the material's authored
 /// base colour. Broad fields establish natural tonal regions; smaller fields
 /// add restrained variation without noisy per-triangle speckling.
+#[cfg(test)]
 fn terrain_vertex_tint(radial: f32, angle: f32, height: f32, vegetated: f32) -> [f32; 4] {
     let broad = (1.35 * radial * angle.cos() + 0.72 * radial * angle.sin()).sin();
     let cross = (2.1 * radial * (angle - 0.8).cos()).cos();
@@ -323,8 +346,8 @@ fn announce_startup() {
 #[cfg(test)]
 mod tests {
     use super::{
-        DAYLIGHT_DIRECTION, INTERIOR_FRACTION, ISLAND_INTERIOR_POSITION, ISLAND_INTERIOR_SCALE,
-        ISLAND_SHORE_POSITION, ISLAND_SHORE_SCALE, OBSERVER_CAMERA_POSITION,
+        DAYLIGHT_DIRECTION, INTERIOR_FRACTION, ISLAND_SHORE_POSITION, ISLAND_SHORE_SCALE,
+        OBSERVER_CAMERA_POSITION,
         OBSERVER_CAMERA_TARGET, build_coastal_surface, coastal_height, island_radius,
         upland_relief,
     };
@@ -494,11 +517,24 @@ mod tests {
     }
 
     #[test]
-    fn vegetated_surface_is_inset_with_a_continuous_shared_transform() {
-        let interior_fraction = std::hint::black_box(INTERIOR_FRACTION);
-        assert!(interior_fraction > 0.5 && interior_fraction < 0.9);
-        assert!(upland_relief(1.0, INTERIOR_FRACTION, 0.7).abs() < 1.0e-6);
-        assert_eq!(ISLAND_SHORE_POSITION, ISLAND_INTERIOR_POSITION);
-        assert_eq!(ISLAND_SHORE_SCALE, ISLAND_INTERIOR_SCALE);
+    fn island_uses_one_continuous_surface_with_a_smooth_material_transition() {
+        let mesh = build_coastal_surface(1.0, 1.0);
+        let Some(VertexAttributeValues::Float32x4(colours)) = mesh.attribute(Mesh::ATTRIBUTE_COLOR)
+        else {
+            panic!("island mesh must expose float4 vertex colours");
+        };
+        let Some(VertexAttributeValues::Float32x3(positions)) = mesh.attribute(Mesh::ATTRIBUTE_POSITION)
+        else {
+            panic!("island mesh must expose float3 positions");
+        };
+        assert_eq!(colours.len(), positions.len());
+        assert!(colours.iter().all(|colour| colour[3] == 1.0));
+
+        let centre = colours[0];
+        let outer_beach = colours[1 + (64 - 1) * 256];
+        assert!(centre[1] > centre[0], "upland palette must be green-dominant");
+        assert!(outer_beach[0] > outer_beach[1], "beach palette must be warm-dominant");
+        assert!(colours.iter().flatten().all(|value| value.is_finite()));
     }
+}    }
 }
