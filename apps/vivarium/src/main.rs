@@ -64,7 +64,7 @@ fn spawn_observer_camera(mut commands: Commands) {
         AtmosphereEnvironmentMapLight::default(),
         // Diagnostic M1 pass: isolate camera exposure while retaining the real
         // daylight, atmosphere, terrain normals and shadow pipeline.
-        Exposure { ev100: 0.0 },
+        Exposure { ev100: 13.0 },
         Tonemapping::AcesFitted,
     ));
 }
