@@ -1149,3 +1149,8 @@ The 3.2× vertical-scale experiment failed the unchanged world-space normal floo
 ### 2026-12-27 — constrain vertical exaggeration to geometry invariants
 
 The 3.2× vertical transform failed two genuine geometry invariants: it moved the shoreline from the ocean datum (sample −0.7155) and reduced the world-space normal floor to 0.4315 (<0.55). The tests remain unchanged. Candidate 6756438df9938319ce33d82fcc609b26f9495916 moderates vertical scale to 2.2× and moves the mesh origin to y=0.046 to preserve the shoreline at approximately −1.12. Exact-head CI must validate both the datum and normal floor before a new render is accepted. M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
+
+
+### 2026-12-27 — confine upland taper to the outer boundary band
+
+The 2.2× datum-preserving render passes Windows geometry tests and preserves the shoreline and world-space normal bounds, but visual inspection still shows a flat green cap. Source review found that the cubic relief fade began at radial zero, attenuating summit amplitude by roughly half at the authored summit centres. Candidate d61715d90998d322a83e68572f9e57477f55896 keeps full relief through 78% of the upland and tapers smoothly only through the outer 22%. Summit positions, valley, transform, shoreline datum and tests remain unchanged. Exact-head CI and a new capture pending. M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
