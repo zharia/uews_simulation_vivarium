@@ -941,3 +941,14 @@ M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
 ## 61. Formatting-only CI correction for the three-hill candidate — 2026-12-27
 
 The first exact-head workflow for `c74f30dcd936e68d3eb87138d9301cb001b7bb8c` was blocked at rustfmt; Windows quality, MSRV and dependency policy passed. Rustfmt's canonical output folds two short iterator chains and two short assertions onto single lines. Those exact formatter changes are now applied in `a0d94b923025c230a939907e0869df22e80b2057`. No terrain parameters or test semantics changed. Exact-head CI and capture pending.
+
+
+## 62. Replace the bespoke upland field with Rootcause geomorphology — 2026-12-27
+
+The previous sequence of hand-authored summit Gaussians, rolling waves and drainage terms was the wrong source of terrain. It duplicated a capability already available in `wrong-nebula/rootcause` and could only be tuned by hand against a fixed camera. The user explicitly identified Rootcause as the intended terrain generator; the implementation now uses it directly.
+
+Vivarium pins Rootcause commit `3c993c50bb1ac86576d937660b1fc7a65131b9a1` and depends on its `rootcause-terrain` crate. At startup, `generate_alpine_massif` runs the `EmeraldCrags` preset at 128², 1,080 m source extent and 195 m source relief (seed 42), including Rootcause's domain-warped landform synthesis, coupled hydraulic incision and thermal talus relaxation. Vivarium no longer authors upland peaks or valleys. Its adapter only samples the Rootcause Z-up metre heightfield into the Bevy Y-up mesh, applies the island's irregular coastline and coastal shelf, and scales the source relief to the existing scene envelope. The waterline, continuous coastal mesh, fixed observer and unchanged world-space normal gate remain in force.
+
+The source change is committed as `0208f99442fb8f78676f218e35688fc079f02efd`; the pinned dependency manifest was committed immediately before it. Existing mesh-level tests now exercise the actual Rootcause-generated field, including peak/saddle range, shoreline alignment, normals and material continuity. Exact-head CI is required to validate dependency resolution, build cost and the new generated terrain. Previous manual-relief captures remain historical comparisons only, not candidates for M1 acceptance.
+
+M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
