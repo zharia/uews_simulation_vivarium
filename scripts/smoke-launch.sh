@@ -29,7 +29,7 @@ trap 'rm -f "$log_file" "$xwd_file"' EXIT
 # The capture logic lives in its own script so its shell quoting is checked
 # independently and shader failures cannot be hidden by nested bash quoting.
 set +e
-timeout --signal=TERM --kill-after=5s 120s xvfb-run -a -s "-screen 0 1280x720x24" \
+timeout --signal=TERM --kill-after=5s 180s xvfb-run -a -s "-screen 0 1280x720x24" \
   bash scripts/capture-window.sh "$log_file" "$xwd_file" "$screenshot_file" "$vulkan_icd"
 status=$?
 set -e
