@@ -7,7 +7,7 @@
 **Current source candidate:** `cd17d207349e79ea42fedf930305f7b20a6f5c68` (six tonal bands, softened transitions, 0.30 shader blend; exact-head verification pending)  
 **Approved visual-reference head:** `2d67ead1660621fc2e2362c760b505ba454d0d09`; **current application source candidate:** `cd17d207349e79ea42fedf930305f7b20a6f5c68`; **current workflow head:** `39f0d76c48c212e3262dea53c1117ceb62a2aa79` (workflow timeout hardening only; camera remains at approved framing)  
 **Latest completed visual baseline:** [CI 52144441788](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52144441788) — PASS · [CodeQL 52144441747](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52144441747) — PASS · [render artifact 17989419881](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52144441788/artifacts/17989419881)  
-**Current candidate verification:** [CI 52152018697](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52152018697) — IN PROGRESS on workflow head `39f0d76c48c212e3262dea53c1117ceb62a2aa79`; Linux workspace compilation and Clippy have passed, and the Bevy application build is running · [CodeQL 52152018708](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52152018708) — Actions analysis PASS; Rust analysis PASS. The earlier run 52149710053 was cancelled before producing a capture.  
+**Current candidate verification:** [CI 52154874841](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52154874841) — Windows compilation, Clippy and all-target tests PASS; MSRV and dependency policy PASS; Linux provenance, formatting, action-pin validation, workspace compilation and Clippy PASS. Linux Bevy build/smoke/capture is still running; Linux all-target tests have not yet run. [CodeQL 52154874899](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52154874899) — Rust analysis PASS; Actions analysis PASS. The previous superseded runs failed before producing a capture.  
 **Companion record:** [Implementation roadmap](../implementation-roadmap.md)
 
 ---
@@ -1227,3 +1227,20 @@ Exact-head CI 52154406037 and CodeQL 52154406114 were queued at the time of this
 **Decision:** M1 remains ACTIVE / NOT ACCEPTED. The next evidence must include the current-head 0.30 render, completed cross-platform checks, direct F11 validation on a desktop display and target-hardware frame/idle measurements.
 
 The Xvfb runtime wrapper was increased to 180 seconds in 66e4808 because the prior 120-second ceiling was too close to the sum of the bounded first-frame search, 60-second stability interval and second-frame capture. The current exact-head verification is CI 52154759414 and CodeQL 52154759541; the previous 15ef0ef attempt was superseded after compiler diagnostics identified missing explicit window API imports, now supplied in b713501.
+
+
+## 11. Corrected-head verification — 2026-12-27
+
+The current application-operation implementation is at source commit `3b6ab52f238a87d93930e84daf470e0c72feeb1a`. The previous documentation references to `d31107c` described an earlier implementation checkpoint and are superseded by this exact-head record.
+
+- Linux workspace compilation and Clippy: PASS.
+- Windows compilation, Clippy and all-target tests: PASS.
+- Rust 1.97.1 MSRV and dependency policy: PASS.
+- CodeQL Rust and GitHub Actions analyses: PASS.
+- Linux Bevy application build plus Lavapipe smoke/capture: IN PROGRESS in CI 52154874841.
+- Linux all-target tests: PENDING, sequenced after render-artifact upload.
+- Current candidate render: NOT YET AVAILABLE. The included baseline PNG remains the 0.38 render; it is not evidence for the 0.30 shader candidate.
+
+The runtime harness's CPU field currently uses the process-level `%CPU` value reported by `ps`; this is a lifetime-average metric, not a true five-second interval sample. Until the sampling implementation is corrected, those values must not be treated as a rigorous idle-CPU measurement. RSS samples remain useful as observed resident-set readings on the Lavapipe runner. This distinction is recorded to prevent an apparently precise but methodologically incorrect performance claim.
+
+**Decision:** M1 remains ACTIVE / NOT ACCEPTED. Exact-head visual inspection, Linux tests, real desktop F11 validation and target-hardware performance observation remain open.
