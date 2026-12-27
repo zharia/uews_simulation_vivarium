@@ -1,9 +1,5 @@
 //! Vivarium desktop application entry point.
 
-use rootcause_terrain::{
-    AnalyticalErosionParams, HeightField, UpliftParams, erode_analytical, generate_uplift_ridge,
-};
-
 use bevy::{
     asset::RenderAssetUsages,
     camera::Exposure,
@@ -30,6 +26,11 @@ const OBSERVER_CAMERA_TARGET: Vec3 = Vec3::new(0.0, 1.0, 0.0);
 const ISLAND_SHORE_SCALE: Vec3 = Vec3::new(12.0, 2.2, 8.5);
 const ISLAND_SHORE_POSITION: Vec3 = Vec3::new(0.0, 0.046, 0.0);
 const INTERIOR_FRACTION: f32 = 0.76;
+const ROOTCAUSE_HEIGHTFIELD_SIZE: usize = 129;
+const ROOTCAUSE_HEIGHTFIELD_R16: &[u8] =
+    include_bytes!("../../../assets/generated/rootcause/m1/island_height.r16");
+const ROOTCAUSE_SOURCE_METADATA: &str =
+    include_str!("../../../assets/generated/rootcause/m1/island_source.json");
 const OCEAN_LEVEL: f32 = -1.12;
 const OCEAN_EXTENT: f32 = 240.0;
 /// Direction in which sunlight travels through the scene (local -Z).
@@ -93,8 +94,7 @@ fn spawn_island_landform(
     // the underlying surface and produced the large, hard-edged colour islands
     // visible in the M1 captures. A single mesh owns both landform and material
     // boundaries, so no surface can occlude another.
-    let generated = generate_island_heightfield();
-    let island_mesh = meshes.add(build_coastal_surface(&generated, 1.0, 1.0));
+    let island_mesh = meshes.add(build_coastal_surface(1.0, 1.0));
     let island_material = materials.add(StandardMaterial {
         base_color: Color::WHITE,
         perceptual_roughness: 0.92,
@@ -112,7 +112,7 @@ fn spawn_island_landform(
 /// Construct a radial terrain surface with an irregular coastline and broad
 /// inland relief. Extent controls radial coverage; vegetated adds the low-
 /// frequency upland shape while preserving beach elevation at its edge.
-fn build_coastal_surface(heightfield: &HeightField, extent: f32, vegetated: f32) -> Mesh {
+fn build_coastal_surface(extent: f32, vegetated: f32) -> Mesh {
     const ANGULAR_SEGMENTS: usize = 256;
     const RADIAL_SEGMENTS: usize = 64;
 
@@ -120,7 +120,7 @@ fn build_coastal_surface(heightfield: &HeightField, extent: f32, vegetated: f32)
     let mut uvs = Vec::with_capacity(positions.capacity());
     let mut colours = Vec::with_capacity(positions.capacity());
     let centre_height =
-        coastal_height(0.0) + vegetated * rootcause_upland_relief(heightfield, 0.0, 0.0, 0.0);
+        coastal_height(0.0) + vegetated * rootcause_upland_relief(0.0, 0.0, 0.0);
     positions.push([0.0, centre_height, 0.0]);
     uvs.push([0.5, 0.5]);
     colours.push(terrain_vertex_colour(0.0, 0.0, centre_height));
@@ -140,7 +140,7 @@ fn build_coastal_surface(heightfield: &HeightField, extent: f32, vegetated: f32)
             // waterline while preserving the asymmetric coastline in X/Z.
             let normalised_interior = (radial * extent / INTERIOR_FRACTION).clamp(0.0, 1.0);
             let relief = if radial * extent < INTERIOR_FRACTION {
-                rootcause_upland_relief(heightfield, normalised_interior, radius, angle)
+                rootcause_upland_relief(normalised_interior, radius, angle)
             } else {
                 0.0
             };
@@ -268,41 +268,44 @@ fn terrain_vertex_colour(radial: f32, angle: f32, height: f32) -> [f32; 4] {
     colour
 }
 
-/// Generate the island's underlying geomorphology with RootCause's general
-/// tectonic-uplift and stream-power erosion methods. These are not alpine presets:
-/// they provide a seedable landform and drainage field suitable for Vivarium's
-/// tropical coastal adaptation. Vivarium owns the island outline, shelf and beach.
-fn generate_island_heightfield() -> HeightField {
-    let params = UpliftParams {
-        width: 128,
-        height: 128,
-        cell_size_m: 8.5,
-        peak_height_m: 195.0,
-        ridge_azimuth_deg: 28.0,
-        seed: 42,
+/// Bilinearly sample the pinned RootCause CLI's normalized 129×129 R16 heightfield.
+/// The source bytes are little-endian uint16 values; the island adapter maps them
+/// into its own local relief envelope and coastline without running terrain generation.
+fn rootcause_heightfield_sample(u: f32, v: f32) -> f32 {
+    let maximum = (ROOTCAUSE_HEIGHTFIELD_SIZE - 1) as f32;
+    let x = u.clamp(0.0, 1.0) * maximum;
+    let y = v.clamp(0.0, 1.0) * maximum;
+    let x0 = x.floor() as usize;
+    let y0 = y.floor() as usize;
+    let x1 = (x0 + 1).min(ROOTCAUSE_HEIGHTFIELD_SIZE - 1);
+    let y1 = (y0 + 1).min(ROOTCAUSE_HEIGHTFIELD_SIZE - 1);
+    let tx = x - x0 as f32;
+    let ty = y - y0 as f32;
+
+    let sample = |sx: usize, sy: usize| {
+        let offset = (sy * ROOTCAUSE_HEIGHTFIELD_SIZE + sx) * 2;
+        u16::from_le_bytes([
+            ROOTCAUSE_HEIGHTFIELD_R16[offset],
+            ROOTCAUSE_HEIGHTFIELD_R16[offset + 1],
+        ]) as f32
+            / u16::MAX as f32
     };
-    let (mut heightfield, uplift_rate) = generate_uplift_ridge(&params);
-    let erosion = AnalyticalErosionParams { time_myr: 0.9, stages: 16, ..default() };
-    erode_analytical(&mut heightfield, Some(&uplift_rate), &erosion);
-    heightfield
+
+    let top = sample(x0, y0) * (1.0 - tx) + sample(x1, y0) * tx;
+    let bottom = sample(x0, y1) * (1.0 - tx) + sample(x1, y1) * tx;
+    top * (1.0 - ty) + bottom * ty
 }
 
-/// Sample Rootcause's eroded Z-up heightfield and adapt its metre elevations to
-/// the island's local relief. The radial fade is a coastline constraint, not
-/// a second terrain generator.
-fn rootcause_upland_relief(heightfield: &HeightField, radial: f32, radius: f32, angle: f32) -> f32 {
-    let half_x = 0.5 * (heightfield.width - 1) as f32 * heightfield.cell_size_m;
-    let half_y = 0.5 * (heightfield.height - 1) as f32 * heightfield.cell_size_m;
-    let x = radius * angle.cos();
-    let z = radius * angle.sin();
-    let world_x = (x / INTERIOR_FRACTION).clamp(-1.0, 1.0) * half_x;
-    let world_y = (z / INTERIOR_FRACTION).clamp(-1.0, 1.0) * half_y;
-    let stats = heightfield.stats();
-    let normalised = ((heightfield.sample_bilinear(world_x, world_y) - stats.min_z_m)
-        / stats.relief_m.max(1.0))
-    .clamp(0.0, 1.0);
+/// Adapt RootCause's tropical-moist biome heightfield to the island's local relief.
+/// The radial fade is Vivarium's coastline constraint, not a second terrain generator.
+fn rootcause_upland_relief(radial: f32, radius: f32, angle: f32) -> f32 {
+    let x = (radius * angle.cos() / INTERIOR_FRACTION).clamp(-1.0, 1.0);
+    let z = (radius * angle.sin() / INTERIOR_FRACTION).clamp(-1.0, 1.0);
+    let normalised = rootcause_heightfield_sample((x + 1.0) * 0.5, (z + 1.0) * 0.5);
 
-    let relief = (normalised - 0.18) * 0.78;
+    // Re-map the source biome's broad elevation range into Vivarium's shallow
+    // island relief: retain a low drainage saddle without creating alpine peaks.
+    let relief = (normalised - 0.22) * 0.90;
     let taper = ((radial.clamp(0.0, 1.0) - 0.55) / 0.45).clamp(0.0, 1.0);
     let taper = taper * taper * (3.0 - 2.0 * taper);
     relief * (1.0 - taper)
@@ -382,14 +385,14 @@ fn announce_startup() {
 mod tests {
     use super::{
         DAYLIGHT_DIRECTION, INTERIOR_FRACTION, ISLAND_SHORE_POSITION, ISLAND_SHORE_SCALE,
-        OBSERVER_CAMERA_POSITION, OBSERVER_CAMERA_TARGET, build_coastal_surface, coastal_height,
-        generate_island_heightfield, island_radius, rootcause_upland_relief,
+        OBSERVER_CAMERA_POSITION, OBSERVER_CAMERA_TARGET, ROOTCAUSE_HEIGHTFIELD_R16,
+        ROOTCAUSE_HEIGHTFIELD_SIZE, ROOTCAUSE_SOURCE_METADATA, build_coastal_surface,
+        coastal_height, island_radius, rootcause_heightfield_sample, rootcause_upland_relief,
     };
     use bevy::{
         mesh::VertexAttributeValues,
         prelude::{Mesh, Transform, Vec3},
     };
-    use rootcause_terrain::count_interior_sinks;
 
     #[test]
     fn daylight_direction_points_downward_toward_the_landform() {
@@ -443,8 +446,7 @@ mod tests {
     fn every_generated_shoreline_vertex_meets_the_ocean_waterline() {
         const ANGULAR_SEGMENTS: usize = 256;
         const RADIAL_SEGMENTS: usize = 64;
-        let generated = generate_island_heightfield();
-        let mesh = build_coastal_surface(&generated, 1.0, 0.0);
+        let mesh = build_coastal_surface(1.0, 0.0);
         let Some(VertexAttributeValues::Float32x3(positions)) =
             mesh.attribute(Mesh::ATTRIBUTE_POSITION)
         else {
@@ -468,8 +470,7 @@ mod tests {
 
     #[test]
     fn generated_terrain_normals_remain_upward_facing() {
-        let generated = generate_island_heightfield();
-        let mesh = build_coastal_surface(&generated, 1.0, 1.0);
+        let mesh = build_coastal_surface(1.0, 1.0);
         let Some(VertexAttributeValues::Float32x3(normals)) =
             mesh.attribute(Mesh::ATTRIBUTE_NORMAL)
         else {
@@ -523,8 +524,7 @@ mod tests {
 
     #[test]
     fn generated_mesh_carries_one_colour_per_vertex() {
-        let generated = generate_island_heightfield();
-        let mesh = build_coastal_surface(&generated, 1.0, 0.0);
+        let mesh = build_coastal_surface(1.0, 0.0);
         let Some(VertexAttributeValues::Float32x4(colours)) = mesh.attribute(Mesh::ATTRIBUTE_COLOR)
         else {
             panic!("coastal mesh must expose float4 vertex colours");
@@ -571,8 +571,7 @@ mod tests {
     fn generated_upland_mesh_has_real_peak_to_saddle_elevation_range() {
         const ANGULAR_SEGMENTS: usize = 256;
         const RADIAL_SEGMENTS: usize = 64;
-        let generated = generate_island_heightfield();
-        let mesh = build_coastal_surface(&generated, 1.0, 1.0);
+        let mesh = build_coastal_surface(1.0, 1.0);
         let Some(VertexAttributeValues::Float32x3(positions)) =
             mesh.attribute(Mesh::ATTRIBUTE_POSITION)
         else {
@@ -608,33 +607,39 @@ mod tests {
     }
 
     #[test]
-    fn rootcause_heightfield_is_seeded_deterministic_and_sink_free() {
-        let first = generate_island_heightfield();
-        let second = generate_island_heightfield();
-
-        assert_eq!(first.width, 128);
-        assert_eq!(first.height, 128);
-        assert_eq!(first.cell_size_m, 8.5);
-        assert_eq!(first.seed, 42);
-        assert_eq!(first.elevations, second.elevations);
-        assert!(first.elevations.iter().all(|height| height.is_finite()));
+    fn rootcause_heightfield_asset_has_valid_dimensions_seed_and_relief() {
         assert_eq!(
-            count_interior_sinks(&first),
-            0,
-            "RootCause analytical erosion must leave a fully drained interior"
+            ROOTCAUSE_HEIGHTFIELD_R16.len(),
+            ROOTCAUSE_HEIGHTFIELD_SIZE * ROOTCAUSE_HEIGHTFIELD_SIZE * 2
         );
+        assert!(ROOTCAUSE_SOURCE_METADATA.contains("\"generator_revision\": \"3c993c50bb1ac86576d937660b1fc7a65131b9a1\""));
+        assert!(ROOTCAUSE_SOURCE_METADATA.contains("\"seed\": 42"));
+
+        let values: Vec<u16> = ROOTCAUSE_HEIGHTFIELD_R16
+            .chunks_exact(2)
+            .map(|bytes| u16::from_le_bytes([bytes[0], bytes[1]]))
+            .collect();
+        let minimum = values.iter().copied().min().expect("heightfield must not be empty");
+        let maximum = values.iter().copied().max().expect("heightfield must not be empty");
+
+        assert_eq!(minimum, 0, "RootCause R16 must preserve its normalized minimum");
+        assert_eq!(maximum, u16::MAX, "RootCause R16 must preserve its normalized maximum");
+        assert!(maximum - minimum > 50_000, "source terrain must contain meaningful relief");
     }
 
     #[test]
     fn vegetated_upland_contains_a_visible_ridge_and_valley() {
-        let generated = generate_island_heightfield();
-        let samples = [
-            rootcause_upland_relief(&generated, 0.25, 0.3, 0.0),
-            rootcause_upland_relief(&generated, 0.45, 0.5, 1.1),
-            rootcause_upland_relief(&generated, 0.65, 0.7, 2.3),
-            rootcause_upland_relief(&generated, 0.35, 0.4, 3.4),
-            rootcause_upland_relief(&generated, 0.55, 0.6, 4.8),
-        ];
+        let samples: Vec<f32> = (0..64)
+            .map(|step| {
+                let angle = step as f32 / 64.0 * std::f32::consts::TAU;
+                let coast = island_radius(angle, 0.0, 0.0);
+                rootcause_upland_relief(
+                    0.45 / INTERIOR_FRACTION,
+                    0.45 * coast,
+                    angle,
+                )
+            })
+            .collect();
         let minimum = samples.iter().copied().fold(f32::INFINITY, f32::min);
         let maximum = samples.iter().copied().fold(f32::NEG_INFINITY, f32::max);
 
@@ -648,8 +653,7 @@ mod tests {
 
     #[test]
     fn island_uses_one_continuous_surface_with_a_smooth_material_transition() {
-        let generated = generate_island_heightfield();
-        let mesh = build_coastal_surface(&generated, 1.0, 1.0);
+        let mesh = build_coastal_surface(1.0, 1.0);
         let Some(VertexAttributeValues::Float32x4(colours)) = mesh.attribute(Mesh::ATTRIBUTE_COLOR)
         else {
             panic!("island mesh must expose float4 vertex colours");
