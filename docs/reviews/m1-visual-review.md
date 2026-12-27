@@ -687,3 +687,8 @@ The current fix replaces that accumulation with explicit finite differences over
 ## 41. Explicit normal implementation corrected for Rust ownership and formatting — 2026-12-27
 
 The first explicit-normal commit did not reach visual capture: CI caught a Rust ownership error because the position vector was moved into the mesh before normal generation borrowed it, plus a rustfmt line wrap. The code now computes the normal vector before inserting/moving the position vector. This is a compile/format correction only; the PBR diagnostic remains unverified. Commit 2581a81e. Exact-head CI is pending.
+
+
+## 42. Normal regression corrected for non-uniform world scale — 2026-12-27
+
+The explicit-normal implementation compiled, but its first orientation test failed at local-space minimum Y = 0.148. The island is non-uniformly scaled (12.0, 1.85, 8.5), so a local-space normal's Y component is not the relevant lighting direction after the inverse-transpose normal transform. The test now evaluates the normal after applying the inverse world scale and normalising it, matching the rendered world-space orientation. The explicit normal calculation remains unchanged. The same CI run also had an unrelated transient dependency-policy failure because GitHub returned HTTP 403 while fetching the RustSec advisory database; this must be rerun. Commit d6018d39. Exact-head CI pending.
