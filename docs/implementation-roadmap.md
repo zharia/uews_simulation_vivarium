@@ -950,3 +950,8 @@ The first unified-surface validation [52053030542](https://github.com/zharia/uew
 ### 2026-12-27 — bound CI capture operations
 
 The unified-surface candidate passed compilation and Clippy, but its Linux smoke-capture step did not publish an artifact. The job log was unavailable, so no exact blocked subprocess is asserted. Commit `8c67dbf2ffe2ecc29fbe8332d6d29c544d131449` adds per-command timeouts around X11 enumeration, XWD capture and ImageMagick inspection, with retries for transient capture failures. This is CI reliability work only; it does not constitute visual acceptance. The next exact-head run must publish a native 1280 × 720 render for inspection. M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
+
+
+### 2026-12-27 — whole-phase capture deadline
+
+The first capture watchdog revision bounded individual external commands but left cumulative retry time unbounded. Commits `d2249936` and `1cba5055` add a 35-second whole-phase deadline and check it between pixel-classification operations. This prevents repeated slow image checks from extending the smoke stage indefinitely. The visual outcome is still unknown; the unified-surface candidate requires a fresh inspected render. M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
