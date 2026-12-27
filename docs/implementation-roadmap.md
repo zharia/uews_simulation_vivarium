@@ -1397,3 +1397,5 @@ The smooth-transition terrain shader candidate remains the active M1 visual refi
 - Current exact-head CI [52154406037](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52154406037) and CodeQL [52154406114](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52154406114) are queued. No compile, runtime, render or fullscreen success is claimed until those checks complete. The Linux runner uses Lavapipe; its CPU/RSS observations will be labelled as software-rendering measurements, not target-GPU performance claims.
 
 **Disposition:** M1 remains ACTIVE / NOT ACCEPTED. This increment closes a real product-operation gap and makes the acceptance harness measure sustained execution rather than merely the first frame; visual material acceptance and target-desktop profiling remain open.
+
+- First exact-head attempt [52154406037](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52154406037) exposed one rustfmt-only import-order correction in the new test module. Applied the formatter's requested ordering in 15ef0ef; no compilation had yet run on that attempt. Replacement exact-head CI/CodeQL must verify the corrected source.
