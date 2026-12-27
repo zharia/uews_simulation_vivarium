@@ -448,14 +448,21 @@ mod tests {
         let degenerate_normals: Vec<usize> = normals
             .iter()
             .enumerate()
-            .filter(|(_, normal)| normal.iter().map(|channel| channel * channel).sum::<f32>() < 1.0e-12)
+            .filter(|(_, normal)| {
+                normal.iter().map(|channel| channel * channel).sum::<f32>() < 1.0e-12
+            })
             .map(|(index, _)| index)
             .collect();
-        let minimum_up = normals
+        let minimum_world_up = normals
             .iter()
             .filter_map(|normal| {
-                let length = normal.iter().map(|channel| channel * channel).sum::<f32>().sqrt();
-                (length >= 1.0e-6).then_some(normal[1] / length)
+                let world_normal = Vec3::new(
+                    normal[0] / ISLAND_SHORE_SCALE.x,
+                    normal[1] / ISLAND_SHORE_SCALE.y,
+                    normal[2] / ISLAND_SHORE_SCALE.z,
+                )
+                .normalize_or_zero();
+                (world_normal.length_squared() > 0.5).then_some(world_normal.y)
             })
             .fold(f32::INFINITY, f32::min);
         assert!(
@@ -463,8 +470,8 @@ mod tests {
             "terrain contains zero-length normals at vertex indices {degenerate_normals:?}"
         );
         assert!(
-            minimum_up > 0.55,
-            "terrain normals must remain upward-facing; minimum normalised Y component was {minimum_up}"
+            minimum_world_up > 0.55,
+            "world-space terrain normals must remain upward-facing; minimum Y component was {minimum_world_up}"
         );
     }
 
