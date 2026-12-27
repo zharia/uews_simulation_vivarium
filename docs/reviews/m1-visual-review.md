@@ -675,3 +675,10 @@ The test has been refined to distinguish zero-length normals from non-upward nor
 ## 39. Normal test corrected to evaluate direction, not vector magnitude — 2026-12-27
 
 The diagnostic test initially treated normal vectors with squared magnitude below 0.5 as degenerate. That assumption was unsound: generated normals may be area-weighted and therefore have small magnitudes without being zero or incorrectly oriented. The Windows failure exposed this test-design flaw rather than establishing that the vertices were degenerate. The test now separates genuinely zero-length vectors (squared magnitude below 1e-12) from directional checks and normalises each nonzero vector before checking its Y component. Commit 0130b80c. Exact-head CI is pending. The unlit render remains diagnostic; no PBR fix is yet accepted.
+
+
+## 40. PBR root cause isolated; explicit heightfield normals implemented — 2026-12-27
+
+The unlit render proved that the dark regions are introduced by the PBR path. The refined normal regression then exposed zero-length normals across substantial portions of the innermost polar rings. This is the first concrete source-level defect matching the visual symptom. The prior `compute_smooth_normals()` accumulation was not producing valid normals for this polar mesh; the earlier test was initially too strict about vector magnitude, then correctly distinguished true zero-length vectors from small area-weighted vectors.
+
+The current fix replaces that accumulation with explicit finite differences over the polar heightfield: angular tangent crossed with radial tangent, normalised and oriented upward. The centre receives an explicit up normal; the outer boundary uses a one-sided radial difference. The PBR material has been restored (`unlit: false`). This is a substantive geometry/normal correction, not a cosmetic light adjustment. Commit e9c43e17. Exact-head formatting, compilation, Clippy, tests, Windows/MSRV and visual capture are pending. The next render must demonstrate that the dark patches have disappeared while retaining the natural relief and palette. M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
