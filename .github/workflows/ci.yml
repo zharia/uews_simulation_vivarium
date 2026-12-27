@@ -65,6 +65,9 @@ jobs:
       # Capture the visual milestone before the potentially long all-target
       # test suite. This keeps the review artifact available even when a test
       # hangs or reaches its timeout; tests still remain a required CI gate.
+      - name: Build application for visual capture
+        run: cargo build --locked --package vivarium
+
       - name: Smoke-test application startup
         timeout-minutes: 2
         run: bash scripts/smoke-launch.sh
