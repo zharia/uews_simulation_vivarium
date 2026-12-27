@@ -1,11 +1,11 @@
 # Vivarium M1 — Candidate Review Brief
 
 **Review date:** 28 December 2026  
-**Current source candidate:** `7221a943cc699daa1d118feb1d24e9fba45971ac` (rustfmt-corrected linear-light source)  
+**Current source candidate:** `b9214bc56f2f997a101eb1fd49f6dfdefc9c7906` (Clippy-corrected linear-light source)  
 **Last fully evidenced candidate:** `cbcdca8d1dfdc78c678103cde706c7a1760d6309`  
 **Milestone:** M1 — first rendered tropical-island vertical slice  
 **Disposition:** **ACTIVE — NOT ACCEPTED**  
-**Current verification:** [CI 52179624660](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52179624660) · [CodeQL 52179624691](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52179624691)  
+**Current verification:** [CI 52179917238](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52179917238) · [CodeQL 52179917229](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52179917229)  
 **Prior evidence candidate:** [CI 52174417229](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52174417229) · [CodeQL 52174417331](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52174417331)
 
 ---
@@ -234,7 +234,7 @@ A source audit found that the shelf colour ramp blended authored sRGB components
 
 The shelf topology test now checks both triangles in every quad, rejects degenerate or downward-facing triangles, validates finite position/colour attributes and checks the wraparound indices on every radial strip. This replaces the former single-triangle winding assertion.
 
-Implementation: [0a1322e](https://github.com/zharia/uews_simulation_vivarium/commit/0a1322e64ee31ed0561c2fc318a78ff1db623b7c). The first exact-head run [CI 52179422996](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52179422996) stopped at rustfmt; its result is not a pass. The formatted source is [7221a94](https://github.com/zharia/uews_simulation_vivarium/commit/7221a943cc699daa1d118feb1d24e9fba45971ac), with replacement [CI 52179624660](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52179624660) and [CodeQL 52179624691](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52179624691) queued. A new exact-head render and telemetry artifact are required; the earlier PNG/JSON pair is evidence for `cbcdca8d` only.
+Implementation: [0a1322e](https://github.com/zharia/uews_simulation_vivarium/commit/0a1322e64ee31ed0561c2fc318a78ff1db623b7c). The first exact-head run [CI 52179422996](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52179422996) stopped at rustfmt; its result is not a pass. The rustfmt-corrected source is [7221a94](https://github.com/zharia/uews_simulation_vivarium/commit/7221a943cc699daa1d118feb1d24e9fba45971ac). Windows Clippy found one `chunks_exact_to_as_chunks` lint; the corrected source is [b9214bc](https://github.com/zharia/uews_simulation_vivarium/commit/b9214bc56f2f997a101eb1fd49f6dfdefc9c7906), with [CI 52179917238](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52179917238) and [CodeQL 52179917229](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52179917229) queued. A new exact-head render and telemetry artifact are required; the earlier PNG/JSON pair is evidence for `cbcdca8d` only.
 
 **Disposition remains M1 ACTIVE / NOT ACCEPTED.** The coastal shelf is still an opaque static material and does not yet meet the full transparent-looking/substrate-aware water treatment or broad slow-motion art direction. The corrected render must be inspected before deciding the next visual revision. Native desktop resize/F11 validation, target-GPU frame pacing and idle-resource observations, and maintainer visual sign-off remain open. M2 remains NOT STARTED.
 
@@ -243,3 +243,11 @@ Implementation: [0a1322e](https://github.com/zharia/uews_simulation_vivarium/com
 The first exact-head run for the linear-light source correction, [CI 52179422996](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52179422996), stopped at `cargo fmt --check`. The reported difference was limited to rustfmt's preferred one-line layout for the new sRGB conversion helper; provenance validation, dependency policy and MSRV had passed. The helper has been formatted without changing its behaviour in [7221a94](https://github.com/zharia/uews_simulation_vivarium/commit/7221a943cc699daa1d118feb1d24e9fba45971ac).
 
 Replacement exact-head CI [52179624660](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52179624660) and CodeQL [52179624691](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52179624691) are queued against `7221a94`. The prior run is not a passing verification of the corrected candidate. Await the replacement run's full Linux render/evidence/tests and cross-platform gates before treating this source revision as verified.
+
+### Clippy correction and current replacement head — 28 December 2026
+
+Replacement CI [52179624660](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52179624660) reached Windows Clippy and identified one compatibility lint: the all-triangle regression loop used `chunks_exact(3)`, while the active Clippy recommends `as_chunks::<3>()`. This was a lint failure, not a compiler or mesh assertion failure. The loop now uses `as_chunks::<3>()`; the slice length is asserted divisible by three immediately beforehand.
+
+The same source correction also moves the sRGB helper documentation onto the helper itself and the shelf-builder documentation onto the builder, and precomputes the two converted palette endpoints once rather than evaluating the transfer function for every generated vertex. Implementation: [b9214bc](https://github.com/zharia/uews_simulation_vivarium/commit/b9214bc56f2f997a101eb1fd49f6dfdefc9c7906).
+
+Current exact-head verification: [CI 52179917238](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52179917238) and [CodeQL 52179917229](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52179917229), queued against `b9214bc`. The earlier `7221a94` run is not a complete pass. M1 remains ACTIVE / NOT ACCEPTED pending the replacement gates and a fresh corrected-head render.
