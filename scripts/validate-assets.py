@@ -141,9 +141,63 @@ def validate_record(sidecar: Path) -> None:
     print(f"OK  {asset_id}: {sidecar.relative_to(ROOT)}")
 
 
+def validate_rootcause_m1_source() -> None:
+    """Validate the generated source-data provenance consumed by the M1 app."""
+    metadata_path = ASSETS / "generated/rootcause/m1/island_source.json"
+    try:
+        data = json.loads(metadata_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise ValidationError(f"cannot read RootCause M1 provenance JSON: {exc}") from exc
+
+    require(isinstance(data, dict), "RootCause M1 provenance must be a JSON object")
+    require(data.get("schema_version") == "1.0.0", "RootCause M1 schema_version must be 1.0.0")
+    require(data.get("generator") == "RootCause", "RootCause M1 generator identity mismatch")
+    require(
+        data.get("generator_repository") == "https://github.com/wrong-nebula/rootcause",
+        "RootCause M1 generator repository mismatch",
+    )
+    require(
+        data.get("generator_revision") == "3c993c50bb1ac86576d937660b1fc7a65131b9a1",
+        "RootCause M1 generator revision is not the reviewed immutable pin",
+    )
+    require(data.get("seed") == 42, "RootCause M1 seed must remain 42")
+    require(data.get("target") == "three_js", "RootCause M1 export target mismatch")
+
+    recipe = repository_file(data.get("recipe"), "RootCause M1 recipe")
+    require_digest(data.get("recipe_sha256"), "RootCause M1 recipe_sha256")
+    require(digest(recipe) == data["recipe_sha256"], "RootCause M1 recipe SHA-256 mismatch")
+
+    grid = data.get("grid")
+    require(isinstance(grid, dict), "RootCause M1 grid metadata is required")
+    width, height = grid.get("width"), grid.get("height")
+    require(width == 129 and height == 129, "RootCause M1 grid must remain 129×129")
+    require(
+        grid.get("encoding") == "uint16-little-endian-normalized",
+        "RootCause M1 heightfield encoding mismatch",
+    )
+
+    heightfield = repository_file("assets/generated/rootcause/m1/island_height.r16", "RootCause M1 heightfield")
+    require(heightfield.stat().st_size == width * height * 2, "RootCause M1 R16 byte length does not match its grid")
+    require_digest(data.get("heightfield_sha256"), "RootCause M1 heightfield_sha256")
+    require(
+        digest(heightfield) == data["heightfield_sha256"],
+        "RootCause M1 heightfield SHA-256 mismatch",
+    )
+
+    for field in ("vertices", "triangles"):
+        require(isinstance(data.get(field), int) and data[field] > 0, f"RootCause M1 {field} must be positive")
+    require(data.get("non_manifold_edges") == 0, "RootCause M1 source geometry must remain manifold")
+    print("OK  RootCause M1: pinned CLI recipe, 129×129 R16 bytes and provenance digests")
+
+
 def main() -> int:
     sidecars = sorted(ASSETS.rglob("*.asset.json"))
     failures = 0
+    try:
+        validate_rootcause_m1_source()
+    except ValidationError as exc:
+        failures += 1
+        print(f"FAIL RootCause M1 source: {exc}", file=sys.stderr)
     for sidecar in sidecars:
         try:
             validate_record(sidecar)
