@@ -58,3 +58,12 @@ The application test module now verifies:
 The source implementation and two regression tests are committed. Exact-head CI, fresh capture and native-resolution visual inspection are required before acceptance. The previous llvmpipe measurements are not a performance comparison for this change. Because the shelf is generated once and has no update system, its expected incremental runtime CPU cost is zero; GPU geometry cost is small but still requires observation on the rendered build.
 
 **Decision:** candidate only. M1 remains ACTIVE / NOT ACCEPTED. M2 remains NOT STARTED.
+
+## Automated review corrections — 2026-12-27
+
+The first candidate run identified two source-quality issues before rendering:
+
+- CI [52171272766](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52171272766) stopped at rustfmt. The formatter corrections were applied in [c75e2ef](https://github.com/zharia/uews_simulation_vivarium/commit/c75e2ef6331f62996ce07e55db830b07b72a6e6b); the corrected run passed formatting, provenance validation, action-pin checks and smoke-script validation.
+- Windows compilation then passed, but Clippy identified an unnecessary index-expression parenthesis and a range loop indexing the position array. Both were corrected without suppressing lints in [24833a6](https://github.com/zharia/uews_simulation_vivarium/commit/24833a624e323e9ee3268109f20716c486bafc74).
+
+The next exact-head CI [52171637354](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52171637354) and CodeQL [52171637375](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52171637375) are queued on the corrected source. The preceding c75e2ef run is not acceptance evidence because Windows Clippy failed and Linux compilation/capture had not completed. The coastal-shallows candidate remains unverified and unreviewed until the corrected run produces its render artifact.
