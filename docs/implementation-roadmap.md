@@ -1074,3 +1074,8 @@ The first 2.2× relief experiment failed the world-space normal regression (mini
 ### 2026-12-27 — ease terrain gradients without weakening normal validation
 
 The 2.4× relief candidate failed the world-space normal gate (minimum Y 0.299, required >0.55) and rustfmt. The regression remains unchanged. The broad ridge system is retained, but the power-law boundary fade is replaced with cubic smoothstep and relief gain reduced to 2.0×, eliminating the abrupt terminal gradient while retaining stronger terrain. Candidate c73a94118c335398846635ad78d3060ddf5ba59f; exact-head CI and capture pending. M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
+
+
+### 2026-12-27 — constrain ridge art-direction after regression feedback
+
+The first stronger-ridge candidate failed world-space normal orientation (minimum Y 0.106), the gentle-peak bound, and painterly colour limits. The revision retains broader shoulders but reduces peak amplitudes, restores bounded low-frequency material variation, and uses cubic smoothstep at the upland boundary to avoid a steep fade derivative. Existing geometry and normal guardrails remain unchanged. Candidate 6a8cbf92; exact-head CI and capture pending.
