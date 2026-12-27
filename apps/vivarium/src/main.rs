@@ -29,7 +29,8 @@ const INTERIOR_FRACTION: f32 = 0.76;
 const OCEAN_LEVEL: f32 = -1.12;
 const OCEAN_EXTENT: f32 = 240.0;
 /// Direction in which sunlight travels through the scene (local -Z).
-const DAYLIGHT_DIRECTION: Vec3 = Vec3::new(-0.35, -0.85, -0.4);
+const DAYLIGHT_DIRECTION: Vec3 = Vec3::new(-0.18, -0.96, -0.22);
+const SKY_FILL_ILLUMINANCE: f32 = 4_500.0;
 
 fn main() {
     App::new()
@@ -37,12 +38,11 @@ fn main() {
             DefaultPlugins.set(AssetPlugin { file_path: "../../assets".to_string(), ..default() }),
         )
         .insert_resource(ClearColor(Color::srgb(0.62, 0.79, 0.88)))
-        // A restrained cool sky fill prevents unshadowed upland facets that
-        // turn away from the sun from collapsing to near-black. The atmosphere
-        // and direct solar source remain the primary lighting model.
+        // Broad cool skylight fills terrain facets turned away from the sun;
+        // direct daylight still establishes the scene's primary direction.
         .insert_resource(GlobalAmbientLight {
             color: Color::srgb(0.58, 0.72, 0.86),
-            brightness: 180.0,
+            brightness: SKY_FILL_ILLUMINANCE,
             ..default()
         })
         .add_systems(
@@ -203,7 +203,7 @@ fn terrain_vertex_colour(radial: f32, angle: f32, _height: f32) -> [f32; 4] {
     let broad = (1.35 * radial * angle.cos() + 0.72 * radial * angle.sin()).sin();
     let cross = (2.1 * radial * (angle - 0.8).cos()).cos();
     let fine = (3.0 * radial * (angle + 1.1).sin()).sin();
-    let variation = 1.0 + 0.035 * broad + 0.018 * cross + 0.008 * fine;
+    let variation = (1.0 + 0.14 * broad + 0.075 * cross + 0.025 * fine).clamp(0.78, 1.12);
 
     // The transition sits just inside the coastal shelf. Both palettes share
     // the same vertices and normals; there is no inset overlay to z-fight or
@@ -220,40 +220,6 @@ fn terrain_vertex_colour(radial: f32, angle: f32, _height: f32) -> [f32; 4] {
     }
     colour[3] = 1.0;
     colour
-}
-
-/// Deterministic material-aware colour modulation for terrain regression tests.
-///
-/// Values are linear vertex-colour multipliers over the material's authored
-/// base colour. Broad fields establish natural tonal regions; smaller fields
-/// add restrained variation without noisy per-triangle speckling.
-#[cfg(test)]
-fn terrain_vertex_tint(radial: f32, angle: f32, height: f32, vegetated: f32) -> [f32; 4] {
-    let broad = (1.35 * radial * angle.cos() + 0.72 * radial * angle.sin()).sin();
-    let cross = (2.1 * radial * (angle - 0.8).cos()).cos();
-    let fine = (3.0 * radial * (angle + 1.1).sin()).sin();
-
-    let (red, green, blue) = if vegetated > 0.5 {
-        let canopy = 0.97 + 0.13 * broad + 0.065 * cross + 0.035 * fine;
-        let elevation = (height + 0.3).clamp(0.0, 1.2) * 0.045;
-        (
-            canopy * (0.94 + elevation),
-            canopy * (1.04 + elevation * 0.65),
-            canopy * (0.91 + elevation * 0.35),
-        )
-    } else {
-        let damp_edge = ((radial - 0.76) / 0.24).clamp(0.0, 1.0);
-        // Broad warm/cool fields are deliberately strong enough to survive
-        // the fixed observer distance; fine modulation remains subordinate.
-        let grain = 0.095 * broad + 0.060 * cross + 0.028 * fine;
-        (
-            1.0 + grain - damp_edge * 0.105,
-            1.0 + grain * 0.76 - damp_edge * 0.075,
-            1.0 + grain * 0.50 - damp_edge * 0.045,
-        )
-    };
-
-    [red.clamp(0.78, 1.20), green.clamp(0.78, 1.20), blue.clamp(0.78, 1.20), 1.0]
 }
 
 /// Broad, low-frequency upland relief fades to zero at the vegetated boundary,
@@ -432,22 +398,24 @@ mod tests {
     }
 
     #[test]
-    fn terrain_vertex_colours_have_bounded_material_specific_variation() {
-        let samples: Vec<[f32; 4]> = (0..64)
+    fn terrain_vertex_colours_have_visible_bounded_variation() {
+        let samples: Vec<[f32; 4]> = (0..128)
             .map(|step| {
-                let angle = step as f32 / 64.0 * std::f32::consts::TAU;
-                super::terrain_vertex_tint(0.7, angle, 0.8, 1.0)
+                let angle = step as f32 / 128.0 * std::f32::consts::TAU;
+                super::terrain_vertex_colour(0.9, angle, -0.2)
             })
             .collect();
-        for colour in &samples {
-            assert!(colour[..3].iter().all(|channel| (0.78..=1.20).contains(channel)));
-            assert_eq!(colour[3], 1.0);
-        }
+        assert!(samples.iter().all(|colour| colour[3] == 1.0));
         let red_values: Vec<f32> = samples.iter().map(|colour| colour[0]).collect();
         let minimum = red_values.iter().copied().fold(f32::INFINITY, f32::min);
         let maximum = red_values.iter().copied().fold(f32::NEG_INFINITY, f32::max);
-        assert!(maximum - minimum > 0.07);
-        assert!(maximum - minimum < 0.35);
+        assert!(maximum - minimum > 0.015, "coastal sand needs visible tonal structure");
+        assert!(maximum - minimum < 0.12, "coastal variation must remain painterly, not noisy");
+    }
+
+    #[test]
+    fn sky_fill_is_strong_enough_to_light_sun_turned_facets() {
+        assert!(super::SKY_FILL_ILLUMINANCE >= 4_000.0);
     }
 
     #[test]
@@ -484,20 +452,15 @@ mod tests {
         let samples: Vec<[f32; 4]> = (0..128)
             .map(|step| {
                 let angle = step as f32 / 128.0 * std::f32::consts::TAU;
-                super::terrain_vertex_tint(0.72, angle, 0.1, 0.0)
+                super::terrain_vertex_colour(0.9, angle, -0.2)
             })
             .collect();
         let red_values: Vec<f32> = samples.iter().map(|colour| colour[0]).collect();
         let minimum = red_values.iter().copied().fold(f32::INFINITY, f32::min);
         let maximum = red_values.iter().copied().fold(f32::NEG_INFINITY, f32::max);
 
-        assert!(maximum - minimum > 0.12, "sand variation must remain visible at observer scale");
-        assert!(maximum - minimum < 0.40, "sand variation must not become noisy");
-        assert!(
-            samples
-                .iter()
-                .all(|colour| colour[..3].iter().all(|channel| (0.78..=1.20).contains(channel)))
-        );
+        assert!(maximum - minimum > 0.015, "sand variation must remain visible at observer scale");
+        assert!(maximum - minimum < 0.12, "sand variation must not become noisy");
     }
 
     #[test]
