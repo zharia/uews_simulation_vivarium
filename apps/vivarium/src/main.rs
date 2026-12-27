@@ -30,7 +30,7 @@ const OCEAN_LEVEL: f32 = -1.12;
 const OCEAN_EXTENT: f32 = 240.0;
 /// Direction in which sunlight travels through the scene (local -Z).
 const DAYLIGHT_DIRECTION: Vec3 = Vec3::new(-0.32, -0.88, -0.35);
-const SKY_FILL_ILLUMINANCE: f32 = 3_500.0;
+const SKY_FILL_ILLUMINANCE: f32 = 1_400.0;
 
 fn main() {
     App::new()
@@ -252,7 +252,7 @@ fn terrain_vertex_colour(radial: f32, angle: f32, height: f32) -> [f32; 4] {
     let blend = blend * blend * (3.0 - 2.0 * blend);
     let elevation = ((height - 0.14) / 0.52).clamp(0.0, 1.0);
     let upland =
-        [0.13_f32 + 0.10 * elevation, 0.36_f32 + 0.15 * elevation, 0.26_f32 + 0.12 * elevation];
+        [0.07_f32 + 0.16 * elevation, 0.23_f32 + 0.26 * elevation, 0.13_f32 + 0.17 * elevation];
     let beach = [0.79_f32, 0.67_f32, 0.46_f32];
     let mut colour = [0.0; 4];
     for channel in 0..3 {
