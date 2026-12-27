@@ -236,3 +236,7 @@ A subsequent vector calculation review found that the prior note overstated the 
 The implementation now removes the Euler-angle ambiguity altogether. Commit `30f51f54ed747cb9d3b8d255d7cc5adfbaadb702` defines an explicit downward light-travel vector `(-0.35, -0.85, -0.4)` and uses `Transform::IDENTITY.looking_to(DAYLIGHT_DIRECTION, Vec3::Y)`. The regression test checks the actual transformed local negative-Z direction and requires its Y component to be below -0.5. Commit `0d9e505db2e7b4a56bd2844b8e601a04f395d695` removes the now-unused Euler-angle import.
 
 This establishes an unambiguous downward daylight direction, but it does not yet prove that this was the sole cause of the original dark render. The EV100 0 setting remains provisional. A fresh CI run and inspected capture from the latest source head are required before further conclusions. M1 remains ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
+
+## 2026-12-27 — formatting gate correction
+
+The first CI attempt for the explicit daylight-vector implementation, [run 52030134134](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52030134134), correctly caught a rustfmt-only import-order/line-wrap difference in the new test module. Formatting failed before compilation, tests or rendering; no runtime conclusion can be drawn from that run. Commit `a2468df357e8c9a7a2326595a8aafbc19bdcde0e` applies the exact ordering and wrapping requested by rustfmt. A new current-head CI run is required.
