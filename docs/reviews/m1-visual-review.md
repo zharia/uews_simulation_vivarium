@@ -3,8 +3,8 @@
 **Product:** Vivarium — *Life, unfolding.*  
 **Milestone:** M1 — fixed observer and first island scene  
 **Review date:** 2026-12-27  
-**Review status:** **NOT ACCEPTED — RootCause integration implemented; exact-head application CI and visual capture pending**  
-**Current source head:** `0eb605245c90d3db8b11f430ebfb797dfd640d93`  
+**Review status:** **NOT ACCEPTED — offline RootCause R16 asset integrated; exact-head application CI and visual capture pending**  
+**Current source candidate:** `07a80677057d6728fea810412957a58c9c43dde4`  
 **Current CI:** [Run 52126917266](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52126917266)  
 **Companion record:** [Implementation roadmap](../implementation-roadmap.md)
 
@@ -12,21 +12,19 @@
 
 ## 1. Executive decision
 
-M1 remains **ACTIVE / NOT ACCEPTED**. The hand-authored upland field has been removed. The application now generates its base geomorphology with the pinned RootCause `rootcause-terrain` library: deterministic `generate_uplift_ridge` followed by `erode_analytical` (stream-power incision and Priority-Flood drainage). The initial `EmeraldCrags` alpine preset was rejected as an inappropriate tropical-island archetype; the active path uses RootCause's general tectonic-uplift model instead.
+M1 remains **ACTIVE / NOT ACCEPTED**. The bespoke hand-authored upland field and the interim RootCause runtime-library call have both been removed. The application now embeds the pinned RootCause CLI's normalized 129×129 R16 heightfield generated from the `01_tropical_moist` biome at seed 42.
 
-Vivarium adapts the RootCause Z-up metre heightfield to its Bevy Y-up continuous coastal mesh. It retains responsibility for the irregular island mask, shelf, beach, ocean datum, materials, camera, lighting and presentation. The application uses 256 angular segments and 64 radial rings; the shoreline remains tied to the fixed ocean datum. The source candidate is `0eb605245c90d3db8b11f430ebfb797dfd640d93`. Exact-head CI is running; no current-head application render has yet been visually reviewed.
+The source asset and provenance are committed at `assets/generated/rootcause/m1/island_height.r16` and `island_source.json`. The application bilinearly samples the little-endian uint16 field and adapts it to the shallow island relief envelope. This removes the RootCause Cargo dependency and all terrain generation from application startup. Vivarium retains responsibility for the irregular island mask, shelf, beach, ocean datum, materials, camera, lighting and presentation.
 
-Separately, the pinned RootCause CLI recipe/export proof succeeded in [run 52126011513](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52126011513), producing [artifact 17982459167](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52126011513/artifacts/17982459167). It contains a tropical-moist biome GLB, heightfields, PBR maps, diagnostics and a six-view lookdev sheet. This is a generator/export reference, not the final runtime island asset: its terrain tile does not itself include Vivarium's coastline/ocean composition.
+The RootCause CLI generation workflow is green and its full bundle is available in [artifact 17982459167](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52126011513/artifacts/17982459167). The CLI reported 84,976 vertices, 121,648 triangles, 65.54 m source relief, 40.16° maximum slope and 1,420 ecological instances. The six-view render confirms a coherent tropical-moist terrain tile, not a finished island; the Vivarium coastline adapter remains necessary.
 
 Current validation:
-- RootCause CLI build, recipe evaluation and bundle export: PASS (run 52126011513).
-- Dependency policy and MSRV for the latest completed app run: PASS; Windows and Linux app quality were not yet fully green because the test-only sink validator import and formatting were being corrected.
-- Current exact-head CI: [52126917266](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52126917266), in progress.
-- No fresh 1280×720 application capture from the current source head is available yet.
+- RootCause CLI build and recipe evaluation: PASS.
+- Deterministic R16 regeneration and provenance commit: PASS.
+- Runtime integration: implemented; exact-head app CI pending.
+- Fresh 1280×720 application-window capture: pending.
+- M1 acceptance: NOT ACCEPTED until current-head render inspection and all required CI gates pass.
 
-No M2 work is authorised by this review.
-
-**No M2 work is authorised by this review.**
 
 ## 2. Current evidence
 
@@ -973,3 +971,10 @@ The initial M1 terrain implementation used hand-authored rolling waves and summi
 The RootCause CLI recipe `assets/recipes/m1-tropical-island.rcp` has also been evaluated successfully in [run 52126011513](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52126011513). [Artifact 17982459167](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52126011513/artifacts/17982459167) contains the generated GLB, R16/EXR heightfields, material maps, terrain diagnostics, six-view lookdev and manifest. RootCause reports 84,976 vertices, 121,648 triangles, 65.54 m relief, 40.16° maximum slope and 1,420 ecological instances. Inspection confirms a coherent tropical-moist biome terrain tile but not the final island-with-ocean composition. It is retained as a source-generation/export proof and reference; the app currently uses the direct library heightfield plus its own island coastline adapter.
 
 The exact application source candidate is `0eb605245c90d3db8b11f430ebfb797dfd640d93`; CI run 52126917266 is in progress. The latest render has not yet been produced and inspected. The 1280×720 image must be reviewed before M1 acceptance. M1 ACTIVE / NOT ACCEPTED; M2 NOT STARTED.
+
+
+## 2026-12-27 — offline R16 asset integration
+
+The RootCause CLI workflow now commits the normalized heightfield and provenance to the Vivarium repository. The application no longer links `rootcause-terrain`; it embeds the generated R16 field with `include_bytes!`, bilinearly samples it and applies the existing radial coastline/beach adapter. The recipe and generation workflow remain pinned to RootCause revision `3c993c50bb1ac86576d937660b1fc7a65131b9a1`.
+
+Regression coverage now checks R16 dimensions, normalized range, generator revision and seed, broad upland relief, shoreline waterline, world-space normals and continuous material topology. The source integration is committed; build/test and visual verification are still required before acceptance.
