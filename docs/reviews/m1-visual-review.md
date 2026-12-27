@@ -4,8 +4,8 @@
 **Milestone:** M1 — fixed observer and first island scene  
 **Review date:** 2026-12-27  
 **Review status:** **NOT ACCEPTED — offline RootCause R16 asset integrated; exact-head application CI and visual capture pending**  
-**Current source candidate:** `bb10c93f920c1530c53400380fe612f9ecf7bd4b`  
-**Current CI:** [Run 52129452543](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52129452543)  
+**Current source candidate:** `c71d9512cbf046fcbf1296707da1629d6232cf00`  
+**Current CI:** [Run 52129896135](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52129896135)  
 **Companion record:** [Implementation roadmap](../implementation-roadmap.md)
 
 ---
@@ -21,7 +21,7 @@ The RootCause CLI generation workflow is green and its full bundle is available 
 Current validation:
 - RootCause CLI build and recipe evaluation: PASS.
 - Deterministic R16 regeneration and provenance commit: PASS.
-- Runtime integration: implemented; exact-head CI run 52129452543 in progress at dossier update.
+- Runtime integration: implemented; exact-head CI run 52129896135 queued at dossier update.
 - Fresh 1280×720 application-window capture: pending; current CI must complete Linux build and smoke capture.
 - M1 acceptance: NOT ACCEPTED until current-head render inspection and all required CI gates pass.
 
@@ -990,6 +990,15 @@ Regression coverage now checks R16 dimensions, normalized range, generator revis
 
 The current application source candidate is `bb10c93f920c1530c53400380fe612f9ecf7bd4b`. The pinned RootCause CLI's normalized 129×129 little-endian R16 field is embedded at compile time and sampled bilinearly. Vivarium applies its island-specific radial mask and relief envelope; RootCause is absent from the app dependency graph and startup path. The generation/provenance workflow remains separate and reproducible.
 
-Review of the first exact-head integration CI found two repository-level issues: rustfmt differences in the new sampler/tests, and a stale `Cargo.lock` retaining `rootcause-core` and `rootcause-terrain` after the runtime crate was removed. Both were corrected without relaxing tests or policy: formatting was aligned with rustfmt, and the lockfile was reconciled against the pre-RootCause dependency graph. The lockfile refresh workflow and the new exact-head CI run [52129452543](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52129452543) are being checked. A previous Windows toolchain installation checksum failure was infrastructure-level and occurred before compilation; it is not counted as a source pass or failure.
+Review of the first exact-head integration CI found two repository-level issues: rustfmt differences in the new sampler/tests, and a stale `Cargo.lock` retaining `rootcause-core` and `rootcause-terrain` after the runtime crate was removed. Both were corrected without relaxing tests or policy: formatting was aligned with rustfmt, and the lockfile was reconciled against the pre-RootCause dependency graph. The lockfile refresh workflow and the new exact-head CI run [52129452543](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52129452543) are being checked. A previous Windows toolchain installation checksum failure was infrastructure-level and occurred before compilation; it is not counted as a source pass or failure. Once the toolchain installed successfully, the Windows suite exposed a real world-space normal regression (minimum Y 0.49466 against the unchanged >0.55 requirement). The relief adaptation gain was reduced from 0.90 to 0.75; a numerical reproduction predicts minimum world-up 0.5640 while retaining a 0.5887 mesh relief spread. The acceptance threshold remains unchanged and exact-head CI must confirm the calculation.
 
 The source asset's recorded SHA-256 is `b1281b9e6c1dbb2f9605e5684e597dda348ec08241bb953ae7ee855bde58b996`. The RootCause generation metrics remain source-tile metrics, not measurements of the final island mesh. No visual acceptance is inferred from the source lookdev sheet or from successful compilation. M1 remains ACTIVE / NOT ACCEPTED; the next acceptance evidence is the current-head Bevy window capture at 1280×720 and native-resolution visual review.
+
+
+## 2026-12-27 — bound RootCause relief against the world-space normal gate
+
+The first complete Windows test execution of the offline R16 adapter passed 13 of 14 application tests and exposed one genuine failure: `generated_terrain_normals_remain_upward_facing` measured minimum world-space normal Y=0.49466, below the existing >0.55 invariant. The RootCause source field itself was valid; its local relief gain was too aggressive after the Vivarium non-uniform island transform.
+
+The adapter's relief gain has been reduced from 0.90 to 0.75. The normal test remains unchanged at >0.55. A numerical reproduction using the committed R16 bytes and the exact 256×64 polar mesh construction predicts minimum world-up 0.5640, mesh interior relief spread 0.5887, and the existing observer-scale ring spread 0.5425. This preserves broad, legible source relief while restoring margin above the normal constraint. These are pre-CI calculations, not a substitute for the test result.
+
+Current candidate: `c71d9512cbf046fcbf1296707da1629d6232cf00`. Exact-head CI [52129896135](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52129896135) is queued. M1 remains ACTIVE / NOT ACCEPTED; no visual claim is made until a fresh application capture is inspected.
