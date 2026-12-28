@@ -303,6 +303,16 @@ Tasks, in order:
 
 **Outstanding M2 work remains:** exact-head shader/runtime validation and visual inspection; four-weather-state screenshots and unattended acceptance; remaining day/night, wind, ocean and weather-transition causal tests; drainage-coefficient calibration against target soil classes; end-to-end cloud-to-surface water-budget verification on the exact Linux head; and inspection of independent solver/hydrology benchmark results plus renderer frame-cost measurements. M2 remains ACTIVE.
 
+
+### M2 progress — spatially sampled wind exposure (28 December 2026)
+
+- Added `TropicalEnvironment::wind_at(x, z)` in `crates/vivarium-core/src/lib.rs`. It exposes the shared prevailing wind as a deterministic, spatially sampled vector over normalised island coordinates.
+- The field models sheltered interior flow and stronger coastal exposure, with a small upwind/lee bias. Existing seeded minute-level gust progression remains authoritative; a smooth local modulation is bounded to ±4%.
+- Added regression tests for interior shelter versus coastal exposure, coordinate clamping, repeatable sampling, finite values and the local gust bound.
+- Source commit: [`3eef0c4`](https://github.com/zharia/uews_simulation_vivarium/commit/3eef0c4e851aa7814b3c791d62605d00e19f57c7).
+- Exact-head CI [52338240812](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52338240812) is running against this commit. The task remains unchecked until formatting, Linux/Windows compilation, Clippy and tests pass.
+
+
 ## M3 — Reproducible asset production and first accepted asset family
 
 **Objective:** Prove one complete offline asset pipeline and integrate a small coherent asset family.
