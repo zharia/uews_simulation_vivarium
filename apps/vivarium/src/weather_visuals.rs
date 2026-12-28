@@ -92,7 +92,7 @@ fn animate_cloud_bank(
     let rain = (environment.0.rain_rate_mm_per_hour / 30.0).clamp(0.0, 1.0);
     let (shade, opacity) = cloud_visual_response(cloud, rain);
 
-    if let Some(material) = materials.get_mut(&material_handle.0) {
+    if let Some(mut material) = materials.get_mut(&material_handle.0) {
         material.base_color = Color::srgba(shade, shade * 1.015, shade * 1.04, opacity);
     }
 
@@ -230,12 +230,12 @@ fn update_rain_field(
         ]);
     }
 
-    if let Some(mesh) = meshes.get_mut(&field.mesh) {
+    if let Some(mut mesh) = meshes.get_mut(&field.mesh) {
         mesh.insert_attribute(Mesh::ATTRIBUTE_POSITION, positions);
     }
 
     let alpha = rain_visual_alpha(visible, environment.0.rain_rate_mm_per_hour);
-    if let Some(material) = materials.get_mut(&field.material) {
+    if let Some(mut material) = materials.get_mut(&field.material) {
         material.base_color = Color::srgba(0.64, 0.79, 0.94, alpha);
     }
 }
