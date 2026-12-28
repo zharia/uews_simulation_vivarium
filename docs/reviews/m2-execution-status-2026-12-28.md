@@ -60,6 +60,23 @@ A subsequent exact-head run was cancelled by a newer commit before the full acce
 
 No full exact-head pass or four-state visual acceptance is claimed in this record.
 
+## Four-state visual evidence and runtime measurements
+
+The Linux capture job produced all four actual Bevy frames and 60-second runtime records in [artifact 18068854209](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52338486659/artifacts/18068854209). The job failed only in its post-capture validator because the CI image does not include Pillow (`ModuleNotFoundError: No module named 'PIL'`). All four captures and telemetry files were retained. The validator has been rewritten to use ImageMagick plus Python's standard library, and the replacement logic was exercised locally against these exact files.
+
+| Preset | Mean image value | Standard deviation | Average CPU (% of one core) | Maximum RSS |
+|---|---:|---:|---:|---:|
+| Fair | 0.2514 | 0.1258 | 367.3% | 534.2 MiB |
+| Overcast | 0.2670 | 0.1261 | 367.3% | 536.9 MiB |
+| Rain | 0.2492 | 0.1250 | 367.1% | 535.4 MiB |
+| Storm | 0.2309 | 0.1190 | 368.1% | 531.6 MiB |
+
+All four PNGs are 1280 × 720 and non-blank. Pairwise normalised mean absolute pixel differences are: fair/overcast 0.0653; fair/rain 0.0742; fair/storm 0.0788; overcast/rain 0.0232; overcast/storm 0.0649; rain/storm 0.0620. Each exceeds the validator's 0.002 distinction threshold. Thus the four presets produce measurably different rendered scenes.
+
+**Visual defect found during inspection:** the island, sea, sky attenuation and rain streaks are visible, but the raymarched cloud volume is not perceptible in these captures. The volumetric-cloud visual acceptance gate therefore FAILS despite shader compilation and the four weather-state distinctions. The cloud density distribution, optical response and placement require correction before M2 can be accepted.
+
+The CPU/RSS figures above are from the CI llvmpipe software Vulkan renderer. They are not target-GPU performance measurements. They establish a software-rendering baseline only; renderer GPU cost, frame pacing and power remain open.
+
 ## Remaining M2 acceptance
 
 1. Integrate `wind_at` into per-particle rainfall trajectories and add an application-level regression for the local wind response.
