@@ -15,7 +15,7 @@ use bevy::{
     shader::ShaderRef,
     window::{MonitorSelection, PrimaryWindow, WindowMode},
 };
-use vivarium_core::{TropicalEnvironment, WeatherRegime, WorldClock};
+use vivarium_core::{TropicalEnvironment, WeatherRegime, WorldClock, cloud::CloudDomain};
 
 mod weather_visuals;
 use weather_visuals::WeatherVisualsPlugin;
@@ -123,7 +123,7 @@ fn main() {
             WeatherVisualsPlugin,
         ))
         .insert_resource(WorldClockState(WorldClock::new(WORLD_SEED)))
-        .insert_resource(EnvironmentState(TropicalEnvironment::new()))
+        .insert_resource(EnvironmentState(TropicalEnvironment::new()))\n        .insert_resource(CloudSimulationState::default())
         .insert_resource(ClearColor(Color::srgb(0.62, 0.79, 0.88)))
         // Broad cool skylight fills terrain facets turned away from the sun;
         // direct daylight still establishes the scene's primary direction.
