@@ -17,10 +17,17 @@ import bevy_pbr::render::{
 struct NaturalTerrainExtension {
     tonal_bands: u32,
     weather: vec4<f32>,
+    solar_direction: vec4<f32>,
 }
 
 @group(constants::MATERIAL_BIND_GROUP) @binding(100)
 var<uniform> natural_terrain: NaturalTerrainExtension;
+
+@group(constants::MATERIAL_BIND_GROUP) @binding(101)
+var cloud_shadow_texture: texture_2d<f32>;
+
+@group(constants::MATERIAL_BIND_GROUP) @binding(102)
+var cloud_shadow_sampler: sampler;
 
 @fragment
 fn fragment(
@@ -67,6 +74,27 @@ fn fragment(
     let wetness = smoothstep(0.015, 0.48, local_rain);
     let weather_shade = 1.0 - wetness * 0.27 - weather.x * 0.035;
     out.color = vec4<f32>(out.color.rgb * weather_shade, out.color.a);
+
+    // Project the solver's vertically integrated condensate along the solar
+    // direction. The same world-normalised footprint drives cloud placement,
+    // while solar altitude controls the physically bounded shadow displacement.
+    let sun_direction = natural_terrain.solar_direction.xyz;
+    let daylight = clamp(-sun_direction.y * 1.35, 0.0, 1.0);
+    let shadow_distance = min(5.5 / max(-sun_direction.y, 0.15), 8.0);
+    let shadow_offset = sun_direction.xz * shadow_distance / vec2<f32>(26.84, 19.52);
+    let shadow_uv = clamp(
+        local_position + shadow_offset,
+        vec2<f32>(0.0, 0.0),
+        vec2<f32>(1.0, 1.0)
+    );
+    let cloud_shadow = textureSampleLevel(
+        cloud_shadow_texture,
+        cloud_shadow_sampler,
+        shadow_uv,
+        0.0
+    ).r;
+    let shadow_strength = cloud_shadow * weather.x * daylight * 0.24;
+    out.color = vec4<f32>(out.color.rgb * (1.0 - shadow_strength), out.color.a);
 
     out.color = main_pass_post_lighting_processing(pbr_input, out.color);
 }
