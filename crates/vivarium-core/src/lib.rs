@@ -469,7 +469,8 @@ mod environment_tests {
         let interior_speed = interior[0].hypot(interior[1]);
         let coast_speed = coast[0].hypot(coast[1]);
 
-        let upwind_speed = weather.wind_at(0.0, 0.5)[0].hypot(weather.wind_at(0.0, 0.5)[1]);
+        let upwind = weather.wind_at(0.0, 0.5);
+        let upwind_speed = upwind[0].hypot(upwind[1]);
         let lee = weather.wind_at(1.0, 0.5);
         let lee_speed = lee[0].hypot(lee[1]);
 
