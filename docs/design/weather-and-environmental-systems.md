@@ -118,7 +118,15 @@ Use a small set of meaningful drivers:
 
 Geography should influence weather where it produces a visible or ecological difference. Do not invent fine-resolution terrain-atmosphere coupling without need.
 
-### 4.3 Spatial representation
+### 4.3 Cloud dynamics and representation
+
+Cloud state is an atmospheric field, not a bank of animated primitives. The first numerical implementation is an engine-independent 3-D warm-cloud domain in `vivarium-core::cloud`: air temperature, vapour mixing ratio, liquid-water mixing ratio, velocity and precipitation are advanced on a bounded grid. It uses semi-Lagrangian transport, a Magnus saturation-vapour-pressure approximation, saturation adjustment for condensation/evaporation, latent-heat coupling, buoyancy and bulk warm-rain autoconversion. The Bevy fixed-time integration advances six bounded 10-second solver steps per logical world minute.
+
+This is a reduced warm-cloud model, not a complete atmospheric solver. It omits ice-phase processes, resolved turbulence, pressure-projection/incompressibility, drop-size distributions, precipitation fallout trajectories and cloud-radiation feedback. The current renderer has not yet been replaced by volumetric density rendering; the numerical field must not be described as visually integrated until a Bevy volume renderer consumes it and actual captures demonstrate the result.
+
+The target presentation is a volumetric density field reconstructed from condensate and physically informed procedural detail, rendered with front-to-back extinction/in-scattering, view-dependent phase response and self-shadow approximation. The renderer must consume the numerical cloud field; it must not substitute decorative spheres or a scrolling texture for cloud evolution.
+
+### 4.4 Spatial representation
 
 Weather is not globally uniform. Represent meaningful local variation using bounded, low-resolution spatial fields or localised event regions with interpolation.
 
