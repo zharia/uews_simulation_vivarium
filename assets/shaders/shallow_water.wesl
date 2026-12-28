@@ -44,8 +44,8 @@ fn fragment(
     let broad_wave = (wave_a + wave_b) * 0.5;
     let cloud_cover = clamp(shallow_water.wind_weather.z, 0.0, 1.0);
     let rainfall = clamp(shallow_water.wind_weather.w, 0.0, 1.0);
-    let wave_amplitude = 0.025 + wind_speed * 0.012 + rainfall * 0.012;
-    let atmospheric_dimming = 1.0 - cloud_cover * 0.045 - rainfall * 0.025;
+    let wave_amplitude = 0.025 + wind_speed * 0.035 + rainfall * 0.075;
+    let atmospheric_dimming = 1.0 - cloud_cover * 0.20 - rainfall * 0.12;
 
     let water_light_response = (1.0 + broad_wave * wave_amplitude) * atmospheric_dimming;
     out.color = vec4<f32>(out.color.rgb * water_light_response, out.color.a);
