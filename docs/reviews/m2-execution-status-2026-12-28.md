@@ -95,7 +95,7 @@ The first exact-head run exposed a formatting failure in the new Bevy integratio
 1. Connect the evolving 3-D condensate field to the visual renderer.
 2. Replace illustrative cloud puffs with a real volume representation and validate shader/pipeline behaviour.
 3. Establish a physically coherent precipitation/fallout and water-budget coupling before using the cloud model as a rainfall authority.
-4. Extend tests for grid transport, vertical boundary behaviour and mass/energy accounting; deterministic replay and periodic horizontal-boundary regressions are now present.
+4. Extend tests for grid transport, vertical boundary behaviour and mass/energy accounting; deterministic replay, periodic horizontal-boundary and Eulerian precipitation-location regressions are now present. Accumulated precipitation is retained at its grid location rather than advected with the air field.
 5. Measure solver cost independently of rendering and verify representative weather captures.
 
 M2 remains ACTIVE.
