@@ -410,6 +410,16 @@ mod tests {
 
         let cumulative: f32 = domain.surface_precipitation_mm().iter().sum();
         assert!(cumulative > 0.0, "precipitation did not reach the surface");
+        let generated: f32 = domain.cells().iter().map(|cell| cell.precipitation_mm).sum();
+        let airborne: f32 = domain
+            .cells()
+            .iter()
+            .map(|cell| cell.falling_precipitation_mm)
+            .sum();
+        assert!(
+            (generated - airborne - cumulative).abs() < 0.002,
+            "fallout mass balance failed: generated={generated}, airborne={airborne}, surface={cumulative}"
+        );
         let pending = domain.take_surface_precipitation_mm();
         assert!((pending.iter().sum::<f32>() - cumulative).abs() < 0.0001);
         assert!(domain.take_surface_precipitation_mm().iter().all(|amount| *amount == 0.0));
