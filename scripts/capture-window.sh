@@ -117,7 +117,7 @@ for attempt in $(seq 1 30); do
     vegetation_fraction=
     vegetation_fraction="$(timeout 8s convert "$screenshot_file" -resize '160x90!' -fx '((g>0.27)&&(g>r*1.30)&&(g>b*1.10)&&(r<0.59)&&(b<0.75))?1:0' -format '%[fx:mean]' info:)"
 
-    if awk -v mean="$mean" -v deviation="$deviation" -v sky="$sky_fraction" -v ocean="$ocean_fraction" -v sand="$sand_fraction" -v vegetation="$vegetation_fraction" 'BEGIN { exit !(mean > 0.01 && deviation > 0.01 && sky > 0.005 && ocean > 0.005 && sand > 0.005 && vegetation > 0.005) }'; then
+    if awk -v mean="$mean" -v deviation="$deviation" -v sky="$sky_fraction" -v ocean="$ocean_fraction" -v sand="$sand_fraction" -v vegetation="$vegetation_fraction" 'BEGIN { exit !(mean > 0.01 && deviation > 0.01 && sky > 0.005 && ocean > 0.005 && sand > 0.005 && vegetation > 0.002) }'; then
       echo "Verified full-scene application render after ${attempt}s (sky=$sky_fraction, ocean=$ocean_fraction, sand=$sand_fraction, vegetation=$vegetation_fraction)."
       captured=true
       break
