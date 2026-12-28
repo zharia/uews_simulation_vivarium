@@ -414,7 +414,13 @@ A task is complete only when all applicable conditions hold:
 ## Current task pointer
 
 **Active milestone:** M2 — Dynamic weather and environmental systems.  
-**Next task:** Complete the cloud-morphology refinement already in progress: verify the exact-head source [b756938](https://github.com/zharia/uews_simulation_vivarium/commit/b7569385d4a6cd18e00574e241877c14a4bb9584) with CI [52388194218](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52388194218) and CodeQL [52388194070](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52388194070); inspect fresh fair/overcast captures for cloud density, separation, continuity and compositional balance; then make only a correction supported by that evidence. The first attempt [52388053974](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52388053974) stopped at rustfmt and was corrected without behavioural changes. Do not begin lightning, mist/rainbow or later M2 tasks until this first morphology task has been verified and visually reviewed. M3 remains pending; macOS is out of scope.
+**Current source candidate:** [d869a06](https://github.com/zharia/uews_simulation_vivarium/commit/d869a06d38f38e87d5d3b0807c638eba19165ed2).  
+**Current CI:** [52400980511](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52400980511).  
+**Current CodeQL:** [52400980510](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52400980510).
+
+**Next task:** complete exact-head verification of the cloud-volume renderer refinement and inspect its fresh fair/overcast/rain/storm captures. The prior exact-head captures from [CI 52388194218](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52388194218) showed solver-separated but visually flat, soft cloud discs; this was recorded as a failed visual morphology gate, not accepted. The d869a06 shader candidate adds multi-scale density-boundary detail, gradient-based crown/underside lighting and 48 raymarch steps. Accept it only if the new images materially improve cloud form and preserve scene composition and runtime stability.
+
+After morphology is visually accepted, continue M2 in order: (1) deterministic lightning with physically delayed thunder and bounded/replayable event lifecycles; (2) humidity/temperature-driven mist and scene-conditioned rainbows with activation/expiry tests; (3) normal-speed unattended and accelerated deterministic weather sequences covering calm, trade-wind, overcast, shower, heavy rain, thunderstorm and clearing; (4) actual target-hardware frame pacing, GPU cost, memory and idle/active power evidence. Keep the reduced warm-cloud model limitations explicit. M3 remains pending.
 
 Update this pointer whenever a task completes. Never leave agents to infer what "continue" means.
 
