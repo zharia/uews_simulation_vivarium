@@ -433,5 +433,4 @@ mod environment_tests {
         weather.advance_minute(&mut clock, 0.0);
         assert_eq!(weather.regime, WeatherRegime::TradeWind);
     }
-
 }
