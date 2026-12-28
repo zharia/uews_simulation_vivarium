@@ -322,9 +322,8 @@ impl TropicalEnvironment {
                 .min(INFILTRATION_CAP_MM_PER_MIN)
                 .min((SOIL_CAPACITY_MM - soil_storage_before).max(0.0));
             let soil_storage_wet = soil_storage_before + infiltration;
-            let soil_evaporation = soil_storage_wet.min(
-                (0.01 + solar * 0.04) * (1.0 - self.humidity * 0.45),
-            );
+            let soil_evaporation =
+                soil_storage_wet.min((0.01 + solar * 0.04) * (1.0 - self.humidity * 0.45));
             cell.soil_moisture =
                 ((soil_storage_wet - soil_evaporation) / SOIL_CAPACITY_MM).clamp(0.0, 1.0);
 
@@ -448,12 +447,9 @@ mod environment_tests {
 
         const SOIL_CAPACITY_MM: f32 = 150.0;
         for cell in &weather.cells {
-            let soil_storage_change =
-                (cell.soil_moisture - 0.995) * SOIL_CAPACITY_MM;
-            let accounted = soil_storage_change
-                + cell.surface_water_mm
-                + cell.runoff_mm
-                + cell.evaporation_mm;
+            let soil_storage_change = (cell.soil_moisture - 0.995) * SOIL_CAPACITY_MM;
+            let accounted =
+                soil_storage_change + cell.surface_water_mm + cell.runoff_mm + cell.evaporation_mm;
             let residual = cell.rainfall_mm - accounted;
             assert!(
                 residual.abs() < 0.002,
