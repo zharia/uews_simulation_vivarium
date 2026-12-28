@@ -200,11 +200,11 @@ The desktop runtime advances it only from Bevy's `FixedUpdate` schedule using `T
 This foundation is implemented; it does not yet imply that weather, wind, lighting or other environmental processes consume the clock. Those causal consumers are introduced by subsequent M2 tasks.
 
 
-### 5.1 Fixed-step simulation
+### 5.2 Fixed-step simulation
 
 Authoritative world progression must not be coupled to display refresh rate. Use controlled simulation steps and interpolate presentation where needed. Bound catch-up work after pauses or delays; never allow a large elapsed interval to trigger unbounded work.
 
-### 5.2 Multirate scheduling
+### 5.3 Multirate scheduling
 
 Different phenomena have different natural timescales. The intended policy is:
 
@@ -219,7 +219,7 @@ Different phenomena have different natural timescales. The intended policy is:
 
 These are relative classes, not fixed frequencies. Choose actual rates from the phenomenon, quality requirement and measured cost. Avoid waking every subsystem every frame.
 
-### 5.3 Randomness and reproducibility
+### 5.4 Randomness and reproducibility
 
 Distinguish:
 - **Deterministic rules:** identical authoritative inputs produce identical outcomes.
