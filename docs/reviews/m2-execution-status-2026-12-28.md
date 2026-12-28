@@ -128,12 +128,11 @@ The warm-cloud long-run regression was also corrected: it now tests finite, boun
 
 M2 is **not complete**. The remaining blockers are concrete:
 
-1. The 3-D cloud solver is not connected to the renderer. The existing overlapping sphere meshes are still a stylised cloud-bank placeholder, not volumetric clouds.
-2. The cloud model's autoconverted condensate has no fallout trajectory or surface-rain coupling. The 3-D precipitation accumulator is not yet a surface rainfall authority.
-3. A volumetric shader/material path has not yet been implemented and validated on the supported render backends.
-4. Four-state screenshots must be produced by the Bevy application, inspected, and retained as CI artifacts; the existence of a capture script is not evidence that the captures pass visual acceptance.
-5. The hydrology model now has a per-cell water-balance regression, but spatial soil-wetting progression and drainage/percolation behaviour still require dedicated acceptance tests.
-6. Solver, hydrology and visual-update performance must be measured independently with recorded workloads and reproducible results.
-7. Weather-transition acceptance must demonstrate that preset and naturally evolving fair, overcast, rain and storm states produce distinct, causal visual changes without altering the locked camera, terrain or shoreline.
+1. The 3-D solver-to-texture-to-raymarch path is now implemented in source, but exact-head shader/pipeline compilation and visual inspection remain outstanding.
+2. The cloud model's autoconverted condensate has no fallout trajectory or surface-rain coupling. The 3-D precipitation accumulator is not surface rainfall and is not yet a surface-rainfall authority.
+3. Four-state screenshots must be produced by the Bevy application, inspected, and retained as CI artifacts; the existence of a capture script is not evidence that the captures pass visual acceptance.
+4. The hydrology model now has a per-cell water-balance regression, but spatial soil-wetting progression and drainage/percolation behaviour still require dedicated acceptance tests.
+5. Solver, hydrology and visual-update performance must be measured independently with recorded workloads and reproducible results.
+6. Weather-transition acceptance must demonstrate that preset and naturally evolving fair, overcast, rain and storm states produce distinct, causal visual changes without altering the locked camera, terrain or shoreline.
 
 Until these criteria pass, M2 remains ACTIVE.
