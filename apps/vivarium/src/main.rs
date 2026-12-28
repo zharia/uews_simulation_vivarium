@@ -15,7 +15,7 @@ use bevy::{
     shader::ShaderRef,
     window::{MonitorSelection, PrimaryWindow, WindowMode},
 };
-use vivarium_core::{TropicalEnvironment, WeatherRegime, WorldClock};
+use vivarium_core::{CloudDomain, TropicalEnvironment, WeatherRegime, WorldClock};
 
 mod weather_visuals;
 use weather_visuals::WeatherVisualsPlugin;
@@ -101,6 +101,38 @@ struct WorldClockState(WorldClock);
 #[derive(Resource)]
 pub(crate) struct EnvironmentState(pub(crate) TropicalEnvironment);
 
+/// Bevy-owned atmospheric cloud field, advanced in deterministic ten-second steps.
+#[derive(Resource)]
+struct CloudSimulationState {
+    domain: CloudDomain,
+    advanced_minutes: u64,
+}
+
+impl Default for CloudSimulationState {
+    fn default() -> Self {
+        Self {
+            domain: CloudDomain::tropical_cumulus([24, 12, 24], [80.0, 100.0, 80.0]),
+            advanced_minutes: 0,
+        }
+    }
+}
+
+/// Advance the 3-D cloud field six ten-second steps for each completed world minute.
+fn advance_cloud_simulation(
+    environment: Res<EnvironmentState>,
+    mut cloud: ResMut<CloudSimulationState>,
+) {
+    while cloud.advanced_minutes < environment.0.elapsed_minutes() {
+        for _ in 0..6 {
+            cloud.domain.step(
+                10.0,
+                [environment.0.wind_x * 4.0, 0.0, environment.0.wind_z * 4.0],
+            );
+        }
+        cloud.advanced_minutes += 1;
+    }
+}
+
 fn main() {
     App::new()
         .add_plugins(
@@ -146,7 +178,7 @@ fn main() {
             ),
         )
         .add_systems(Update, (toggle_fullscreen, animate_shallow_water, update_weather_lighting))
-        .add_systems(FixedUpdate, advance_world_clock)
+        .add_systems(FixedUpdate, (advance_world_clock, advance_cloud_simulation).chain())
         .run();
 }
 
