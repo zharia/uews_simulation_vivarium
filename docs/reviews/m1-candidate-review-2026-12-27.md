@@ -130,3 +130,15 @@ Automated pixel-region checks establish scene presence only. They cannot certify
 ---
 
 **Current disposition:** the preceding candidate is technically verified. The current phase-continuity refinement is awaiting its own exact-head CI and CodeQL evidence. Visual inspection, native desktop checks, target-GPU measurements and maintainer acceptance remain open.
+
+
+
+## Superseding source update — long-uptime wave precision — 28 December 2026
+
+The current source head is `0851910c4faa0803ecb583df45a6db5faefb3872`. It improves the preceding independent-phase implementation by performing elapsed-time multiplication and modulo reduction in `f64`, then narrowing only the bounded phase values to the `f32` shader uniform. The application now reads Bevy's double-precision elapsed-seconds value. This avoids progressively losing sub-frame phase precision as uptime grows; the regression test now exercises a one-billion-second elapsed-time input as well as both individual wrap boundaries.
+
+This is a narrowly scoped numerical-stability improvement. The shader's spatial fields, phase rates, ±3.5% luminance envelope, mesh, transparency, camera, terrain, shoreline and composition are unchanged. It introduces no dependency, geometry or per-frame mesh work.
+
+Exact-head CI [52192700003](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52192700003) and CodeQL [52192700016](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52192700016) have been created for this source revision and were pending at the time of this documentation update. No result from the preceding `4c30880` run is being attributed to this newer source. Until the exact-head workflows complete and a fresh render artifact is published, the preceding `e84d242` source remains the last fully verified render baseline.
+
+M1 remains **ACTIVE / NOT ACCEPTED**. Visual inspection of the translucent-water render, native desktop resize/F11 validation, target-GPU frame pacing and idle-resource observations, and maintainer sign-off remain open. M2 remains **NOT STARTED**.
