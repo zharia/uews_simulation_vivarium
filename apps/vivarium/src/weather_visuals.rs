@@ -5,7 +5,9 @@ use bevy::{
     mesh::{Indices, PrimitiveTopology},
     pbr::Material,
     prelude::*,
-    render::render_resource::{AsBindGroup, Extent3d, TextureDimension, TextureFormat, TextureUsages},
+    render::render_resource::{
+        AsBindGroup, Extent3d, TextureDimension, TextureFormat, TextureUsages,
+    },
     shader::ShaderRef,
 };
 
@@ -91,11 +93,7 @@ fn spawn_cloud_volume(
     let [nx, ny, nz] = cloud.domain.dimensions();
     let density = cloud_density_bytes(&cloud.domain, environment.0.cloud_cover);
     let mut image = Image::new_fill(
-        Extent3d {
-            width: nx as u32,
-            height: ny as u32,
-            depth_or_array_layers: nz as u32,
-        },
+        Extent3d { width: nx as u32, height: ny as u32, depth_or_array_layers: nz as u32 },
         TextureDimension::D3,
         &density,
         TextureFormat::R8Unorm,
@@ -117,7 +115,7 @@ fn spawn_cloud_volume(
     });
     commands.spawn((
         Mesh3d(meshes.add(Cuboid::new(30.0, 10.0, 16.0))),
-        MeshMaterial3d(material),
+        MeshMaterial3d(material.clone()),
         Transform::from_xyz(0.0, 10.0, 14.0),
         Name::new("Solver-driven volumetric tropical cloud"),
     ));
@@ -134,10 +132,10 @@ fn update_cloud_volume_texture(
     if !cloud.is_changed() && !environment.is_changed() {
         return;
     }
-    if let Some(image) = images.get_mut(&field.image) {
+    if let Some(mut image) = images.get_mut(&field.image) {
         image.data = Some(cloud_density_bytes(&cloud.domain, environment.0.cloud_cover));
     }
-    if let Some(material) = materials.get_mut(&field.material) {
+    if let Some(mut material) = materials.get_mut(&field.material) {
         material.weather = Vec4::new(
             environment.0.wind_x,
             environment.0.wind_z,
@@ -147,10 +145,7 @@ fn update_cloud_volume_texture(
     }
 }
 
-fn cloud_density_bytes(
-    domain: &vivarium_core::cloud::CloudDomain,
-    cloud_cover: f32,
-) -> Vec<u8> {
+fn cloud_density_bytes(domain: &vivarium_core::cloud::CloudDomain, cloud_cover: f32) -> Vec<u8> {
     let [nx, ny, nz] = domain.dimensions();
     let mut density = Vec::with_capacity(nx * ny * nz);
     // Bevy's 3-D image layout is x-fastest, then y, then z. CloudDomain uses
@@ -160,10 +155,9 @@ fn cloud_density_bytes(
             for x in 0..nx {
                 let liquid = domain.cell(x, y, z).map_or(0.0, |cell| cell.liquid_g_kg);
                 let coverage_response = 0.12 + cloud_cover.clamp(0.0, 1.0) * 0.88;
-                density.push(
-                    (liquid / 2.5 * coverage_response).clamp(0.0, 1.0).mul_add(255.0, 0.5)
-                        as u8,
-                );
+                density
+                    .push((liquid / 2.5 * coverage_response).clamp(0.0, 1.0).mul_add(255.0, 0.5)
+                        as u8);
             }
         }
     }
