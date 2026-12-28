@@ -31,10 +31,10 @@ The ocean shader now responds more strongly to wind and rainfall. A logical sola
 | Response | Fair / dry | Overcast / storm |
 |---|---:|---:|
 | Volumetric optical density | Scaled down under fair conditions | Increases with cloud cover; rain darkens the volume |
-| Cloud-bank shade | Near 0.94 | Down to 0.46 |
+| Volumetric cloud illumination | Silver/white sunlit tops with cool undersides | Darker, rain-cooled undersides; night palette follows the solar cycle |
 | Rain streaks | Material alpha 0; no active particles | Up to 0.77 alpha, with local density up to the full 1,400-particle field |
-| Direct daylight | 1.0 multiplier | Bounded to 0.08 minimum |
-| Ambient fill | 1.0 multiplier | Bounded to 0.35 minimum |
+| Weather attenuation of direct daylight | 1.0 multiplier | Bounded to 0.40 minimum before solar elevation is applied |
+| Weather attenuation of ambient fill | 1.0 multiplier | Bounded to 0.60 minimum before solar elevation is applied |
 | Local terrain darkening | No shower darkening | Up to 27%, strongest at the moving shower centre |
 | Water response | Quiet broad wave field | Stronger wind/rain wave amplitude and up to 32% atmospheric dimming |
 
