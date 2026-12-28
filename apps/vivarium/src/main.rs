@@ -134,6 +134,11 @@ fn main() {
         .run();
 }
 
+/// Advance authoritative world time from Bevy's fixed schedule, never render deltas.
+fn advance_world_clock(fixed_time: Res<Time<Fixed>>, mut world: ResMut<WorldClockState>) {
+    world.0.advance_fixed_step(fixed_time.delta(), WORLD_TIME_SCALE);
+}
+
 /// Install the single fixed observer camera used by the ambient presentation.
 fn spawn_observer_camera(mut commands: Commands) {
     commands.spawn((
