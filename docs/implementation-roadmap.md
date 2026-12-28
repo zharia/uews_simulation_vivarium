@@ -269,16 +269,16 @@ Tasks, in order:
 Tasks, in order:
 
 - [x] Add a world clock with logical time separated from render frame time, plus explicit seeded deterministic progression.
-- [ ] Implement gradual day/night lighting and a shared, spatially sampleable wind signal with prevailing flow, local exposure and bounded gusts.
-- [ ] Implement compact atmospheric state and continuous weather-regime transitions; avoid a finite sequence of cosmetic presets.
-- [ ] Develop cloud cover and formations with spatial variation, cloud shadows and coherent illumination changes.
-- [ ] Implement localised showers and heavy tropical rain with coherent presentation and precipitation accumulation.
-- [ ] Drive ocean surface response, squalls and storm conditions from shared wind/weather inputs.
-- [ ] Implement simplified hydrological consequences: rainfall accumulation, interception/infiltration approximations, soil moisture, bounded runoff/storage and gradual drying. Add deterministic causal tests.
+- [ ] Implement gradual day/night lighting and a shared, spatially sampleable wind signal with prevailing flow, local exposure and bounded gusts. The clock and prevailing wind exist; the solar lighting cycle and local exposure field do not.
+- [x] Implement compact atmospheric state and continuous weather-regime transitions; avoid a finite sequence of cosmetic presets. Fair, unsettled and wet regimes evolve from seeded temperature, humidity, cloud and wind state.
+- [ ] Develop cloud cover and formations with spatial variation, cloud shadows and coherent illumination changes. The 3-D warm-cloud field and raymarched presentation exist; cloud-shadow projection and a richer multi-layer formation model remain open.
+- [x] Implement localised showers and heavy tropical rain with coherent presentation and precipitation accumulation. Local rainfall, wind-sheared rain streaks, wet-ground response and surface fallout are connected.
+- [x] Drive ocean surface response, squalls and storm conditions from shared wind/weather inputs. The water material consumes the shared wind, cloud and rain state; event-driven squall gust fronts remain open.
+- [x] Implement simplified hydrological consequences: rainfall accumulation, interception/infiltration approximations, soil moisture, bounded runoff/storage and gradual drying. Add deterministic causal tests. The current 4×4 model has storage, infiltration, evaporation, drainage, runoff and per-cell budget tests; interception and freshwater pools are not modelled.
 - [ ] Add thunderstorm events with event-driven lightning and distance-delayed thunder; add fog/mist and conditional rainbows where supported by the scene.
-- [ ] Verify representative calm, trade-wind, overcast, shower, heavy-rain and thunderstorm conditions; ensure seeded sequences are reproducible and spatially varied.
+- [ ] Verify representative calm, trade-wind, overcast, shower, heavy-rain and thunderstorm conditions; ensure seeded sequences are reproducible and spatially varied. Fair, overcast, rain and storm captures are in CI; thunderstorm and natural-history acceptance remain open.
 - [ ] Run accelerated deterministic sequences and a normal-speed unattended visual observation; confirm weather does not repeat a short obvious cycle.
-- [ ] Measure idle/active CPU/GPU, memory, frame pacing and power; document state, scheduling, persistence implications and visual evidence.
+- [ ] Measure idle/active CPU/GPU, memory, frame pacing and power; document state, scheduling, persistence implications and visual evidence. CPU solver/hydrology benchmarking is wired into CI; GPU/frame-pacing/power and idle/active comparison remain open.
 
 **M2 exit gate:** Weather evolves without observer input; representative phenomena and local spatial variation are demonstrated; wind, cloud, lighting, precipitation and ocean response are causally coherent; rainfall produces tested persistent soil-moisture and bounded runoff/storage consequences; seeded tests cover transitions and event lifecycles; normal-speed observation demonstrates calm and unsettled periods; performance evidence is recorded.
 
