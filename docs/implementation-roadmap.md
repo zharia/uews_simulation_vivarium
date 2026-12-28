@@ -1707,7 +1707,7 @@ The exact-head artifact is [vivarium-m1-render / 18009198241](https://github.com
 
 ### Exact-head verification state
 
-The formatting-only correction was committed at `0439fac`; its CI/CodeQL run was superseded by subsequent direct-to-main commits and cancelled. The current source head is `4b271585ccabb1baca1e48b25a065fd8e2c47df4`. Exact-head CI and CodeQL for this source revision must complete before the implementation is called verified. No passing CI, shader validation, runtime behaviour, or target-GPU performance is claimed yet.
+The formatting-only correction was committed at `0439fac`; its CI/CodeQL run was superseded by subsequent direct-to-main commits and cancelled. The first exact-head CI for `4b271585ccabb1baca1e48b25a065fd8e2c47df4` stopped at rustfmt. The reported differences were confined to line wrapping/import order in the new application systems and a trailing blank line in the core test module; both were corrected without behavioural changes in `cfb1ac4` and `2104197`. The current source head is `2104197a38f52069f128bfb4d47b293a43f13176`; its replacement CI and CodeQL must complete before the implementation is called verified. No passing CI, shader validation, runtime behaviour, or target-GPU performance is claimed yet.
 
 ### Remaining M2 work
 
