@@ -878,7 +878,7 @@ mod tests {
         ROOTCAUSE_HEIGHTFIELD_SIZE, ROOTCAUSE_SOURCE_METADATA, TropicalEnvironment,
         build_coastal_surface, coastal_height, island_radius, next_window_mode,
         rootcause_upland_relief, shallow_water_wave_phases, shallow_water_weather_uniform,
-        solar_direction, solar_fraction_at_minute, solar_light_response, shallow_water_wind_phase,
+        shallow_water_wind_phase, solar_direction, solar_fraction_at_minute, solar_light_response,
         weather_light_response,
     };
     use bevy::{
