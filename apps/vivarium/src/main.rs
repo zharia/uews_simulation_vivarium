@@ -11,7 +11,9 @@ use bevy::{
     mesh::{Indices, PrimitiveTopology},
     pbr::{AtmosphereSettings, ExtendedMaterial, MaterialExtension},
     prelude::*,
-    render::render_resource::{AsBindGroup, Extent3d, TextureDimension, TextureFormat, TextureUsages},
+    render::render_resource::{
+        AsBindGroup, Extent3d, TextureDimension, TextureFormat, TextureUsages,
+    },
     shader::ShaderRef,
     window::{MonitorSelection, PrimaryWindow, WindowMode},
 };
@@ -142,8 +144,7 @@ fn cloud_shadow_bytes(domain: &CloudDomain) -> Vec<u8> {
     for z in 0..nz {
         for x in 0..nx {
             for y in 0..ny {
-                columns[z * nx + x] +=
-                    domain.cell(x, y, z).map_or(0.0, |cell| cell.liquid_g_kg);
+                columns[z * nx + x] += domain.cell(x, y, z).map_or(0.0, |cell| cell.liquid_g_kg);
             }
         }
     }
@@ -158,8 +159,8 @@ fn cloud_shadow_bytes(domain: &CloudDomain) -> Vec<u8> {
                 for dx in -1_i32..=1 {
                     let sample_x = (x as i32 + dx).clamp(0, nx as i32 - 1) as usize;
                     let sample_z = (z as i32 + dz).clamp(0, nz as i32 - 1) as usize;
-                    let weight = (if dx == 0 { 2.0 } else { 1.0 })
-                        * (if dz == 0 { 2.0 } else { 1.0 });
+                    let weight =
+                        (if dx == 0 { 2.0 } else { 1.0 }) * (if dz == 0 { 2.0 } else { 1.0 });
                     weighted += columns[sample_z * nx + sample_x] * weight;
                     weight_sum += weight;
                 }
