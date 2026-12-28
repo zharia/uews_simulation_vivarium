@@ -68,13 +68,18 @@ impl CloudDomain {
                         .max(plume(0.50, 0.76, 0.17, 0.17))
                         .max(plume(0.80, 0.32, 0.17, 0.17));
                     let upper_plume = plume(0.72, 0.30, 0.16, 0.15) * 0.82;
-                    let (warm, moisture) = if y < ny / 3 {
-                        (0.55 * lower_plume, 0.20 * lower_plume)
-                    } else if y >= 2 * ny / 3 {
-                        (0.30 * upper_plume, 0.18 * upper_plume)
-                    } else {
-                        (0.0, 0.02 * (lower_plume + upper_plume))
-                    };
+                    // Give each seeded formation a genuinely three-dimensional
+                    // vertical envelope. A layer-wide constant produced broad,
+                    // pancake-like condensate slabs even though the horizontal
+                    // columns were spatially separated.
+                    let lower_vertical = (-((y as f32 - 2.0) / 1.55).powi(2)).exp();
+                    let upper_vertical = (-((y as f32 - 9.2) / 1.25).powi(2)).exp();
+                    let lower_cloud = lower_plume * lower_vertical;
+                    let upper_cloud = upper_plume * upper_vertical;
+                    let (warm, moisture) = (
+                        0.62 * lower_cloud + 0.34 * upper_cloud,
+                        0.23 * lower_cloud + 0.20 * upper_cloud,
+                    );
                     let parcel_temperature = temperature + warm;
                     // Saturation adjustment transfers supersaturated vapour
                     // into liquid water and applies latent heating.
