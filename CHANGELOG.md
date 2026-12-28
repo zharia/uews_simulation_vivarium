@@ -7,6 +7,9 @@
 
 ### Fixed
 
+- Added saturation-dependent deep soil drainage/percolation and spatial soil-wetting regression coverage.
+- Added a reproducible release-mode cloud-solver and surface-hydrology benchmark, with CI artifact retention.
+
 - Added downward terminal-velocity transport for warm-rain precipitation, surface-column accumulation, and coupling into the 4×4 surface hydrology and local rain sampling.
 
 - Replaced the illustrative cloud-puff bank with a Bevy 0.20.1 raymarched 3-D volume backed by a 24 × 12 × 24 condensate texture from the warm-cloud solver.
