@@ -6,7 +6,7 @@
 - Added a bounded 3-D warm-cloud dynamics prototype in `vivarium-core` and integrated six ten-second solver steps per completed logical weather minute into Bevy's fixed schedule. The prototype evolves vapour, condensate, temperature and velocity with saturation adjustment, latent heating, bulk precipitation conversion and buoyancy. It is not yet connected to cloud rendering and does not replace the existing surface-rainfall/hydrology model.
 
 ### Fixed
-- Corrected warm-cloud precipitation conversion to use moist-air density and grid-layer thickness, producing a dimensionally consistent layer-generated column-equivalent amount. Added deterministic replay and periodic horizontal-boundary regression tests.
+- Corrected warm-cloud precipitation conversion to use moist-air density and grid-layer thickness, producing a dimensionally consistent layer-generated column-equivalent amount. Kept accumulated precipitation Eulerian rather than advecting it with air, and added deterministic replay, periodic horizontal-boundary and precipitation-location regression tests.
 
 ### Documentation
 - Recorded the warm-cloud prototype's implemented processes, explicit physical limitations, and remaining renderer, precipitation-fallout, verification and performance gates in the M2 review and weather-system specification.
