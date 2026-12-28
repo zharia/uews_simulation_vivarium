@@ -537,10 +537,7 @@ fn animate_shallow_water(
 /// caused by resetting a shared elapsed-time uniform at an arbitrary duration.
 fn shallow_water_wave_phases(elapsed_seconds: f32) -> Vec2 {
     let tau = std::f32::consts::TAU;
-    Vec2::new(
-        (elapsed_seconds * 0.11).rem_euclid(tau),
-        (elapsed_seconds * -0.075).rem_euclid(tau),
-    )
+    Vec2::new((elapsed_seconds * 0.11).rem_euclid(tau), (elapsed_seconds * -0.075).rem_euclid(tau))
 }
 
 /// Add Bevy's Earth-like scattering medium for a physically based sky.
@@ -608,7 +605,8 @@ mod tests {
         DAYLIGHT_DIRECTION, INTERIOR_FRACTION, ISLAND_SHORE_POSITION, ISLAND_SHORE_SCALE,
         OBSERVER_CAMERA_POSITION, OBSERVER_CAMERA_TARGET, ROOTCAUSE_HEIGHTFIELD_R16,
         ROOTCAUSE_HEIGHTFIELD_SIZE, ROOTCAUSE_SOURCE_METADATA, build_coastal_surface,
-        coastal_height, island_radius, next_window_mode, rootcause_upland_relief, shallow_water_wave_phases,
+        coastal_height, island_radius, next_window_mode, rootcause_upland_relief,
+        shallow_water_wave_phases,
     };
     use bevy::{
         mesh::VertexAttributeValues,
