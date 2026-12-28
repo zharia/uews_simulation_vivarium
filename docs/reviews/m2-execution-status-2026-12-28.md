@@ -155,3 +155,10 @@ The first unchecked M2 task has received a focused implementation on `main`:
 - No renderer, camera, terrain, shoreline, cloud solver, hydrology or dependency changes were made.
 
 The next step is to resolve any exact-head CI failures, then close this task with verified evidence before moving to the next unchecked M2 task.
+
+
+## Superseding source refinement — spatial wind phase continuity — 28 December 2026
+
+The wind sampler's local gust modulation now uses an exact 256-minute periodic phase, avoiding a discontinuity at an arbitrary modulo boundary. The regression coverage also explicitly verifies that the upwind edge receives greater exposure than the sheltered lee under a controlled prevailing vector. The test avoids duplicate wind sampling.
+
+Final source commit: [`f37f773d7440cf445f7f435772b843cfecb66cbe`](https://github.com/zharia/uews_simulation_vivarium/commit/f37f773d7440cf445f7f435772b843cfecb66cbe). Exact-head CI [52338402592](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52338402592) and CodeQL [52338402674](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52338402674) were queued at this checkpoint. Earlier run 52338240812 targets a superseded source commit and is not the acceptance run. The roadmap task remains unchecked until final-head CI passes.
