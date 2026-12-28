@@ -15,7 +15,7 @@ use bevy::{
     shader::ShaderRef,
     window::{MonitorSelection, PrimaryWindow, WindowMode},
 };
-use vivarium_core::WorldClock;
+use vivarium_core::{TropicalEnvironment, WorldClock};
 
 /// Small forward-rendered material extension for the island's illustrated tonal treatment.
 #[derive(Asset, AsBindGroup, Reflect, Debug, Clone, Default)]
@@ -89,6 +89,10 @@ const WORLD_TIME_SCALE: u32 = 60;
 #[derive(Resource)]
 struct WorldClockState(WorldClock);
 
+/// Authoritative atmospheric and hydrological state, advanced alongside world time.
+#[derive(Resource)]
+struct EnvironmentState(TropicalEnvironment);
+
 fn main() {
     App::new()
         .add_plugins(
@@ -110,6 +114,7 @@ fn main() {
             MaterialPlugin::<ExtendedMaterial<StandardMaterial, ShallowWaterExtension>>::default(),
         ))
         .insert_resource(WorldClockState(WorldClock::new(WORLD_SEED)))
+        .insert_resource(EnvironmentState(TropicalEnvironment::new()))
         .insert_resource(ClearColor(Color::srgb(0.62, 0.79, 0.88)))
         // Broad cool skylight fills terrain facets turned away from the sun;
         // direct daylight still establishes the scene's primary direction.
@@ -135,8 +140,19 @@ fn main() {
 }
 
 /// Advance authoritative world time from Bevy's fixed schedule, never render deltas.
-fn advance_world_clock(fixed_time: Res<Time<Fixed>>, mut world: ResMut<WorldClockState>) {
+fn advance_world_clock(
+    fixed_time: Res<Time<Fixed>>,
+    mut world: ResMut<WorldClockState>,
+    mut environment: ResMut<EnvironmentState>,
+) {
     world.0.advance_fixed_step(fixed_time.delta(), WORLD_TIME_SCALE);
+
+    // The environment evolves in logical minutes, not render frames or fixed
+    // ticks. Catch-up is explicit, so altered fixed rates do not alter weather.
+    let completed_minutes = world.0.elapsed_seconds() / 60;
+    while environment.0.elapsed_minutes() < completed_minutes {
+        environment.0.advance_minute(&mut world.0, world.0.day_fraction() as f32);
+    }
 }
 
 /// Install the single fixed observer camera used by the ambient presentation.
