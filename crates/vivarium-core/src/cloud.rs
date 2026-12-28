@@ -16,7 +16,7 @@ pub struct CloudCell {
     pub liquid_g_kg: f32,
     /// Air velocity in metres per second (x, y, z).
     pub velocity_m_s: [f32; 3],
-    /// Layer-generated column-equivalent precipitation in millimetres.
+    /// Cumulative layer-generated column-equivalent precipitation in millimetres.
     pub precipitation_mm: f32,
 }
 
@@ -113,6 +113,9 @@ impl CloudDomain {
                         z as f32 - (source.velocity_m_s[2] + wind_m_s[2]) * dt_seconds / dz,
                     ];
                     let mut c = self.sample_trilinear(&old, back);
+                    // Accumulated precipitation is an Eulerian diagnostic, not
+                    // an air-mass tracer; retain it at this grid location.
+                    c.precipitation_mm = source.precipitation_mm;
                     c.velocity_m_s[0] +=
                         (wind_m_s[0] - c.velocity_m_s[0]) * (0.12 * dt_seconds).min(1.0);
                     c.velocity_m_s[2] +=
@@ -276,6 +279,16 @@ mod tests {
         domain.step(1.0, [2.0, 0.0, -1.0]);
         assert!(domain.cells[index].velocity_m_s[1] > initial_velocity);
         assert!(domain.elapsed_seconds() == 1.0);
+    }
+
+    #[test]
+    fn accumulated_precipitation_remains_at_its_grid_location() {
+        let mut domain = CloudDomain::tropical_cumulus([8, 8, 8], [80.0, 100.0, 80.0]);
+        let index = (3 * 8 + 3) * 8 + 3;
+        domain.cells[index].precipitation_mm = 5.0;
+        domain.cells[index].liquid_g_kg = 0.0;
+        domain.step(1.0, [8.0, 0.0, -4.0]);
+        assert!(domain.cells[index].precipitation_mm >= 5.0);
     }
 
     #[test]
