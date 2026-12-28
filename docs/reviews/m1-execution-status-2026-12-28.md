@@ -47,3 +47,21 @@ This checkpoint supersedes the earlier in-progress details above.
 The current source delta is regression-test hardening only: long-uptime millisecond distinguishability and explicit modulo-seam orientation assertions. The renderer, shader response, geometry, camera and composition are unchanged. The prior e84d242 image remains historical evidence and must not be presented as a render of 7f6c616.
 
 The next decision is evidence-driven: if capture completes, review its exact-head PNG and telemetry; if it fails or reaches the bound, inspect the job's failure/log evidence before changing source. Do not make speculative visual changes in the absence of a current render. M1 remains **ACTIVE / NOT ACCEPTED**; M2 remains **NOT STARTED**.
+
+
+## Final exact-head verification result — 28 December 2026, 00:31 UTC
+
+This section supersedes all earlier statements in this chronological ledger that CI, render capture, artifact upload, Linux tests or CodeQL were still pending.
+
+- Source: [7f6c61628cc16fa68958fcc6df8f6652ee37172e](https://github.com/zharia/uews_simulation_vivarium/commit/7f6c61628cc16fa68958fcc6df8f6652ee37172e).
+- [CI run 52192943212](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52192943212): **SUCCESS**. Linux, Windows, MSRV and dependency-policy jobs all passed. Linux render/runtime capture, artifact upload and all-target tests passed.
+- [CodeQL run 52192943230](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52192943230): **SUCCESS**, Rust and GitHub Actions analyses.
+- Published artifact: [vivarium-m1-render / 18009198241](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52192943212), SHA-256 `09bf1b56dc5dec93cc07c1cbd7bfe4eb1db6d48bd9f8a70c4e7838d6d35ee5e3`, expires 4 January 2027 00:30:53 UTC.
+- Captured image: 1280×720 RGB PNG, SHA-256 `2724a32488758d14249034087180da18d4e755c08f92a2547d82c8de794fb847`.
+- Runtime observation: 60.001 seconds, 12 samples, average 274.361% of one logical CPU, maximum RSS 519,036 KiB. Renderer was Mesa llvmpipe software Vulkan; these are not target-GPU performance/power measurements.
+
+### Current disposition
+
+Automated engineering verification and exact-head render capture are CLOSED. The image has not been independently visually scored in this review pass; automated smoke checks do not establish aesthetic quality or transparent-water appearance. Visual matrix review, native desktop resize/F11 validation, target-GPU frame-time/resource measurements and explicit maintainer sign-off remain OPEN. M1 is therefore **ACTIVE / NOT ACCEPTED**; M2 is **NOT STARTED**.
+
+The complete review dossier, including evidence interpretation, runtime table, limits and remaining acceptance matrix, is [M1 Candidate Evidence Report](m1-candidate-evidence-2026-12-28.md). The broader rubric remains the [M1 Evaluation Pack](m1-evaluation-pack.md).
