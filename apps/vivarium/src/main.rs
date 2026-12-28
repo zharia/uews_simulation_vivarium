@@ -15,7 +15,8 @@ use bevy::{
     shader::ShaderRef,
     window::{MonitorSelection, PrimaryWindow, WindowMode},
 };
-use vivarium_core::{CloudDomain, TropicalEnvironment, WeatherRegime, WorldClock};
+use vivarium_core::{TropicalEnvironment, WeatherRegime, WorldClock};
+use vivarium_core::cloud::CloudDomain;
 
 mod weather_visuals;
 use weather_visuals::WeatherVisualsPlugin;
