@@ -50,7 +50,7 @@ done
 for preset in fair overcast rain storm; do
   screenshot="$out/$preset.png"
   metrics="$out/$preset-runtime.json"
-  read -r dimensions mean deviation < <(identify -format '%wx%h %[fx:mean] %[fx:standard_deviation]' "$screenshot")
+  read -r dimensions mean deviation < <(identify -format '%wx%h %[fx:mean] %[fx:standard_deviation]\n' "$screenshot")
   if [[ "$dimensions" != "1280x720" ]] || ! awk -v mean="$mean" -v deviation="$deviation" 'BEGIN { exit !(mean > 0.01 && deviation > 0.01) }'; then
     echo "Invalid or blank $preset capture: dimensions=$dimensions mean=$mean deviation=$deviation" >&2
     exit 1
