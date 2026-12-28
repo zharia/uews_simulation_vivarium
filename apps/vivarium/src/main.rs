@@ -15,7 +15,7 @@ use bevy::{
     shader::ShaderRef,
     window::{MonitorSelection, PrimaryWindow, WindowMode},
 };
-use vivarium_core::{TropicalEnvironment, WorldClock};
+use vivarium_core::{TropicalEnvironment, WeatherRegime, WorldClock};
 
 mod weather_visuals;
 use weather_visuals::WeatherVisualsPlugin;
@@ -141,11 +141,61 @@ fn main() {
                 spawn_atmosphere,
                 spawn_daylight,
                 announce_startup,
+                apply_weather_capture_preset,
             ),
         )
         .add_systems(Update, (toggle_fullscreen, animate_shallow_water, update_weather_lighting))
         .add_systems(FixedUpdate, advance_world_clock)
         .run();
+}
+
+/// Apply deterministic atmospheric conditions for automated renderer evidence.
+/// This is deliberately opt-in; ordinary launches retain naturally evolving weather.
+fn apply_weather_capture_preset(mut environment: ResMut<EnvironmentState>) {
+    let Ok(preset) = std::env::var("VIVARIUM_WEATHER_CAPTURE_PRESET") else {
+        return;
+    };
+    let weather = &mut environment.0;
+    match preset.as_str() {
+        "fair" => {
+            weather.regime = WeatherRegime::Fair;
+            weather.cloud_cover = 0.12;
+            weather.rain_rate_mm_per_hour = 0.0;
+            weather.shower_x = 0.5;
+            weather.shower_z = 0.5;
+        }
+        "overcast" => {
+            weather.regime = WeatherRegime::Unsettled;
+            weather.cloud_cover = 0.94;
+            weather.rain_rate_mm_per_hour = 0.0;
+            weather.shower_x = 0.5;
+            weather.shower_z = 0.5;
+        }
+        "rain" => {
+            weather.regime = WeatherRegime::Wet;
+            weather.cloud_cover = 0.88;
+            weather.rain_rate_mm_per_hour = 12.0;
+            weather.shower_x = 0.5;
+            weather.shower_z = 0.5;
+        }
+        "storm" => {
+            weather.regime = WeatherRegime::Wet;
+            weather.cloud_cover = 1.0;
+            weather.rain_rate_mm_per_hour = 30.0;
+            weather.shower_x = 0.5;
+            weather.shower_z = 0.5;
+            weather.wind_x = 0.95;
+            weather.wind_z = 0.55;
+        }
+        other => {
+            error!("Unknown VIVARIUM_WEATHER_CAPTURE_PRESET={other:?}");
+        }
+    }
+    info!(
+        "WEATHER_CAPTURE_PRESET preset={} regime={:?} cloud_cover={:.2} rain_mm_per_hour={:.1} wind=({:.2},{:.2})",
+        preset, weather.regime, weather.cloud_cover, weather.rain_rate_mm_per_hour,
+        weather.wind_x, weather.wind_z
+    );
 }
 
 /// Advance authoritative world time from Bevy's fixed schedule, never render deltas.
