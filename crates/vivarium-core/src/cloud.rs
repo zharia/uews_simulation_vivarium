@@ -6,8 +6,6 @@
 //! evaporation use a saturation adjustment; latent heating couples phase
 //! changes back into buoyancy; bulk autoconversion produces precipitation.
 //! The renderer must consume this field rather than invent cloud geometry.
-use std::f32::consts::E;
-
 #[derive(Debug, Clone, Copy, Default, PartialEq)]
 pub struct CloudCell {
     /// Air temperature in degrees Celsius.
