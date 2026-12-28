@@ -387,6 +387,36 @@ mod environment_tests {
     }
 
     #[test]
+    fn moving_shower_advects_its_rainfall_peak_with_the_wind() {
+        let mut clock = WorldClock::new(73);
+        let mut weather = TropicalEnvironment::new();
+        weather.air_temperature_c = 34.0;
+        weather.humidity = 0.99;
+        weather.cloud_cover = 0.9;
+        weather.wind_x = 0.9;
+        weather.wind_z = 0.0;
+        weather.rain_rate_mm_per_hour = 24.0;
+        weather.shower_x = 0.20;
+        weather.shower_z = 0.50;
+
+        let initial_x = weather.shower_x;
+        for _ in 0..30 {
+            weather.advance_minute(&mut clock, 0.55);
+        }
+
+        assert!(
+            weather.shower_x > initial_x + 0.04,
+            "the shower centre must advect downwind: {initial_x} -> {}",
+            weather.shower_x
+        );
+        assert!(
+            weather.rainfall_at(weather.shower_x, weather.shower_z)
+                > weather.rainfall_at(initial_x, 0.50),
+            "the rainfall maximum must move with the shower centre"
+        );
+    }
+
+    #[test]
     fn local_rainfall_field_is_finite_and_bounded() {
         let mut clock = WorldClock::new(99);
         let mut weather = TropicalEnvironment::new();
