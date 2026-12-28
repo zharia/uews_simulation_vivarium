@@ -1642,3 +1642,8 @@ Source head: `0851910c4faa0803ecb583df45a6db5faefb3872`.
 The wave animation now performs phase reduction using double-precision elapsed time before passing bounded values to the GPU shader. This improves numerical stability over long application uptimes. The regression test includes a one-billion-second elapsed-time input and continuity checks at each independent phase boundary. No terrain, water geometry, shader spatial field, camera or composition change is included.
 
 Exact-head [CI 52192700003](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52192700003) and [CodeQL 52192700016](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52192700016) were pending at documentation time. The earlier `e84d242` render remains the last fully verified visual baseline; it is not an exact-head artifact for this update. M1 remains ACTIVE / NOT ACCEPTED. M2 remains NOT STARTED.
+
+
+## Candidate verification update — 28 December 2026
+
+Source head `7f6c61628cc16fa68958fcc6df8f6652ee37172e` hardens long-uptime wave-phase tests: a one-millisecond increment at (10^9) seconds must change both phases, and each wrap test now asserts the correct side of the phase seam. Exact-head CI [52192943212](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52192943212) is queued; CodeQL [52192943230](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52192943230) is pending. No pass or render is claimed. M1 remains ACTIVE / NOT ACCEPTED.
