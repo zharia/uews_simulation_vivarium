@@ -310,7 +310,7 @@ Tasks, in order:
 - The field models sheltered interior flow and stronger coastal exposure, with a small upwind/lee bias. Existing seeded minute-level gust progression remains authoritative; a smooth local modulation is bounded to ±4%.
 - Added regression tests for interior shelter versus coastal exposure, coordinate clamping, repeatable sampling, finite values and the local gust bound.
 - Source commit: [`3eef0c4`](https://github.com/zharia/uews_simulation_vivarium/commit/3eef0c4e851aa7814b3c791d62605d00e19f57c7).
-- Exact-head CI [52338240812](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52338240812) is running against this commit. The task remains unchecked until formatting, Linux/Windows compilation, Clippy and tests pass.
+- Exact-head CI [52338402592](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52338402592) and CodeQL [52338402674](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52338402674) are queued against the final source commit `f37f773`. Earlier runs target superseded source commits. The task remains unchecked until formatting, Linux/Windows compilation, Clippy and tests pass.
 
 
 ## M3 — Reproducible asset production and first accepted asset family
