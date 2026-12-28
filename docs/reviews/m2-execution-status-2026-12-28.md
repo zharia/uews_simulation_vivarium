@@ -104,3 +104,31 @@ The previous remaining-work list is superseded by the exact-head evidence below.
 - **Performance evidence:** [artifact 18075459622](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52356596480/artifacts/18075459622) records 3,073.281 cloud solver steps/s (24×12×24 grid, 360 steps, 117.139 ms) and 6.256 million hydrology minutes/s (16 cells, 10,000 minutes, 1.598 ms). These are CI CPU figures; they do not establish GPU renderer or power performance.
 
 M2 remains ACTIVE. Outstanding work is cloud morphology refinement, deterministic lightning/delayed thunder and mist/rainbow presentation, long unattended/accelerated sequence evidence, and physical target-hardware profiling. The previous note that the rain renderer still uses uniform prevailing wind is obsolete and withdrawn.
+
+
+## Superseding repository-state checkpoint — 28 December 2026
+
+This section supersedes earlier interim statements above where they describe the local-wind rain consumer, cloud-shadow integration, exact-head CI state or M1/M2 milestone status differently.
+
+- **Current branch:** `main`
+- **Current repository head before this documentation checkpoint:** `74126e0df6d198d00623457814368df74fd6c09d`
+- **Latest fully verified implementation source:** `2547f914f6e3a813f7593355ea5cba1223e66282`
+- **Exact-source-head CI:** [52356596480](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52356596480) — passed.
+- **Exact-source-head CodeQL:** [52356596423](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52356596423) — passed.
+
+The implementation source includes the spatial wind sampler consumed by rain-streak trajectories and the projected cloud-shadow texture consumed by the terrain shader. These are no longer outstanding integration tasks.
+
+### Visual review disposition
+
+The four automated Bevy weather captures (fair, overcast, rain and storm) are non-blank and distinguishable. This is useful regression evidence, not final visual acceptance. Inspection of the capture contact sheet found the solver-driven clouds too sparse and soft, especially in fair and overcast conditions. Cloud morphology and spatial continuity remain an active implementation task; do not conceal this shortcoming by describing the four-state classifier as visual sign-off.
+
+### Remaining M2 exit gates
+
+1. Improve cloud morphology and continuity while preserving solver authority over cloud geometry; add measurable field/renderer tests and inspect fresh captures.
+2. Implement deterministic thunderstorm lightning and physically delayed thunder, with bounded event lifecycles and deterministic replay tests.
+3. Implement humidity/temperature-driven mist and scene-conditioned rainbows; verify their activation and termination conditions.
+4. Run a deterministic accelerated sequence and a normal-speed unattended sequence covering fair/calm intervals, trade-wind, overcast, local shower, heavy rain, thunderstorm and clearing. Record seed, logical time, state transitions and consequences.
+5. Profile the renderer on actual target hardware: GPU volume cost, frame pacing, memory, active and idle CPU/GPU cost, and power. The llvmpipe CI measurements are not a substitute.
+6. Retain explicit reduced-model limitations: no ice phase, pressure projection, resolved turbulence, drop-size distribution or external meteorological calibration.
+
+M2 remains **ACTIVE**. M3 remains **PENDING**. No completion claim is made until the above gates have evidence. The README and roadmap are to be kept aligned with this disposition.
