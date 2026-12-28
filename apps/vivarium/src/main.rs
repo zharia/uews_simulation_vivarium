@@ -754,10 +754,7 @@ fn solar_light_response(solar_fraction: f32) -> Vec2 {
     let altitude = (phase - std::f32::consts::FRAC_PI_2).sin();
     let daylight = altitude.max(0.0);
     let twilight = ((altitude + 0.12) / 0.24).clamp(0.0, 1.0);
-    Vec2::new(
-        daylight.powf(0.7),
-        0.035 + daylight.sqrt() * 0.945 + twilight * 0.02,
-    )
+    Vec2::new(daylight.powf(0.7), 0.035 + daylight.sqrt() * 0.945 + twilight * 0.02)
 }
 
 /// Sun travels east-to-west on a bounded tropical arc. The vector points
@@ -868,7 +865,7 @@ mod tests {
         ROOTCAUSE_HEIGHTFIELD_SIZE, ROOTCAUSE_SOURCE_METADATA, TropicalEnvironment,
         build_coastal_surface, coastal_height, island_radius, next_window_mode,
         rootcause_upland_relief, shallow_water_wave_phases, shallow_water_weather_uniform,
-        solar_direction, solar_light_response, solar_fraction_at_minute, weather_light_response,
+        solar_direction, solar_fraction_at_minute, solar_light_response, weather_light_response,
     };
     use bevy::{
         mesh::VertexAttributeValues,
