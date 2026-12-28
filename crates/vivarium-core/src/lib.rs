@@ -405,7 +405,7 @@ impl TropicalEnvironment {
             1.0
         };
         let shelter = (0.58 + 0.42 * edge_exposure) * directional_exposure;
-        let minute_phase = (self.elapsed_minutes % 1024) as f32 * 0.03125;
+        let minute_phase = (self.elapsed_minutes % 256) as f32 * std::f32::consts::TAU / 256.0;
         let local_phase = x * 12.7 + z * 9.2 + minute_phase;
         let local_gust = 1.0 + local_phase.sin() * 0.04;
         let scale = shelter * local_gust;
@@ -469,7 +469,12 @@ mod environment_tests {
         let interior_speed = interior[0].hypot(interior[1]);
         let coast_speed = coast[0].hypot(coast[1]);
 
+        let upwind_speed = weather.wind_at(0.0, 0.5)[0].hypot(weather.wind_at(0.0, 0.5)[1]);
+        let lee = weather.wind_at(1.0, 0.5);
+        let lee_speed = lee[0].hypot(lee[1]);
+
         assert!(interior_speed < coast_speed);
+        assert!(upwind_speed > lee_speed);
         assert!(coast_speed <= 0.84);
         assert!(interior_speed >= 0.0);
     }
