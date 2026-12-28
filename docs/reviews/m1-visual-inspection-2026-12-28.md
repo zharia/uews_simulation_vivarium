@@ -29,3 +29,13 @@ This is a concrete visual finding, not a request for another cosmetic variation.
 - The llvmpipe capture cannot establish physical-GPU frame pacing, idle power or resource cost.
 - This review does not perform the native desktop F11/resize checks.
 - The review does not accept M1. Native desktop and target-hardware gates remain open.
+
+## Source-level diagnostic clues
+
+Inspection of the matching source identifies a narrow, testable failure surface; these are clues, not a confirmed root cause:
+
+- The transparent shelf is placed only **0.004 m above** the opaque ocean plane (`LOCAL_WATER_HEIGHT = -0.526`, island translation `-0.59`, ocean datum `-1.12`). This leaves the two surfaces almost coplanar. The existing tests assert this offset and the vertex-colour/alpha gradient, but they do not assert that the shelf survives depth testing and is visibly composited in the rendered frame.
+- The shelf's visual distinction therefore depends on transparent-material ordering/depth behaviour and a small colour difference over the ocean. The still shows no identifiable result. Depth/compositing is a plausible diagnostic target, not yet a proven defect.
+- The shader's two wave fields alter fragment luminance by at most 3.5%; it does not displace the surface or change its normals. That may be too restrained to read at the island's small on-screen scale, but animation cannot be judged from this still.
+
+The first focused native-render investigation should isolate shelf visibility and depth/compositing before changing the palette, camera, geometry or wave treatment. Do not multiply cosmetic parameters in the absence of that evidence.
