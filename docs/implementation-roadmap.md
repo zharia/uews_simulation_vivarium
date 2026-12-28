@@ -298,7 +298,7 @@ Tasks, in order:
 - Deterministic fair, overcast, rain and storm capture presets are held stable throughout the evidence window, so screenshots do not drift away from the selected state.
 - Added regression coverage for initial saturation adjustment, condensation, evaporation, precipitation conversion and fallout, cloud-column mass balance, surface hydrology water balance, texture population and cloud-cover response.
 - Implementation commits include the warm-cloud solver and integration (`89fb347`, `3574b3d`, `3807753`), solver corrections (`5943c8e`, `6b53645`, `310f451`), the raymarched renderer and texture path (`3cfa81a`, `06b90d7`, `42f22dc`), and precipitation fallout/hydrology coupling (`1dbed86`, `4cb7de4`, `17137a3`, `1dceda7`, `6c12aca`).
-- Latest exact-source CI is [run 52324423525](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52324423525), with CodeQL [run 52324423621](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52324423621). These runs are pending/in progress; no pass is claimed.
+- Latest exact-source CI is [run 52324586272](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52324423525), with CodeQL [run 52324586224](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52324423621). These runs are pending/in progress; no pass is claimed.
 
 **Outstanding M2 work remains:** exact-head shader/runtime validation and visual inspection; four-weather-state screenshots and unattended acceptance; remaining day/night, wind, ocean and weather-transition causal tests; soil drainage/percolation calibration; end-to-end cloud-to-surface water-budget verification; and independent solver, hydrology and renderer performance measurements. M2 remains ACTIVE.
 
