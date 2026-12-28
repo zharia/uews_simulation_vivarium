@@ -1475,3 +1475,13 @@ A critical defect in shoreline continuity, shelf detachment, composition preserv
 ### Current disposition
 
 **M1 ACTIVE / NOT ACCEPTED.** The exact-head render has not yet been produced for `4c30880`; therefore this dossier contains no visual score or aesthetic verdict for the phase-continuity candidate. Native desktop resize/F11, target-GPU frame pacing and idle-resource observations, and maintainer sign-off remain outstanding. M2 remains NOT STARTED.
+
+
+
+## Superseding candidate note — long-uptime phase precision — 28 December 2026
+
+The current source head is `0851910c4faa0803ecb583df45a6db5faefb3872`. Wave phase calculation now uses double-precision elapsed time and modulo arithmetic, converting only the two bounded phase values to the shader's `vec2<f32>` uniform. The regression test covers a one-billion-second elapsed-time value and verifies continuity across each wave field's independent wrap boundary. No visual response, shader spatial field, geometry, camera, shoreline or composition values changed.
+
+Exact-head [CI 52192700003](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52192700003) and [CodeQL 52192700016](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52192700016) were pending at this update. This dossier makes no claim that the new source has passed those workflows or produced a new render. The preceding fully evidenced source remains `e84d242`; its artifact is not evidence for the new source.
+
+**Disposition remains M1 ACTIVE / NOT ACCEPTED.** A current-head render must still be inspected for water legibility, substrate contribution, outer-ocean integration, restrained animation and preservation of the approved composition. Native desktop, target-GPU and maintainer acceptance gates remain open. M2 remains NOT STARTED.
