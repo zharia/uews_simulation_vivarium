@@ -7,6 +7,8 @@
 
 ### Fixed
 
+- Added downward terminal-velocity transport for warm-rain precipitation, surface-column accumulation, and coupling into the 4×4 surface hydrology and local rain sampling.
+
 - Replaced the illustrative cloud-puff bank with a Bevy 0.20.1 raymarched 3-D volume backed by a 24 × 12 × 24 condensate texture from the warm-cloud solver.
 - Added saturation-adjusted initial plume condensate and regression coverage for density-texture population and cloud-cover modulation.
 - Held deterministic fair, overcast, rain and storm capture presets stable throughout screenshot and runtime-observation windows.
