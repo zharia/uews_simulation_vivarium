@@ -286,6 +286,19 @@ Tasks, in order:
 
 **Do not add:** full CFD or numerical weather prediction, detailed cloud microphysics, a general climate engine, operational cyclone forecasting, external weather services, a high-resolution global volumetric grid or arbitrary weather editors. M2 does not implement vegetation damage/recovery or inhabitant-specific weather behaviour ahead of M4/M5; it exposes the environmental conditions those milestones may consume.
 
+
+### M2 progress — 3-D warm-cloud solver and Bevy integration (28 December 2026)
+
+- Added `CloudDomain` in `vivarium-core`: a 24 × 12 × 24 warm-cloud grid with temperature, vapour, liquid condensate, velocity and layer-generated precipitation state.
+- Implemented semi-Lagrangian advection, saturation adjustment, latent heating, bulk warm-rain autoconversion and buoyancy response. Precipitation conversion now uses moist-air density and layer thickness; the cumulative precipitation diagnostic remains Eulerian rather than being advected with the air field.
+- Connected the domain to Bevy's fixed schedule. Six ten-second solver steps run for each completed logical environment minute and receive the shared horizontal wind.
+- Added regression coverage for saturation ordering, condensation, evaporation, precipitation conversion, buoyancy, bounded long-run state, deterministic replay, periodic horizontal boundaries and fixed-grid precipitation accumulation.
+- Implementation commits: `89fb347` (solver), `3574b3d` (initial Bevy integration), `3807753` (resource integration), `e2f7d84` and `1fec94d` (module/import and formatting corrections), `419d815` (formatter correction), `5943c8e` and `6b53645` (precipitation conversion and solver regressions), and `310f451` (Eulerian accumulation regression).
+- The solver is a reduced warm-cloud prototype. It has no ice phase, pressure projection, resolved turbulence, drop-size spectrum, precipitation fallout or cloud-radiation feedback. It is not yet connected to the renderer; existing cloud puffs remain illustrative geometry, not volumetric clouds.
+- Current exact-source verification is CI [run 52319205631](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52319205631) and CodeQL [run 52319209364](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52319209364). Both were still running when this entry was written; no pass is claimed.
+
+**Outstanding M2 work remains:** hydrology water-budget/unit correction; precipitation fallout and coupling to surface rainfall; connection of the evolving condensate field to a proper volume renderer; shader/pipeline and four-weather-state rendered evidence; remaining causal/transition tests; independent solver and renderer performance measurements; and normal-speed unattended visual acceptance. M2 remains ACTIVE.
+
 ## M3 — Reproducible asset production and first accepted asset family
 
 **Objective:** Prove one complete offline asset pipeline and integrate a small coherent asset family.
