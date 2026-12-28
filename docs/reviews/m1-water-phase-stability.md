@@ -1,7 +1,7 @@
 # M1 Water Animation — Phase Stability Engineering Note
 
 **Date:** 28 December 2026  
-**Source revision:** `0851910c4faa0803ecb583df45a6db5faefb3872`  
+**Source revision:** `7f6c61628cc16fa68958fcc6df8f6652ee37172e`  
 **Disposition:** Engineering refinement; M1 remains ACTIVE / NOT ACCEPTED
 
 ## Purpose
@@ -32,11 +32,12 @@ The CPU now obtains elapsed seconds as a 64-bit floating-point value, performs m
 
 ## Regression coverage
 
-The application test checks:
+The application tests check:
 1. Both phases remain finite and within the expected interval.
 2. Inputs include ordinary startup-scale times and (10^9) seconds.
-3. Crossing the first phase's wrap boundary preserves its sine and cosine state within tolerance.
-4. Crossing the second phase's independently defined wrap boundary does likewise.
+3. At (10^9) seconds, adding one millisecond changes both phase outputs; this catches accidental loss of elapsed-time resolution before phase reduction.
+4. Each independently wrapped phase is asserted to land on the correct side of its modulo seam.
+5. Crossing each phase's wrap boundary preserves its sine and cosine state within tolerance.
 
 These are numerical unit tests. They do not establish visual smoothness, GPU frame pacing or power consumption.
 
@@ -74,3 +75,13 @@ M1 remains **ACTIVE / NOT ACCEPTED**. M2 remains **NOT STARTED**.
 Source revision `7f6c61628cc16fa68958fcc6df8f6652ee37172e` strengthens the numerical tests. At one billion seconds of uptime, the test now verifies that a further millisecond changes both bounded shader phases; this would be lost if elapsed time were first rounded to `f32`. Each independent wrap test also asserts the expected side of the seam (near (2\pi\) versus near zero) before checking sine/cosine continuity. This distinguishes a genuine wrap from a merely small trigonometric difference.
 
 Exact-head CI [52192943212](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52192943212) was queued and CodeQL [52192943230](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52192943230) pending when recorded. No test pass or fresh render is claimed yet.
+
+
+## Superseding verification checkpoint — 28 December 2026
+
+The test-only follow-up at [7f6c616](https://github.com/zharia/uews_simulation_vivarium/commit/7f6c61628cc16fa68958fcc6df8f6652ee37172e) adds explicit one-millisecond distinguishability at one billion seconds and correct-side assertions for both independent wrap seams. It does not change the implementation or visual response described above.
+
+- [CodeQL 52192943230](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52192943230): passed, Rust and GitHub Actions analyses.
+- [CI 52192943212](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52192943212): Windows compile/Clippy/tests, MSRV, dependency policy, Linux provenance/formatting/action-pin/smoke-script validation, Linux workspace compilation and Clippy passed. The Linux build/smoke/render-capture step remains in progress; artifact upload and Linux tests are pending.
+
+No fresh render from 7f6c616 is available at this checkpoint. The e84d242 artifact remains a historical baseline only. See [M1 execution status](m1-execution-status-2026-12-28.md) for the authoritative current gate state.
