@@ -7,6 +7,7 @@ import bevy_pbr::render::{
 struct ShallowWaterExtension {
     wave_phases: vec2<f32>,
     wind_weather: vec4<f32>,
+    wind_phase: f32,
 }
 
 @group(constants::MATERIAL_BIND_GROUP) @binding(100)
@@ -32,7 +33,34 @@ fn fragment(
     // movement. The amplitudes are deliberately restrained so the water reads
     // as a quiet coastal surface rather than a stylised ripple effect.
     let world_xz = in.world_position.xz;
-    let wind = shallow_water.wind_weather.xy;
+    let base_wind = shallow_water.wind_weather.xy;
+    let base_wind_speed = length(base_wind);
+    let local_uv = clamp(
+        world_xz / vec2<f32>(20.0, 16.0) + vec2<f32>(0.5, 0.5),
+        vec2<f32>(0.0, 0.0),
+        vec2<f32>(1.0, 1.0)
+    );
+    let edge_exposure = clamp(
+        max(abs(local_uv.x - 0.5), abs(local_uv.y - 0.5)) * 2.0,
+        0.0,
+        1.0
+    );
+    var directional_exposure = 1.0;
+    if base_wind_speed > 0.000001 {
+        let upwind_projection = dot(
+            (vec2<f32>(0.5, 0.5) - local_uv) * 2.0,
+            base_wind / base_wind_speed
+        );
+        directional_exposure = 0.92
+            + 0.08 * clamp((upwind_projection + 1.0) * 0.5, 0.0, 1.0);
+    }
+    let local_gust = 1.0 + sin(
+        local_uv.x * 12.7 + local_uv.y * 9.2 + shallow_water.wind_phase
+    ) * 0.04;
+    let wind = base_wind
+        * (0.58 + 0.42 * edge_exposure)
+        * directional_exposure
+        * local_gust;
     let wind_speed = clamp(length(wind), 0.0, 1.4);
     let wind_direction = normalize(wind + vec2<f32>(0.0001, 0.0001));
     let wave_a_direction = normalize(vec2<f32>(0.58, 0.31) + wind_direction * 0.28);
