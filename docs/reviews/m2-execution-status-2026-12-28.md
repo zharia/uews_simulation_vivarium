@@ -1,13 +1,13 @@
 # M2 execution status — 28 December 2026
 
 **Milestone:** M2 — Dynamic weather and environmental systems  
-**Status:** ACTIVE — implementation in progress; exact-head runtime verification pending  
+**Status:** ACTIVE — integrated vertical slice passes exact-head CI; simulation acceptance work remains  
 **Source branch:** `main`  
-**Current source commit:** `4ef747b79571070ddc13d10082e8440fda6d999a`
+**Verified source commit:** `4ef747b79571070ddc13d10082e8440fda6d999a`
 
 ## Scope discipline
 
-This work is simulation behaviour and its engineering verification. It does not include further island-image iteration, camera changes, terrain changes, shoreline redesign, or geometry changes. The fixed observer and accepted terrain/ocean construction remain untouched. No image capture or visual-review request is part of this M2 checkpoint.
+This work is simulation behaviour and its engineering verification. It does not include further island-image iteration, camera changes, terrain changes, shoreline redesign, or geometry changes. The fixed observer and accepted terrain/ocean construction remain untouched. Image capture and visual review are not deliverables or acceptance criteria for M2.
 
 ## Implemented vertical slice
 
@@ -18,39 +18,37 @@ This work is simulation behaviour and its engineering verification. It does not 
 - Cloud and rain response coupled to direct and ambient scene illumination.
 - Core and application regression tests for deterministic histories, bounded state, local rainfall, persistent hydrological effects, regime transitions, uniform packing/clamping, lighting response, solar catch-up and long-uptime phase continuity.
 
-## Exact-head CI findings and correction
+## Runtime integration defect and correction
 
-The exact-head CI run [52214431402](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52214431402) completed with:
+The preceding exact-head run [52214431402](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52214431402) exposed a material-layout mismatch during Linux runtime smoke. WGSL declared a 32-byte uniform structure containing `wave_phases: vec2<f32>` and `wind_weather: vec4<f32>`, while the Rust `AsBindGroup` declaration annotated only `wave_phases` with binding 100. WGPU therefore rejected the pipeline because the exposed binding did not match the shader's expected layout.
 
-- Windows quality: PASS.
-- Rust 1.97.1 MSRV: PASS.
+Corrected directly on `main` in [4ef747b](https://github.com/zharia/uews_simulation_vivarium/commit/4ef747b79571070ddc13d10082e8440fda6d999a): `wind_weather` now carries the same `#[uniform(100)]` binding annotation as `wave_phases`.
+
+## Exact-head verification — PASS
+
+Replacement CI [52217760252](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52217760252) completed successfully for the corrected source head:
+
+- Linux quality, including compilation, Clippy, tests and runtime smoke: PASS.
+- Windows 2025 quality: PASS.
+- Rust 1.97.1 minimum supported version: PASS.
 - Dependency policy: PASS.
-- Linux quality: FAIL during the runtime render smoke.
-- CodeQL [52214431355](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52214431355): Rust and GitHub Actions analyses both PASS.
 
-The Linux runtime log identified a material-layout mismatch, not a terrain or scene issue. The WGSL shader declared a 32-byte uniform structure containing `wave_phases: vec2<f32>` and `wind_weather: vec4<f32>`, while the Rust `AsBindGroup` declaration annotated only `wave_phases` with binding 100. Consequently the pipeline exposed an 8-byte binding while the shader required the full 32-byte structure; WGPU rejected pipeline creation and Bevy terminated before a rendered frame was available.
+CodeQL [52217759860](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52217759860) completed successfully:
 
-Corrected directly on `main` in [4ef747b](https://github.com/zharia/uews_simulation_vivarium/commit/4ef747b79571070ddc13d10082e8440fda6d999a): `wind_weather` now carries the same `#[uniform(100)]` binding annotation as `wave_phases`, so both fields are represented in the material uniform binding expected by the shader. No shader values, wave behaviour, weather model, camera, terrain, water geometry or composition were changed.
+- Rust analysis: PASS.
+- GitHub Actions analysis: PASS.
 
-## Verification still required
+The uniform-layout correction is therefore verified by the existing cross-platform and Linux runtime gates. This establishes a technically functioning integrated vertical slice; it does not yet establish the full environmental simulation acceptance criteria below.
 
-The correction is not yet accepted as verified. A fresh exact-head CI run must establish that:
+## Remaining M2 engineering acceptance
 
-1. Rust formatting, Linux/Windows compilation, Clippy, tests, MSRV and dependency-policy checks pass.
-2. Bevy/WGPU accepts the complete material uniform layout at runtime.
-3. The application completes the existing unattended runtime observation and clean-shutdown checks.
-4. CodeQL passes for the corrected source head.
+1. Add causal transition tests for fair → unsettled → wet evolution, checking intermediate state and transition latency rather than assigning the expected regime directly.
+2. Verify spatial transport: a moving shower must produce a measurable progression of rainfall and wetting across hydrology cells, not merely a global rain-rate change.
+3. Verify the complete water balance over controlled intervals: rainfall partitioned into infiltration, surface storage and runoff, followed by evaporation/drainage and soil recovery. Identify any unaccounted loss explicitly.
+4. Exercise long logical histories and catch-up batches for deterministic replay, bounded state and numerical stability.
+5. Measure the cost of environment advancement independently of renderer cost. Report per-minute update cost and batched catch-up throughput separately from llvmpipe/GPU frame cost.
+6. Keep the model deterministic and bounded. No physical fluid solver, unrelated dependencies, scene redesign or visual-iteration work is in scope.
 
-The preceding CodeQL success applies to the prior source head; it is not represented as exact-head evidence for `4ef747b`.
+## Disposition
 
-## Next M2 engineering work
-
-After the exact-head gate passes, continue with the substantive simulation acceptance work already identified in the implementation roadmap:
-
-- Add explicit causal transition tests for fair → unsettled → wet evolution.
-- Verify that a moving shower wets successive hydrology cells rather than merely toggling a global rain value.
-- Verify post-shower recovery and soil-moisture/runoff persistence over a longer logical interval.
-- Measure the cost of environment advancement under catch-up and sustained unattended operation; report simulation cost separately from llvmpipe rendering cost.
-- Keep the environmental model deterministic and bounded; do not introduce a physical fluid solver or unrelated dependencies.
-
-**Disposition:** M2 remains ACTIVE. The model and application integration are implemented, but the shader/material runtime contract has just been corrected and must pass exact-head CI before the vertical slice is considered technically verified.
+**M2 remains ACTIVE.** The integrated weather/shader runtime defect is fixed and exact-head CI is green. The next work is model validation, causal and spatial hydrology tests, water accounting, and simulation-cost measurement. The camera, terrain, shoreline, ocean datum and geometry remain locked.
