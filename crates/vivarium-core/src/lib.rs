@@ -170,10 +170,15 @@ mod tests {
     }
 }
 
-
 /// Coarse tropical weather regime used to describe the broad atmospheric state.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum WeatherRegime { Fair, TradeWind, Unsettled, Wet, DrySpell }
+pub enum WeatherRegime {
+    Fair,
+    TradeWind,
+    Unsettled,
+    Wet,
+    DrySpell,
+}
 
 /// One low-resolution hydrological cell. Runoff is accumulated in millimetres.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -183,7 +188,9 @@ pub struct HydrologyCell {
     pub runoff_mm: f32,
 }
 impl Default for HydrologyCell {
-    fn default() -> Self { Self { soil_moisture: 0.34, surface_water_mm: 0.0, runoff_mm: 0.0 } }
+    fn default() -> Self {
+        Self { soil_moisture: 0.34, surface_water_mm: 0.0, runoff_mm: 0.0 }
+    }
 }
 
 /// Engine-independent tropical weather and first-order island hydrology.
@@ -208,34 +215,47 @@ pub struct TropicalEnvironment {
 impl TropicalEnvironment {
     #[must_use]
     pub fn new() -> Self {
-        Self { regime: WeatherRegime::Fair, air_temperature_c: 27.0, humidity: 0.68,
-            cloud_cover: 0.22, wind_x: 0.55, wind_z: 0.12, rain_rate_mm_per_hour: 0.0,
-            shower_x: 0.5, shower_z: 0.5, cells: [HydrologyCell::default(); 16],
-            elapsed_minutes: 0 }
+        Self {
+            regime: WeatherRegime::Fair,
+            air_temperature_c: 27.0,
+            humidity: 0.68,
+            cloud_cover: 0.22,
+            wind_x: 0.55,
+            wind_z: 0.12,
+            rain_rate_mm_per_hour: 0.0,
+            shower_x: 0.5,
+            shower_z: 0.5,
+            cells: [HydrologyCell::default(); 16],
+            elapsed_minutes: 0,
+        }
     }
 
     /// Advance the environmental model by one logical minute.
     pub fn advance_minute(&mut self, clock: &mut WorldClock, solar_fraction: f32) {
         self.elapsed_minutes = self.elapsed_minutes.saturating_add(1);
         let solar = (solar_fraction.clamp(0.0, 1.0) * std::f32::consts::TAU
-            - std::f32::consts::FRAC_PI_2).sin().max(0.0);
+            - std::f32::consts::FRAC_PI_2)
+            .sin()
+            .max(0.0);
         let heating = (solar * (1.0 - self.cloud_cover * 0.72) - 0.20) * 0.012;
         self.air_temperature_c = (self.air_temperature_c + heating).clamp(19.0, 34.0);
         let evaporation = solar * (1.0 - self.cloud_cover) * 0.0007;
-        self.humidity = (self.humidity + evaporation - self.rain_rate_mm_per_hour * 0.000012)
-            .clamp(0.38, 0.99);
+        self.humidity =
+            (self.humidity + evaporation - self.rain_rate_mm_per_hour * 0.000012).clamp(0.38, 0.99);
 
         let gust = (clock.next_random_f32() - 0.5) * 0.035;
         self.wind_x = (self.wind_x + gust - 0.0008).clamp(-1.0, 1.0);
         self.wind_z = (self.wind_z + (clock.next_random_f32() - 0.5) * 0.025).clamp(-1.0, 1.0);
         let instability = ((self.air_temperature_c - 25.0) / 9.0).clamp(0.0, 1.0)
             * ((self.humidity - 0.58) / 0.40).clamp(0.0, 1.0);
-        let cloud_target = (0.12 + instability * 0.78
-            + (clock.next_random_f32() - 0.5) * 0.08).clamp(0.05, 1.0);
+        let cloud_target =
+            (0.12 + instability * 0.78 + (clock.next_random_f32() - 0.5) * 0.08).clamp(0.05, 1.0);
         self.cloud_cover += (cloud_target - self.cloud_cover) * 0.035;
 
-        if self.rain_rate_mm_per_hour < 0.15 && instability > 0.42
-            && clock.next_random_f32() < 0.018 {
+        if self.rain_rate_mm_per_hour < 0.15
+            && instability > 0.42
+            && clock.next_random_f32() < 0.018
+        {
             self.shower_x = clock.next_random_f32();
             self.shower_z = clock.next_random_f32();
         }
@@ -245,14 +265,22 @@ impl TropicalEnvironment {
             2.0 + instability * 24.0
         } else if instability > 0.40 && self.cloud_cover > 0.42 {
             0.8 + instability * 5.0
-        } else { 0.0 };
+        } else {
+            0.0
+        };
         self.rain_rate_mm_per_hour += (rain_target - self.rain_rate_mm_per_hour) * 0.06;
 
-        self.regime = if self.rain_rate_mm_per_hour > 8.0 { WeatherRegime::Wet }
-            else if self.humidity < 0.48 && self.cloud_cover < 0.35 { WeatherRegime::DrySpell }
-            else if self.wind_x.hypot(self.wind_z) > 0.62 { WeatherRegime::TradeWind }
-            else if self.cloud_cover > 0.48 { WeatherRegime::Unsettled }
-            else { WeatherRegime::Fair };
+        self.regime = if self.rain_rate_mm_per_hour > 8.0 {
+            WeatherRegime::Wet
+        } else if self.humidity < 0.48 && self.cloud_cover < 0.35 {
+            WeatherRegime::DrySpell
+        } else if self.wind_x.hypot(self.wind_z) > 0.62 {
+            WeatherRegime::TradeWind
+        } else if self.cloud_cover > 0.48 {
+            WeatherRegime::Unsettled
+        } else {
+            WeatherRegime::Fair
+        };
 
         for (index, cell) in self.cells.iter_mut().enumerate() {
             let x = (index % 4) as f32 / 3.0;
@@ -263,7 +291,8 @@ impl TropicalEnvironment {
             let rainfall_mm = self.rain_rate_mm_per_hour * footprint / 60.0;
             let infiltration = rainfall_mm.min((1.0 - cell.soil_moisture) * 0.018);
             cell.soil_moisture = (cell.soil_moisture + infiltration
-                - (0.00010 + solar * 0.00022) * (1.0 - self.humidity * 0.45)).clamp(0.0, 1.0);
+                - (0.00010 + solar * 0.00022) * (1.0 - self.humidity * 0.45))
+                .clamp(0.0, 1.0);
             let excess = (rainfall_mm - infiltration).max(0.0);
             cell.surface_water_mm = (cell.surface_water_mm + excess - 0.0015).max(0.0);
             let runoff = (cell.surface_water_mm * 0.035).min(cell.surface_water_mm);
@@ -280,11 +309,19 @@ impl TropicalEnvironment {
         self.rain_rate_mm_per_hour * (-(dx * dx + dz * dz) * 3.2).exp()
     }
     #[must_use]
-    pub fn total_runoff_mm(&self) -> f32 { self.cells.iter().map(|c| c.runoff_mm).sum() }
+    pub fn total_runoff_mm(&self) -> f32 {
+        self.cells.iter().map(|c| c.runoff_mm).sum()
+    }
     #[must_use]
-    pub const fn elapsed_minutes(&self) -> u64 { self.elapsed_minutes }
+    pub const fn elapsed_minutes(&self) -> u64 {
+        self.elapsed_minutes
+    }
 }
-impl Default for TropicalEnvironment { fn default() -> Self { Self::new() } }
+impl Default for TropicalEnvironment {
+    fn default() -> Self {
+        Self::new()
+    }
+}
 
 #[cfg(test)]
 mod environment_tests {
@@ -296,9 +333,11 @@ mod environment_tests {
         let (mut a, mut b) = (TropicalEnvironment::new(), TropicalEnvironment::new());
         for minute in 0..2_000 {
             let solar = (minute as f32 / 720.0).fract();
-            a.advance_minute(&mut ca, solar); b.advance_minute(&mut cb, solar);
+            a.advance_minute(&mut ca, solar);
+            b.advance_minute(&mut cb, solar);
         }
-        assert_eq!(a, b); assert_eq!(ca, cb);
+        assert_eq!(a, b);
+        assert_eq!(ca, cb);
     }
 
     #[test]
@@ -313,8 +352,10 @@ mod environment_tests {
             assert!((0.0..=30.0).contains(&weather.rain_rate_mm_per_hour));
             assert!(weather.cells.iter().all(|c| c.soil_moisture.is_finite()
                 && (0.0..=1.0).contains(&c.soil_moisture)
-                && c.surface_water_mm.is_finite() && c.surface_water_mm >= 0.0
-                && c.runoff_mm.is_finite() && c.runoff_mm >= 0.0));
+                && c.surface_water_mm.is_finite()
+                && c.surface_water_mm >= 0.0
+                && c.runoff_mm.is_finite()
+                && c.runoff_mm >= 0.0));
         }
     }
 
@@ -323,13 +364,18 @@ mod environment_tests {
         let mut clock = WorldClock::new(7);
         let mut weather = TropicalEnvironment::new();
         weather.rain_rate_mm_per_hour = 24.0;
-        weather.shower_x = 0.0; weather.shower_z = 0.0;
+        weather.shower_x = 0.0;
+        weather.shower_z = 0.0;
         assert!(weather.rainfall_at(0.0, 0.0) > weather.rainfall_at(1.0, 1.0));
-        for _ in 0..60 { weather.advance_minute(&mut clock, 0.55); }
+        for _ in 0..60 {
+            weather.advance_minute(&mut clock, 0.55);
+        }
         let wet = weather.cells[0].soil_moisture;
         let runoff = weather.total_runoff_mm();
         weather.rain_rate_mm_per_hour = 0.0;
-        for _ in 0..120 { weather.advance_minute(&mut clock, 0.7); }
+        for _ in 0..120 {
+            weather.advance_minute(&mut clock, 0.7);
+        }
         let recovered = weather.cells[0].soil_moisture;
         assert!(runoff > 0.0, "intense local rain must exceed infiltration and create runoff");
         assert!(wet > 0.34, "the shower must increase soil moisture beneath its footprint");
@@ -341,11 +387,15 @@ mod environment_tests {
     fn local_rainfall_field_is_finite_and_bounded() {
         let mut clock = WorldClock::new(99);
         let mut weather = TropicalEnvironment::new();
-        for minute in 0..4_000 { weather.advance_minute(&mut clock, (minute as f32 / 720.0).fract()); }
-        for z in 0..=10 { for x in 0..=10 {
-            let rain = weather.rainfall_at(x as f32 / 10.0, z as f32 / 10.0);
-            assert!(rain.is_finite() && (0.0..=30.0).contains(&rain));
-        }}
+        for minute in 0..4_000 {
+            weather.advance_minute(&mut clock, (minute as f32 / 720.0).fract());
+        }
+        for z in 0..=10 {
+            for x in 0..=10 {
+                let rain = weather.rainfall_at(x as f32 / 10.0, z as f32 / 10.0);
+                assert!(rain.is_finite() && (0.0..=30.0).contains(&rain));
+            }
+        }
         assert_eq!(weather.elapsed_minutes(), 4_000);
     }
 }
