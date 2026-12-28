@@ -158,7 +158,8 @@ fn update_cloud_volume_texture(
                 / 30.0)
                 .clamp(0.0, 1.0),
         );
-        let solar = crate::solar_light_response(crate::solar_fraction_at_minute(environment.0.elapsed_minutes()));
+        let solar =
+            crate::solar_light_response(crate::solar_fraction_at_minute(environment.0.elapsed_minutes()));
         material.illumination = Vec4::new(solar.x, solar.y, 0.0, 0.0);
     }
 }
