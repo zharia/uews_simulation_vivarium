@@ -4,6 +4,8 @@
 //! rules remain testable without creating a renderer or opening a window.
 use std::time::Duration;
 
+pub mod cloud;
+
 /// A monotonically increasing authoritative simulation step.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct SimulationTick(u64);
