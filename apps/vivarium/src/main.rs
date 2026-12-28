@@ -628,7 +628,7 @@ fn weather_light_response(cloud_cover: f32, rain_rate_mm_per_hour: f32) -> Vec2 
     let rain = (rain_rate_mm_per_hour / 30.0).clamp(0.0, 1.0);
     Vec2::new(
         (1.0 - cloud * 0.82 - rain * 0.12).clamp(0.08, 1.0),
-        (1.0 - cloud * 0.38 - rain * 0.14).clamp(0.35, 1.0),
+        (1.0 - cloud * 0.48 - rain * 0.22).clamp(0.35, 1.0),
     )
 }
 
@@ -757,7 +757,8 @@ mod tests {
 
         assert_eq!(clear, Vec2::new(1.0, 1.0));
         assert!(overcast.x < clear.x);
-        assert!(overcast.y > clear.y);
+        assert!(overcast.y < clear.y);
+        assert!(storm.y >= 0.35);
         assert!(storm.x < overcast.x);
         assert!(storm.x >= 0.08 && storm.x < 0.10);
         assert!(storm.is_finite());
