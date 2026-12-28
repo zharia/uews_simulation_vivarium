@@ -1,9 +1,12 @@
 //! Visible atmospheric manifestations driven by the authoritative tropical weather model.
-use crate::EnvironmentState;
+use crate::{CloudSimulationState, EnvironmentState};
 use bevy::{
     asset::RenderAssetUsages,
     mesh::{Indices, PrimitiveTopology},
+    pbr::Material,
     prelude::*,
+    render::render_resource::{AsBindGroup, Extent3d, TextureDimension, TextureFormat, TextureUsages},
+    shader::ShaderRef,
 };
 
 const RAIN_PARTICLES: usize = 1_400;
@@ -16,19 +19,46 @@ pub struct WeatherVisualsPlugin;
 
 impl Plugin for WeatherVisualsPlugin {
     fn build(&self, app: &mut App) {
-        app.add_systems(Startup, (spawn_cloud_bank, spawn_rain_field))
-            .add_systems(Update, (animate_cloud_bank, update_rain_field));
+        app.add_plugins(MaterialPlugin::<CloudVolumeMaterial>::default())
+            .add_systems(Startup, (spawn_cloud_volume, spawn_rain_field))
+            .add_systems(Update, (update_cloud_volume_texture, update_rain_field));
     }
 }
 
-#[derive(Component)]
-struct CloudPuff {
-    drift: f32,
-    base_scale: Vec3,
+/// A raymarched volume whose density texture is sourced from the 3-D cloud solver.
+#[derive(Asset, AsBindGroup, Reflect, Debug, Clone)]
+struct CloudVolumeMaterial {
+    #[uniform(0)]
+    bounds_min: Vec4,
+    #[uniform(1)]
+    bounds_size: Vec4,
+    #[texture(2, dimension = "3d")]
+    #[sampler(3)]
+    density_texture: Handle<Image>,
+}
+
+impl Material for CloudVolumeMaterial {
+    fn fragment_shader() -> ShaderRef {
+        "shaders/cloud_volume.wesl".into()
+    }
+
+    fn alpha_mode(&self) -> AlphaMode {
+        AlphaMode::Blend
+    }
+
+    fn enable_prepass() -> bool {
+        false
+    }
+
+    fn enable_shadows() -> bool {
+        false
+    }
 }
 
 #[derive(Resource)]
-struct CloudMaterialHandle(Handle<StandardMaterial>);
+struct CloudDensityField {
+    image: Handle<Image>,
+}
 
 #[derive(Clone, Copy)]
 struct RainParticle {
@@ -47,72 +77,70 @@ struct RainField {
     particles: Vec<RainParticle>,
 }
 
-fn spawn_cloud_bank(
+fn spawn_cloud_volume(
     mut commands: Commands,
     mut meshes: ResMut<Assets<Mesh>>,
-    mut materials: ResMut<Assets<StandardMaterial>>,
+    mut materials: ResMut<Assets<CloudVolumeMaterial>>,
+    mut images: ResMut<Assets<Image>>,
+    cloud: Res<CloudSimulationState>,
 ) {
-    let mesh = meshes.add(Sphere::new(1.0).mesh().uv(20, 14));
-    let material = materials.add(StandardMaterial {
-        base_color: Color::srgba(0.88, 0.91, 0.94, 0.14),
-        unlit: true,
-        alpha_mode: AlphaMode::Blend,
-        cull_mode: None,
-        ..default()
+    let [nx, ny, nz] = cloud.domain.dimensions();
+    let density = cloud_density_bytes(&cloud.domain);
+    let mut image = Image::new_fill(
+        Extent3d {
+            width: nx as u32,
+            height: ny as u32,
+            depth_or_array_layers: nz as u32,
+        },
+        TextureDimension::D3,
+        &density,
+        TextureFormat::R8Unorm,
+        RenderAssetUsages::MAIN_WORLD | RenderAssetUsages::RENDER_WORLD,
+    );
+    image.texture_descriptor.usage |= TextureUsages::COPY_DST;
+    let image = images.add(image);
+
+    let material = materials.add(CloudVolumeMaterial {
+        bounds_min: Vec4::new(-15.0, 5.0, 6.0, 0.0),
+        bounds_size: Vec4::new(30.0, 10.0, 16.0, 0.0),
+        density_texture: image.clone(),
     });
-
-    // The bank sits in the fixed observer's rear atmospheric plane. Overlapping
-    // smooth lobes form broad cloud masses rather than a decorative sky overlay.
-    for index in 0..16 {
-        let a = unit_hash(index as u32 * 17 + 3);
-        let b = unit_hash(index as u32 * 31 + 11);
-        let c = unit_hash(index as u32 * 47 + 19);
-        let base_scale = Vec3::new(2.2 + a * 3.0, 0.55 + b * 0.85, 1.45 + c * 1.7);
-        let position = Vec3::new(-15.0 + a * 30.0, 7.1 + b * 2.8, 7.0 + c * 11.0);
-        commands.spawn((
-            Mesh3d(mesh.clone()),
-            MeshMaterial3d(material.clone()),
-            Transform::from_translation(position).with_scale(base_scale),
-            CloudPuff { drift: 0.65 + a * 0.7, base_scale },
-            Name::new("Dynamic tropical cloud"),
-        ));
-    }
-
-    commands.insert_resource(CloudMaterialHandle(material));
+    commands.spawn((
+        Mesh3d(meshes.add(Cuboid::new(30.0, 10.0, 16.0))),
+        MeshMaterial3d(material),
+        Transform::from_xyz(0.0, 10.0, 14.0),
+        Name::new("Solver-driven volumetric tropical cloud"),
+    ));
+    commands.insert_resource(CloudDensityField { image });
 }
 
-fn animate_cloud_bank(
-    time: Res<Time>,
-    environment: Res<EnvironmentState>,
-    material_handle: Res<CloudMaterialHandle>,
-    mut materials: ResMut<Assets<StandardMaterial>>,
-    mut clouds: Query<(&mut Transform, &CloudPuff)>,
+fn update_cloud_volume_texture(
+    cloud: Res<CloudSimulationState>,
+    field: Res<CloudDensityField>,
+    mut images: ResMut<Assets<Image>>,
 ) {
-    let cloud = environment.0.cloud_cover.clamp(0.0, 1.0);
-    let rain = (environment.0.rain_rate_mm_per_hour / 30.0).clamp(0.0, 1.0);
-    let (shade, opacity) = cloud_visual_response(cloud, rain);
-
-    if let Some(mut material) = materials.get_mut(&material_handle.0) {
-        material.base_color = Color::srgba(shade, shade * 1.015, shade * 1.04, opacity);
+    if !cloud.is_changed() {
+        return;
     }
-
-    let wind = Vec3::new(environment.0.wind_x, 0.0, environment.0.wind_z);
-    let delta = time.delta_secs();
-    let scale_factor = 0.78 + cloud * 0.46;
-    for (mut transform, puff) in &mut clouds {
-        transform.translation += wind * (delta * 0.34 * puff.drift);
-        if transform.translation.x > 19.0 {
-            transform.translation.x = -19.0;
-        } else if transform.translation.x < -19.0 {
-            transform.translation.x = 19.0;
-        }
-        if transform.translation.z > 21.0 {
-            transform.translation.z = 6.0;
-        } else if transform.translation.z < 6.0 {
-            transform.translation.z = 21.0;
-        }
-        transform.scale = puff.base_scale * scale_factor;
+    if let Some(image) = images.get_mut(&field.image) {
+        image.data = Some(cloud_density_bytes(&cloud.domain));
     }
+}
+
+fn cloud_density_bytes(domain: &vivarium_core::cloud::CloudDomain) -> Vec<u8> {
+    let [nx, ny, nz] = domain.dimensions();
+    let mut density = Vec::with_capacity(nx * ny * nz);
+    // Bevy's 3-D image layout is x-fastest, then y, then z. CloudDomain uses
+    // x-fastest, then z, then y, so reorder explicitly for texture correctness.
+    for z in 0..nz {
+        for y in 0..ny {
+            for x in 0..nx {
+                let liquid = domain.cell(x, y, z).map_or(0.0, |cell| cell.liquid_g_kg);
+                density.push((liquid / 2.5).clamp(0.0, 1.0).mul_add(255.0, 0.5) as u8);
+            }
+        }
+    }
+    density
 }
 
 fn spawn_rain_field(
@@ -240,13 +268,6 @@ fn update_rain_field(
     }
 }
 
-fn cloud_visual_response(cloud_cover: f32, rain_fraction: f32) -> (f32, f32) {
-    let cloud = cloud_cover.clamp(0.0, 1.0);
-    let rain = rain_fraction.clamp(0.0, 1.0);
-    let storm = (cloud * 0.58 + rain * 0.42).clamp(0.0, 1.0);
-    (0.94 - storm * 0.48, (0.025 + cloud * 0.54).clamp(0.0, 0.58))
-}
-
 fn rain_particle_visible(local_rate_mm_per_hour: f32, density: f32) -> bool {
     local_rate_mm_per_hour >= 0.35 && density <= (local_rate_mm_per_hour / 18.0).clamp(0.0, 1.0)
 }
@@ -270,9 +291,7 @@ fn unit_hash(mut value: u32) -> f32 {
 
 #[cfg(test)]
 mod tests {
-    use super::{
-        RAIN_PARTICLES, cloud_visual_response, rain_particle_visible, rain_visual_alpha, unit_hash,
-    };
+    use super::{RAIN_PARTICLES, rain_particle_visible, rain_visual_alpha, unit_hash};
 
     #[test]
     fn deterministic_rain_field_has_stable_bounded_particle_parameters() {
@@ -283,17 +302,6 @@ mod tests {
             assert_eq!(a, b);
             assert!((0.0..1.0).contains(&a));
         }
-    }
-
-    #[test]
-    fn cloud_bank_changes_from_light_scattered_cloud_to_dark_storm_mass() {
-        let fair = cloud_visual_response(0.22, 0.0);
-        let overcast = cloud_visual_response(0.85, 0.0);
-        let storm = cloud_visual_response(1.0, 1.0);
-        assert!(fair.1 < overcast.1);
-        assert!(overcast.1 < storm.1);
-        assert!(storm.0 < overcast.0);
-        assert!(overcast.0 < fair.0);
     }
 
     #[test]
