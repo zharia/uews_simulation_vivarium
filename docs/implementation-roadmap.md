@@ -292,7 +292,8 @@ Tasks, in order:
 - Added `CloudDomain` in `vivarium-core`: a 24 × 12 × 24 warm-cloud grid with temperature, vapour, liquid condensate, velocity, layer-generated precipitation and downward-falling precipitation.
 - Implemented semi-Lagrangian advection, saturation adjustment, latent heating, bulk warm-rain autoconversion, buoyancy response and bounded terminal-velocity fallout. Surface-column rainfall is accumulated and mass-accounted against airborne and generated precipitation.
 - Connected the cloud domain to Bevy's fixed schedule. Six ten-second solver steps run for each completed logical environment minute and receive the shared horizontal wind. Surface-column fallout is area-averaged into the 4×4 hydrology grid.
-- Corrected hydrology units: soil moisture is a fraction of a 150 mm reference storage depth; rainfall, infiltration, surface storage, runoff and evaporation are in millimetres. Each cell records cumulative rainfall and evaporation, and regression tests check water-budget closure.
+- Corrected hydrology units: soil moisture is a fraction of a 150 mm reference storage depth; rainfall, infiltration, surface storage, runoff, evaporation and deep drainage are in millimetres. Each cell records cumulative water fluxes, and regression tests check water-budget closure and saturation-dependent drainage.
+- Added a spatial soil-wetting regression and a reproducible release-mode cloud-solver/hydrology benchmark, wired into CI as a retained performance artifact.
 - Coupled cloud fallout into surface rainfall sampling, soil storage, surface water and runoff. The same local fallout rate drives rain-particle visibility and rain shading.
 - Replaced the illustrative cloud-puff bank with a raymarched 3-D volume. Its R8 density texture is sourced from solver liquid condensate; cloud cover modulates optical density and wind/rain affect volume shading. The former ellipsoid cloud geometry has been removed.
 - Deterministic fair, overcast, rain and storm capture presets are held stable throughout the evidence window, so screenshots do not drift away from the selected state.
@@ -300,7 +301,7 @@ Tasks, in order:
 - Implementation commits include the warm-cloud solver and integration (`89fb347`, `3574b3d`, `3807753`), solver corrections (`5943c8e`, `6b53645`, `310f451`), the raymarched renderer and texture path (`3cfa81a`, `06b90d7`, `42f22dc`), and precipitation fallout/hydrology coupling (`1dbed86`, `4cb7de4`, `17137a3`, `1dceda7`, `6c12aca`).
 - Latest exact-source CI is [run 52324586272](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52324423525), with CodeQL [run 52324586224](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52324423621). These runs are pending/in progress; no pass is claimed.
 
-**Outstanding M2 work remains:** exact-head shader/runtime validation and visual inspection; four-weather-state screenshots and unattended acceptance; remaining day/night, wind, ocean and weather-transition causal tests; soil drainage/percolation calibration; end-to-end cloud-to-surface water-budget verification; and independent solver, hydrology and renderer performance measurements. M2 remains ACTIVE.
+**Outstanding M2 work remains:** exact-head shader/runtime validation and visual inspection; four-weather-state screenshots and unattended acceptance; remaining day/night, wind, ocean and weather-transition causal tests; drainage-coefficient calibration against target soil classes; end-to-end cloud-to-surface water-budget verification on the exact Linux head; and inspection of independent solver/hydrology benchmark results plus renderer frame-cost measurements. M2 remains ACTIVE.
 
 ## M3 — Reproducible asset production and first accepted asset family
 
