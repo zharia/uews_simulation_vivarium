@@ -540,8 +540,11 @@ mod environment_tests {
         const SOIL_CAPACITY_MM: f32 = 150.0;
         for cell in &weather.cells {
             let soil_storage_change = (cell.soil_moisture - 0.995) * SOIL_CAPACITY_MM;
-            let accounted =
-                soil_storage_change + cell.surface_water_mm + cell.runoff_mm + cell.evaporation_mm;
+            let accounted = soil_storage_change
+                + cell.surface_water_mm
+                + cell.runoff_mm
+                + cell.evaporation_mm
+                + cell.drainage_mm;
             let residual = cell.rainfall_mm - accounted;
             assert!(
                 residual.abs() < 0.002,
