@@ -3,6 +3,8 @@
 ## Unreleased
 
 ### Added
+- A logical solar day/night cycle with a moving east-to-west sun, bounded direct-light and sky-fill attenuation, and solar-responsive volumetric cloud lighting.
+- End-to-end cloud precipitation conservation coverage from airborne fallout through area-averaged surface rainfall into hydrology storage and runoff.
 - Added a bounded 3-D warm-cloud dynamics prototype in `vivarium-core` and integrated six ten-second solver steps per completed logical weather minute into Bevy's fixed schedule. The prototype evolves vapour, condensate, temperature and velocity with saturation adjustment, latent heating, bulk precipitation conversion and buoyancy. It is not yet connected to cloud rendering and does not replace the existing surface-rainfall/hydrology model.
 
 ### Fixed
