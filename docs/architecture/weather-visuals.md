@@ -44,6 +44,10 @@ These are authored response limits, not claims of physically calibrated meteorol
 
 The previous instability and rain thresholds could leave the default seeded world in weak cloud and drizzle indefinitely. The convection onset and cloud target were recalibrated so a natural, unforced history can develop a wet regime. The deterministic default-seed regression expects cloud cover to rise first and a wet regime to emerge within 60 logical minutes. A separate transport regression verifies that the rainfall maximum advects downwind with the shower centre.
 
+## Spatial wind field
+
+The environment exposes a deterministic `wind_at(x,z)` sampler over normalised island coordinates. It combines the seeded prevailing vector with coast/interior shelter, upwind/lee exposure and a smooth bounded local gust modulation. Unit tests verify coast exposure, upwind/lee ordering, clamping, repeatability and bounded magnitude. The sampler is implemented in the core; rain-streak and cloud-advection consumers are the next integration gate.
+
 ## Solar cycle
 
 The logical day begins at local noon so the initial composition is naturally illuminated. A full 1,440-minute world day advances through dawn, daylight, dusk and night. Direct sun follows a bounded east-to-west arc; direct illuminance falls to zero at night while sky fill retains a low night floor. Weather attenuation multiplies, rather than replaces, solar illumination. Automated weather captures remain at the initial noon phase.
