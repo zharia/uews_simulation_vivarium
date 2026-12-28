@@ -130,7 +130,7 @@ impl CloudDomain {
     /// Advance the cloud field by one bounded physical time step.
     ///
     /// Wind is an imposed environmental flow in m/s. The model uses a warm-rain
-    /// bulk approximation; ice processes, precipitation fallout trajectories,
+    /// bulk approximation with downward terminal-velocity fallout; ice processes,
     /// pressure perturbation and resolved turbulence are intentionally absent.
     pub fn step(&mut self, dt_seconds: f32, wind_m_s: [f32; 3]) {
         assert!(dt_seconds.is_finite() && dt_seconds > 0.0 && dt_seconds <= 10.0);
