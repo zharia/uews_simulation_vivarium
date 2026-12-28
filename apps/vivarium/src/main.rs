@@ -136,7 +136,10 @@ fn main() {
                 announce_startup,
             ),
         )
-        .add_systems(Update, (toggle_fullscreen, animate_shallow_water))
+        .add_systems(
+            Update,
+            (toggle_fullscreen, animate_shallow_water, update_weather_lighting),
+        )
         .add_systems(FixedUpdate, advance_world_clock)
         .run();
 }
@@ -574,6 +577,33 @@ fn animate_shallow_water(
     }
 }
 
+/// Apply cloud and rainfall attenuation to direct daylight while increasing
+/// diffuse ambient fill under overcast conditions.
+fn update_weather_lighting(
+    environment: Res<EnvironmentState>,
+    mut daylight: Query<&mut DirectionalLight>,
+    mut ambient: ResMut<GlobalAmbientLight>,
+) {
+    let response = weather_light_response(
+        environment.0.cloud_cover,
+        environment.0.rain_rate_mm_per_hour,
+    );
+    for mut light in &mut daylight {
+        light.illuminance = lux::RAW_SUNLIGHT * response.x;
+    }
+    ambient.brightness = SKY_FILL_ILLUMINANCE * response.y;
+}
+
+/// Return direct-sun and diffuse-fill multipliers for bounded weather inputs.
+fn weather_light_response(cloud_cover: f32, rain_rate_mm_per_hour: f32) -> Vec2 {
+    let cloud = cloud_cover.clamp(0.0, 1.0);
+    let rain = (rain_rate_mm_per_hour / 30.0).clamp(0.0, 1.0);
+    Vec2::new(
+        (1.0 - cloud * 0.68 - rain * 0.08).clamp(0.18, 1.0),
+        1.0 + cloud * 0.12,
+    )
+}
+
 /// Derive independently wrapped phases for the two coastal wave fields.
 ///
 /// Wrapping each phase by its own period avoids the discontinuous visual jump
@@ -681,6 +711,20 @@ mod tests {
             next_window_mode(&WindowMode::BorderlessFullscreen(MonitorSelection::Current)),
             WindowMode::Windowed
         );
+    }
+
+    #[test]
+    fn overcast_weather_softens_direct_sun_and_increases_diffuse_fill() {
+        let clear = weather_light_response(0.0, 0.0);
+        let overcast = weather_light_response(1.0, 0.0);
+        let storm = weather_light_response(1.0, 30.0);
+
+        assert_eq!(clear, Vec2::new(1.0, 1.0));
+        assert!(overcast.x < clear.x);
+        assert!(overcast.y > clear.y);
+        assert!(storm.x < overcast.x);
+        assert!(storm.x >= 0.18);
+        assert!(storm.is_finite());
     }
 
     #[test]
