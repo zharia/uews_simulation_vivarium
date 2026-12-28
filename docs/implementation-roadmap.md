@@ -1728,3 +1728,8 @@ Corrected directly on `main` in [99ec035](https://github.com/zharia/uews_simulat
 
 
 The replacement CI for `99ec035` then passed compilation but exposed a Clippy-denied `unusual_byte_groupings` lint in the deterministic weather-test seed literal. The same lint reproduced on Linux and Windows; MSRV and dependency policy passed, and CodeQL passed. Normalised the literal to `0x0057_4541_5448_4552` in [59e6bad](https://github.com/zharia/uews_simulation_vivarium/commit/59e6bad8cfc8fa59b62ad74eeaf4401fcca1cb90). This preserves the numeric seed exactly; it changes only digit grouping. Exact-head CI and CodeQL for `59e6bad` remain outstanding.
+
+
+## M2 shader and fixed-step test corrections — 28 December 2026
+
+Exact-head CI [52208783571](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52208783571) completed and exposed two independent defects that were not caught by compilation alone. The Linux runtime capture rejected a WGSL compound assignment to the rgb swizzle; the shader now computes the scalar light response and assigns a complete vec4, preserving alpha. Windows all-target tests exposed a clock-test unit error: Duration::from_millis(15_625) represented 15.625 seconds, not 15.625 milliseconds. The test now uses Duration::from_micros(15_625), matching its intended 64 fixed steps × 15.625 ms × 60 time scale = 60 logical seconds. These are correctness fixes, not visual redesigns. CodeQL [52208783588](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52208783588) passed both Rust and Actions analysis. Replacement exact-head CI is required before M2 can be called verified.
