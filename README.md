@@ -315,3 +315,13 @@ This section supersedes the earlier pending/in-progress status above. The exact 
 - **Interpretation limit:** these resource figures are from Mesa llvmpipe software Vulkan on a GitHub-hosted Linux runner. They are diagnostic software-renderer measurements, not target-GPU performance, power or frame-pacing claims.
 
 The new translucent-water render now exists as a CI-produced candidate. The capture's automated checks establish that the application rendered the expected broad scene components; they do not establish aesthetic quality, correct transparency perception, absence of visual artefacts, or compliance with the approved water art direction. The PNG has not yet received human visual inspection. M1 therefore remains **ACTIVE / NOT ACCEPTED**. Outstanding acceptance work is actual image inspection, native desktop resizable-window/F11 validation, and target-GPU frame-pacing/idle-resource observations. M2 remains **NOT STARTED**.
+
+
+
+## Current source update — 28 December 2026
+
+Current source head: [0851910c4faa0803ecb583df45a6db5faefb3872](https://github.com/zharia/uews_simulation_vivarium/commit/0851910c4faa0803ecb583df45a6db5faefb3872).
+
+Coastal wave phase calculation now uses double-precision elapsed time and modulo reduction, narrowing only the two bounded phase values to the shader uniform. Regression coverage now includes one billion seconds of elapsed time and both independent phase-wrap boundaries. The change improves long-uptime numerical stability without altering the water's visual response, island geometry, camera, shoreline or composition.
+
+Exact-head [CI 52192700003](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52192700003) and [CodeQL 52192700016](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52192700016) were pending when this note was written. The previous `e84d242` render is historical baseline evidence, not a capture of this source. M1 remains **ACTIVE / NOT ACCEPTED**; visual inspection, native desktop checks, target-GPU measurements and maintainer sign-off remain open. M2 remains **NOT STARTED**.
