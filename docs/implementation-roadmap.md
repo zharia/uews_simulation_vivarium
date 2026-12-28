@@ -269,7 +269,7 @@ Tasks, in order:
 Tasks, in order:
 
 - [x] Add a world clock with logical time separated from render frame time, plus explicit seeded deterministic progression.
-- [ ] Implement a shared, spatially sampleable wind signal with prevailing flow, local exposure and bounded gusts. The prevailing wind and bounded gust variation exist; local exposure sampling remains open. Gradual day/night lighting is implemented with a full logical solar cycle, moving sun direction, direct-light attenuation and cloud-volume illumination.
+- [ ] Integrate the new deterministic `wind_at(x,z)` coast/interior exposure sampler into rain streaks, cloud advection and surface response. The seeded prevailing vector, bounded gust progression, spatial shelter/exposure and deterministic sampling tests are implemented. Gradual day/night lighting is implemented with a full logical solar cycle, moving sun direction, direct-light attenuation and cloud-volume illumination.
 - [x] Implement compact atmospheric state and continuous weather-regime transitions; avoid a finite sequence of cosmetic presets. Fair, unsettled and wet regimes evolve from seeded temperature, humidity, cloud and wind state.
 - [ ] Develop cloud cover and formations with spatial variation, cloud shadows and coherent illumination changes. The 3-D warm-cloud field and raymarched presentation exist; cloud-shadow projection and a richer multi-layer formation model remain open.
 - [x] Implement localised showers and heavy tropical rain with coherent presentation and precipitation accumulation. Local rainfall, wind-sheared rain streaks, wet-ground response and surface fallout are connected.
