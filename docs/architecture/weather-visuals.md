@@ -8,7 +8,7 @@
 
 The weather model must alter the world itself. A weather value that exists only in a resource or changes a shader by a few percent is not a weather presentation. This module provides three observable responses driven by the authoritative `TropicalEnvironment`:
 
-1. A moving tropical cloud bank whose coverage, opacity, scale and storm shading follow cloud cover and rainfall.
+1. A raymarched 3-D cloud volume whose density texture is populated from the evolving `CloudDomain` liquid-water field.
 2. Wind-driven rainfall represented by one dynamic mesh containing 1,400 deterministic streak quads. Local particle density is sampled from `rainfall_at`, and each streak's trajectory is sheared by the current wind.
 3. Spatially localised wet-ground darkening. The terrain shader receives the shower centre and normalised rain rate, then evaluates the same Gaussian footprint used by the core rainfall sampler.
 
@@ -62,20 +62,26 @@ Source-level tests now cover:
 
 The renderer updates one 1,400-quad mesh and 16 cloud transforms. The rainfall sampler performs one bounded scalar sample per particle per frame. This is intentionally simple and avoids thousands of independent ECS entities, per-particle materials, a fluid solver, or a GPU simulation dependency. Runtime cost still needs measurement on the target GPU; the existing CI llvmpipe result is not a target-hardware benchmark.
 
-## 3-D cloud solver integration boundary
+## 3-D cloud volume integration
 
-A separate engine-independent warm-cloud prototype now exists in
-`vivarium_core::cloud::CloudDomain`. It evolves temperature, vapour, liquid
+The engine-independent warm-cloud prototype in
+`vivarium_core::cloud::CloudDomain` evolves temperature, vapour, liquid
 condensate and velocity on a 24 × 12 × 24 grid. The Bevy fixed schedule advances
 that solver in six ten-second steps per completed logical weather minute.
 
-The solver is **not connected to this renderer**. The 16 overlapping sphere
-meshes above remain illustrative geometry driven by the coarse `cloud_cover`
-and rain scalars. They are not volumetric clouds and do not sample the
-three-dimensional condensate field. The 3-D solver's accumulated
+The former 16-sphere cloud bank has been replaced in source by a true 3-D
+density texture and a raymarched volume material. The texture is packed from
+`CloudCell::liquid_g_kg`, reordered to Bevy's x/y/z texture layout, and
+refreshed when the cloud simulation resource changes. The fragment shader
+intersects the atmospheric volume bounds and performs front-to-back
+Beer-Lambert integration through the 3-D texture. The initial plume performs
+saturation adjustment so the field contains condensate from startup.
+
+This is now a genuine volumetric rendering path, but its exact-head shader
+compilation and runtime appearance remain subject to CI and visual acceptance.
+The model is still a reduced warm-cloud prototype. Its accumulated
 layer-generated precipitation is not surface rainfall: precipitation fallout,
 transport and coupling to the 4×4 surface hydrology have not been implemented.
-Do not conflate the cloud prototype with the current visual cloud bank.
 
 ## Hydrology unit correction
 
@@ -92,7 +98,7 @@ parameter, not a calibrated soil-specific hydraulic conductivity.
 - The 4×4 hydrology field remains coarse. Terrain wetting follows the moving rain footprint, not a high-resolution soil-moisture texture.
 - Soil drainage/percolation and spatial progression of soil wetting still need dedicated tests and parameter calibration.
 - The natural weather cycle is deterministic for a seed, but its climatology is not yet calibrated against an external meteorological dataset.
-- A true 3-D volume renderer must consume the evolving condensate field; shader/material integration and backend validation are outstanding.
+- Validate the new 3-D volume shader/material on the supported render backends and inspect its actual Bevy output; source integration alone is not visual acceptance.
 - Cloud-water fallout must be transported to the surface and reconciled with the surface rainfall/hydrology budget before the cloud solver can drive rainfall.
 - Run exact-head formatting, compilation, Clippy, tests, shader validation, runtime smoke and four-state visual acceptance. Fix all integration failures before claiming M2 verified.
 - Measure the cloud solver, surface hydrology and visual update costs independently of render-frame cost.
