@@ -313,7 +313,7 @@ impl TropicalEnvironment {
 
             // Soil moisture is a fraction of a 150 mm reference storage depth.
             // Infiltration is therefore calculated in millimetres first, then
-            // converted to a storage fraction. The 6 mm/min cap is a bounded
+            // converted to a storage fraction. The 0.20 mm/min cap is a bounded
             // first-order infiltration capacity, not a universal soil constant.
             const SOIL_CAPACITY_MM: f32 = 150.0;
             const INFILTRATION_CAP_MM_PER_MIN: f32 = 0.20;
