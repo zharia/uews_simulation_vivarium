@@ -298,6 +298,7 @@ pub fn saturation_mixing_ratio_g_kg(temperature_c: f32, pressure_hpa: f32) -> f3
 #[cfg(test)]
 mod tests {
     use super::{CloudDomain, saturation_mixing_ratio_g_kg};
+    use crate::TropicalEnvironment;
 
     #[test]
     fn saturation_mixing_ratio_increases_with_temperature_and_decreases_with_altitude_pressure() {
@@ -418,6 +419,53 @@ mod tests {
         let pending = domain.take_surface_precipitation_mm();
         assert!((pending.iter().sum::<f32>() - cumulative).abs() < 0.0001);
         assert!(domain.take_surface_precipitation_mm().iter().all(|amount| *amount == 0.0));
+    }
+
+    #[test]
+    fn surface_fallout_closes_the_cloud_to_hydrology_water_budget() {
+        let mut domain = CloudDomain::tropical_cumulus([8, 8, 8], [80.0, 100.0, 80.0]);
+        let top = domain.index(4, 7, 4);
+        domain.cells[top].liquid_g_kg = 8.0;
+        domain.cells[top].vapour_g_kg = saturation_mixing_ratio_g_kg(
+            29.0 - 0.0062 * 700.0,
+            1000.0 * (-700.0_f32 / 8_400.0).exp(),
+        );
+        for _ in 0..40 {
+            domain.step(10.0, [0.0, 0.0, 0.0]);
+        }
+
+        let surface = domain.take_surface_precipitation_mm();
+        let surface_total: f32 = surface.iter().sum();
+        assert!(surface_total > 0.0);
+
+        let mut rainfall = [0.0_f32; 16];
+        for z in 0..8 {
+            for x in 0..8 {
+                rainfall[(z / 2) * 4 + x / 2] += surface[z * 8 + x] / 4.0;
+            }
+        }
+        let mut hydrology = TropicalEnvironment::new();
+        hydrology.apply_cloud_fallout_mm(rainfall);
+
+        // Each hydrology tile covers four equal-area cloud columns. Its
+        // mean depth multiplied by four must recover the cloud-domain total.
+        let received: f32 = hydrology.cells.iter().map(|cell| cell.rainfall_mm).sum();
+        assert!(
+            (received * 4.0 - surface_total).abs() < 0.002,
+            "cloud-to-surface transfer lost water: cloud={surface_total} mm, hydrology={received} mm/tile"
+        );
+
+        const SOIL_CAPACITY_MM: f32 = 150.0;
+        for cell in &hydrology.cells {
+            let accounted = (cell.soil_moisture - 0.34) * SOIL_CAPACITY_MM
+                + cell.surface_water_mm
+                + cell.runoff_mm;
+            assert!(
+                (cell.rainfall_mm - accounted).abs() < 0.002,
+                "surface tile water budget did not close: input={}, accounted={accounted}",
+                cell.rainfall_mm
+            );
+        }
     }
 
     #[test]
