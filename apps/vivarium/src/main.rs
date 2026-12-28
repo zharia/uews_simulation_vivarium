@@ -960,7 +960,7 @@ mod tests {
         DAYLIGHT_DIRECTION, INTERIOR_FRACTION, ISLAND_SHORE_POSITION, ISLAND_SHORE_SCALE,
         OBSERVER_CAMERA_POSITION, OBSERVER_CAMERA_TARGET, ROOTCAUSE_HEIGHTFIELD_R16,
         ROOTCAUSE_HEIGHTFIELD_SIZE, ROOTCAUSE_SOURCE_METADATA, TropicalEnvironment,
-        build_coastal_surface, coastal_height, island_radius, next_window_mode,
+        build_coastal_surface, cloud_shadow_bytes, coastal_height, island_radius, next_window_mode,
         rootcause_upland_relief, shallow_water_wave_phases, shallow_water_weather_uniform,
         shallow_water_wind_phase, solar_direction, solar_fraction_at_minute, solar_light_response,
         weather_light_response,
@@ -970,6 +970,18 @@ mod tests {
         prelude::{Mesh, Transform, Vec2, Vec3, Vec4},
         window::{MonitorSelection, WindowMode},
     };
+
+    #[test]
+    fn cloud_shadow_field_is_soft_and_spatially_localised() {
+        let domain =
+            vivarium_core::cloud::CloudDomain::tropical_cumulus([24, 12, 24], [80.0, 100.0, 80.0]);
+        let shadow = cloud_shadow_bytes(&domain);
+        assert_eq!(shadow.len(), 24 * 24);
+        let peak = *shadow.iter().max().expect("shadow field is non-empty");
+        assert!(peak > 0);
+        assert!(shadow[0] < peak);
+        assert!(shadow.iter().filter(|value| **value > 32).count() < shadow.len() / 2);
+    }
 
     #[test]
     fn presentation_mode_toggles_between_windowed_and_borderless_fullscreen() {
