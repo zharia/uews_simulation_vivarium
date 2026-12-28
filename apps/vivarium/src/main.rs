@@ -151,7 +151,8 @@ fn advance_world_clock(
     // ticks. Catch-up is explicit, so altered fixed rates do not alter weather.
     let completed_minutes = world.0.elapsed_seconds() / 60;
     while environment.0.elapsed_minutes() < completed_minutes {
-        environment.0.advance_minute(&mut world.0, world.0.day_fraction() as f32);
+        let solar_fraction = world.0.day_fraction() as f32;
+        environment.0.advance_minute(&mut world.0, solar_fraction);
     }
 }
 
