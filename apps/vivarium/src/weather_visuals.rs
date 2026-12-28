@@ -60,11 +60,6 @@ impl Material for CloudVolumeMaterial {
         false
     }
 
-    // Render the far face so each visible pixel marches the complete volume
-    // from the camera to the box exit, avoiding a clipped entry-face ray.
-    fn cull_mode(&self) -> Option<Face> {
-        Some(Face::Front)
-    }
 }
 
 #[derive(Resource)]
