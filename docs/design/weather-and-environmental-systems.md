@@ -369,3 +369,12 @@ An exception must identify the active-milestone requirement, observable benefit,
 Update this specification when authoritative variables, causal structure, accepted phenomena, persistence or acceptance criteria materially change. Keep it aligned with the roadmap and simulation methods register.
 
 Never mark a phenomenon implemented because it is described here. Record implementation evidence, tests, visual observations and measured costs separately.
+
+
+## Implemented 3-D warm-cloud prototype (28 December 2026)
+
+The core now contains a bounded 24 × 12 × 24 warm-cloud domain. It evolves temperature, vapour, liquid condensate, velocity and a coarse precipitation accumulator using semi-Lagrangian advection, saturation adjustment, latent heating, bulk autoconversion and buoyancy. Bevy advances six ten-second steps per completed logical weather minute, with horizontal wind supplied by the shared environment.
+
+This prototype is deliberately narrower than the atmospheric model described in this specification. It has no ice phase, pressure projection, resolved turbulence, drop-size spectrum, precipitation fallout or cloud-radiation feedback. The precipitation accumulator is not a complete water-budget or surface-rainfall model. The evolving field is not yet consumed by the renderer; existing cloud puffs remain illustrative geometry. Consequently this implementation does not satisfy the cloud-volume, cloud-to-rain causal, or visual-weather acceptance criteria by itself.
+
+The next required work is to connect condensate to a volume renderer, establish a coherent precipitation/fallout budget, test grid transport and conservation properties, and capture/review the distinct weather regimes. Do not infer completion of M2 from the existence of this prototype.
