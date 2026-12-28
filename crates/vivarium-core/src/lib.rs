@@ -392,14 +392,11 @@ impl TropicalEnvironment {
     pub fn wind_at(&self, x: f32, z: f32) -> [f32; 2] {
         let x = x.clamp(0.0, 1.0);
         let z = z.clamp(0.0, 1.0);
-        let edge_exposure = (2.0 * (x - 0.5).abs())
-            .max(2.0 * (z - 0.5).abs())
-            .clamp(0.0, 1.0);
+        let edge_exposure = (2.0 * (x - 0.5).abs()).max(2.0 * (z - 0.5).abs()).clamp(0.0, 1.0);
         let speed = self.wind_x.hypot(self.wind_z);
         let directional_exposure = if speed > 1.0e-6 {
             let upwind_projection =
-                ((0.5 - x) * (self.wind_x / speed) + (0.5 - z) * (self.wind_z / speed))
-                    * 2.0;
+                ((0.5 - x) * (self.wind_x / speed) + (0.5 - z) * (self.wind_z / speed)) * 2.0;
             0.92 + 0.08 * ((upwind_projection + 1.0) * 0.5).clamp(0.0, 1.0)
         } else {
             1.0
