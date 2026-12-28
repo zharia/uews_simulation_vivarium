@@ -93,7 +93,7 @@ The first exact-head run exposed a formatting failure in the new Bevy integratio
 ### Remaining cloud-specific work
 
 1. Run exact-head compilation, shader/pipeline validation and Linux runtime smoke for the new 3-D texture and raymarch material. Inspect the actual Bevy output before accepting the volume renderer.
-2. Establish physically coherent precipitation fallout and transport, then reconcile cloud-layer precipitation with the surface rainfall/hydrology budget before treating the cloud solver as a rainfall authority.
+2. Verify precipitation fallout and cloud-to-surface water accounting end-to-end under exact-head tests; the current bounded terminal-velocity model is a first-order warm-rain approximation.
 3. Extend tests for grid transport, vertical boundary behaviour and mass/energy accounting; deterministic replay, periodic horizontal-boundary and Eulerian precipitation-location regressions are now present. Accumulated precipitation is retained at its grid location rather than advected with the air field.
 4. Measure solver cost independently of rendering and verify representative fair, overcast, rain and storm captures.
 
@@ -129,7 +129,7 @@ The warm-cloud long-run regression was also corrected: it now tests finite, boun
 M2 is **not complete**. The remaining blockers are concrete:
 
 1. The 3-D solver-to-texture-to-raymarch path is now implemented in source, but exact-head shader/pipeline compilation and visual inspection remain outstanding.
-2. The cloud model's autoconverted condensate has no fallout trajectory or surface-rain coupling. The 3-D precipitation accumulator is not surface rainfall and is not yet a surface-rainfall authority.
+2. The cloud model now transports autoconverted condensate downward and couples surface-column increments into the 4×4 hydrology cells and local rain sampling. The reduced terminal-velocity approximation still needs exact-head regression and end-to-end mass-balance verification.
 3. Four-state screenshots must be produced by the Bevy application, inspected, and retained as CI artifacts; the existence of a capture script is not evidence that the captures pass visual acceptance.
 4. The hydrology model now has a per-cell water-balance regression, but spatial soil-wetting progression and drainage/percolation behaviour still require dedicated acceptance tests.
 5. Solver, hydrology and visual-update performance must be measured independently with recorded workloads and reproducible results.
