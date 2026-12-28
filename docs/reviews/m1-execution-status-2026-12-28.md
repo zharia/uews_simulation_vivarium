@@ -30,3 +30,20 @@ The source review found no further in-scope code defect that can responsibly be 
 6. The maintainer explicitly accepts M1.
 
 Do not begin M2 to bypass these gates. Do not represent llvmpipe telemetry as target-GPU performance.
+
+
+## Superseding verification checkpoint — 28 December 2026, 00:29 UTC
+
+This checkpoint supersedes the earlier in-progress details above.
+
+- Exact source remains [7f6c61628cc16fa68958fcc6df8f6652ee37172e](https://github.com/zharia/uews_simulation_vivarium/commit/7f6c61628cc16fa68958fcc6df8f6652ee37172e).
+- [CodeQL 52192943230](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52192943230) is **complete and successful**: both Rust and GitHub Actions analyses passed.
+- [CI 52192943212](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52192943212) remains in progress. Windows compilation, Clippy and tests passed. Rust 1.97.1 MSRV and dependency policy passed. Linux provenance, formatting, action-pin validation, smoke/runtime script validation, workspace compilation and Clippy all passed.
+- The sole active Linux step is the bounded build + 60-second runtime smoke + render capture. It has not yet completed. Artifact upload and Linux all-target tests remain pending; the run has published no artifact.
+- The capture step is still inside the workflow's 35-minute bound at this checkpoint. No failure has been reported. Its eventual result is not assumed.
+
+### Source and evidence interpretation
+
+The current source delta is regression-test hardening only: long-uptime millisecond distinguishability and explicit modulo-seam orientation assertions. The renderer, shader response, geometry, camera and composition are unchanged. The prior e84d242 image remains historical evidence and must not be presented as a render of 7f6c616.
+
+The next decision is evidence-driven: if capture completes, review its exact-head PNG and telemetry; if it fails or reaches the bound, inspect the job's failure/log evidence before changing source. Do not make speculative visual changes in the absence of a current render. M1 remains **ACTIVE / NOT ACCEPTED**; M2 remains **NOT STARTED**.
