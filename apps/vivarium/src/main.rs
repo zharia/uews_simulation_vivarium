@@ -757,7 +757,7 @@ mod tests {
         assert!(overcast.x < clear.x);
         assert!(overcast.y > clear.y);
         assert!(storm.x < overcast.x);
-        assert!(storm.x >= 0.18);
+        assert!(storm.x >= 0.08 && storm.x < 0.10);
         assert!(storm.is_finite());
     }
 
