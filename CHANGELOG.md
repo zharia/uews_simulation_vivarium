@@ -6,6 +6,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+- Began M2 environmental simulation with an engine-independent authoritative world clock, fixed-schedule Bevy integration and explicit seeded SplitMix64 progression. Six domain tests cover time progression, saturation, pause behaviour and deterministic replay.
+
+### Changed
+- Closed M1 as the first rendered island vertical slice and advanced the active roadmap to M2. Native-display F11 and target-hardware idle/performance validation are retained for M7 product hardening rather than blocking environmental simulation.
+
 ### Changed
 - Replaced the interim runtime RootCause crate integration with a pinned, deterministic offline CLI pipeline. Vivarium now embeds and samples the committed 129×129 tropical-moist R16 heightfield; no RootCause code or terrain generation runs at application startup.
 
