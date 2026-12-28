@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+### Added
+- Added a bounded 3-D warm-cloud dynamics prototype in `vivarium-core` and integrated six ten-second solver steps per completed logical weather minute into Bevy's fixed schedule. The prototype evolves vapour, condensate, temperature and velocity with saturation adjustment, latent heating, bulk precipitation conversion and buoyancy. It is not yet connected to cloud rendering and does not replace the existing surface-rainfall/hydrology model.
+
+### Documentation
+- Recorded the warm-cloud prototype's implemented processes, explicit physical limitations, and remaining renderer, precipitation-budget, verification and performance gates in the M2 review and weather-system specification.
+
 All notable changes to Vivarium are documented here.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and project releases use [Semantic Versioning](https://semver.org/).
