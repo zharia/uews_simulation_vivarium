@@ -1,6 +1,6 @@
 # Weather visualisation architecture
 
-**Status:** Implemented on `main`; exact-head build and runtime verification pending  
+**Status:** Partial implementation on `main`; exact-head verification pending  
 **Source head at implementation:** `f0ef37f62bae97f9e4783c3ddb48c7ea8e44fa9a`  
 **Engine:** Bevy 0.20.1
 
@@ -61,10 +61,37 @@ Source-level tests now cover:
 
 The renderer updates one 1,400-quad mesh and 16 cloud transforms. The rainfall sampler performs one bounded scalar sample per particle per frame. This is intentionally simple and avoids thousands of independent ECS entities, per-particle materials, a fluid solver, or a GPU simulation dependency. Runtime cost still needs measurement on the target GPU; the existing CI llvmpipe result is not a target-hardware benchmark.
 
+## 3-D cloud solver integration boundary
+
+A separate engine-independent warm-cloud prototype now exists in
+`vivarium_core::cloud::CloudDomain`. It evolves temperature, vapour, liquid
+condensate and velocity on a 24 × 12 × 24 grid. The Bevy fixed schedule advances
+that solver in six ten-second steps per completed logical weather minute.
+
+The solver is **not connected to this renderer**. The 16 overlapping sphere
+meshes above remain illustrative geometry driven by the coarse `cloud_cover`
+and rain scalars. They are not volumetric clouds and do not sample the
+three-dimensional condensate field. The 3-D solver's accumulated
+layer-generated precipitation is not surface rainfall: precipitation fallout,
+transport and coupling to the 4×4 surface hydrology have not been implemented.
+Do not conflate the cloud prototype with the current visual cloud bank.
+
+## Hydrology unit correction
+
+The surface model now treats soil moisture as a fraction of a 150 mm reference
+storage depth. Rainfall, infiltration, surface storage, runoff and evaporation
+are calculated in millimetres. Each hydrology cell records cumulative rainfall
+and evaporation. The per-cell water-budget regression checks that rainfall
+input equals soil-storage change plus surface storage, runoff and evaporation.
+The infiltration cap is 0.20 mm/min; it is an explicit first-order reference
+parameter, not a calibrated soil-specific hydraulic conductivity.
+
 ## Known limitations and next gates
 
 - The 4×4 hydrology field remains coarse. Terrain wetting follows the moving rain footprint, not a high-resolution soil-moisture texture.
-- Water accounting and soil-moisture units still need a separate audit.
+- Soil drainage/percolation and spatial progression of soil wetting still need dedicated tests and parameter calibration.
 - The natural weather cycle is deterministic for a seed, but its climatology is not yet calibrated against an external meteorological dataset.
-- Run exact-head formatting, compilation, Clippy, tests, shader validation and runtime smoke. Fix any integration failures before claiming this milestone is verified.
-- Measure the weather update cost independently of render-frame cost.
+- A true 3-D volume renderer must consume the evolving condensate field; shader/material integration and backend validation are outstanding.
+- Cloud-water fallout must be transported to the surface and reconciled with the surface rainfall/hydrology budget before the cloud solver can drive rainfall.
+- Run exact-head formatting, compilation, Clippy, tests, shader validation, runtime smoke and four-state visual acceptance. Fix all integration failures before claiming M2 verified.
+- Measure the cloud solver, surface hydrology and visual update costs independently of render-frame cost.
