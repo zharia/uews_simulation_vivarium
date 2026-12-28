@@ -616,7 +616,7 @@ fn update_weather_lighting(
         environment.0.shower_z,
     );
     for material_handle in &terrain_entities {
-        if let Some(material) = terrain_materials.get_mut(&material_handle.0) {
+        if let Some(mut material) = terrain_materials.get_mut(&material_handle.0) {
             material.extension.weather = weather;
         }
     }
