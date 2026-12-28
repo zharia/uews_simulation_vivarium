@@ -593,7 +593,9 @@ fn update_weather_lighting(
     environment: Res<EnvironmentState>,
     mut daylight: Query<&mut DirectionalLight>,
     mut ambient: ResMut<GlobalAmbientLight>,
-    mut terrain_materials: ResMut<Assets<ExtendedMaterial<StandardMaterial, NaturalTerrainExtension>>>,
+    mut terrain_materials: ResMut<
+        Assets<ExtendedMaterial<StandardMaterial, NaturalTerrainExtension>>,
+    >,
     terrain_entities: Query<
         &MeshMaterial3d<ExtendedMaterial<StandardMaterial, NaturalTerrainExtension>>,
     >,
