@@ -53,16 +53,21 @@ impl CloudDomain {
             let vapour = saturation_mixing_ratio_g_kg(temperature, pressure_hpa) * 0.91;
             for z in 0..nz {
                 for x in 0..nx {
-                    // Seed two spatially separated cloud layers rather than one
-                    // low, narrow plume: a broad boundary-layer cumulus and a
-                    // smaller elevated turret. Both subsequently evolve in the
-                    // same advected, thermodynamic field.
-                    let lower_dx = (x as f32 - (nx - 1) as f32 * 0.42) / (nx as f32 * 0.23);
-                    let lower_dz = (z as f32 - (nz - 1) as f32 * 0.54) / (nz as f32 * 0.23);
-                    let lower_plume = (-(lower_dx * lower_dx + lower_dz * lower_dz)).exp();
-                    let upper_dx = (x as f32 - (nx - 1) as f32 * 0.72) / (nx as f32 * 0.20);
-                    let upper_dz = (z as f32 - (nz - 1) as f32 * 0.30) / (nz as f32 * 0.19);
-                    let upper_plume = (-(upper_dx * upper_dx + upper_dz * upper_dz)).exp() * 0.82;
+                    // Seed three separated boundary-layer cumulus cells and
+                    // one smaller elevated turret. The compact Gaussian bases
+                    // establish distinct formations; the solver, not the seed
+                    // geometry, remains authoritative after the first step.
+                    let normal_x = x as f32 / nx as f32;
+                    let normal_z = z as f32 / nz as f32;
+                    let plume = |centre_x: f32, centre_z: f32, width_x: f32, width_z: f32| {
+                        let dx = (normal_x - centre_x) / width_x;
+                        let dz = (normal_z - centre_z) / width_z;
+                        (-(dx * dx + dz * dz)).exp()
+                    };
+                    let lower_plume = plume(0.20, 0.26, 0.17, 0.17)
+                        .max(plume(0.50, 0.76, 0.17, 0.17))
+                        .max(plume(0.80, 0.32, 0.17, 0.17));
+                    let upper_plume = plume(0.72, 0.30, 0.16, 0.15) * 0.82;
                     let (warm, moisture) = if y < ny / 3 {
                         (0.55 * lower_plume, 0.20 * lower_plume)
                     } else if y >= 2 * ny / 3 {
@@ -369,6 +374,36 @@ mod tests {
             lower_peak.1.abs_diff(upper_peak.1) >= 4 || lower_peak.2.abs_diff(upper_peak.2) >= 4,
             "cloud layers should have distinct horizontal formations"
         );
+    }
+
+    #[test]
+    fn initial_boundary_layer_contains_three_separated_cumulus_cells() {
+        let domain = CloudDomain::tropical_cumulus([24, 12, 24], [80.0, 100.0, 80.0]);
+        let mut columns = Vec::with_capacity(24 * 24);
+        for z in 0..24 {
+            for x in 0..24 {
+                let condensate = (0..4)
+                    .map(|y| domain.cell(x, y, z).unwrap().liquid_g_kg)
+                    .sum::<f32>();
+                columns.push((condensate, x, z));
+            }
+        }
+
+        let mut peaks = Vec::new();
+        for _ in 0..3 {
+            let peak = columns
+                .iter()
+                .filter(|(amount, x, z)| {
+                    *amount > 0.5
+                        && peaks.iter().all(|(_, peak_x, peak_z): &(f32, usize, usize)| {
+                            x.abs_diff(*peak_x) >= 4 || z.abs_diff(*peak_z) >= 4
+                        })
+                })
+                .max_by(|left, right| left.0.total_cmp(&right.0))
+                .copied()
+                .expect("three spatially separated lower cloud cells should be present");
+            peaks.push(peak);
+        }
     }
 
     #[test]
