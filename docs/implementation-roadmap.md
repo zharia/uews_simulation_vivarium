@@ -1632,3 +1632,13 @@ The exact-head candidate `e84d2420bb366316e959081edb8713a972e8d993` passed CI 52
 ## M1 current candidate — wave phase continuity refinement — 28 December 2026
 
 The coastal shader now receives two independently wrapped wave phases rather than a shared elapsed-time value reset at 4,096 seconds. This prevents the simultaneous phase discontinuity at that arbitrary reset while preserving the existing spatial fields and ±3.5% luminance modulation. The implementation adds one small phase calculation and regression coverage; it does not alter the mesh, camera, composition, shoreline or material response. The first exact-head CI attempt stopped at rustfmt; formatting was corrected in `4c308807d25505852ee5c9e6763c653f286c5992`. Replacement [CI 52191916560](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52191916560) and [CodeQL 52191916491](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52191916491) are in progress. The preceding `e84d242` candidate remains the last fully verified source. M1 remains ACTIVE / NOT ACCEPTED; M2 remains NOT STARTED.
+
+
+
+## Current candidate — long-uptime wave precision — 28 December 2026
+
+Source head: `0851910c4faa0803ecb583df45a6db5faefb3872`.
+
+The wave animation now performs phase reduction using double-precision elapsed time before passing bounded values to the GPU shader. This improves numerical stability over long application uptimes. The regression test includes a one-billion-second elapsed-time input and continuity checks at each independent phase boundary. No terrain, water geometry, shader spatial field, camera or composition change is included.
+
+Exact-head [CI 52192700003](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52192700003) and [CodeQL 52192700016](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52192700016) were pending at documentation time. The earlier `e84d242` render remains the last fully verified visual baseline; it is not an exact-head artifact for this update. M1 remains ACTIVE / NOT ACCEPTED. M2 remains NOT STARTED.
