@@ -72,3 +72,30 @@ The uniform-layout correction was verified by the cross-platform and Linux runti
 ## Disposition
 
 **M2 remains ACTIVE.** Actual cloud, rain, wet-ground, water and lighting responses are now implemented in source. Exact-head build/runtime verification remains outstanding; the earlier green CI is not carried forward. Hydrology accounting and performance acceptance also remain open. The camera, terrain, shoreline, ocean datum and geometry remain locked.
+
+
+## 3-D warm-cloud dynamics prototype — 28 December 2026
+
+Added `vivarium_core::cloud::CloudDomain`, a bounded 3-D warm-cloud dynamics prototype, and connected it to Bevy's fixed simulation schedule.
+
+- Domain resolution: 24 × 12 × 24 cells at 80 m × 100 m × 80 m spacing.
+- State: air temperature, water-vapour mixing ratio, liquid-water mixing ratio, velocity and accumulated precipitation.
+- Processes: semi-Lagrangian advection, saturation adjustment, latent heating, bulk warm-rain autoconversion and buoyancy response.
+- Scheduling: six bounded ten-second solver steps per completed logical weather minute; environmental wind is imposed as the horizontal flow.
+- Regression tests: saturation ordering, condensation and latent heating, evaporation, precipitation conversion, buoyancy/wind response and bounded finite state over an extended run.
+
+This is a **reduced warm-cloud prototype**, not a complete atmospheric model. It omits ice-phase processes, pressure projection, resolved turbulence, drop-size distributions, precipitation fallout and cloud-radiation feedback. Its precipitation accumulation is a coarse proxy, not a dimensionally complete surface-rainfall budget. It is not yet connected to the cloud renderer; current cloud puffs remain illustrative geometry and must not be described as volumetric clouds.
+
+Source integration commits: [3574b3d](https://github.com/zharia/uews_simulation_vivarium/commit/3574b3df1a7b3ab635a3eaa93c3cf8c8c0916b82), [3807753](https://github.com/zharia/uews_simulation_vivarium/commit/380775325df82c2de86fa8396e2556b489a3260d), [e2f7d84](https://github.com/zharia/uews_simulation_vivarium/commit/e2f7d84710966611ea0a27a848fcf6b4cc6f1d99), and [1fec94d](https://github.com/zharia/uews_simulation_vivarium/commit/1fec94d1f4981ea9d802bccbdb43436b62226392).
+
+The first exact-head run exposed a formatting failure in the new Bevy integration. The import ordering and line wrapping were corrected in `1fec94d`. Exact-head CI and CodeQL are running; no passing result is claimed until they complete.
+
+### Remaining cloud-specific work
+
+1. Connect the evolving 3-D condensate field to the visual renderer.
+2. Replace illustrative cloud puffs with a real volume representation and validate shader/pipeline behaviour.
+3. Establish a physically coherent precipitation/fallout and water-budget coupling before using the cloud model as a rainfall authority.
+4. Add tests for grid transport, boundary behaviour, mass/energy accounting and deterministic replay.
+5. Measure solver cost independently of rendering and verify representative weather captures.
+
+M2 remains ACTIVE.
