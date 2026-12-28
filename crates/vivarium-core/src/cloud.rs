@@ -188,8 +188,7 @@ impl CloudDomain {
                         pressure_hpa * 100.0 / (287.05 * (c.temperature_c + 273.15));
                     // g/kg -> kg/kg, multiplied by dry-air mass per horizontal
                     // square metre in this layer. 1 kg/m² liquid water = 1 mm.
-                    let generated_precipitation_mm =
-                        converted * 0.001 * air_density_kg_m3 * dy;
+                    let generated_precipitation_mm = converted * 0.001 * air_density_kg_m3 * dy;
                     c.precipitation_mm += generated_precipitation_mm;
                     c.falling_precipitation_mm += generated_precipitation_mm;
                     // Buoyancy from the parcel's virtual-temperature proxy relative
@@ -411,11 +410,7 @@ mod tests {
         let cumulative: f32 = domain.surface_precipitation_mm().iter().sum();
         assert!(cumulative > 0.0, "precipitation did not reach the surface");
         let generated: f32 = domain.cells().iter().map(|cell| cell.precipitation_mm).sum();
-        let airborne: f32 = domain
-            .cells()
-            .iter()
-            .map(|cell| cell.falling_precipitation_mm)
-            .sum();
+        let airborne: f32 = domain.cells().iter().map(|cell| cell.falling_precipitation_mm).sum();
         assert!(
             (generated - airborne - cumulative).abs() < 0.002,
             "fallout mass balance failed: generated={generated}, airborne={airborne}, surface={cumulative}"
