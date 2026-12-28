@@ -400,7 +400,7 @@ mod environment_tests {
     }
     #[test]
     fn weather_regimes_follow_unsettled_wet_dry_and_trade_wind_conditions() {
-        let mut clock = WorldClock::new(0x5745_4154_4845_52);
+        let mut clock = WorldClock::new(0x0057_4541_5448_4552);
         let mut weather = TropicalEnvironment::new();
 
         weather.air_temperature_c = 34.0;
