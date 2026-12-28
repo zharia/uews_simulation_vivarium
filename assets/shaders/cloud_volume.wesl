@@ -11,6 +11,8 @@ var cloud_density_texture: texture_3d<f32>;
 var cloud_density_sampler: sampler;
 @group(constants::MATERIAL_BIND_GROUP) @binding(4)
 var<uniform> volume_weather: vec4<f32>;
+@group(constants::MATERIAL_BIND_GROUP) @binding(5)
+var<uniform> volume_illumination: vec4<f32>;
 
 const RAY_STEPS: u32 = 48u;
 
@@ -84,9 +86,16 @@ fn fragment(
             vec3<f32>(0.79, 0.84, 0.91),
             rain * 0.24
         );
-        let cloud_colour = mix(underside, sunlit_top, smoothstep(0.05, 0.95, height));
+        let daylight = clamp(volume_illumination.x, 0.0, 1.0);
+        let sky_fill = clamp(volume_illumination.y, 0.0, 1.0);
+        let daytime_colour = mix(underside, sunlit_top, smoothstep(0.05, 0.95, height));
+        let night_colour = vec3<f32>(0.075, 0.105, 0.16);
+        let cloud_colour = mix(night_colour, daytime_colour, daylight);
         let wind_strength = clamp(length(volume_weather.xy), 0.0, 1.4);
-        let illumination = (0.72 + 0.28 * height) * (1.0 + wind_strength * 0.025);
+        let illumination = (0.18 + 0.82 * daylight)
+            * (0.72 + 0.28 * height)
+            * mix(0.35, 1.0, sky_fill)
+            * (1.0 + wind_strength * 0.025);
         accumulated_light += cloud_colour * illumination * contribution;
         transmittance *= 1.0 - segment_alpha;
 

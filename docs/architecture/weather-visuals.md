@@ -12,13 +12,13 @@ The weather model must alter the world itself. A weather value that exists only 
 2. Wind-driven rainfall represented by one dynamic mesh containing 1,400 deterministic streak quads. Local particle density is sampled from `rainfall_at`, and each streak's trajectory is sheared by the current wind.
 3. Spatially localised wet-ground darkening. The terrain shader receives the shower centre and normalised rain rate, then evaluates the same Gaussian footprint used by the core rainfall sampler.
 
-The ocean shader now responds more strongly to wind and rainfall. Direct daylight and ambient fill are attenuated substantially under overcast and storm conditions.
+The ocean shader now responds more strongly to wind and rainfall. A logical solar cycle drives the sun's east-to-west arc, direct daylight and sky fill; the same solar phase modulates the raymarched cloud volume. Overcast and storm attenuation is layered on top of the solar response.
 
 ## Runtime path
 
 `TropicalEnvironment::advance_minute` remains authoritative. The Bevy application advances it once per completed logical world minute. `WeatherVisualsPlugin` reads that state; it does not own a second weather clock or random stream.
 
-- The 3-D density texture is rebuilt from the solver's liquid-water field when the cloud simulation or weather state changes. Cloud cover modulates optical density; wind and rainfall modify the volume's lighting response.
+- The 3-D density texture is rebuilt from the solver's liquid-water field when the cloud simulation or weather state changes. Cloud cover modulates optical density; wind and rainfall modify the volume's lighting response. Logical solar phase attenuates the volume at night and restores daytime silver/white lighting.
 - Rain particle positions are deterministic from their seeded static parameters and elapsed render time. No per-frame random-number generation is used.
 - Each particle samples local rainfall at its normalised field coordinate. Particles outside the active shower footprint collapse to degenerate geometry; dry weather sets the rain material alpha to zero.
 - Automated capture presets are held stable for the entire screenshot and runtime-observation window. The world clock still advances, but the preset prevents the environment model from replacing the selected fair/overcast/rain/storm conditions during evidence collection.
@@ -43,6 +43,10 @@ These are authored response limits, not claims of physically calibrated meteorol
 ## Simulation behaviour correction
 
 The previous instability and rain thresholds could leave the default seeded world in weak cloud and drizzle indefinitely. The convection onset and cloud target were recalibrated so a natural, unforced history can develop a wet regime. The deterministic default-seed regression expects cloud cover to rise first and a wet regime to emerge within 60 logical minutes. A separate transport regression verifies that the rainfall maximum advects downwind with the shower centre.
+
+## Solar cycle
+
+The logical day begins at local noon so the initial composition is naturally illuminated. A full 1,440-minute world day advances through dawn, daylight, dusk and night. Direct sun follows a bounded east-to-west arc; direct illuminance falls to zero at night while sky fill retains a low night floor. Weather attenuation multiplies, rather than replaces, solar illumination. Automated weather captures remain at the initial noon phase.
 
 ## Verification
 

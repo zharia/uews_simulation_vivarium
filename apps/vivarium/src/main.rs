@@ -290,7 +290,7 @@ fn advance_world_clock(
 
 /// Solar phase at the end of a logical world minute, independent of catch-up size.
 fn solar_fraction_at_minute(minute: u64) -> f32 {
-    (minute % 1_440) as f32 / 1_440.0
+    ((minute % 1_440 + 720) % 1_440) as f32 / 1_440.0
 }
 
 /// Install the single fixed observer camera used by the ambient presentation.
@@ -713,7 +713,7 @@ fn animate_shallow_water(
 /// diffuse ambient fill under overcast conditions.
 fn update_weather_lighting(
     environment: Res<EnvironmentState>,
-    mut daylight: Query<&mut DirectionalLight>,
+    mut daylight: Query<(&mut DirectionalLight, &mut Transform)>,
     mut ambient: ResMut<GlobalAmbientLight>,
     mut terrain_materials: ResMut<
         Assets<ExtendedMaterial<StandardMaterial, NaturalTerrainExtension>>,
@@ -722,12 +722,16 @@ fn update_weather_lighting(
         &MeshMaterial3d<ExtendedMaterial<StandardMaterial, NaturalTerrainExtension>>,
     >,
 ) {
+    let solar_fraction = solar_fraction_at_minute(environment.0.elapsed_minutes());
+    let solar = solar_light_response(solar_fraction);
     let response =
         weather_light_response(environment.0.cloud_cover, environment.0.rain_rate_mm_per_hour);
-    for mut light in &mut daylight {
-        light.illuminance = lux::RAW_SUNLIGHT * response.x;
+    let direction = solar_direction(solar_fraction);
+    for (mut light, mut transform) in &mut daylight {
+        light.illuminance = lux::RAW_SUNLIGHT * solar.x * response.x;
+        transform.rotation = Transform::IDENTITY.looking_to(direction, Vec3::Y).rotation;
     }
-    ambient.brightness = SKY_FILL_ILLUMINANCE * response.y;
+    ambient.brightness = SKY_FILL_ILLUMINANCE * solar.y * response.y;
 
     // Carry the local shower footprint into the terrain material. Wet ground
     // darkens beneath the moving shower instead of relying on a global tint.
@@ -742,6 +746,27 @@ fn update_weather_lighting(
             material.extension.weather = weather;
         }
     }
+}
+
+/// Solar direct-light and sky-fill multipliers for the logical tropical day.
+fn solar_light_response(solar_fraction: f32) -> Vec2 {
+    let phase = std::f32::consts::TAU * solar_fraction.clamp(0.0, 1.0);
+    let altitude = (phase - std::f32::consts::FRAC_PI_2).sin();
+    let daylight = altitude.max(0.0);
+    let twilight = ((altitude + 0.12) / 0.24).clamp(0.0, 1.0);
+    Vec2::new(
+        daylight.powf(0.7),
+        0.035 + daylight.sqrt() * 0.945 + twilight * 0.02,
+    )
+}
+
+/// Sun travels east-to-west on a bounded tropical arc. The vector points
+/// from the sun toward the scene, matching Bevy's directional-light convention.
+fn solar_direction(solar_fraction: f32) -> Vec3 {
+    let phase = std::f32::consts::TAU * solar_fraction.clamp(0.0, 1.0);
+    let altitude = (phase - std::f32::consts::FRAC_PI_2).sin() * 0.82;
+    let horizontal = (1.0 - altitude * altitude).sqrt();
+    Vec3::new(phase.cos() * horizontal, -altitude, phase.sin() * horizontal).normalize()
 }
 
 /// Return strong but bounded direct-sun and diffuse-fill responses.
@@ -843,7 +868,7 @@ mod tests {
         ROOTCAUSE_HEIGHTFIELD_SIZE, ROOTCAUSE_SOURCE_METADATA, TropicalEnvironment,
         build_coastal_surface, coastal_height, island_radius, next_window_mode,
         rootcause_upland_relief, shallow_water_wave_phases, shallow_water_weather_uniform,
-        solar_fraction_at_minute, weather_light_response,
+        solar_direction, solar_light_response, solar_fraction_at_minute, weather_light_response,
     };
     use bevy::{
         mesh::VertexAttributeValues,
@@ -865,10 +890,25 @@ mod tests {
 
     #[test]
     fn solar_fraction_tracks_each_caught_up_world_minute() {
-        assert!((solar_fraction_at_minute(1) - 1.0 / 1_440.0).abs() < 1e-7);
-        assert!((solar_fraction_at_minute(720) - 0.5).abs() < 1e-7);
-        assert_eq!(solar_fraction_at_minute(1_440), 0.0);
-        assert_eq!(solar_fraction_at_minute(2_880), 0.0);
+        assert!((solar_fraction_at_minute(1) - 721.0 / 1_440.0).abs() < 1e-7);
+        assert_eq!(solar_fraction_at_minute(720), 0.0);
+        assert_eq!(solar_fraction_at_minute(1_440), 0.5);
+        assert_eq!(solar_fraction_at_minute(2_880), 0.5);
+    }
+
+    #[test]
+    fn solar_illumination_and_direction_follow_a_complete_day() {
+        let midnight = solar_light_response(solar_fraction_at_minute(720));
+        let dawn = solar_light_response(solar_fraction_at_minute(1_080));
+        let noon = solar_light_response(solar_fraction_at_minute(0));
+        let dusk = solar_light_response(solar_fraction_at_minute(360));
+
+        assert_eq!(midnight.x, 0.0);
+        assert!(midnight.y < dawn.y);
+        assert!(noon.x > 0.9 && noon.y > 0.8);
+        assert!((dawn.y - dusk.y).abs() < 0.0001);
+        assert!(solar_direction(0.5).y < 0.0);
+        assert!(solar_direction(0.0).y > 0.0);
     }
 
     #[test]

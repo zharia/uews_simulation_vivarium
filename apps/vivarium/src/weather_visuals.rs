@@ -39,6 +39,8 @@ struct CloudVolumeMaterial {
     density_texture: Handle<Image>,
     #[uniform(4)]
     weather: Vec4,
+    #[uniform(5)]
+    illumination: Vec4,
 }
 
 impl Material for CloudVolumeMaterial {
@@ -102,6 +104,7 @@ fn spawn_cloud_volume(
     image.texture_descriptor.usage |= TextureUsages::COPY_DST;
     let image = images.add(image);
 
+    let solar = crate::solar_light_response(crate::solar_fraction_at_minute(environment.0.elapsed_minutes()));
     let material = materials.add(CloudVolumeMaterial {
         bounds_min: Vec4::new(-20.0, 10.0, -22.0, 0.0),
         bounds_size: Vec4::new(40.0, 16.0, 20.0, 0.0),
@@ -117,6 +120,7 @@ fn spawn_cloud_volume(
                 / 30.0)
                 .clamp(0.0, 1.0),
         ),
+        illumination: Vec4::new(solar.x, solar.y, 0.0, 0.0),
     });
     commands.spawn((
         Mesh3d(meshes.add(Cuboid::new(40.0, 16.0, 20.0))),
@@ -152,6 +156,8 @@ fn update_cloud_volume_texture(
                 / 30.0)
                 .clamp(0.0, 1.0),
         );
+        let solar = crate::solar_light_response(crate::solar_fraction_at_minute(environment.0.elapsed_minutes()));
+        material.illumination = Vec4::new(solar.x, solar.y, 0.0, 0.0);
     }
 }
 
