@@ -382,9 +382,8 @@ mod tests {
         let mut columns = Vec::with_capacity(24 * 24);
         for z in 0..24 {
             for x in 0..24 {
-                let condensate = (0..4)
-                    .map(|y| domain.cell(x, y, z).unwrap().liquid_g_kg)
-                    .sum::<f32>();
+                let condensate =
+                    (0..4).map(|y| domain.cell(x, y, z).unwrap().liquid_g_kg).sum::<f32>();
                 columns.push((condensate, x, z));
             }
         }
