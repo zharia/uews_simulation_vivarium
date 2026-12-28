@@ -325,3 +325,8 @@ Current source head: [0851910c4faa0803ecb583df45a6db5faefb3872](https://github.c
 Coastal wave phase calculation now uses double-precision elapsed time and modulo reduction, narrowing only the two bounded phase values to the shader uniform. Regression coverage now includes one billion seconds of elapsed time and both independent phase-wrap boundaries. The change improves long-uptime numerical stability without altering the water's visual response, island geometry, camera, shoreline or composition.
 
 Exact-head [CI 52192700003](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52192700003) and [CodeQL 52192700016](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52192700016) were pending when this note was written. The previous `e84d242` render is historical baseline evidence, not a capture of this source. M1 remains **ACTIVE / NOT ACCEPTED**; visual inspection, native desktop checks, target-GPU measurements and maintainer sign-off remain open. M2 remains **NOT STARTED**.
+
+
+## Current source revision — 28 December 2026
+
+The phase-stability regression suite now proves that millisecond increments remain distinguishable at one billion seconds of uptime and checks both phase-wrap orientations explicitly. Source: [7f6c61628cc16fa68958fcc6df8f6652ee37172e](https://github.com/zharia/uews_simulation_vivarium/commit/7f6c61628cc16fa68958fcc6df8f6652ee37172e). Exact-head [CI](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52192943212) is queued and [CodeQL](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52192943230) pending. No exact-head verification or render is claimed. M1 remains ACTIVE / NOT ACCEPTED.
