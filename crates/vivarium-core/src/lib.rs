@@ -246,14 +246,17 @@ impl TropicalEnvironment {
         let gust = (clock.next_random_f32() - 0.5) * 0.035;
         self.wind_x = (self.wind_x + gust - 0.0008).clamp(-1.0, 1.0);
         self.wind_z = (self.wind_z + (clock.next_random_f32() - 0.5) * 0.025).clamp(-1.0, 1.0);
-        let instability = ((self.air_temperature_c - 25.0) / 9.0).clamp(0.0, 1.0)
-            * ((self.humidity - 0.58) / 0.40).clamp(0.0, 1.0);
+        // Tropical convection responds to warm, moisture-laden boundary air.
+        // The lower onset thresholds allow a natural daily cycle to develop
+        // meaningful cloud and shower activity without forcing a storm at startup.
+        let instability = ((self.air_temperature_c - 23.5) / 8.5).clamp(0.0, 1.0)
+            * ((self.humidity - 0.55) / 0.40).clamp(0.0, 1.0);
         let cloud_target =
-            (0.12 + instability * 0.78 + (clock.next_random_f32() - 0.5) * 0.08).clamp(0.05, 1.0);
+            (0.16 + instability * 0.84 + (clock.next_random_f32() - 0.5) * 0.08).clamp(0.05, 1.0);
         self.cloud_cover += (cloud_target - self.cloud_cover) * 0.035;
 
         if self.rain_rate_mm_per_hour < 0.15
-            && instability > 0.42
+            && instability > 0.30
             && clock.next_random_f32() < 0.018
         {
             self.shower_x = clock.next_random_f32();
@@ -261,10 +264,10 @@ impl TropicalEnvironment {
         }
         self.shower_x = (self.shower_x + self.wind_x * 0.003).rem_euclid(1.0);
         self.shower_z = (self.shower_z + self.wind_z * 0.003).rem_euclid(1.0);
-        let rain_target = if instability > 0.58 && self.cloud_cover > 0.55 {
-            2.0 + instability * 24.0
-        } else if instability > 0.40 && self.cloud_cover > 0.42 {
-            0.8 + instability * 5.0
+        let rain_target = if instability > 0.48 && self.cloud_cover > 0.55 {
+            4.0 + instability * 26.0
+        } else if instability > 0.30 && self.cloud_cover > 0.42 {
+            1.2 + instability * 5.0
         } else {
             0.0
         };
@@ -398,6 +401,29 @@ mod environment_tests {
         }
         assert_eq!(weather.elapsed_minutes(), 4_000);
     }
+    #[test]
+    fn unforced_tropical_cycle_develops_cloud_and_rain_from_initial_conditions() {
+        let mut clock = WorldClock::new(0x5649_5641_5249_554D);
+        let mut weather = TropicalEnvironment::new();
+        let mut first_cloud = None;
+        let mut first_wet = None;
+
+        for minute in 1..=2_400 {
+            weather.advance_minute(&mut clock, (minute % 1_440) as f32 / 1_440.0);
+            if first_cloud.is_none() && weather.cloud_cover > 0.48 {
+                first_cloud = Some(minute);
+            }
+            if first_wet.is_none() && weather.regime == WeatherRegime::Wet {
+                first_wet = Some(minute);
+            }
+        }
+
+        let cloud_minute = first_cloud.expect("natural convection must develop cloud cover");
+        let wet_minute = first_wet.expect("natural convection must produce a wet regime");
+        assert!(cloud_minute < wet_minute);
+        assert!(wet_minute < 2_400, "wet weather should emerge within forty simulated hours");
+    }
+
     #[test]
     fn weather_regimes_follow_unsettled_wet_dry_and_trade_wind_conditions() {
         let mut clock = WorldClock::new(0x0057_4541_5448_4552);
