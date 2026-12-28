@@ -195,6 +195,8 @@ pub struct HydrologyCell {
     pub rainfall_mm: f32,
     /// Cumulative soil and surface evaporation, in millimetres.
     pub evaporation_mm: f32,
+    /// Cumulative deep drainage/percolation from the reference soil layer, in millimetres.
+    pub drainage_mm: f32,
 }
 impl Default for HydrologyCell {
     fn default() -> Self {
@@ -204,6 +206,7 @@ impl Default for HydrologyCell {
             runoff_mm: 0.0,
             rainfall_mm: 0.0,
             evaporation_mm: 0.0,
+            drainage_mm: 0.0,
         }
     }
 }
@@ -328,8 +331,14 @@ impl TropicalEnvironment {
             let soil_storage_wet = soil_storage_before + infiltration;
             let soil_evaporation =
                 soil_storage_wet.min((0.01 + solar * 0.04) * (1.0 - self.humidity * 0.45));
-            cell.soil_moisture =
-                ((soil_storage_wet - soil_evaporation) / SOIL_CAPACITY_MM).clamp(0.0, 1.0);
+            let soil_storage_after_evaporation = soil_storage_wet - soil_evaporation;
+            let soil_saturation = (soil_storage_after_evaporation / SOIL_CAPACITY_MM).clamp(0.0, 1.0);
+            let drainage = soil_storage_after_evaporation
+                .min(0.015 * soil_saturation.powi(3));
+            cell.soil_moisture = ((soil_storage_after_evaporation - drainage)
+                / SOIL_CAPACITY_MM)
+                .clamp(0.0, 1.0);
+            cell.drainage_mm += drainage;
 
             let excess = (rainfall_mm - infiltration).max(0.0);
             let surface_before_evaporation = cell.surface_water_mm + excess;
@@ -400,6 +409,36 @@ impl Default for TropicalEnvironment {
 #[cfg(test)]
 mod environment_tests {
     use super::{TropicalEnvironment, WeatherRegime, WorldClock};
+
+    #[test]
+    fn soil_drainage_is_greater_at_higher_saturation() {
+        let mut weather = TropicalEnvironment::new();
+        weather.cloud_cover = 0.0;
+        weather.humidity = 0.25;
+        weather.rain_rate_mm_per_hour = 0.0;
+        weather.cells[0].soil_moisture = 0.20;
+        weather.cells[1].soil_moisture = 0.90;
+        let mut clock = WorldClock::new(0x4452_4149);
+
+        for _ in 0..60 {
+            weather.advance_minute(&mut clock, 0.0);
+        }
+
+        assert!(weather.cells[1].drainage_mm > weather.cells[0].drainage_mm);
+        assert!(weather.cells[1].drainage_mm > 0.1);
+    }
+
+    #[test]
+    fn cloud_fallout_wets_only_the_receiving_surface_tiles() {
+        let mut weather = TropicalEnvironment::new();
+        let mut rainfall = [0.0; 16];
+        rainfall[0] = 1.0;
+        weather.apply_cloud_fallout_mm(rainfall);
+
+        assert!(weather.cells[0].soil_moisture > 0.34);
+        assert_eq!(weather.cells[15].soil_moisture, 0.34);
+        assert!(weather.cells[0].rainfall_mm > weather.cells[15].rainfall_mm);
+    }
 
     #[test]
     fn cloud_fallout_enters_surface_hydrology_and_local_rain_sampling() {
