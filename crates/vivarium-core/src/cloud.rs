@@ -382,6 +382,42 @@ mod tests {
     }
 
     #[test]
+    fn seeded_cumulus_has_tapered_vertical_profiles() {
+        let domain = CloudDomain::tropical_cumulus([24, 12, 24], [80.0, 100.0, 80.0]);
+        let mut layer_max = [0.0_f32; 12];
+        for (y, peak) in layer_max.iter_mut().enumerate() {
+            for z in 0..24 {
+                for x in 0..24 {
+                    *peak = peak.max(domain.cell(x, y, z).unwrap().liquid_g_kg);
+                }
+            }
+        }
+
+        let lower_peak = layer_max[..4]
+            .iter()
+            .enumerate()
+            .max_by(|left, right| left.1.total_cmp(right.1))
+            .map(|(index, _)| index)
+            .unwrap();
+        let upper_peak = layer_max[8..]
+            .iter()
+            .enumerate()
+            .max_by(|left, right| left.1.total_cmp(right.1))
+            .map(|(index, _)| index + 8)
+            .unwrap();
+        assert!((1..=3).contains(&lower_peak), "lower cumulus peak was at layer {lower_peak}");
+        assert!((8..=10).contains(&upper_peak), "upper turret peak was at layer {upper_peak}");
+        assert!(
+            layer_max[lower_peak] > layer_max[0] * 1.5,
+            "lower cumulus should taper towards its base"
+        );
+        assert!(
+            layer_max[upper_peak] > layer_max[11] * 1.5,
+            "upper turret should taper towards its top"
+        );
+    }
+
+    #[test]
     fn initial_boundary_layer_contains_three_separated_cumulus_cells() {
         let domain = CloudDomain::tropical_cumulus([24, 12, 24], [80.0, 100.0, 80.0]);
         let mut columns = Vec::with_capacity(24 * 24);
