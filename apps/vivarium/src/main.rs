@@ -667,7 +667,7 @@ mod tests {
     };
     use bevy::{
         mesh::VertexAttributeValues,
-        prelude::{Mesh, Transform, Vec3},
+        prelude::{Mesh, Transform, Vec3, Vec4},
         window::{MonitorSelection, WindowMode},
     };
 
