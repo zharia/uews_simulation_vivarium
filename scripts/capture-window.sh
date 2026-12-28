@@ -140,16 +140,17 @@ echo "Captured rendered scene: $screenshot_file"
 python3 scripts/measure-runtime.py "$app_pid" 60 5 "$metrics_file"
 
 window_id="$(timeout 5s xwininfo -root -tree 2>/dev/null | awk '/"vivarium"/ { print $1; exit }' || true)"
+post_observation_file="${screenshot_file%.png}-post-observation.png"
 if [[ -z "$window_id" ]] ||
   ! timeout 8s xwd -id "$window_id" -silent -out "$xwd_file" 2>/dev/null ||
-  ! timeout 12s convert "$xwd_file" "$screenshot_file" 2>/dev/null; then
+  ! timeout 12s convert "$xwd_file" "$post_observation_file" 2>/dev/null; then
   cat "$log_file"
   echo "The application did not produce a second frame after the stability observation." >&2
   exit 1
 fi
 
-dimensions="$(timeout 5s identify -format '%wx%h' "$screenshot_file" 2>/dev/null || true)"
-statistics="$(timeout 5s identify -format '%[fx:mean] %[fx:standard_deviation]' "$screenshot_file" 2>/dev/null || true)"
+dimensions="$(timeout 5s identify -format '%wx%h' "$post_observation_file" 2>/dev/null || true)"
+statistics="$(timeout 5s identify -format '%[fx:mean] %[fx:standard_deviation]' "$post_observation_file" 2>/dev/null || true)"
 read -r mean deviation <<<"$statistics"
 if [[ "$dimensions" != "1280x720" ]] ||
   ! awk -v mean="$mean" -v deviation="$deviation" 'BEGIN { exit !(mean > 0.01 && deviation > 0.01) }'; then
@@ -157,7 +158,8 @@ if [[ "$dimensions" != "1280x720" ]] ||
   exit 1
 fi
 
-echo "Post-observation frame verified: ${dimensions}; interval-based runtime telemetry: ${metrics_file}."
+rm -f "$post_observation_file"
+echo "Post-observation frame verified: ${dimensions}; initial weather-state screenshot preserved; interval-based runtime telemetry: ${metrics_file}."
 
 # Shut down cleanly after the observation window.
 kill -TERM "$app_pid" 2>/dev/null || true
