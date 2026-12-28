@@ -92,8 +92,8 @@ The table is the high-level status index. Detailed application rules follow.
 | Pattern-oriented modelling (POM) | Specify ecological credibility through observable patterns at multiple levels, rather than fitting isolated behaviours | Adopted — policy | Model design and validation as relevant; first inhabitants M5 |
 | ODD model description | Consistent description of purpose, entities/state, processes/scheduling, design concepts, initialisation, inputs and submodels | Adopted — policy | Documentation whenever a substantive model is introduced |
 | Verification vs validation | Separate checking implementation against specification from checking model credibility for its intended experience | Adopted — policy | All simulation milestones |
-| Deterministic and seeded stochastic simulation | Reproducible tests, world generation and controlled random events | Adopted — policy; runtime use milestone-gated | M0 verification patterns; M3 asset generation; M5 behaviour; M6 continuity |
-| Fixed-step authoritative progression | Decouple simulation progression from render frame rate | Adopted — policy; runtime implementation to be evidenced | M0 baseline patterns and later simulation milestones |
+| Deterministic and seeded stochastic simulation | Reproducible tests, world generation and controlled random events | Adopted — implemented for the M2 world clock's SplitMix64 stream; broader environmental use remains in progress | M2 weather progression; M3 asset generation; M5 behaviour; M6 continuity |
+| Fixed-step authoritative progression | Decouple simulation progression from render frame rate | Adopted — implemented for authoritative logical world time in the Bevy fixed schedule; broader process scheduling remains in progress | M2 weather progression and later simulation milestones |
 | Multirate / timescale-aware scheduling | Update processes at rates appropriate to their phenomena | Adopted — policy; runtime implementation milestone-gated | M2 onward |
 | Spatially heterogeneous environmental fields | Represent meaningful local differences in exposure, light, moisture, wind, substrate and habitat | Planned — milestone-gated | M2 environment; M5 habitat |
 | Explicit ecological feedback and causal traceability | Ensure organisms and ecological processes can change conditions that affect subsequent processes | Adopted — policy; model-specific implementation milestone-gated | M2, M4, M5 and later |
@@ -187,6 +187,18 @@ State explicit invariants for each model. Examples, to be tailored rather than a
 Property-based tests should generate useful ranges of initial conditions and event sequences. Keep failures reproducible by reporting the seed and generated case.
 
 ## 5. Time, scheduling and randomness
+
+### 5.1 Implemented world clock foundation (M2)
+
+The engine-independent `WorldClock` in `crates/vivarium-core/src/lib.rs` owns:
+- a saturating authoritative simulation tick;
+- elapsed logical world time and a 24-hour day fraction;
+- an explicit seed and a reproducible SplitMix64 random stream.
+
+The desktop runtime advances it only from Bevy's `FixedUpdate` schedule using `Time<Fixed>::delta()`. Rendering-frame deltas are not an input to authoritative time. The initial runtime seed is a stable explicit constant; persistence/configuration of world identity belongs to M6. The current 60:1 logical-time scale is a first runtime rate, not a claim of calibrated natural time. Six unit tests cover progression, pause, saturation, seed replay, seed divergence and bounded sampling.
+
+This foundation is implemented; it does not yet imply that weather, wind, lighting or other environmental processes consume the clock. Those causal consumers are introduced by subsequent M2 tasks.
+
 
 ### 5.1 Fixed-step simulation
 
