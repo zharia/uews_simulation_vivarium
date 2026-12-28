@@ -58,7 +58,7 @@ jobs:
 
       - name: Validate smoke and runtime-measurement scripts
         run: |
-          bash -n scripts/capture-window.sh scripts/smoke-launch.sh scripts/capture-weather-states.sh scripts/test-runtime-measurement.sh
+          bash -n scripts/capture-window.sh scripts/smoke-launch.sh scripts/capture-weather-states.sh scripts/test-runtime-measurement.sh scripts/benchmark-weather-systems.sh
           python3 -m py_compile scripts/measure-runtime.py
           bash scripts/test-runtime-measurement.sh
 
@@ -108,6 +108,19 @@ jobs:
       - name: Run tests
         timeout-minutes: 60
         run: cargo test --profile dev --locked --workspace --all-targets -- --nocapture
+
+      - name: Benchmark cloud solver and surface hydrology
+        timeout-minutes: 15
+        run: bash scripts/benchmark-weather-systems.sh
+
+      - name: Upload weather-system performance record
+        if: success()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: vivarium-weather-performance
+          path: artifacts/weather-performance.json
+          if-no-files-found: error
+          retention-days: 14
 
   quality-windows:
     name: Quality (Windows 2025)
