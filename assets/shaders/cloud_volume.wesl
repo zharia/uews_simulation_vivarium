@@ -14,17 +14,12 @@ var<uniform> volume_weather: vec4<f32>;
 @group(constants::MATERIAL_BIND_GROUP) @binding(5)
 var<uniform> volume_illumination: vec4<f32>;
 
-const RAY_STEPS: u32 = 48u;
+const RAY_STEPS: u32 = 32u;
 
 @fragment
 fn fragment(
     in: VertexOutput,
-    @builtin(front_facing) is_front: bool,
 ) -> @location(0) vec4<f32> {
-    if !is_front {
-        discard;
-    }
-
     let ray_origin = view.world_position;
     let ray_direction = normalize(in.world_position.xyz - ray_origin);
     let bounds_min = volume_bounds_min.xyz;
@@ -68,7 +63,7 @@ fn fragment(
             uv,
             0.0
         ).r;
-        let extinction = density * 0.80;
+        let extinction = density * 0.65;
         let segment_alpha = 1.0 - exp(-extinction * step_length);
         let contribution = transmittance * segment_alpha;
 
@@ -105,7 +100,7 @@ fn fragment(
     }
 
     let alpha = 1.0 - transmittance;
-    if alpha < 0.008 {
+    if alpha < 0.004 {
         discard;
     }
     // Return un-premultiplied colour for Bevy's standard alpha blend mode.

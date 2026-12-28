@@ -59,6 +59,12 @@ impl Material for CloudVolumeMaterial {
     fn enable_shadows() -> bool {
         false
     }
+
+    // Render the far face so each visible pixel marches the complete volume
+    // from the camera to the box exit, avoiding a clipped entry-face ray.
+    fn cull_mode(&self) -> Option<Face> {
+        Some(Face::Front)
+    }
 }
 
 #[derive(Resource)]
@@ -108,8 +114,8 @@ fn spawn_cloud_volume(
         environment.0.elapsed_minutes(),
     ));
     let material = materials.add(CloudVolumeMaterial {
-        bounds_min: Vec4::new(-20.0, 10.0, -22.0, 0.0),
-        bounds_size: Vec4::new(40.0, 16.0, 20.0, 0.0),
+        bounds_min: Vec4::new(-20.0, 18.0, -22.0, 0.0),
+        bounds_size: Vec4::new(40.0, 24.0, 20.0, 0.0),
         density_texture: image.clone(),
         weather: Vec4::new(
             environment.0.wind_x,
@@ -127,7 +133,7 @@ fn spawn_cloud_volume(
     commands.spawn((
         Mesh3d(meshes.add(Cuboid::new(40.0, 16.0, 20.0))),
         MeshMaterial3d(material.clone()),
-        Transform::from_xyz(0.0, 18.0, -12.0),
+        Transform::from_xyz(0.0, 30.0, -12.0),
         Name::new("Solver-driven volumetric tropical cloud"),
     ));
     commands.insert_resource(CloudDensityField { image, material });
@@ -174,9 +180,9 @@ fn cloud_density_bytes(domain: &vivarium_core::cloud::CloudDomain, cloud_cover: 
         for y in 0..ny {
             for x in 0..nx {
                 let liquid = domain.cell(x, y, z).map_or(0.0, |cell| cell.liquid_g_kg);
-                let coverage_response = 0.12 + cloud_cover.clamp(0.0, 1.0) * 0.88;
+                let coverage_response = 0.08 + cloud_cover.clamp(0.0, 1.0) * 0.92;
                 density
-                    .push((liquid / 2.5 * coverage_response).clamp(0.0, 1.0).mul_add(255.0, 0.5)
+                    .push((liquid / 1.2 * coverage_response).clamp(0.0, 1.0).mul_add(255.0, 0.5)
                         as u8);
             }
         }
@@ -259,6 +265,15 @@ fn spawn_rain_field(
     commands.insert_resource(RainField { mesh, material, particles });
 }
 
+fn local_rain_wind(
+    environment: &vivarium_core::TropicalEnvironment,
+    x: f32,
+    z: f32,
+) -> Vec3 {
+    let [wind_x, wind_z] = environment.wind_at(x, z);
+    Vec3::new(wind_x, 0.0, wind_z)
+}
+
 fn update_rain_field(
     time: Res<Time>,
     environment: Res<EnvironmentState>,
@@ -267,8 +282,6 @@ fn update_rain_field(
     mut materials: ResMut<Assets<StandardMaterial>>,
 ) {
     let elapsed = time.elapsed_secs_f64() as f32;
-    let wind = Vec3::new(environment.0.wind_x, 0.0, environment.0.wind_z);
-    let wind_shear = Vec3::new(wind.x * 0.24, 0.0, wind.z * 0.24);
     let camera_right = Vec3::X;
     let mut positions = Vec::with_capacity(field.particles.len() * 4);
     let mut visible = 0usize;
@@ -276,6 +289,8 @@ fn update_rain_field(
     for particle in &field.particles {
         let sample_x = (particle.x / (RAIN_FIELD_HALF_WIDTH * 2.0) + 0.5).clamp(0.0, 1.0);
         let sample_z = (particle.z / (RAIN_FIELD_HALF_DEPTH * 2.0) + 0.5).clamp(0.0, 1.0);
+        let local_wind = local_rain_wind(&environment.0, sample_x, sample_z);
+        let wind_shear = Vec3::new(local_wind.x * 0.24, 0.0, local_wind.z * 0.24);
         let local_rate = environment.0.rainfall_at(sample_x, sample_z);
         if !rain_particle_visible(local_rate, particle.density) {
             let hidden = [particle.x, RAIN_BOTTOM, particle.z];
@@ -288,7 +303,7 @@ fn update_rain_field(
         let y = RAIN_TOP - cycle * (RAIN_TOP - RAIN_BOTTOM);
         let fall_distance = RAIN_TOP - y;
         let centre = Vec3::new(particle.x, y, particle.z) + wind_shear * fall_distance;
-        let direction = (Vec3::new(wind.x * 0.30, -1.0, wind.z * 0.30)).normalize();
+        let direction = (Vec3::new(local_wind.x * 0.30, -1.0, local_wind.z * 0.30)).normalize();
         let end = centre + direction * particle.length;
         let half_width = camera_right * particle.width;
         positions.extend_from_slice(&[
@@ -334,7 +349,8 @@ fn unit_hash(mut value: u32) -> f32 {
 
 #[cfg(test)]
 mod tests {
-    use super::{RAIN_PARTICLES, rain_particle_visible, rain_visual_alpha, unit_hash};
+    use super::{RAIN_PARTICLES, local_rain_wind, rain_particle_visible, rain_visual_alpha, unit_hash};
+    use vivarium_core::TropicalEnvironment;
 
     #[test]
     fn volume_texture_contains_the_initial_solver_condensate_field() {
@@ -355,6 +371,16 @@ mod tests {
         let fair_total: u64 = fair.iter().map(|sample| u64::from(*sample)).sum();
         let overcast_total: u64 = overcast.iter().map(|sample| u64::from(*sample)).sum();
         assert!(overcast_total > fair_total);
+    }
+
+    #[test]
+    fn rain_streak_wind_uses_local_coastal_exposure() {
+        let mut environment = TropicalEnvironment::new();
+        environment.wind_x = 0.8;
+        environment.wind_z = 0.1;
+        let sheltered = local_rain_wind(&environment, 0.5, 0.5);
+        let exposed = local_rain_wind(&environment, 1.0, 0.5);
+        assert!(exposed.length() > sheltered.length());
     }
 
     #[test]

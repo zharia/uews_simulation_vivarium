@@ -53,18 +53,33 @@ impl CloudDomain {
             let vapour = saturation_mixing_ratio_g_kg(temperature, pressure_hpa) * 0.91;
             for z in 0..nz {
                 for x in 0..nx {
-                    // A broad warm/moist boundary-layer plume supplies a physical
-                    // initial perturbation; subsequent structure is model-evolved.
-                    let dx = (x as f32 - (nx - 1) as f32 * 0.5) / (nx as f32 * 0.22);
-                    let dz = (z as f32 - (nz - 1) as f32 * 0.5) / (nz as f32 * 0.22);
-                    let plume = (-(dx * dx + dz * dz)).exp();
-                    let warm = if y < ny / 3 { 0.55 * plume } else { 0.0 };
+                    // Seed two spatially separated cloud layers rather than one
+                    // low, narrow plume: a broad boundary-layer cumulus and a
+                    // smaller elevated turret. Both subsequently evolve in the
+                    // same advected, thermodynamic field.
+                    let lower_dx =
+                        (x as f32 - (nx - 1) as f32 * 0.42) / (nx as f32 * 0.23);
+                    let lower_dz =
+                        (z as f32 - (nz - 1) as f32 * 0.54) / (nz as f32 * 0.23);
+                    let lower_plume = (-(lower_dx * lower_dx + lower_dz * lower_dz)).exp();
+                    let upper_dx =
+                        (x as f32 - (nx - 1) as f32 * 0.72) / (nx as f32 * 0.20);
+                    let upper_dz =
+                        (z as f32 - (nz - 1) as f32 * 0.30) / (nz as f32 * 0.19);
+                    let upper_plume =
+                        (-(upper_dx * upper_dx + upper_dz * upper_dz)).exp() * 0.82;
+                    let plume = lower_plume.max(upper_plume);
+                    let (warm, moisture) = if y < ny / 3 {
+                        (0.55 * lower_plume, 0.20 * lower_plume)
+                    } else if y >= 2 * ny / 3 {
+                        (0.30 * upper_plume, 0.18 * upper_plume)
+                    } else {
+                        (0.0, 0.02 * (lower_plume + upper_plume))
+                    };
                     let parcel_temperature = temperature + warm;
-                    // Seed a narrow, weakly supersaturated convective plume.
-                    // Saturation adjustment below transfers the excess vapour
-                    // into liquid water, conserving the initial water mass and
-                    // applying the corresponding latent heating.
-                    let parcel_vapour = vapour * (1.0 + 0.20 * plume);
+                    // Saturation adjustment transfers supersaturated vapour
+                    // into liquid water and applies latent heating.
+                    let parcel_vapour = vapour * (1.0 + moisture);
                     let parcel_qsat =
                         saturation_mixing_ratio_g_kg(parcel_temperature, pressure_hpa);
                     let initial_condensate = (parcel_vapour - parcel_qsat).max(0.0);
@@ -72,7 +87,7 @@ impl CloudDomain {
                         temperature_c: parcel_temperature + initial_condensate * 0.00249,
                         vapour_g_kg: parcel_vapour - initial_condensate,
                         liquid_g_kg: initial_condensate,
-                        velocity_m_s: [0.0, 0.35 * plume, 0.0],
+                        velocity_m_s: [0.0, 0.35 * lower_plume + 0.18 * upper_plume, 0.0],
                         precipitation_mm: 0.0,
                         falling_precipitation_mm: 0.0,
                     });
@@ -133,8 +148,18 @@ impl CloudDomain {
     /// bulk approximation with downward terminal-velocity fallout; ice processes,
     /// pressure perturbation and resolved turbulence are intentionally absent.
     pub fn step(&mut self, dt_seconds: f32, wind_m_s: [f32; 3]) {
-        assert!(dt_seconds.is_finite() && dt_seconds > 0.0 && dt_seconds <= 10.0);
         assert!(wind_m_s.iter().all(|v| v.is_finite()));
+        self.step_with_wind_field(dt_seconds, |_, _| wind_m_s);
+    }
+
+    /// Advance with a deterministic spatial wind field sampled over normalised
+    /// horizontal cloud-domain coordinates. The closure must be pure for
+    /// reproducible simulation histories.
+    pub fn step_with_wind_field<F>(&mut self, dt_seconds: f32, mut wind_at: F)
+    where
+        F: FnMut(f32, f32) -> [f32; 3],
+    {
+        assert!(dt_seconds.is_finite() && dt_seconds > 0.0 && dt_seconds <= 10.0);
         let old = self.cells.clone();
         let [nx, ny, nz] = self.dimensions;
         let [dx, dy, dz] = self.spacing_m;
@@ -145,10 +170,15 @@ impl CloudDomain {
                 for x in 0..nx {
                     let i = self.index(x, y, z);
                     let source = old[i];
+                    let local_wind = wind_at(
+                        x as f32 / (nx - 1) as f32,
+                        z as f32 / (nz - 1) as f32,
+                    );
+                    assert!(local_wind.iter().all(|value| value.is_finite()));
                     let back = [
-                        x as f32 - (source.velocity_m_s[0] + wind_m_s[0]) * dt_seconds / dx,
+                        x as f32 - (source.velocity_m_s[0] + local_wind[0]) * dt_seconds / dx,
                         y as f32 - source.velocity_m_s[1] * dt_seconds / dy,
-                        z as f32 - (source.velocity_m_s[2] + wind_m_s[2]) * dt_seconds / dz,
+                        z as f32 - (source.velocity_m_s[2] + local_wind[2]) * dt_seconds / dz,
                     ];
                     let mut c = self.sample_trilinear(&old, back);
                     // Accumulated precipitation is an Eulerian diagnostic, not
@@ -156,9 +186,9 @@ impl CloudDomain {
                     c.precipitation_mm = source.precipitation_mm;
                     c.falling_precipitation_mm = source.falling_precipitation_mm;
                     c.velocity_m_s[0] +=
-                        (wind_m_s[0] - c.velocity_m_s[0]) * (0.12 * dt_seconds).min(1.0);
+                        (local_wind[0] - c.velocity_m_s[0]) * (0.12 * dt_seconds).min(1.0);
                     c.velocity_m_s[2] +=
-                        (wind_m_s[2] - c.velocity_m_s[2]) * (0.12 * dt_seconds).min(1.0);
+                        (local_wind[2] - c.velocity_m_s[2]) * (0.12 * dt_seconds).min(1.0);
 
                     let height = y as f32 * dy;
                     let pressure_hpa = 1000.0 * (-height / 8_400.0).exp();
@@ -318,6 +348,48 @@ mod tests {
                 && cell.liquid_g_kg.is_finite()
                 && cell.temperature_c.is_finite()
         }));
+    }
+
+    #[test]
+    fn initial_cloud_field_contains_distinct_lower_and_elevated_formations() {
+        let domain = CloudDomain::tropical_cumulus([24, 12, 24], [80.0, 100.0, 80.0]);
+        let mut lower_peak = (0.0_f32, 0_usize, 0_usize);
+        let mut upper_peak = (0.0_f32, 0_usize, 0_usize);
+        for z in 0..24 {
+            for x in 0..24 {
+                for y in 0..4 {
+                    let liquid = domain.cell(x, y, z).unwrap().liquid_g_kg;
+                    if liquid > lower_peak.0 {
+                        lower_peak = (liquid, x, z);
+                    }
+                }
+                for y in 8..12 {
+                    let liquid = domain.cell(x, y, z).unwrap().liquid_g_kg;
+                    if liquid > upper_peak.0 {
+                        upper_peak = (liquid, x, z);
+                    }
+                }
+            }
+        }
+        assert!(lower_peak.0 > 1.0, "lower cumulus layer lacks condensate");
+        assert!(upper_peak.0 > 0.4, "elevated cloud turret lacks condensate");
+        assert!(
+            lower_peak.1.abs_diff(upper_peak.1) >= 4
+                || lower_peak.2.abs_diff(upper_peak.2) >= 4,
+            "cloud layers should have distinct horizontal formations"
+        );
+    }
+
+    #[test]
+    fn spatial_wind_field_changes_local_cloud_advection() {
+        let mut domain = CloudDomain::tropical_cumulus([8, 8, 8], [80.0, 100.0, 80.0]);
+        for cell in &mut domain.cells {
+            cell.velocity_m_s = [0.0; 3];
+        }
+        domain.step_with_wind_field(1.0, |x, _z| [0.5 + x, 0.0, 0.0]);
+        let sheltered = domain.cell(0, 3, 3).unwrap().velocity_m_s[0];
+        let exposed = domain.cell(7, 3, 3).unwrap().velocity_m_s[0];
+        assert!(exposed > sheltered, "spatial wind did not change local advection");
     }
 
     #[test]

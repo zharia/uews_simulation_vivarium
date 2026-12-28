@@ -128,7 +128,10 @@ fn advance_cloud_simulation(
 ) {
     while cloud.advanced_minutes < environment.0.elapsed_minutes() {
         for _ in 0..6 {
-            cloud.domain.step(10.0, [environment.0.wind_x * 4.0, 0.0, environment.0.wind_z * 4.0]);
+            cloud.domain.step_with_wind_field(10.0, |x, z| {
+                let [wind_x, wind_z] = environment.0.wind_at(x, z);
+                [wind_x * 4.0, 0.0, wind_z * 4.0]
+            });
         }
 
         // Average the 24×24 cloud-domain surface fallout into the 4×4
