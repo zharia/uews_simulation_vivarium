@@ -324,6 +324,7 @@ impl TropicalEnvironment {
             // first-order infiltration capacity, not a universal soil constant.
             const SOIL_CAPACITY_MM: f32 = 150.0;
             const INFILTRATION_CAP_MM_PER_MIN: f32 = 0.20;
+            const DRAINAGE_MM_PER_MIN_AT_SATURATION: f32 = 0.015;
             let soil_storage_before = cell.soil_moisture * SOIL_CAPACITY_MM;
             let infiltration = rainfall_mm
                 .min(INFILTRATION_CAP_MM_PER_MIN)
@@ -357,7 +358,6 @@ impl TropicalEnvironment {
         self.cloud_fallout_mm_per_minute = fallout_mm.map(|amount| amount.max(0.0));
         const SOIL_CAPACITY_MM: f32 = 150.0;
         const INFILTRATION_CAP_MM_PER_MIN: f32 = 0.20;
-        const DRAINAGE_MM_PER_MIN_AT_SATURATION: f32 = 0.015;
 
         for (cell, rainfall_mm) in self.cells.iter_mut().zip(self.cloud_fallout_mm_per_minute) {
             cell.rainfall_mm += rainfall_mm;
