@@ -1684,3 +1684,37 @@ As of 28 December 2026, source candidate [7f6c616](https://github.com/zharia/uew
 The exact-head artifact is [vivarium-m1-render / 18009198241](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52192943212). Runtime telemetry records 60.001 seconds, 12 samples, 274.361% average CPU relative to one logical CPU and 519,036 KiB maximum RSS, on Mesa llvmpipe software Vulkan. Do not treat these as physical-GPU performance or power results.
 
 **Next M1 work is review, not feature expansion:** independently score the fresh render against the M1 visual matrix; then complete native desktop resize/F11 and target-GPU frame-time/resource checks. M1 remains ACTIVE / NOT ACCEPTED until explicit sign-off. M2 remains NOT STARTED. See [M1 Candidate Evidence Report](reviews/m1-candidate-evidence-2026-12-28.md), [M1 Evaluation Pack](reviews/m1-evaluation-pack.md) and [execution status](reviews/m1-execution-status-2026-12-28.md).
+
+
+## M2 implementation record — deterministic weather, hydrology and coupled environmental response — 28 December 2026
+
+**This record supersedes older chronological statements in this file that say M2 has not started.** M1 is DONE; M2 is ACTIVE.
+
+### Implemented on `main`
+
+- `6cfd3de` and `29cb45e`: introduced an engine-independent, seeded tropical environment model in `vivarium-core`. It evolves temperature, humidity, cloud fraction, wind, convective instability, localised showers and a 4×4 hydrology field. Hydrology records soil moisture, surface water and cumulative runoff. Rainfall is spatially sampled; infiltration, drying and runoff create consequences that persist after a shower passes.
+- `a07ad62` and `e572eae`: registered the environment as authoritative Bevy resource state. The fixed simulation schedule advances weather once per completed logical world minute, using the world clock's solar position and deterministic random stream. It does not depend on render-frame cadence.
+- `0439fac`: corrected the Rust formatting failure reported by the first integrated-head Linux quality job. The earlier CI attempt was cancelled by subsequent pushes; it is not verification.
+- `88058e9`, `7681f79`, `560fd60`: connected the live weather state to both the open-ocean plane and coastal shelf through one shared water material. The shader now biases broad wave directions and amplitude using wind speed, and modulates the surface response using cloud and rainfall. The material receives bounded wind/cloud/rain uniforms each render update.
+- `a2eff73`: connected cloud cover and rainfall to scene illumination. Increasing cloud and rain attenuate direct sunlight; cloud cover increases diffuse ambient fill. Regression tests cover monotonic response and bounded outputs.
+
+### Verification added
+
+- Core tests cover deterministic seeded histories, long-run bounded state, localised rainfall, persistent soil wetting, runoff generation, post-rain drying and finite/bounded rainfall sampling.
+- Application tests cover weather-uniform packing/clamping, cloud/rain lighting response and long-uptime wave-phase continuity.
+- No camera, terrain, shoreline, ocean datum, shelf geometry, RootCause asset, or fixed observer composition was changed.
+- No image capture or visual-review task is part of this M2 implementation checkpoint.
+
+### Exact-head verification state
+
+The formatting-only correction was committed at `0439fac`; its CI/CodeQL run was superseded by subsequent direct-to-main commits and cancelled. The current implementation head is `a2eff7344600bed4084de1a945f043b8eb990bfc`. Exact-head CI and CodeQL must complete on the final documentation commit before this implementation is called verified. No passing CI, shader validation, runtime behaviour, or target-GPU performance is claimed yet.
+
+### Remaining M2 work
+
+1. Complete exact-head formatting, compile, Clippy, unit-test, MSRV, dependency-policy and CodeQL gates; resolve any failures before further feature work.
+2. Validate the shader/material binding on the supported Bevy/WGPU path and run an unattended runtime observation. Existing CI render checks are useful for startup/frame continuity, not proof of weather quality.
+3. Add representative weather-transition and causal tests beyond bounded-state checks: fair-to-unsettled-to-wet evolution, shower passage across cells, and recovery under drying conditions.
+4. Measure the environmental update cost and confirm it remains bounded under long unattended operation.
+5. Only after those gates, assess whether rain/cloud presentation needs additional runtime effects. Do not add visual embellishments without a demonstrated gap in the approved style.
+
+**M2 remains ACTIVE.** The environmental model now has causal hydrology and drives water and lighting; it is not yet a completed, accepted vertical slice.
