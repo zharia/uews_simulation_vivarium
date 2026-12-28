@@ -1718,3 +1718,10 @@ The formatting-only correction was committed at `0439fac`; its CI/CodeQL run was
 5. Only after those gates, assess whether rain/cloud presentation needs additional runtime effects. Do not add visual embellishments without a demonstrated gap in the approved style.
 
 **M2 remains ACTIVE.** The environmental model now has causal hydrology and drives water and lighting; it is not yet a completed, accepted vertical slice.
+
+
+## M2 compile-gate correction — 28 December 2026
+
+Exact-head CI [52202614377](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52202614377) completed with failures on Windows, Linux and Rust 1.97.1. Formatting and dependency-policy checks passed; CodeQL [52202614345](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52202614345) passed. The compile failure was isolated to the application test module: the weather-lighting regression test called the module-private `weather_light_response` helper without importing it, and used `Vec2` without bringing that Bevy type into the test prelude. The production helper and runtime call site were present; this was a test-scope import defect, not a weather-model or shader error.
+
+Corrected directly on `main` in [99ec035](https://github.com/zharia/uews_simulation_vivarium/commit/99ec03541d43984635acf47206620204cab78940) by importing `weather_light_response` and `Vec2` into the test module. This is a narrow compile correction; no runtime behaviour, simulation parameters, terrain, camera, water geometry or shader logic changed. Exact-head CI and CodeQL for `99ec035` are now the required gates. M2 remains ACTIVE and unverified pending those results.
