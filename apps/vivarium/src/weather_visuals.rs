@@ -103,8 +103,8 @@ fn spawn_cloud_volume(
     let image = images.add(image);
 
     let material = materials.add(CloudVolumeMaterial {
-        bounds_min: Vec4::new(-15.0, 5.0, 6.0, 0.0),
-        bounds_size: Vec4::new(30.0, 10.0, 16.0, 0.0),
+        bounds_min: Vec4::new(-20.0, 10.0, -22.0, 0.0),
+        bounds_size: Vec4::new(40.0, 16.0, 20.0, 0.0),
         density_texture: image.clone(),
         weather: Vec4::new(
             environment.0.wind_x,
@@ -114,9 +114,9 @@ fn spawn_cloud_volume(
         ),
     });
     commands.spawn((
-        Mesh3d(meshes.add(Cuboid::new(30.0, 10.0, 16.0))),
+        Mesh3d(meshes.add(Cuboid::new(40.0, 16.0, 20.0))),
         MeshMaterial3d(material.clone()),
-        Transform::from_xyz(0.0, 10.0, 14.0),
+        Transform::from_xyz(0.0, 18.0, -12.0),
         Name::new("Solver-driven volumetric tropical cloud"),
     ));
     commands.insert_resource(CloudDensityField { image, material });
