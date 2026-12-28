@@ -1,10 +1,12 @@
 # Vivarium M1 — Candidate Engineering Review
 
-**Review baseline:** 28 December 2026  
-**Verified source:** `e84d2420bb366316e959081edb8713a972e8d993`  
+**Review date:** 28 December 2026  
+**Latest source candidate:** `4c308807d25505852ee5c9e6763c653f286c5992`  
+**Last fully verified source:** `e84d2420bb366316e959081edb8713a972e8d993`  
 **Milestone:** M1 — rendered tropical-island vertical slice  
 **Disposition:** **ACTIVE — NOT ACCEPTED**  
-**Evidence:** [CI 52184008195](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52184008195) · [CodeQL 52184008134](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52184008134) · [artifact 18005578584](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52184008195/artifacts/18005578584)
+**Current verification:** [CI 52191916560](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52191916560) · [CodeQL 52191916491](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52191916491) — in progress  
+**Last verified evidence:** [CI 52184008195](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52184008195) · [CodeQL 52184008134](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52184008134) · [artifact 18005578584](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52184008195/artifacts/18005578584)
 
 ---
 
@@ -12,7 +14,7 @@
 
 The current candidate is a compact, fixed-observer island environment. Its landform is a single continuous heightfield, its irregular shoreline is shared with a graded shallow-water annulus, and the scene is framed by a broad ocean plane and atmospheric sky. The water annulus is translucent and animated by two broad, low-frequency fragment-shader fields. Its mesh is static; no fluid solver or per-frame CPU geometry deformation is used.
 
-The exact source candidate above has passed the repository's automated Linux and Windows quality gates, MSRV check, dependency policy, CodeQL analysis, Linux render smoke test, 60-second observation, artifact publication and all-target tests. Those results establish technical build/render integrity under the tested CI environment. They do not establish aesthetic acceptance or performance on the intended physical GPU.
+The preceding source `e84d242` passed the complete automated verification suite. The latest refinement replaces the shared elapsed-time shader input with two independently wrapped phase components. This removes the arbitrary 4,096-second reset that could make both wave fields jump simultaneously. The first CI attempt caught rustfmt differences; the formatter correction is in `4c30880`. Exact-head CI and CodeQL for the corrected source are in progress. The previous candidate's passing results do not yet verify the phase refinement.
 
 ## 2. Visual and compositional invariants
 
@@ -24,7 +26,7 @@ The approved miniature-world direction remains unchanged:
 - Fixed elevated observer and restrained daylight.
 - Naturalistic, low-frequency movement rather than conspicuous repeated animation.
 
-Protected composition parameters:
+Protected parameters:
 
 | Parameter | Value |
 |---|---:|
@@ -43,9 +45,9 @@ These are protected values, not open tuning suggestions. The closer-camera exper
 
 ## 3. Landform and provenance
 
-The landform is generated from a 129×129, little-endian R16 heightfield (33,282 bytes) produced by the pinned RootCause CLI R16 workflow. Vivarium consumes this generated file as an offline asset. It does not invoke RootCause at application startup and does not include RootCause as a Cargo runtime dependency.
+The landform is generated from a 129×129 little-endian R16 heightfield (33,282 bytes) produced by the pinned RootCause CLI R16 workflow. Vivarium consumes this generated file as an offline asset. It does not invoke RootCause at application startup and does not include RootCause as a Cargo runtime dependency.
 
-The continuous terrain surface owns both upland and beach colour transitions. This avoids the intersecting overlay surfaces that previously produced hard colour islands. Geometry is generated once at startup.
+The continuous terrain surface owns both upland and beach colour transitions. Geometry is generated once at startup.
 
 ## 4. Coastal-water construction
 
@@ -64,13 +66,9 @@ The shallow shelf is an annular mesh following the island's irregular coastline:
 | Clearance above ocean plane | 0.004 m |
 | Generation | Once at startup |
 
-The colour ramp is interpolated in linear light. Alpha decreases monotonically from 0.58 at the shore to 0.30 offshore, allowing the underlying ocean plane to contribute to the visible coastal colour. The shelf and open ocean share roughness 0.32 and metallic 0.08 to reduce a material-response discontinuity at the outer edge.
+The colour ramp is interpolated in linear light. Alpha decreases monotonically from 0.58 at the shore to 0.30 offshore, allowing the underlying ocean plane to contribute to the visible coastal colour. The shelf and open ocean share roughness 0.32 and metallic 0.08.
 
-### Animated wave treatment
-
-Two broad directional sine fields modulate fragment luminance by at most ±3.5%. Their spatial frequencies and velocities are deliberately restrained. CPU-side work is limited to updating one two-component phase uniform; the wave fields are evaluated per fragment. The phase components are wrapped independently to their own (2\pi) periods, avoiding the arbitrary 4,096-second phase reset in the previous implementation.
-
-This remains an illustrative surface treatment, not a physical water model. It does not simulate fluid flow, wave propagation, shore interaction, weather or changing sea state.
+Two broad directional sine fields modulate fragment luminance by at most ±3.5%. CPU-side work is limited to updating one two-component phase uniform; the wave fields are evaluated per fragment. Each phase is wrapped by its own (2\pi) period, so there is no shared arbitrary-duration reset. This remains an illustrative water surface, not a fluid simulation.
 
 ### Geometry memory estimate
 
@@ -82,74 +80,53 @@ This remains an illustrative surface treatment, not a physical water model. It d
 | Indices | 73,728 bytes |
 | **Total** | **206,848 bytes (202 KiB)** |
 
-This is raw mesh payload only. It excludes allocator capacity, engine bookkeeping, GPU alignment, staging buffers and driver allocations; it is not a total GPU-memory measurement.
+This is raw mesh payload only. It excludes allocator capacity, engine bookkeeping, GPU alignment, staging buffers and driver allocations.
 
-## 5. Automated verification
+## 5. Verified baseline
 
-Exact-head [CI 52184008195](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52184008195) passed:
+The preceding exact-head [CI 52184008195](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52184008195) passed Linux/Windows quality, Rust 1.97.1 MSRV, dependency policy, rendered-scene smoke/capture, 60-second observation, mandatory PNG + JSON publication, and Linux all-target tests (**21 application + 2 core; zero failures**). Exact-head [CodeQL 52184008134](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52184008134) passed Rust and GitHub Actions analyses.
 
-- Linux formatting, provenance and action-pin checks.
-- Linux workspace compilation and Clippy.
-- Linux full-scene render smoke/capture, 60-second observation, second-frame verification and clean shutdown.
-- Mandatory PNG + runtime JSON artifact publication.
-- Linux all-target tests: **21 application + 2 core; zero failures**.
-- Windows workspace compilation, Clippy and tests.
-- Rust 1.97.1 minimum-supported-version check.
-- Dependency policy.
+Artifact [18005578584](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52184008195/artifacts/18005578584) contains the 1280×720 PNG and runtime JSON. SHA-256: `768fa5d444472e30499ba09eeb0675dbfea45637f0381293fb18d3cf2779c947`. GitHub retention expires 3 January 2027.
 
-Exact-head [CodeQL 52184008134](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52184008134) passed both Rust and GitHub Actions analyses.
+The capture harness verified sky, ocean, sand and vegetation regions, then a second non-blank 1280×720 frame after the observation. Runtime telemetry recorded 12 samples over 60.0 seconds, 276.95% average CPU relative to one logical CPU, and 515,604 KiB maximum RSS.
 
-### Render/runtime evidence
+**Measurement limitation:** this was Mesa llvmpipe software Vulkan on a GitHub-hosted runner. These figures are not target-GPU performance, power, frame-pacing or idle-resource evidence.
 
-The fresh [vivarium-m1-render artifact 18005578584](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52184008195/artifacts/18005578584) contains a 1280×720 PNG and runtime JSON. SHA-256: `768fa5d444472e30499ba09eeb0675dbfea45637f0381293fb18d3cf2779c947`. GitHub retention expires 3 January 2027.
+## 6. Current exact-head verification
 
-The capture harness verified sky, ocean, sand and vegetation regions, then verified a second non-blank 1280×720 frame after the observation. Runtime telemetry recorded 12 samples over 60.0 seconds, 276.95% average CPU relative to one logical CPU, and 515,604 KiB maximum RSS.
+The latest phase-continuity change is source candidate `4c308807d25505852ee5c9e6763c653f286c5992`. Its first run, [CI 52191807607](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52191807607), stopped at rustfmt and was superseded. The reported differences were formatting-only. They were corrected in `4c30880`.
 
-**Measurement limitation:** this was Mesa llvmpipe software Vulkan on a GitHub-hosted runner. The CPU/RSS values are diagnostic measurements of that software-rendered CI environment. They are not target-GPU performance, power, frame-pacing or idle-resource evidence.
-
-## 6. Regression coverage
-
-The current suite covers, among other items:
-
-- Continuous landform, shoreline datum and compact island footprint.
-- RootCause asset dimensions, metadata revision, seed and meaningful relief.
-- Terrain normals and bounded terrain/sand colour variation.
-- Shallow annulus topology, winding, seam closure, finite attributes and coastline conformity.
-- Linear-light shelf palette and shore-to-offshore opacity progression.
-- Windowed/borderless-fullscreen state transitions.
-- Water phase wrapping (introduced in the next candidate; requires its own exact-head CI before it is considered verified).
-
-Geometry/data tests do not replace visual review or physical-device rendering.
+Replacement [CI 52191916560](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52191916560) and [CodeQL 52191916491](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52191916491) are running against the corrected source. Until they complete, the phase change is **not yet verified** and the preceding evidence must not be represented as exact-head verification.
 
 ## 7. M1 acceptance register
 
-| Acceptance gate | State | Evidence / closure condition |
+| Acceptance gate | State | Closure condition |
 |---|---|---|
-| Linux and Windows quality | PASS | Exact-head CI above |
-| MSRV and dependency policy | PASS | Exact-head CI above |
-| CodeQL | PASS | Exact-head CodeQL above |
-| Render smoke and 60-second observation | PASS | CI artifact and runtime JSON |
-| Latest translucent-water image visually inspected | OPEN | Inspect the exact candidate PNG; assess transparency, shoreline transition, tonal seam and wave subtlety |
-| Native desktop resize behaviour | OPEN | Run on a physical desktop session |
-| F11 borderless fullscreen and restoration | OPEN | Verify entry/exit on the target desktop/window manager |
-| Target-GPU frame pacing | OPEN | Record frame-time distribution and renderer/device details |
+| Preceding candidate Linux/Windows quality | PASS | CI 52184008195 |
+| Preceding candidate MSRV/dependency policy | PASS | CI 52184008195 |
+| Preceding candidate CodeQL | PASS | CodeQL 52184008134 |
+| Latest phase-continuity candidate | IN PROGRESS | Exact-head CI and CodeQL above |
+| Latest translucent-water image visually inspected | OPEN | Inspect exact candidate PNG for transparency, shoreline transition, tonal seam and wave subtlety |
+| Native desktop resize behaviour | OPEN | Validate on physical desktop |
+| F11 borderless fullscreen/restoration | OPEN | Verify entry and exit on target desktop/window manager |
+| Target-GPU frame pacing | OPEN | Record frame-time distribution and device/renderer |
 | Target-GPU idle-resource behaviour | OPEN | Observe idle CPU/GPU use after warm-up |
 | Maintainer visual sign-off | OPEN | Explicit acceptance after evidence review |
 
-**M1 is not accepted. M2 is not started.** No later-milestone weather, fauna, vegetation simulation or RootCause runtime integration should be pulled into this acceptance work.
+**M1 is not accepted. M2 is not started.** Do not pull later-milestone weather, fauna, vegetation simulation or RootCause runtime integration into this acceptance work.
 
-## 8. Review protocol
+## 8. Visual review protocol
 
-Review the exact artifact associated with the exact source commit; do not substitute a PNG from an earlier opaque-shelf candidate. At native resolution, assess:
+Use a render artifact produced by the exact source commit under review; do not substitute an image from an earlier opaque-shelf candidate. At native resolution, assess:
 
-1. Whether the shelf reads as shallow, layered water rather than a turquoise plate or detached halo.
-2. Whether the substrate remains perceptible through the water gradient.
-3. Whether the outer shelf joins the open ocean without a specular or colour ring.
-4. Whether the two wave fields are broad and quiet, without visible beating, flicker or distracting repetition.
-5. Whether the island silhouette, camera framing, sand rim and negative-space balance remain intact.
+1. Does the shelf read as shallow, layered water rather than a turquoise plate or detached halo?
+2. Does the substrate remain perceptible through the water gradient?
+3. Does the outer shelf join the open ocean without a specular or colour ring?
+4. Are the two wave fields broad and quiet, without beating, flicker or distracting repetition?
+5. Are the island silhouette, camera framing, sandy rim and negative-space balance preserved?
 
-A visually defective result should be corrected before M1 sign-off. Automated pixel-region checks are scene-presence checks only; they cannot certify these aesthetic properties.
+Automated pixel-region checks establish scene presence only. They cannot certify these aesthetic properties.
 
 ---
 
-**Current baseline:** `e84d2420bb366316e959081edb8713a972e8d993` is technically verified by CI and CodeQL, but the translucent-water render has not yet received human visual inspection. The next source candidate described in this review must earn its own exact-head evidence; it does not inherit the preceding candidate's CI result.
+**Current disposition:** the preceding candidate is technically verified. The current phase-continuity refinement is awaiting its own exact-head CI and CodeQL evidence. Visual inspection, native desktop checks, target-GPU measurements and maintainer acceptance remain open.
