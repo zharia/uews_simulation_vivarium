@@ -61,6 +61,8 @@ Source-level tests now cover:
 
 The renderer updates one 1,400-quad rain mesh and one 24 × 12 × 24 R8 cloud-density texture. The volume shader performs 48 front-to-back samples per covered pixel; the rain sampler performs one bounded scalar sample per particle per frame. Runtime cost still needs measurement on the target GPU; the CI llvmpipe result is not a target-hardware benchmark.
 
+The CPU solver/hydrology benchmark is reproducible with `bash scripts/benchmark-weather-systems.sh`. CI retains its JSON output as the `vivarium-weather-performance` artifact. This benchmark isolates cloud-solver and 4×4 hydrology cost; it does not substitute for target-GPU volume-renderer profiling.
+
 ## 3-D cloud volume integration
 
 The engine-independent warm-cloud prototype in
