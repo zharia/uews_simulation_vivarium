@@ -1,7 +1,7 @@
 # Weather visualisation architecture
 
 **Status:** Partial implementation on `main`; exact-head verification pending  
-**Volumetric renderer source head:** `fb37f41d303b45f11f2fa3d598cdb8d108bc060e`  
+**Volumetric renderer source head:** `d59740f9dea3e63a0a115bedb74c6fdc7c3cb3ff`  
 **Engine:** Bevy 0.20.1
 
 ## Purpose
