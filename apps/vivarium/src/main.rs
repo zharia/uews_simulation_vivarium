@@ -513,9 +513,9 @@ fn build_shallow_shelf() -> Mesh {
     mesh
 }
 
-/// Advance the shallow-water shader's single time uniform. The broad wave field
-/// is evaluated in the fragment shader; no mesh vertices or CPU-side wave grid
-/// are updated each frame.
+/// Advance the shallow-water shader's two wrapped phase uniforms. The broad
+/// wave fields are evaluated in the fragment shader; no mesh vertices or
+/// CPU-side wave grid are updated each frame.
 fn animate_shallow_water(
     time: Res<Time>,
     mut materials: ResMut<Assets<ExtendedMaterial<StandardMaterial, ShallowWaterExtension>>>,
@@ -523,7 +523,10 @@ fn animate_shallow_water(
         &MeshMaterial3d<ExtendedMaterial<StandardMaterial, ShallowWaterExtension>>,
     >,
 ) {
-    let wave_phases = shallow_water_wave_phases(time.elapsed_secs());
+    // Keep phase arithmetic in f64: the scene is intended to remain alive
+    // for long periods, and f32 elapsed time progressively loses sub-frame
+    // precision as uptime grows.
+    let wave_phases = shallow_water_wave_phases(time.elapsed_secs_f64());
     for material_handle in &water_entities {
         if let Some(mut material) = materials.get_mut(&material_handle.0) {
             material.extension.wave_phases = wave_phases;
@@ -535,9 +538,12 @@ fn animate_shallow_water(
 ///
 /// Wrapping each phase by its own period avoids the discontinuous visual jump
 /// caused by resetting a shared elapsed-time uniform at an arbitrary duration.
-fn shallow_water_wave_phases(elapsed_seconds: f32) -> Vec2 {
-    let tau = std::f32::consts::TAU;
-    Vec2::new((elapsed_seconds * 0.11).rem_euclid(tau), (elapsed_seconds * -0.075).rem_euclid(tau))
+fn shallow_water_wave_phases(elapsed_seconds: f64) -> Vec2 {
+    let tau = std::f64::consts::TAU;
+    Vec2::new(
+        (elapsed_seconds * 0.11_f64).rem_euclid(tau) as f32,
+        (elapsed_seconds * -0.075_f64).rem_euclid(tau) as f32,
+    )
 }
 
 /// Add Bevy's Earth-like scattering medium for a physically based sky.
@@ -629,11 +635,11 @@ mod tests {
     #[test]
     fn shallow_water_wave_phases_wrap_without_changing_wave_state() {
         let tau = std::f32::consts::TAU;
-        let phases = shallow_water_wave_phases(1_000_000.0);
+        let phases = shallow_water_wave_phases(1_000_000_000.0);
         assert!((0.0..tau).contains(&phases.x));
         assert!((0.0..tau).contains(&phases.y));
 
-        for elapsed in [0.0, 1.0, 60.0, 4096.0, 1_000_000.0] {
+        for elapsed in [0.0, 1.0, 60.0, 4096.0, 1_000_000.0, 1_000_000_000.0] {
             let phases = shallow_water_wave_phases(elapsed);
             assert!(phases.is_finite());
             assert!((0.0..tau).contains(&phases.x));
@@ -642,13 +648,13 @@ mod tests {
 
         // Crossing either phase's wrap boundary must preserve its sine/cosine
         // state, even though the stored scalar phase moves from TAU to zero.
-        let cycle_a = tau / 0.11;
+        let cycle_a = std::f64::consts::TAU / 0.11_f64;
         let before_a = shallow_water_wave_phases(cycle_a - 0.001).x;
         let after_a = shallow_water_wave_phases(cycle_a + 0.001).x;
         assert!((before_a.sin() - after_a.sin()).abs() < 0.001);
         assert!((before_a.cos() - after_a.cos()).abs() < 0.001);
 
-        let cycle_b = tau / 0.075;
+        let cycle_b = std::f64::consts::TAU / 0.075_f64;
         let before_b = shallow_water_wave_phases(cycle_b - 0.001).y;
         let after_b = shallow_water_wave_phases(cycle_b + 0.001).y;
         assert!((before_b.sin() - after_b.sin()).abs() < 0.001);
