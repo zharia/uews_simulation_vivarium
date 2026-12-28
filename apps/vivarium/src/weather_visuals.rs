@@ -321,7 +321,7 @@ mod tests {
         let density = super::cloud_density_bytes(&domain, 0.8);
         assert_eq!(density.len(), 24 * 12 * 24);
         assert!(density.iter().any(|sample| *sample > 0));
-        assert!(density.iter().any(|sample| *sample == 0));
+        assert!(density.contains(&0));
     }
 
     #[test]
