@@ -35,6 +35,8 @@ struct CloudVolumeMaterial {
     #[texture(2, dimension = "3d")]
     #[sampler(3)]
     density_texture: Handle<Image>,
+    #[uniform(4)]
+    weather: Vec4,
 }
 
 impl Material for CloudVolumeMaterial {
@@ -58,6 +60,7 @@ impl Material for CloudVolumeMaterial {
 #[derive(Resource)]
 struct CloudDensityField {
     image: Handle<Image>,
+    material: Handle<CloudVolumeMaterial>,
 }
 
 #[derive(Clone, Copy)]
@@ -83,9 +86,10 @@ fn spawn_cloud_volume(
     mut materials: ResMut<Assets<CloudVolumeMaterial>>,
     mut images: ResMut<Assets<Image>>,
     cloud: Res<CloudSimulationState>,
+    environment: Res<EnvironmentState>,
 ) {
     let [nx, ny, nz] = cloud.domain.dimensions();
-    let density = cloud_density_bytes(&cloud.domain);
+    let density = cloud_density_bytes(&cloud.domain, environment.0.cloud_cover);
     let mut image = Image::new_fill(
         Extent3d {
             width: nx as u32,
@@ -104,6 +108,23 @@ fn spawn_cloud_volume(
         bounds_min: Vec4::new(-15.0, 5.0, 6.0, 0.0),
         bounds_size: Vec4::new(30.0, 10.0, 16.0, 0.0),
         density_texture: image.clone(),
+        weather: Vec4::new(
+            environment.0.wind_x,
+            environment.0.wind_z,
+            environment.0.cloud_cover,
+            (environment.0.rain_rate_mm_per_hour / 30.0).clamp(0.0, 1.0),
+        ),
+    });
+    let material = materials.add(CloudVolumeMaterial {
+        bounds_min: Vec4::new(-15.0, 5.0, 6.0, 0.0),
+        bounds_size: Vec4::new(30.0, 10.0, 16.0, 0.0),
+        density_texture: image.clone(),
+        weather: Vec4::new(
+            environment.0.wind_x,
+            environment.0.wind_z,
+            environment.0.cloud_cover,
+            (environment.0.rain_rate_mm_per_hour / 30.0).clamp(0.0, 1.0),
+        ),
     });
     commands.spawn((
         Mesh3d(meshes.add(Cuboid::new(30.0, 10.0, 16.0))),
@@ -111,23 +132,36 @@ fn spawn_cloud_volume(
         Transform::from_xyz(0.0, 10.0, 14.0),
         Name::new("Solver-driven volumetric tropical cloud"),
     ));
-    commands.insert_resource(CloudDensityField { image });
+    commands.insert_resource(CloudDensityField { image, material });
 }
 
 fn update_cloud_volume_texture(
     cloud: Res<CloudSimulationState>,
+    environment: Res<EnvironmentState>,
     field: Res<CloudDensityField>,
     mut images: ResMut<Assets<Image>>,
+    mut materials: ResMut<Assets<CloudVolumeMaterial>>,
 ) {
-    if !cloud.is_changed() {
+    if !cloud.is_changed() && !environment.is_changed() {
         return;
     }
     if let Some(image) = images.get_mut(&field.image) {
-        image.data = Some(cloud_density_bytes(&cloud.domain));
+        image.data = Some(cloud_density_bytes(&cloud.domain, environment.0.cloud_cover));
+    }
+    if let Some(material) = materials.get_mut(&field.material) {
+        material.weather = Vec4::new(
+            environment.0.wind_x,
+            environment.0.wind_z,
+            environment.0.cloud_cover,
+            (environment.0.rain_rate_mm_per_hour / 30.0).clamp(0.0, 1.0),
+        );
     }
 }
 
-fn cloud_density_bytes(domain: &vivarium_core::cloud::CloudDomain) -> Vec<u8> {
+fn cloud_density_bytes(
+    domain: &vivarium_core::cloud::CloudDomain,
+    cloud_cover: f32,
+) -> Vec<u8> {
     let [nx, ny, nz] = domain.dimensions();
     let mut density = Vec::with_capacity(nx * ny * nz);
     // Bevy's 3-D image layout is x-fastest, then y, then z. CloudDomain uses
@@ -136,7 +170,11 @@ fn cloud_density_bytes(domain: &vivarium_core::cloud::CloudDomain) -> Vec<u8> {
         for y in 0..ny {
             for x in 0..nx {
                 let liquid = domain.cell(x, y, z).map_or(0.0, |cell| cell.liquid_g_kg);
-                density.push((liquid / 2.5).clamp(0.0, 1.0).mul_add(255.0, 0.5) as u8);
+                let coverage_response = 0.12 + cloud_cover.clamp(0.0, 1.0) * 0.88;
+                density.push(
+                    (liquid / 2.5 * coverage_response).clamp(0.0, 1.0).mul_add(255.0, 0.5)
+                        as u8,
+                );
             }
         }
     }
@@ -297,7 +335,7 @@ mod tests {
     fn volume_texture_contains_the_initial_solver_condensate_field() {
         let domain =
             vivarium_core::cloud::CloudDomain::tropical_cumulus([24, 12, 24], [80.0, 100.0, 80.0]);
-        let density = super::cloud_density_bytes(&domain);
+        let density = super::cloud_density_bytes(&domain, 0.8);
         assert_eq!(density.len(), 24 * 12 * 24);
         assert!(density.iter().any(|sample| *sample > 0));
         assert!(density.iter().any(|sample| *sample == 0));
