@@ -1804,3 +1804,8 @@ The first morphology increment is committed directly to `main` as [82f9e6a](http
 - A fresh render artifact must be inspected before the morphology gate can be accepted. The test proves separated initial condensate formations, not that the final rendered cloud appearance is aesthetically accepted.
 
 **Disposition:** morphology refinement is in progress; M2 remains ACTIVE and M3 remains PENDING. The next task is exact-head verification and fresh-capture inspection, followed by any narrowly evidenced correction.
+
+
+### Exact-head formatting correction — 28 December 2026
+
+CI [52388053974](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52388053974) correctly stopped at the Rust formatting gate. The failure was limited to rustfmt's preferred line wrapping in the new condensate-column test; no compile, Clippy or test result was produced by that run. Applied the formatter's exact layout without behavioural changes in [b756938](https://github.com/zharia/uews_simulation_vivarium/commit/b7569385d4a6cd18e00574e241877c14a4bb9584). Replacement exact-head CI [52388194218](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52388194218) and CodeQL [52388194070](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52388194070) are pending against `b756938`. The earlier 82f9e6a verification is superseded; no exact-head pass or visual acceptance is claimed.
