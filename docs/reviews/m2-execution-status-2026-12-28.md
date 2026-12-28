@@ -149,3 +149,30 @@ M2 remains ACTIVE. The cloud morphology acceptance gate is not yet closed; light
 ### Exact-head formatting correction — 28 December 2026
 
 CI [52388053974](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52388053974) correctly stopped at the Rust formatting gate. The failure was limited to rustfmt's preferred line wrapping in the new condensate-column test; no compile, Clippy or test result was produced by that run. Applied the formatter's exact layout without behavioural changes in [b756938](https://github.com/zharia/uews_simulation_vivarium/commit/b7569385d4a6cd18e00574e241877c14a4bb9584). Replacement exact-head CI [52388194218](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52388194218) and CodeQL [52388194070](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52388194070) are pending against `b756938`. The earlier 82f9e6a verification is superseded; no exact-head pass or visual acceptance is claimed.
+
+
+## Exact-head visual review and renderer refinement — 29 December 2026
+
+**Reviewed render source:** `b7569385d4a6cd18e00574e241877c14a4bb9584`  
+**Evidence:** [weather validation artifact 18088474270](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52388194218/artifacts/18088474270)  
+**Exact-head CI:** [52388194218](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52388194218) — passed Linux and Windows quality, compile, Clippy and tests, MSRV, dependency policy, four-state rendering capture and benchmarks.  
+**Exact-head CodeQL:** [52388194070](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52388194070) — Rust and Actions analyses passed.
+
+### Visual finding
+
+The four 1280×720 images were independently inspected. They preserve the island/ocean composition and clearly distinguish fair, overcast, rain and storm conditions. Rain and storm show increasing precipitation. The cloud formations, however, remain broad, soft-edged discs with insufficient vertical structure and internal lighting. The solver test proves separated condensate columns; it does not prove visually convincing cumulus. The morphology gate therefore remains OPEN.
+
+The 60-second fair and overcast CI observations report approximately 371% CPU relative to one logical CPU and maximum RSS of approximately 549,304 KiB and 546,572 KiB respectively. The adapter is Mesa llvmpipe software Vulkan on a two-core GitHub runner. These figures are evidence of the hosted software-renderer workload only; they are not physical-GPU frame pacing, power or production resource measurements.
+
+### Renderer correction candidate
+
+Committed directly to `main` as [d869a06](https://github.com/zharia/uews_simulation_vivarium/commit/d869a06d38f38e87d5d3b0807c638eba19165ed2):
+
+- Increased raymarch sampling from 32 to 48 steps.
+- Added deterministic multi-scale density-boundary erosion to break the uniformly blurred silhouette while retaining the solver's 3-D condensate as the sole cloud-shape source.
+- Added a local density-gradient estimate from the solver texture to light crowns and shade cloud undersides.
+- Retained the fixed volume bounds, camera, island, ocean, weather model and dependencies.
+
+Exact-head CI [52400980511](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52400980511) and CodeQL [52400980510](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52400980510) were triggered for this candidate. Their outcomes and fresh rendered images must be inspected before accepting the correction. This candidate is not yet verified or visually accepted.
+
+**Next action:** complete the d869a06 exact-head CI/CodeQL gates and inspect its new four-state render. If it materially improves cloud form without artefacts or unacceptable runtime cost, retain it; otherwise correct the measured defect. Do not mark M2 complete while atmospheric events, long-sequence evidence and target-hardware profiling remain open.
