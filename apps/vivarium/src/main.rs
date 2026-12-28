@@ -15,7 +15,7 @@ use bevy::{
     shader::ShaderRef,
     window::{MonitorSelection, PrimaryWindow, WindowMode},
 };
-use vivarium_core::{cloud::CloudDomain, TropicalEnvironment, WeatherRegime, WorldClock};
+use vivarium_core::{TropicalEnvironment, WeatherRegime, WorldClock, cloud::CloudDomain};
 
 mod weather_visuals;
 use weather_visuals::WeatherVisualsPlugin;
@@ -124,10 +124,7 @@ fn advance_cloud_simulation(
 ) {
     while cloud.advanced_minutes < environment.0.elapsed_minutes() {
         for _ in 0..6 {
-            cloud.domain.step(
-                10.0,
-                [environment.0.wind_x * 4.0, 0.0, environment.0.wind_z * 4.0],
-            );
+            cloud.domain.step(10.0, [environment.0.wind_x * 4.0, 0.0, environment.0.wind_z * 4.0]);
         }
         cloud.advanced_minutes += 1;
     }
