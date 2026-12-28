@@ -154,13 +154,16 @@ fn spawn_rain_field(
     for (index, particle) in particles.iter().enumerate() {
         let y = RAIN_BOTTOM + particle.phase * (RAIN_TOP - RAIN_BOTTOM);
         let centre = Vec3::new(particle.x, y, particle.z);
-        let half_width = Vec3::X * particle.width;
+        let half_width = Vec3::X * (particle.width + 4.0);
+        let depth_margin = Vec3::Z * 4.0;
         let end = centre + Vec3::new(0.0, -particle.length, 0.0);
+        // The initial bounds include the maximum wind displacement so the
+        // renderer's static mesh AABB remains conservative during animation.
         positions.extend_from_slice(&[
-            (centre - half_width).to_array(),
-            (centre + half_width).to_array(),
-            (end + half_width).to_array(),
-            (end - half_width).to_array(),
+            (centre - half_width - depth_margin).to_array(),
+            (centre + half_width + depth_margin).to_array(),
+            (end + half_width + depth_margin).to_array(),
+            (end - half_width - depth_margin).to_array(),
         ]);
         normals.extend_from_slice(&[[0.0, 0.0, 1.0]; 4]);
         uvs.extend_from_slice(&[[0.0, 0.0], [1.0, 0.0], [1.0, 1.0], [0.0, 1.0]]);
@@ -220,12 +223,8 @@ fn update_rain_field(
         let local_rate = environment.0.rainfall_at(sample_x, sample_z);
         let density_limit = (local_rate / 18.0).clamp(0.0, 1.0);
         if local_rate < 0.35 || particle.density > density_limit {
-            positions.extend_from_slice(&[
-                [particle.x, -20.0, particle.z],
-                [particle.x, -20.0, particle.z],
-                [particle.x, -20.0, particle.z],
-                [particle.x, -20.0, particle.z],
-            ]);
+            let hidden = [particle.x, RAIN_BOTTOM, particle.z];
+            positions.extend_from_slice(&[hidden, hidden, hidden, hidden]);
             continue;
         }
 
