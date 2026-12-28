@@ -93,7 +93,7 @@ parameter, not a calibrated soil-specific hydraulic conductivity.
 ## Known limitations and next gates
 
 - The 4×4 hydrology field remains coarse. Terrain wetting follows the moving rain footprint, not a high-resolution soil-moisture texture.
-- Soil drainage/percolation and spatial progression of soil wetting still need dedicated tests and parameter calibration.
+- Soil drainage/percolation and spatial soil wetting now have dedicated regression tests; the reference drainage coefficient still requires calibration against target soil classes.
 - The natural weather cycle is deterministic for a seed, but its climatology is not yet calibrated against an external meteorological dataset.
 - Validate the new 3-D volume shader/material on the supported render backends and inspect its actual Bevy output; source integration alone is not visual acceptance.
 - The new fallout-to-hydrology path needs exact-head regression and runtime verification, including an end-to-end mass-balance audit across cloud columns and 4×4 surface tiles.
