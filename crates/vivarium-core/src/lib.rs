@@ -382,6 +382,36 @@ impl TropicalEnvironment {
         self.cloud_fallout_mm_per_minute.iter().copied().fold(0.0, f32::max) * 60.0
     }
 
+    /// Sample the shared wind field at normalised island coordinates [0,1]².
+    ///
+    /// The prevailing vector already contains the seeded, bounded gust progression.
+    /// Local exposure is lower in the island interior and rises towards the coast;
+    /// the upwind side receives slightly greater exposure than the sheltered lee.
+    /// A smooth, bounded local gust modulation avoids discontinuous cell boundaries.
+    #[must_use]
+    pub fn wind_at(&self, x: f32, z: f32) -> [f32; 2] {
+        let x = x.clamp(0.0, 1.0);
+        let z = z.clamp(0.0, 1.0);
+        let edge_exposure = (2.0 * (x - 0.5).abs())
+            .max(2.0 * (z - 0.5).abs())
+            .clamp(0.0, 1.0);
+        let speed = self.wind_x.hypot(self.wind_z);
+        let directional_exposure = if speed > 1.0e-6 {
+            let upwind_projection =
+                ((0.5 - x) * (self.wind_x / speed) + (0.5 - z) * (self.wind_z / speed))
+                    * 2.0;
+            0.92 + 0.08 * ((upwind_projection + 1.0) * 0.5).clamp(0.0, 1.0)
+        } else {
+            1.0
+        };
+        let shelter = (0.58 + 0.42 * edge_exposure) * directional_exposure;
+        let minute_phase = (self.elapsed_minutes % 1024) as f32 * 0.03125;
+        let local_phase = x * 12.7 + z * 9.2 + minute_phase;
+        let local_gust = 1.0 + local_phase.sin() * 0.04;
+        let scale = shelter * local_gust;
+        [self.wind_x * scale, self.wind_z * scale]
+    }
+
     /// Sample local rainfall at normalised island coordinates [0,1]².
     #[must_use]
     pub fn rainfall_at(&self, x: f32, z: f32) -> f32 {
@@ -427,6 +457,36 @@ mod environment_tests {
 
         assert!(weather.cells[1].drainage_mm > weather.cells[0].drainage_mm);
         assert!(weather.cells[1].drainage_mm > 0.1);
+    }
+
+    #[test]
+    fn local_wind_is_sheltered_interior_and_more_exposed_at_coast() {
+        let mut weather = TropicalEnvironment::new();
+        weather.wind_x = 0.8;
+        weather.wind_z = 0.0;
+        let interior = weather.wind_at(0.5, 0.5);
+        let coast = weather.wind_at(1.0, 0.5);
+        let interior_speed = interior[0].hypot(interior[1]);
+        let coast_speed = coast[0].hypot(coast[1]);
+
+        assert!(interior_speed < coast_speed);
+        assert!(coast_speed <= 0.84);
+        assert!(interior_speed >= 0.0);
+    }
+
+    #[test]
+    fn local_wind_sampling_is_bounded_clamped_and_deterministic() {
+        let mut weather = TropicalEnvironment::new();
+        weather.wind_x = 0.7;
+        weather.wind_z = -0.3;
+        let first = weather.wind_at(0.25, 0.75);
+        let repeated = weather.wind_at(0.25, 0.75);
+        let clamped = weather.wind_at(-2.0, 3.0);
+
+        assert_eq!(first, repeated);
+        assert_eq!(clamped, weather.wind_at(0.0, 1.0));
+        assert!(first[0].is_finite() && first[1].is_finite());
+        assert!(first[0].hypot(first[1]) <= weather.wind_x.hypot(weather.wind_z) * 1.04);
     }
 
     #[test]
