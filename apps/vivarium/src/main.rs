@@ -156,9 +156,15 @@ fn advance_world_clock(
     // ticks. Catch-up is explicit, so altered fixed rates do not alter weather.
     let completed_minutes = world.0.elapsed_seconds() / 60;
     while environment.0.elapsed_minutes() < completed_minutes {
-        let solar_fraction = world.0.day_fraction() as f32;
+        let next_minute = environment.0.elapsed_minutes().saturating_add(1);
+        let solar_fraction = solar_fraction_at_minute(next_minute);
         environment.0.advance_minute(&mut world.0, solar_fraction);
     }
+}
+
+/// Solar phase at the end of a logical world minute, independent of catch-up size.
+fn solar_fraction_at_minute(minute: u64) -> f32 {
+    (minute % 1_440) as f32 / 1_440.0
 }
 
 /// Install the single fixed observer camera used by the ambient presentation.
@@ -689,7 +695,7 @@ fn announce_startup() {
 mod tests {
     use super::{
         DAYLIGHT_DIRECTION, INTERIOR_FRACTION, ISLAND_SHORE_POSITION, ISLAND_SHORE_SCALE,
-        shallow_water_weather_uniform, TropicalEnvironment,
+        shallow_water_weather_uniform, solar_fraction_at_minute, TropicalEnvironment,
         OBSERVER_CAMERA_POSITION, OBSERVER_CAMERA_TARGET, ROOTCAUSE_HEIGHTFIELD_R16,
         ROOTCAUSE_HEIGHTFIELD_SIZE, ROOTCAUSE_SOURCE_METADATA, build_coastal_surface,
         coastal_height, island_radius, next_window_mode, rootcause_upland_relief,
@@ -711,6 +717,14 @@ mod tests {
             next_window_mode(&WindowMode::BorderlessFullscreen(MonitorSelection::Current)),
             WindowMode::Windowed
         );
+    }
+
+    #[test]
+    fn solar_fraction_tracks_each_caught_up_world_minute() {
+        assert!((solar_fraction_at_minute(1) - 1.0 / 1_440.0).abs() < 1e-7);
+        assert!((solar_fraction_at_minute(720) - 0.5).abs() < 1e-7);
+        assert_eq!(solar_fraction_at_minute(1_440), 0.0);
+        assert_eq!(solar_fraction_at_minute(2_880), 0.0);
     }
 
     #[test]
