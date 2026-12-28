@@ -41,7 +41,7 @@ impl MaterialExtension for NaturalTerrainExtension {
 #[derive(Asset, AsBindGroup, Reflect, Debug, Clone, Default)]
 struct ShallowWaterExtension {
     #[uniform(100)]
-    elapsed_seconds: f32,
+    wave_phases: Vec2,
 }
 
 impl MaterialExtension for ShallowWaterExtension {
@@ -523,12 +523,24 @@ fn animate_shallow_water(
         &MeshMaterial3d<ExtendedMaterial<StandardMaterial, ShallowWaterExtension>>,
     >,
 ) {
-    let elapsed_seconds = time.elapsed_secs() % 4096.0;
+    let wave_phases = shallow_water_wave_phases(time.elapsed_secs());
     for material_handle in &water_entities {
         if let Some(mut material) = materials.get_mut(&material_handle.0) {
-            material.extension.elapsed_seconds = elapsed_seconds;
+            material.extension.wave_phases = wave_phases;
         }
     }
+}
+
+/// Derive independently wrapped phases for the two coastal wave fields.
+///
+/// Wrapping each phase by its own period avoids the discontinuous visual jump
+/// caused by resetting a shared elapsed-time uniform at an arbitrary duration.
+fn shallow_water_wave_phases(elapsed_seconds: f32) -> Vec2 {
+    let tau = std::f32::consts::TAU;
+    Vec2::new(
+        (elapsed_seconds * 0.11).rem_euclid(tau),
+        (elapsed_seconds * -0.075).rem_euclid(tau),
+    )
 }
 
 /// Add Bevy's Earth-like scattering medium for a physically based sky.
@@ -596,7 +608,7 @@ mod tests {
         DAYLIGHT_DIRECTION, INTERIOR_FRACTION, ISLAND_SHORE_POSITION, ISLAND_SHORE_SCALE,
         OBSERVER_CAMERA_POSITION, OBSERVER_CAMERA_TARGET, ROOTCAUSE_HEIGHTFIELD_R16,
         ROOTCAUSE_HEIGHTFIELD_SIZE, ROOTCAUSE_SOURCE_METADATA, build_coastal_surface,
-        coastal_height, island_radius, next_window_mode, rootcause_upland_relief,
+        coastal_height, island_radius, next_window_mode, rootcause_upland_relief, shallow_water_wave_phases,
     };
     use bevy::{
         mesh::VertexAttributeValues,
@@ -614,6 +626,35 @@ mod tests {
             next_window_mode(&WindowMode::BorderlessFullscreen(MonitorSelection::Current)),
             WindowMode::Windowed
         );
+    }
+
+    #[test]
+    fn shallow_water_wave_phases_wrap_without_changing_wave_state() {
+        let tau = std::f32::consts::TAU;
+        let phases = shallow_water_wave_phases(1_000_000.0);
+        assert!((0.0..tau).contains(&phases.x));
+        assert!((0.0..tau).contains(&phases.y));
+
+        for elapsed in [0.0, 1.0, 60.0, 4096.0, 1_000_000.0] {
+            let phases = shallow_water_wave_phases(elapsed);
+            assert!(phases.is_finite());
+            assert!((0.0..tau).contains(&phases.x));
+            assert!((0.0..tau).contains(&phases.y));
+        }
+
+        // Crossing either phase's wrap boundary must preserve its sine/cosine
+        // state, even though the stored scalar phase moves from TAU to zero.
+        let cycle_a = tau / 0.11;
+        let before_a = shallow_water_wave_phases(cycle_a - 0.001).x;
+        let after_a = shallow_water_wave_phases(cycle_a + 0.001).x;
+        assert!((before_a.sin() - after_a.sin()).abs() < 0.001);
+        assert!((before_a.cos() - after_a.cos()).abs() < 0.001);
+
+        let cycle_b = tau / 0.075;
+        let before_b = shallow_water_wave_phases(cycle_b - 0.001).y;
+        let after_b = shallow_water_wave_phases(cycle_b + 0.001).y;
+        assert!((before_b.sin() - after_b.sin()).abs() < 0.001);
+        assert!((before_b.cos() - after_b.cos()).abs() < 0.001);
     }
 
     #[test]
