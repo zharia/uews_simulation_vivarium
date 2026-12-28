@@ -5501,6 +5501,7 @@ name = "vivarium"
 version = "0.1.0"
 dependencies = [
  "bevy",
+ "vivarium-core",
 ]
 
 [[package]]
