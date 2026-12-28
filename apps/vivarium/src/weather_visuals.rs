@@ -294,6 +294,16 @@ mod tests {
     use super::{RAIN_PARTICLES, rain_particle_visible, rain_visual_alpha, unit_hash};
 
     #[test]
+    fn volume_texture_contains_the_initial_solver_condensate_field() {
+        let domain =
+            vivarium_core::cloud::CloudDomain::tropical_cumulus([24, 12, 24], [80.0, 100.0, 80.0]);
+        let density = super::cloud_density_bytes(&domain);
+        assert_eq!(density.len(), 24 * 12 * 24);
+        assert!(density.iter().all(|sample| *sample <= u8::MAX));
+        assert!(density.iter().any(|sample| *sample > 0));
+    }
+
+    #[test]
     fn deterministic_rain_field_has_stable_bounded_particle_parameters() {
         assert_eq!(RAIN_PARTICLES, 1_400);
         for index in 0..RAIN_PARTICLES as u32 {
