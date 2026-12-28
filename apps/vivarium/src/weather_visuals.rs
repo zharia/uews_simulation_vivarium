@@ -59,7 +59,6 @@ impl Material for CloudVolumeMaterial {
     fn enable_shadows() -> bool {
         false
     }
-
 }
 
 #[derive(Resource)]
