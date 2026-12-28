@@ -4,7 +4,7 @@
 **Status:** ACTIVE — visible weather implementation added; exact-head build/runtime verification pending  
 **Source branch:** `main`  
 **Last previously CI-verified source commit:** `4ef747b79571070ddc13d10082e8440fda6d999a`  
-**Visible-weather implementation source head:** `34ab5b3ed562307eed16e0dc9eaee9ed7546bd2f`
+**Visible-weather implementation source head:** `fad8c5eca78e2f1d62fda4d9a07ee37c2259acab`
 
 ## Scope discipline
 
