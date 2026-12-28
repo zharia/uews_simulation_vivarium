@@ -78,9 +78,7 @@ saturation adjustment so the field contains condensate from startup.
 
 This is now a genuine volumetric rendering path, but its exact-head shader
 compilation and runtime appearance remain subject to CI and visual acceptance.
-The model is still a reduced warm-cloud prototype. Its accumulated
-layer-generated precipitation is not surface rainfall: precipitation fallout,
-transport and coupling to the 4×4 surface hydrology have not been implemented.
+The model now transports autoconverted precipitation downward at a bounded terminal velocity. Surface increments are accumulated per x/z column, area-averaged into the 4×4 hydrology grid, and applied to soil storage, surface water and runoff. The same local fallout rate feeds rain-particle visibility and volume shading. This is a reduced warm-rain approximation, not a drop-size-resolved precipitation model.
 
 ## Hydrology unit correction
 
@@ -98,6 +96,6 @@ parameter, not a calibrated soil-specific hydraulic conductivity.
 - Soil drainage/percolation and spatial progression of soil wetting still need dedicated tests and parameter calibration.
 - The natural weather cycle is deterministic for a seed, but its climatology is not yet calibrated against an external meteorological dataset.
 - Validate the new 3-D volume shader/material on the supported render backends and inspect its actual Bevy output; source integration alone is not visual acceptance.
-- Cloud-water fallout must be transported to the surface and reconciled with the surface rainfall/hydrology budget before the cloud solver can drive rainfall.
+- The new fallout-to-hydrology path needs exact-head regression and runtime verification, including an end-to-end mass-balance audit across cloud columns and 4×4 surface tiles.
 - Run exact-head formatting, compilation, Clippy, tests, shader validation, runtime smoke and four-state visual acceptance. Fix all integration failures before claiming M2 verified.
 - Measure the cloud solver, surface hydrology and visual update costs independently of render-frame cost.
