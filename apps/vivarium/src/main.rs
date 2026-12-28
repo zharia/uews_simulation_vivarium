@@ -815,7 +815,7 @@ fn update_weather_lighting(
         weather_light_response(environment.0.cloud_cover, environment.0.rain_rate_mm_per_hour);
     let direction = solar_direction(solar_fraction);
     if cloud.is_changed() {
-        if let Some(image) = images.get_mut(&shadow_field.image) {
+        if let Some(mut image) = images.get_mut(&shadow_field.image) {
             image.data = Some(cloud_shadow_bytes(&cloud.domain));
         }
     }
