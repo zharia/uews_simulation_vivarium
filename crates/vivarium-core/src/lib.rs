@@ -334,7 +334,7 @@ impl TropicalEnvironment {
             let soil_storage_after_evaporation = soil_storage_wet - soil_evaporation;
             let soil_saturation = (soil_storage_after_evaporation / SOIL_CAPACITY_MM).clamp(0.0, 1.0);
             let drainage = soil_storage_after_evaporation
-                .min(0.015 * soil_saturation.powi(3));
+                .min(DRAINAGE_MM_PER_MIN_AT_SATURATION * soil_saturation.powi(3));
             cell.soil_moisture = ((soil_storage_after_evaporation - drainage)
                 / SOIL_CAPACITY_MM)
                 .clamp(0.0, 1.0);
@@ -357,6 +357,7 @@ impl TropicalEnvironment {
         self.cloud_fallout_mm_per_minute = fallout_mm.map(|amount| amount.max(0.0));
         const SOIL_CAPACITY_MM: f32 = 150.0;
         const INFILTRATION_CAP_MM_PER_MIN: f32 = 0.20;
+        const DRAINAGE_MM_PER_MIN_AT_SATURATION: f32 = 0.015;
 
         for (cell, rainfall_mm) in self.cells.iter_mut().zip(self.cloud_fallout_mm_per_minute) {
             cell.rainfall_mm += rainfall_mm;
