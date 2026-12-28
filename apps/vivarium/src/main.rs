@@ -750,7 +750,7 @@ mod tests {
     }
 
     #[test]
-    fn overcast_weather_softens_direct_sun_and_increases_diffuse_fill() {
+    fn overcast_weather_darkens_direct_sun_and_ambient_fill() {
         let clear = weather_light_response(0.0, 0.0);
         let overcast = weather_light_response(1.0, 0.0);
         let storm = weather_light_response(1.0, 30.0);
