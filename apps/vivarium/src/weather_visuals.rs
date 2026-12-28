@@ -1,10 +1,10 @@
 //! Visible atmospheric manifestations driven by the authoritative tropical weather model.
+use crate::EnvironmentState;
 use bevy::{
     asset::RenderAssetUsages,
     mesh::{Indices, PrimitiveTopology},
     prelude::*,
 };
-use crate::EnvironmentState;
 
 const RAIN_PARTICLES: usize = 1_400;
 const RAIN_FIELD_HALF_WIDTH: f32 = 10.0;
@@ -68,19 +68,12 @@ fn spawn_cloud_bank(
         let b = unit_hash(index as u32 * 31 + 11);
         let c = unit_hash(index as u32 * 47 + 19);
         let base_scale = Vec3::new(2.2 + a * 3.0, 0.55 + b * 0.85, 1.45 + c * 1.7);
-        let position = Vec3::new(
-            -15.0 + a * 30.0,
-            7.1 + b * 2.8,
-            7.0 + c * 11.0,
-        );
+        let position = Vec3::new(-15.0 + a * 30.0, 7.1 + b * 2.8, 7.0 + c * 11.0);
         commands.spawn((
             Mesh3d(mesh.clone()),
             MeshMaterial3d(material.clone()),
             Transform::from_translation(position).with_scale(base_scale),
-            CloudPuff {
-                drift: 0.65 + a * 0.7,
-                base_scale,
-            },
+            CloudPuff { drift: 0.65 + a * 0.7, base_scale },
             Name::new("Dynamic tropical cloud"),
         ));
     }
@@ -130,8 +123,8 @@ fn spawn_rain_field(
     let particles: Vec<RainParticle> = (0..RAIN_PARTICLES)
         .map(|index| {
             let i = index as u32;
-            let x = (unit_hash(i.wrapping_mul(17).wrapping_add(5)) * 2.0 - 1.0)
-                * RAIN_FIELD_HALF_WIDTH;
+            let x =
+                (unit_hash(i.wrapping_mul(17).wrapping_add(5)) * 2.0 - 1.0) * RAIN_FIELD_HALF_WIDTH;
             let z = (unit_hash(i.wrapping_mul(29).wrapping_add(13)) * 2.0 - 1.0)
                 * RAIN_FIELD_HALF_DEPTH;
             RainParticle {
@@ -194,11 +187,7 @@ fn spawn_rain_field(
         Transform::IDENTITY,
         Name::new("Wind-driven tropical rainfall"),
     ));
-    commands.insert_resource(RainField {
-        mesh,
-        material,
-        particles,
-    });
+    commands.insert_resource(RainField { mesh, material, particles });
 }
 
 fn update_rain_field(
@@ -226,8 +215,7 @@ fn update_rain_field(
         }
 
         visible += 1;
-        let cycle = (elapsed * (0.72 + particle.density * 0.38) + particle.phase)
-            .rem_euclid(1.0);
+        let cycle = (elapsed * (0.72 + particle.density * 0.38) + particle.phase).rem_euclid(1.0);
         let y = RAIN_TOP - cycle * (RAIN_TOP - RAIN_BOTTOM);
         let fall_distance = RAIN_TOP - y;
         let centre = Vec3::new(particle.x, y, particle.z) + wind_shear * fall_distance;
@@ -260,8 +248,7 @@ fn cloud_visual_response(cloud_cover: f32, rain_fraction: f32) -> (f32, f32) {
 }
 
 fn rain_particle_visible(local_rate_mm_per_hour: f32, density: f32) -> bool {
-    local_rate_mm_per_hour >= 0.35
-        && density <= (local_rate_mm_per_hour / 18.0).clamp(0.0, 1.0)
+    local_rate_mm_per_hour >= 0.35 && density <= (local_rate_mm_per_hour / 18.0).clamp(0.0, 1.0)
 }
 
 fn rain_visual_alpha(visible_particles: usize, rain_rate_mm_per_hour: f32) -> f32 {
