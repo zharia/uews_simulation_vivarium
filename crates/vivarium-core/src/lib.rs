@@ -217,9 +217,11 @@ impl TropicalEnvironment {
     pub fn new() -> Self {
         Self {
             regime: WeatherRegime::Fair,
-            air_temperature_c: 27.0,
-            humidity: 0.68,
-            cloud_cover: 0.22,
+            // Warm, humid tropical boundary air gives the world a natural
+            // convective cycle without starting in an artificial storm state.
+            air_temperature_c: 29.0,
+            humidity: 0.88,
+            cloud_cover: 0.38,
             wind_x: 0.55,
             wind_z: 0.12,
             rain_rate_mm_per_hour: 0.0,
@@ -438,7 +440,7 @@ mod environment_tests {
         let mut first_cloud = None;
         let mut first_wet = None;
 
-        for minute in 1..=2_400 {
+        for minute in 1..=120 {
             weather.advance_minute(&mut clock, (minute % 1_440) as f32 / 1_440.0);
             if first_cloud.is_none() && weather.cloud_cover > 0.48 {
                 first_cloud = Some(minute);
@@ -451,7 +453,7 @@ mod environment_tests {
         let cloud_minute = first_cloud.expect("natural convection must develop cloud cover");
         let wet_minute = first_wet.expect("natural convection must produce a wet regime");
         assert!(cloud_minute < wet_minute);
-        assert!(wet_minute < 2_400, "wet weather should emerge within forty simulated hours");
+        assert!(wet_minute < 120, "wet weather should emerge within two simulated hours");
     }
 
     #[test]
