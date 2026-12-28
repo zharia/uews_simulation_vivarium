@@ -57,17 +57,12 @@ impl CloudDomain {
                     // low, narrow plume: a broad boundary-layer cumulus and a
                     // smaller elevated turret. Both subsequently evolve in the
                     // same advected, thermodynamic field.
-                    let lower_dx =
-                        (x as f32 - (nx - 1) as f32 * 0.42) / (nx as f32 * 0.23);
-                    let lower_dz =
-                        (z as f32 - (nz - 1) as f32 * 0.54) / (nz as f32 * 0.23);
+                    let lower_dx = (x as f32 - (nx - 1) as f32 * 0.42) / (nx as f32 * 0.23);
+                    let lower_dz = (z as f32 - (nz - 1) as f32 * 0.54) / (nz as f32 * 0.23);
                     let lower_plume = (-(lower_dx * lower_dx + lower_dz * lower_dz)).exp();
-                    let upper_dx =
-                        (x as f32 - (nx - 1) as f32 * 0.72) / (nx as f32 * 0.20);
-                    let upper_dz =
-                        (z as f32 - (nz - 1) as f32 * 0.30) / (nz as f32 * 0.19);
-                    let upper_plume =
-                        (-(upper_dx * upper_dx + upper_dz * upper_dz)).exp() * 0.82;
+                    let upper_dx = (x as f32 - (nx - 1) as f32 * 0.72) / (nx as f32 * 0.20);
+                    let upper_dz = (z as f32 - (nz - 1) as f32 * 0.30) / (nz as f32 * 0.19);
+                    let upper_plume = (-(upper_dx * upper_dx + upper_dz * upper_dz)).exp() * 0.82;
                     let (warm, moisture) = if y < ny / 3 {
                         (0.55 * lower_plume, 0.20 * lower_plume)
                     } else if y >= 2 * ny / 3 {
@@ -169,10 +164,8 @@ impl CloudDomain {
                 for x in 0..nx {
                     let i = self.index(x, y, z);
                     let source = old[i];
-                    let local_wind = wind_at(
-                        x as f32 / (nx - 1) as f32,
-                        z as f32 / (nz - 1) as f32,
-                    );
+                    let local_wind =
+                        wind_at(x as f32 / (nx - 1) as f32, z as f32 / (nz - 1) as f32);
                     assert!(local_wind.iter().all(|value| value.is_finite()));
                     let back = [
                         x as f32 - (source.velocity_m_s[0] + local_wind[0]) * dt_seconds / dx,
@@ -373,8 +366,7 @@ mod tests {
         assert!(lower_peak.0 > 1.0, "lower cumulus layer lacks condensate");
         assert!(upper_peak.0 > 0.4, "elevated cloud turret lacks condensate");
         assert!(
-            lower_peak.1.abs_diff(upper_peak.1) >= 4
-                || lower_peak.2.abs_diff(upper_peak.2) >= 4,
+            lower_peak.1.abs_diff(upper_peak.1) >= 4 || lower_peak.2.abs_diff(upper_peak.2) >= 4,
             "cloud layers should have distinct horizontal formations"
         );
     }
