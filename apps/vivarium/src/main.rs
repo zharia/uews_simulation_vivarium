@@ -17,12 +17,17 @@ use bevy::{
 };
 use vivarium_core::{TropicalEnvironment, WorldClock};
 
+mod weather_visuals;
+use weather_visuals::WeatherVisualsPlugin;
+
 /// Small forward-rendered material extension for the island's illustrated tonal treatment.
 #[derive(Asset, AsBindGroup, Reflect, Debug, Clone, Default)]
 struct NaturalTerrainExtension {
     /// Six restrained value groups preserve form without introducing hard posterisation.
     #[uniform(100)]
     tonal_bands: u32,
+    #[uniform(100)]
+    weather: Vec4,
 }
 
 impl MaterialExtension for NaturalTerrainExtension {
@@ -94,7 +99,7 @@ struct WorldClockState(WorldClock);
 
 /// Authoritative atmospheric and hydrological state, advanced alongside world time.
 #[derive(Resource)]
-struct EnvironmentState(TropicalEnvironment);
+pub(crate) struct EnvironmentState(pub(crate) TropicalEnvironment);
 
 fn main() {
     App::new()
@@ -115,6 +120,7 @@ fn main() {
             MaterialPlugin::<ExtendedMaterial<StandardMaterial, NaturalTerrainExtension>>::default(
             ),
             MaterialPlugin::<ExtendedMaterial<StandardMaterial, ShallowWaterExtension>>::default(),
+            WeatherVisualsPlugin,
         ))
         .insert_resource(WorldClockState(WorldClock::new(WORLD_SEED)))
         .insert_resource(EnvironmentState(TropicalEnvironment::new()))
@@ -203,7 +209,7 @@ fn spawn_island_landform(
             unlit: false,
             ..default()
         },
-        extension: NaturalTerrainExtension { tonal_bands: 6 },
+        extension: NaturalTerrainExtension { tonal_bands: 6, weather: Vec4::ZERO },
     });
     commands.spawn((
         Mesh3d(island_mesh),
@@ -587,6 +593,10 @@ fn update_weather_lighting(
     environment: Res<EnvironmentState>,
     mut daylight: Query<&mut DirectionalLight>,
     mut ambient: ResMut<GlobalAmbientLight>,
+    mut terrain_materials: ResMut<Assets<ExtendedMaterial<StandardMaterial, NaturalTerrainExtension>>>,
+    terrain_entities: Query<
+        &MeshMaterial3d<ExtendedMaterial<StandardMaterial, NaturalTerrainExtension>>,
+    >,
 ) {
     let response =
         weather_light_response(environment.0.cloud_cover, environment.0.rain_rate_mm_per_hour);
@@ -594,13 +604,30 @@ fn update_weather_lighting(
         light.illuminance = lux::RAW_SUNLIGHT * response.x;
     }
     ambient.brightness = SKY_FILL_ILLUMINANCE * response.y;
+
+    // Carry the local shower footprint into the terrain material. Wet ground
+    // darkens beneath the moving shower instead of relying on a global tint.
+    let weather = Vec4::new(
+        environment.0.cloud_cover.clamp(0.0, 1.0),
+        (environment.0.rain_rate_mm_per_hour / 30.0).clamp(0.0, 1.0),
+        environment.0.shower_x,
+        environment.0.shower_z,
+    );
+    for material_handle in &terrain_entities {
+        if let Some(material) = terrain_materials.get_mut(&material_handle.0) {
+            material.extension.weather = weather;
+        }
+    }
 }
 
-/// Return direct-sun and diffuse-fill multipliers for bounded weather inputs.
+/// Return strong but bounded direct-sun and diffuse-fill responses.
 fn weather_light_response(cloud_cover: f32, rain_rate_mm_per_hour: f32) -> Vec2 {
     let cloud = cloud_cover.clamp(0.0, 1.0);
     let rain = (rain_rate_mm_per_hour / 30.0).clamp(0.0, 1.0);
-    Vec2::new((1.0 - cloud * 0.68 - rain * 0.08).clamp(0.18, 1.0), 1.0 + cloud * 0.12)
+    Vec2::new(
+        (1.0 - cloud * 0.82 - rain * 0.12).clamp(0.08, 1.0),
+        (1.0 - cloud * 0.38 - rain * 0.14).clamp(0.35, 1.0),
+    )
 }
 
 /// Derive independently wrapped phases for the two coastal wave fields.
