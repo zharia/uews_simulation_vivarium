@@ -279,6 +279,26 @@ mod tests {
     }
 
     #[test]
+    fn identical_seeded_cloud_domains_replay_identically() {
+        let mut left = CloudDomain::tropical_cumulus([8, 8, 8], [80.0, 100.0, 80.0]);
+        let mut right = CloudDomain::tropical_cumulus([8, 8, 8], [80.0, 100.0, 80.0]);
+        for _ in 0..40 {
+            left.step(5.0, [2.0, 0.0, -1.0]);
+            right.step(5.0, [2.0, 0.0, -1.0]);
+        }
+        assert_eq!(left.cells(), right.cells());
+        assert_eq!(left.elapsed_seconds(), right.elapsed_seconds());
+    }
+
+    #[test]
+    fn horizontal_advection_boundaries_are_periodic() {
+        let domain = CloudDomain::tropical_cumulus([8, 8, 8], [80.0, 100.0, 80.0]);
+        let left = domain.sample_trilinear(&domain.cells, [-0.25, 3.0, 3.0]);
+        let right = domain.sample_trilinear(&domain.cells, [7.75, 3.0, 3.0]);
+        assert_eq!(left, right);
+    }
+
+    #[test]
     fn long_run_state_remains_finite_and_bounded() {
         let mut domain = CloudDomain::tropical_cumulus([12, 8, 12], [80.0; 3]);
         for _ in 0..300 {
