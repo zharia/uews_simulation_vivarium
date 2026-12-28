@@ -112,7 +112,7 @@ fn spawn_cloud_volume(
         // condensate layers within its upper sky frustum instead of placing
         // the solver volume entirely above the camera's view.
         bounds_min: Vec4::new(-20.0, 3.0, -22.0, 0.0),
-        bounds_size: Vec4::new(40.0, 8.0, 20.0, 0.0),
+        bounds_size: Vec4::new(40.0, 18.0, 20.0, 0.0),
         density_texture: image.clone(),
         weather: Vec4::new(
             environment.0.wind_x,
@@ -128,9 +128,9 @@ fn spawn_cloud_volume(
         illumination: Vec4::new(solar.x, solar.y, 0.0, 0.0),
     });
     commands.spawn((
-        Mesh3d(meshes.add(Cuboid::new(40.0, 8.0, 20.0))),
+        Mesh3d(meshes.add(Cuboid::new(40.0, 18.0, 20.0))),
         MeshMaterial3d(material.clone()),
-        Transform::from_xyz(0.0, 7.0, -12.0),
+        Transform::from_xyz(0.0, 12.0, -12.0),
         Name::new("Solver-driven volumetric tropical cloud"),
     ));
     commands.insert_resource(CloudDensityField { image, material });
