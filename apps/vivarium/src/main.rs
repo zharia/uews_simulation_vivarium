@@ -123,13 +123,35 @@ impl Default for CloudSimulationState {
 
 /// Advance the 3-D cloud field six ten-second steps for each completed world minute.
 fn advance_cloud_simulation(
-    environment: Res<EnvironmentState>,
+    mut environment: ResMut<EnvironmentState>,
     mut cloud: ResMut<CloudSimulationState>,
 ) {
     while cloud.advanced_minutes < environment.0.elapsed_minutes() {
         for _ in 0..6 {
             cloud.domain.step(10.0, [environment.0.wind_x * 4.0, 0.0, environment.0.wind_z * 4.0]);
         }
+
+        // Average the 24×24 cloud-domain surface fallout into the 4×4
+        // hydrology grid, preserving the area-mean rainfall in each tile.
+        let [nx, _, nz] = cloud.domain.dimensions();
+        let column_rainfall = cloud.domain.take_surface_precipitation_mm();
+        let mut rainfall = [0.0_f32; 16];
+        let mut counts = [0_u32; 16];
+        for z in 0..nz {
+            for x in 0..nx {
+                let target_x = x * 4 / nx;
+                let target_z = z * 4 / nz;
+                let target = target_z * 4 + target_x;
+                rainfall[target] += column_rainfall[z * nx + x];
+                counts[target] += 1;
+            }
+        }
+        for index in 0..16 {
+            if counts[index] > 0 {
+                rainfall[index] /= counts[index] as f32;
+            }
+        }
+        environment.0.apply_cloud_fallout_mm(rainfall);
         cloud.advanced_minutes += 1;
     }
 }
