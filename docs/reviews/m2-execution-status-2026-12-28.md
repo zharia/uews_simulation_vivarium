@@ -142,3 +142,16 @@ M2 is **not complete**. The remaining blockers are concrete:
 6. Weather-transition acceptance must demonstrate that preset and naturally evolving fair, overcast, rain and storm states produce distinct, causal visual changes without altering the locked camera, terrain or shoreline.
 
 Until these criteria pass, M2 remains ACTIVE.
+
+
+## Superseding progress checkpoint — spatial wind exposure — 28 December 2026
+
+The first unchecked M2 task has received a focused implementation on `main`:
+
+- Source: [`3eef0c4e851aa7814b3c791d62605d00e19f57c7`](https://github.com/zharia/uews_simulation_vivarium/commit/3eef0c4e851aa7814b3c791d62605d00e19f57c7).
+- Added deterministic `TropicalEnvironment::wind_at(x, z)` sampling with sheltered interior flow, stronger coastal exposure, upwind/lee variation and a smooth local gust term bounded to ±4%.
+- Added tests for spatial exposure, deterministic repeat sampling, coordinate clamping, finite output and the local gust bound.
+- Exact-head CI [52338240812](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52338240812) is in progress. No pass is claimed yet; the roadmap task remains unchecked pending exact-head results.
+- No renderer, camera, terrain, shoreline, cloud solver, hydrology or dependency changes were made.
+
+The next step is to resolve any exact-head CI failures, then close this task with verified evidence before moving to the next unchecked M2 task.
