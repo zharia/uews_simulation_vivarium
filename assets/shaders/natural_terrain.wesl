@@ -16,6 +16,7 @@ import bevy_pbr::render::{
 
 struct NaturalTerrainExtension {
     tonal_bands: u32,
+    weather: vec4<f32>,
 }
 
 @group(constants::MATERIAL_BIND_GROUP) @binding(100)
@@ -53,6 +54,19 @@ fn fragment(
     let shade_scale = band_luminance / max(luminance, 0.08);
     let cel_colour = out.color.rgb * shade_scale;
     out.color = vec4<f32>(mix(out.color.rgb, cel_colour, 0.30), out.color.a);
+
+    // The moving shower footprint darkens only the terrain beneath its rain.
+    // World-space mapping matches the locked island transform and the core model.
+    let weather = natural_terrain.weather;
+    let local_position = vec2<f32>(
+        in.world_position.x / 13.42 + 0.5,
+        in.world_position.z / 9.76 + 0.5
+    );
+    let shower_delta = (local_position - weather.zw) * 1.15;
+    let local_rain = weather.y * exp(-dot(shower_delta, shower_delta) * 3.2);
+    let wetness = smoothstep(0.015, 0.48, local_rain);
+    let weather_shade = 1.0 - wetness * 0.27 - weather.x * 0.035;
+    out.color = vec4<f32>(out.color.rgb * weather_shade, out.color.a);
 
     out.color = main_pass_post_lighting_processing(pbr_input, out.color);
 }
