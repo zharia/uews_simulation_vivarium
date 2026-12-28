@@ -110,7 +110,12 @@ fn spawn_cloud_volume(
             environment.0.wind_x,
             environment.0.wind_z,
             environment.0.cloud_cover,
-            (environment.0.rain_rate_mm_per_hour / 30.0).clamp(0.0, 1.0),
+            (environment
+                .0
+                .rain_rate_mm_per_hour
+                .max(environment.0.max_cloud_fallout_rate_mm_per_hour())
+                / 30.0)
+                .clamp(0.0, 1.0),
         ),
     });
     commands.spawn((
@@ -140,7 +145,12 @@ fn update_cloud_volume_texture(
             environment.0.wind_x,
             environment.0.wind_z,
             environment.0.cloud_cover,
-            (environment.0.rain_rate_mm_per_hour / 30.0).clamp(0.0, 1.0),
+            (environment
+                .0
+                .rain_rate_mm_per_hour
+                .max(environment.0.max_cloud_fallout_rate_mm_per_hour())
+                / 30.0)
+                .clamp(0.0, 1.0),
         );
     }
 }
@@ -283,7 +293,11 @@ fn update_rain_field(
         mesh.insert_attribute(Mesh::ATTRIBUTE_POSITION, positions);
     }
 
-    let alpha = rain_visual_alpha(visible, environment.0.rain_rate_mm_per_hour);
+    let effective_rain_rate = environment
+        .0
+        .rain_rate_mm_per_hour
+        .max(environment.0.max_cloud_fallout_rate_mm_per_hour());
+    let alpha = rain_visual_alpha(visible, effective_rain_rate);
     if let Some(mut material) = materials.get_mut(&field.material) {
         material.base_color = Color::srgba(0.64, 0.79, 0.94, alpha);
     }
