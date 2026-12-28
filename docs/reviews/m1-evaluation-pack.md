@@ -181,3 +181,12 @@ Source candidate: [7f6c61628cc16fa68958fcc6df8f6652ee37172e](https://github.com/
 The only active step has not yet exceeded its configured 35-minute bound at the time of this checkpoint. This is not a failed run, but neither is it a completed verification. The prior e84d242 artifact remains historical only. Do not score the visual matrix from that older image as if it represented this candidate.
 
 The source delta is test-only: it strengthens long-uptime phase precision and verifies the orientation of both wrap seams. No scene, material, shader, camera or geometry response changed. If the capture completes, evaluate the exact-head PNG using the visual matrix above; if it times out/fails, use the actual job evidence to diagnose it. Avoid speculative visual changes. M1 remains ACTIVE / NOT ACCEPTED; M2 remains NOT STARTED. The [execution status ledger](m1-execution-status-2026-12-28.md) is the concise status authority.
+
+
+## Exact-head evidence now available — 28 December 2026
+
+The previously pending candidate run has completed successfully. [CI 52192943212](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52192943212) passed Linux, Windows, MSRV and dependency-policy jobs, including Linux build, 60-second runtime smoke, render capture, artifact upload and all-target tests. [CodeQL 52192943230](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52192943230) passed Rust and GitHub Actions analyses. Both runs apply to source [7f6c61628cc16fa68958fcc6df8f6652ee37172e](https://github.com/zharia/uews_simulation_vivarium/commit/7f6c61628cc16fa68958fcc6df8f6652ee37172e).
+
+The published [vivarium-m1-render artifact, ID 18009198241](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52192943212), contains a fresh 1280×720 PNG and runtime JSON. Artifact SHA-256: `09bf1b56dc5dec93cc07c1cbd7bfe4eb1db6d48bd9f8a70c4e7838d6d35ee5e3`. Runtime: 60.001 seconds, 12 samples, average 274.361% of one logical CPU, maximum RSS 519,036 KiB. The run used Mesa llvmpipe software Vulkan; performance and power conclusions cannot be extrapolated to target GPUs.
+
+The fresh render is available, but it has not yet been independently visually scored. Automated capture is not visual sign-off. Keep the visual acceptance matrix, native desktop resize/F11 checks and target-GPU measurements OPEN. M1 remains ACTIVE / NOT ACCEPTED; M2 remains NOT STARTED. See the [M1 Candidate Evidence Report](m1-candidate-evidence-2026-12-28.md) for the evidence digest, interpretation, review protocol and gate-by-gate disposition.
