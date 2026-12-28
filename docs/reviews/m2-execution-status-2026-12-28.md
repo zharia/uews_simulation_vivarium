@@ -131,8 +131,8 @@ M2 is **not complete**. The remaining blockers are concrete:
 1. The 3-D solver-to-texture-to-raymarch path is now implemented in source, but exact-head shader/pipeline compilation and visual inspection remain outstanding.
 2. The cloud model now transports autoconverted condensate downward and couples surface-column increments into the 4×4 hydrology cells and local rain sampling. The reduced terminal-velocity approximation still needs exact-head regression and end-to-end mass-balance verification.
 3. Four-state screenshots must be produced by the Bevy application, inspected, and retained as CI artifacts; the existence of a capture script is not evidence that the captures pass visual acceptance.
-4. The hydrology model now has a per-cell water-balance regression, but spatial soil-wetting progression and drainage/percolation behaviour still require dedicated acceptance tests.
-5. Solver, hydrology and visual-update performance must be measured independently with recorded workloads and reproducible results.
+4. The hydrology model now has per-cell water-budget closure, saturation-dependent deep drainage and a spatial wetting regression. The reference drainage coefficient still needs calibration against representative soil classes.
+5. A reproducible cloud-solver/hydrology benchmark has been added to CI; its exact-head performance artifact is still pending. Renderer frame cost must also be measured independently.
 6. Weather-transition acceptance must demonstrate that preset and naturally evolving fair, overcast, rain and storm states produce distinct, causal visual changes without altering the locked camera, terrain or shoreline.
 
 Until these criteria pass, M2 remains ACTIVE.
