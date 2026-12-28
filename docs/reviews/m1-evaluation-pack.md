@@ -151,3 +151,10 @@ The scene has a defined composition, provenance-controlled terrain, a topology-t
 - Record explicit M1 acceptance or the remaining defects.
 
 No M2 features should be started to disguise or bypass these acceptance gates. M1 remains **ACTIVE / NOT ACCEPTED**.
+
+
+## Exact-head checkpoint — 28 December 2026
+
+The source candidate remains [7f6c616](https://github.com/zharia/uews_simulation_vivarium/commit/7f6c61628cc16fa68958fcc6df8f6652ee37172e). At the latest job-level inspection, CI [52192943212](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52192943212) had passed Windows compile/Clippy/tests, Rust 1.97.1 MSRV and dependency policy. Linux provenance, formatting, action-pin and smoke-script validation had passed; Linux compilation was still running. Linux Clippy, scene capture, artifact upload and Linux tests were pending. CodeQL [52192943230](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52192943230) had passed Actions analysis while Rust analysis remained in progress. No artifact existed for the exact-head run at this checkpoint.
+
+This is a partial pass, not a green pipeline. The historical e84d242 render artifact remains the last fully verified render and is not evidence for 7f6c616. The current source change is test-only hardening of phase precision and wrap-boundary assertions; no visual response or scene invariant changed. See [the M1 execution status](m1-execution-status-2026-12-28.md) for the concise authoritative checkpoint. M1 remains ACTIVE / NOT ACCEPTED; M2 remains NOT STARTED.
