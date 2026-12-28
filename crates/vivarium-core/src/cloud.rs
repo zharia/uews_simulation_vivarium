@@ -16,7 +16,7 @@ pub struct CloudCell {
     pub liquid_g_kg: f32,
     /// Air velocity in metres per second (x, y, z).
     pub velocity_m_s: [f32; 3],
-    /// Accumulated column-equivalent precipitation in millimetres.
+    /// Layer-generated column-equivalent precipitation in millimetres.
     pub precipitation_mm: f32,
 }
 
@@ -142,7 +142,11 @@ impl CloudDomain {
                     let excess = (c.liquid_g_kg - 0.8).max(0.0);
                     let converted = (excess * (0.035 * dt_seconds).min(1.0)).min(c.liquid_g_kg);
                     c.liquid_g_kg -= converted;
-                    c.precipitation_mm += converted * 0.001;
+                    let air_density_kg_m3 =
+                        pressure_hpa * 100.0 / (287.05 * (c.temperature_c + 273.15));
+                    // g/kg -> kg/kg, multiplied by dry-air mass per horizontal
+                    // square metre in this layer. 1 kg/m² liquid water = 1 mm.
+                    c.precipitation_mm += converted * 0.001 * air_density_kg_m3 * dy;
                     // Buoyancy from the parcel's virtual-temperature proxy relative
                     // to the undisturbed environmental lapse-rate profile.
                     let environmental_t = self.reference_temperature_c[y];
@@ -258,7 +262,8 @@ mod tests {
         let index = (3 * 8 + 3) * 8 + 3;
         domain.cells[index].liquid_g_kg = 4.0;
         domain.step(1.0, [0.0; 3]);
-        assert!(domain.cells[index].precipitation_mm > 0.0);
+        assert!(domain.cells[index].precipitation_mm > 0.001);
+        assert!(domain.cells[index].precipitation_mm < 0.1);
         assert!(domain.cells[index].liquid_g_kg < 4.0);
     }
 
