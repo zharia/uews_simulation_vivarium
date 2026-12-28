@@ -635,9 +635,16 @@ mod tests {
     #[test]
     fn shallow_water_wave_phases_wrap_without_changing_wave_state() {
         let tau = std::f32::consts::TAU;
-        let phases = shallow_water_wave_phases(1_000_000_000.0);
+        let long_uptime = 1_000_000_000.0_f64;
+        let phases = shallow_water_wave_phases(long_uptime);
         assert!((0.0..tau).contains(&phases.x));
         assert!((0.0..tau).contains(&phases.y));
+
+        // At this uptime, f32 elapsed time cannot represent millisecond-scale
+        // increments. The f64 path must still advance both shader phases.
+        let next_millisecond = shallow_water_wave_phases(long_uptime + 0.001);
+        assert_ne!(phases.x, next_millisecond.x);
+        assert_ne!(phases.y, next_millisecond.y);
 
         for elapsed in [0.0, 1.0, 60.0, 4096.0, 1_000_000.0, 1_000_000_000.0] {
             let phases = shallow_water_wave_phases(elapsed);
@@ -651,12 +658,16 @@ mod tests {
         let cycle_a = std::f64::consts::TAU / 0.11_f64;
         let before_a = shallow_water_wave_phases(cycle_a - 0.001).x;
         let after_a = shallow_water_wave_phases(cycle_a + 0.001).x;
+        assert!(before_a > tau - 0.001);
+        assert!(after_a < 0.001);
         assert!((before_a.sin() - after_a.sin()).abs() < 0.001);
         assert!((before_a.cos() - after_a.cos()).abs() < 0.001);
 
         let cycle_b = std::f64::consts::TAU / 0.075_f64;
         let before_b = shallow_water_wave_phases(cycle_b - 0.001).y;
         let after_b = shallow_water_wave_phases(cycle_b + 0.001).y;
+        assert!(before_b < 0.001);
+        assert!(after_b > tau - 0.001);
         assert!((before_b.sin() - after_b.sin()).abs() < 0.001);
         assert!((before_b.cos() - after_b.cos()).abs() < 0.001);
     }
