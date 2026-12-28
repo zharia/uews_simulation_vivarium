@@ -136,10 +136,7 @@ fn main() {
                 announce_startup,
             ),
         )
-        .add_systems(
-            Update,
-            (toggle_fullscreen, animate_shallow_water, update_weather_lighting),
-        )
+        .add_systems(Update, (toggle_fullscreen, animate_shallow_water, update_weather_lighting))
         .add_systems(FixedUpdate, advance_world_clock)
         .run();
 }
@@ -590,10 +587,8 @@ fn update_weather_lighting(
     mut daylight: Query<&mut DirectionalLight>,
     mut ambient: ResMut<GlobalAmbientLight>,
 ) {
-    let response = weather_light_response(
-        environment.0.cloud_cover,
-        environment.0.rain_rate_mm_per_hour,
-    );
+    let response =
+        weather_light_response(environment.0.cloud_cover, environment.0.rain_rate_mm_per_hour);
     for mut light in &mut daylight {
         light.illuminance = lux::RAW_SUNLIGHT * response.x;
     }
@@ -604,10 +599,7 @@ fn update_weather_lighting(
 fn weather_light_response(cloud_cover: f32, rain_rate_mm_per_hour: f32) -> Vec2 {
     let cloud = cloud_cover.clamp(0.0, 1.0);
     let rain = (rain_rate_mm_per_hour / 30.0).clamp(0.0, 1.0);
-    Vec2::new(
-        (1.0 - cloud * 0.68 - rain * 0.08).clamp(0.18, 1.0),
-        1.0 + cloud * 0.12,
-    )
+    Vec2::new((1.0 - cloud * 0.68 - rain * 0.08).clamp(0.18, 1.0), 1.0 + cloud * 0.12)
 }
 
 /// Derive independently wrapped phases for the two coastal wave fields.
@@ -695,11 +687,11 @@ fn announce_startup() {
 mod tests {
     use super::{
         DAYLIGHT_DIRECTION, INTERIOR_FRACTION, ISLAND_SHORE_POSITION, ISLAND_SHORE_SCALE,
-        shallow_water_weather_uniform, solar_fraction_at_minute, TropicalEnvironment,
         OBSERVER_CAMERA_POSITION, OBSERVER_CAMERA_TARGET, ROOTCAUSE_HEIGHTFIELD_R16,
-        ROOTCAUSE_HEIGHTFIELD_SIZE, ROOTCAUSE_SOURCE_METADATA, build_coastal_surface,
-        coastal_height, island_radius, next_window_mode, rootcause_upland_relief,
-        shallow_water_wave_phases,
+        ROOTCAUSE_HEIGHTFIELD_SIZE, ROOTCAUSE_SOURCE_METADATA, TropicalEnvironment,
+        build_coastal_surface, coastal_height, island_radius, next_window_mode,
+        rootcause_upland_relief, shallow_water_wave_phases, shallow_water_weather_uniform,
+        solar_fraction_at_minute,
     };
     use bevy::{
         mesh::VertexAttributeValues,
