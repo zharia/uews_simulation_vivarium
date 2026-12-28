@@ -325,7 +325,7 @@ impl Default for TropicalEnvironment {
 
 #[cfg(test)]
 mod environment_tests {
-    use super::{TropicalEnvironment, WorldClock};
+    use super::{TropicalEnvironment, WeatherRegime, WorldClock};
 
     #[test]
     fn seeded_weather_histories_are_reproducible() {
@@ -398,4 +398,40 @@ mod environment_tests {
         }
         assert_eq!(weather.elapsed_minutes(), 4_000);
     }
+    #[test]
+    fn weather_regimes_follow_unsettled_wet_dry_and_trade_wind_conditions() {
+        let mut clock = WorldClock::new(0x5745_4154_4845_52);
+        let mut weather = TropicalEnvironment::new();
+
+        weather.air_temperature_c = 34.0;
+        weather.humidity = 0.99;
+        weather.cloud_cover = 0.9;
+        weather.rain_rate_mm_per_hour = 0.0;
+        weather.advance_minute(&mut clock, 0.55);
+        assert_eq!(weather.regime, WeatherRegime::Unsettled);
+
+        for _ in 0..100 {
+            weather.advance_minute(&mut clock, 0.55);
+        }
+        assert_eq!(weather.regime, WeatherRegime::Wet);
+
+        weather.air_temperature_c = 19.0;
+        weather.humidity = 0.38;
+        weather.cloud_cover = 0.1;
+        weather.wind_x = 0.1;
+        weather.wind_z = 0.1;
+        weather.rain_rate_mm_per_hour = 0.0;
+        weather.advance_minute(&mut clock, 0.0);
+        assert_eq!(weather.regime, WeatherRegime::DrySpell);
+
+        weather.air_temperature_c = 27.0;
+        weather.humidity = 0.68;
+        weather.cloud_cover = 0.1;
+        weather.wind_x = 0.9;
+        weather.wind_z = 0.3;
+        weather.rain_rate_mm_per_hour = 0.0;
+        weather.advance_minute(&mut clock, 0.0);
+        assert_eq!(weather.regime, WeatherRegime::TradeWind);
+    }
+
 }
