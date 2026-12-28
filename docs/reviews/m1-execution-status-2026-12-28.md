@@ -65,3 +65,12 @@ This section supersedes all earlier statements in this chronological ledger that
 Automated engineering verification and exact-head render capture are CLOSED. The image has not been independently visually scored in this review pass; automated smoke checks do not establish aesthetic quality or transparent-water appearance. Visual matrix review, native desktop resize/F11 validation, target-GPU frame-time/resource measurements and explicit maintainer sign-off remain OPEN. M1 is therefore **ACTIVE / NOT ACCEPTED**; M2 is **NOT STARTED**.
 
 The complete review dossier, including evidence interpretation, runtime table, limits and remaining acceptance matrix, is [M1 Candidate Evidence Report](m1-candidate-evidence-2026-12-28.md). The broader rubric remains the [M1 Evaluation Pack](m1-evaluation-pack.md).
+
+
+## Exact-head visual inspection — 28 December 2026
+
+The exact-head artifact from source `7f6c61628cc16fa68958fcc6df8f6652ee37172e` was downloaded and its 1280×720 PNG inspected directly. The review is recorded in [M1 Visual Inspection](m1-visual-inspection-2026-12-28.md) and linked from the [M1 Evaluation Pack](m1-evaluation-pack.md).
+
+**Finding:** the shallow-water shelf is not visually established in the still: no distinct turquoise shelf, transparent layering or substrate contribution is discernible. The island, broad sandy rim and blue field render; the sand is nearly uniform, and the frame remains visually sparse. This is not a maintainer acceptance decision. A still cannot verify animated water or target-GPU behaviour.
+
+The roadmap pointer now makes the next action explicit: determine on a native running render whether the shelf is absent or merely illegible in the llvmpipe still; correct only a reproducible defect. Native display resize/F11 validation and target-GPU measurements remain unavailable to this hosted session. M1 remains ACTIVE / NOT ACCEPTED; M2 remains NOT STARTED.
