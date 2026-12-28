@@ -104,7 +104,9 @@ fn spawn_cloud_volume(
     image.texture_descriptor.usage |= TextureUsages::COPY_DST;
     let image = images.add(image);
 
-    let solar = crate::solar_light_response(crate::solar_fraction_at_minute(environment.0.elapsed_minutes()));
+    let solar = crate::solar_light_response(crate::solar_fraction_at_minute(
+        environment.0.elapsed_minutes(),
+    ));
     let material = materials.add(CloudVolumeMaterial {
         bounds_min: Vec4::new(-20.0, 10.0, -22.0, 0.0),
         bounds_size: Vec4::new(40.0, 16.0, 20.0, 0.0),
