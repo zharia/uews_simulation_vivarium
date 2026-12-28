@@ -118,6 +118,12 @@ The test runs a sustained local shower and checks the residual for every cell. T
 
 The warm-cloud long-run regression was also corrected: it now tests finite, bounded state rather than requiring condensate to persist after a long unforced run. A stable dry state is a valid outcome for that initial condition and should not be treated as a solver failure.
 
+## Render-capture calibration — 28 December 2026
+
+The latest Linux run successfully built the application, passed shader/runtime smoke capture for the M1 scene, and produced a 1280×720 Bevy screenshot plus a 60-second software-rendering observation. The four-state capture then exposed a false-negative in the overcast scene acceptance: the validator treated a neutral clouded sky as missing blue sky and its bright-material thresholds rejected the dimmer beach/vegetation pixels.
+
+The follow-up change calibrates overcast/storm direct and ambient light floors, uses a neutral upper-sky test for clouded regimes, applies regime-aware material thresholds, passes the preset identity into the capture validator, and uploads partial weather evidence even when a later preset fails. The revised exact-head run is [52336324661](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52336324661), with CodeQL [52336324675](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52336324675). The M1 render and runtime artifact from the preceding source head is [vivarium-m1-render](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52330871133).
+
 ## Current exact-head verification
 
 - Hydrology and cloud regression corrections are committed on `main`.
