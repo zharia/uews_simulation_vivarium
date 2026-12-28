@@ -43,6 +43,8 @@ impl MaterialExtension for NaturalTerrainExtension {
 struct ShallowWaterExtension {
     #[uniform(100)]
     wave_phases: Vec2,
+    /// Wind vector, cloud fraction and normalised rainfall intensity.
+    wind_weather: Vec4,
 }
 
 impl MaterialExtension for ShallowWaterExtension {
@@ -425,17 +427,19 @@ fn island_radius(angle: f32, latitude: f32, layer: f32) -> f32 {
 fn spawn_ocean(
     mut commands: Commands,
     mut meshes: ResMut<Assets<Mesh>>,
-    mut materials: ResMut<Assets<StandardMaterial>>,
     mut shallow_water_materials: ResMut<
         Assets<ExtendedMaterial<StandardMaterial, ShallowWaterExtension>>,
     >,
 ) {
     let ocean_mesh = meshes.add(Plane3d::default().mesh().size(OCEAN_EXTENT, OCEAN_EXTENT));
-    let ocean_material = materials.add(StandardMaterial {
-        base_color: Color::srgb(0.035, 0.27, 0.34),
-        perceptual_roughness: 0.32,
-        metallic: 0.08,
-        ..default()
+    let ocean_material = shallow_water_materials.add(ExtendedMaterial {
+        base: StandardMaterial {
+            base_color: Color::srgb(0.035, 0.27, 0.34),
+            perceptual_roughness: 0.32,
+            metallic: 0.08,
+            ..default()
+        },
+        extension: ShallowWaterExtension::default(),
     });
     commands.spawn((
         Mesh3d(ocean_mesh),
@@ -551,6 +555,7 @@ fn build_shallow_shelf() -> Mesh {
 /// CPU-side wave grid are updated each frame.
 fn animate_shallow_water(
     time: Res<Time>,
+    environment: Res<EnvironmentState>,
     mut materials: ResMut<Assets<ExtendedMaterial<StandardMaterial, ShallowWaterExtension>>>,
     water_entities: Query<
         &MeshMaterial3d<ExtendedMaterial<StandardMaterial, ShallowWaterExtension>>,
@@ -560,9 +565,11 @@ fn animate_shallow_water(
     // for long periods, and f32 elapsed time progressively loses sub-frame
     // precision as uptime grows.
     let wave_phases = shallow_water_wave_phases(time.elapsed_secs_f64());
+    let wind_weather = shallow_water_weather_uniform(&environment.0);
     for material_handle in &water_entities {
         if let Some(mut material) = materials.get_mut(&material_handle.0) {
             material.extension.wave_phases = wave_phases;
+            material.extension.wind_weather = wind_weather;
         }
     }
 }
@@ -576,6 +583,16 @@ fn shallow_water_wave_phases(elapsed_seconds: f64) -> Vec2 {
     Vec2::new(
         (elapsed_seconds * 0.11_f64).rem_euclid(tau) as f32,
         (elapsed_seconds * -0.075_f64).rem_euclid(tau) as f32,
+    )
+}
+
+/// Pack authoritative wind, cloud and rainfall state for the shared water shader.
+fn shallow_water_weather_uniform(environment: &TropicalEnvironment) -> Vec4 {
+    Vec4::new(
+        environment.wind_x,
+        environment.wind_z,
+        environment.cloud_cover.clamp(0.0, 1.0),
+        (environment.rain_rate_mm_per_hour / 30.0).clamp(0.0, 1.0),
     )
 }
 
@@ -642,6 +659,7 @@ fn announce_startup() {
 mod tests {
     use super::{
         DAYLIGHT_DIRECTION, INTERIOR_FRACTION, ISLAND_SHORE_POSITION, ISLAND_SHORE_SCALE,
+        shallow_water_weather_uniform, TropicalEnvironment,
         OBSERVER_CAMERA_POSITION, OBSERVER_CAMERA_TARGET, ROOTCAUSE_HEIGHTFIELD_R16,
         ROOTCAUSE_HEIGHTFIELD_SIZE, ROOTCAUSE_SOURCE_METADATA, build_coastal_surface,
         coastal_height, island_radius, next_window_mode, rootcause_upland_relief,
@@ -663,6 +681,25 @@ mod tests {
             next_window_mode(&WindowMode::BorderlessFullscreen(MonitorSelection::Current)),
             WindowMode::Windowed
         );
+    }
+
+    #[test]
+    fn ocean_weather_uniform_tracks_wind_cloud_and_rain() {
+        let mut environment = TropicalEnvironment::new();
+        environment.wind_x = -0.4;
+        environment.wind_z = 0.8;
+        environment.cloud_cover = 0.65;
+        environment.rain_rate_mm_per_hour = 15.0;
+
+        let packed = shallow_water_weather_uniform(&environment);
+        assert_eq!(packed, Vec4::new(-0.4, 0.8, 0.65, 0.5));
+
+        environment.cloud_cover = 1.4;
+        environment.rain_rate_mm_per_hour = 90.0;
+        let bounded = shallow_water_weather_uniform(&environment);
+        assert_eq!(bounded.z, 1.0);
+        assert_eq!(bounded.w, 1.0);
+        assert!(bounded.is_finite());
     }
 
     #[test]
