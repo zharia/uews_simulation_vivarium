@@ -163,3 +163,8 @@ This is a partial pass, not a green pipeline. The historical e84d242 render arti
 ## Superseding Linux checkpoint — 28 December 2026
 
 The Linux job has since advanced beyond compilation: provenance validation, formatting, action-pin validation, smoke/runtime script validation, workspace compilation and Clippy have all passed. The bounded build/smoke/render capture is now running. Artifact publication and Linux tests remain pending. Windows quality, Rust 1.97.1 MSRV and dependency policy have passed. CodeQL Actions analysis has passed; Rust analysis remains in progress. This supersedes the earlier checkpoint in this pack that described Linux compilation as still running. Exact-head CI is not yet green and no fresh render artifact is available. See [M1 execution status](m1-execution-status-2026-12-28.md).
+
+
+## Superseding verification checkpoint — 28 December 2026
+
+CodeQL run [52192943230](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52192943230) has completed successfully, including Rust and GitHub Actions analysis. CI [52192943212](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52192943212) remains in progress. Windows quality, MSRV, dependency policy and Linux compilation/Clippy have passed. The Linux job is still in its bounded 35-minute smoke/render-capture step; artifact upload and Linux tests remain pending. No exact-head artifact exists yet. This supersedes the previous note that CodeQL Rust analysis was still running. M1 remains ACTIVE / NOT ACCEPTED.
