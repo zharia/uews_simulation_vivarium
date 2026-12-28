@@ -93,3 +93,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Changed
 - M2 status now distinguishes implemented and CI-verified weather coupling from outstanding cloud morphology, storm-event presentation, unattended sequence review and physical target-hardware profiling.
+
+
+## [Unreleased] — M2 acceptance work
+
+- Corrected the project overview to identify M2, not M1, as the active milestone.
+- Recorded the exact-source-head CI and CodeQL passes for the spatial-wind rain integration and projected cloud shadows.
+- Recorded the visual-review finding that solver-driven clouds remain too sparse and soft, and retained the outstanding M2 gates for cloud morphology, deterministic lightning/thunder, mist/rainbows, unattended sequence validation and target-hardware profiling.
+- M2 remains active; no M3 work is authorised by this checkpoint.
