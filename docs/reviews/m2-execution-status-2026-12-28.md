@@ -92,3 +92,15 @@ The observer camera, 129 × 129 RootCause heightfield and its provenance, terrai
 ## Disposition
 
 **M2 remains ACTIVE.** The weather, cloud, precipitation, hydrology and volumetric presentation paths are implemented in source. Completion depends on exact-head runtime and test evidence, inspection of the four weather-state captures, local-wind visual integration and recorded performance measurements.
+
+## Superseding verification checkpoint — 28 December 2026
+
+The previous remaining-work list is superseded by the exact-head evidence below.
+
+- **Local wind consumer complete:** the rain-streak renderer samples `TropicalEnvironment::wind_at` at each particle's normalised island position and uses the local vector for streak shear and direction. The exposed-coast versus sheltered-interior regression is in `apps/vivarium/src/weather_visuals.rs`.
+- **Cloud-shadow consumer complete:** the terrain material now samples a projected, softened 2-D shadow texture derived from vertically integrated 3-D cloud condensate. Solar-direction displacement and cloud-change texture updates are wired into the renderer. Tests cover field size, non-zero shadow output and spatial localisation.
+- **Exact-head CI passed:** [52356596480](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52356596480), source head `2547f914f6e3a813f7593355ea5cba1223e66282`. Linux quality/runtime, Windows quality, Rust 1.97.1 MSRV and dependency-policy jobs all succeeded. CodeQL [52356596423](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52356596423) succeeded.
+- **Visual evidence:** [weather validation artifact 18077271892](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52356596480/artifacts/18077271892) contains fair, overcast, rain and storm frames plus runtime logs. Direct review found all four non-blank and distinguishable. The cloud volume is visible, but its fair/overcast morphology is sparse and soft; this remains a visual-quality defect rather than a passed art gate.
+- **Performance evidence:** [artifact 18075459622](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52356596480/artifacts/18075459622) records 3,073.281 cloud solver steps/s (24×12×24 grid, 360 steps, 117.139 ms) and 6.256 million hydrology minutes/s (16 cells, 10,000 minutes, 1.598 ms). These are CI CPU figures; they do not establish GPU renderer or power performance.
+
+M2 remains ACTIVE. Outstanding work is cloud morphology refinement, deterministic lightning/delayed thunder and mist/rainbow presentation, long unattended/accelerated sequence evidence, and physical target-hardware profiling. The previous note that the rain renderer still uses uniform prevailing wind is obsolete and withdrawn.
