@@ -182,16 +182,29 @@ pub enum WeatherRegime {
     DrySpell,
 }
 
-/// One low-resolution hydrological cell. Runoff is accumulated in millimetres.
+/// One low-resolution hydrological cell. Water fluxes and cumulative totals use millimetres.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct HydrologyCell {
+    /// Volumetric soil-water storage as a fraction of a 150 mm reference capacity.
     pub soil_moisture: f32,
+    /// Water held at the surface, in millimetres.
     pub surface_water_mm: f32,
+    /// Cumulative runoff, in millimetres.
     pub runoff_mm: f32,
+    /// Cumulative rainfall input, in millimetres.
+    pub rainfall_mm: f32,
+    /// Cumulative soil and surface evaporation, in millimetres.
+    pub evaporation_mm: f32,
 }
 impl Default for HydrologyCell {
     fn default() -> Self {
-        Self { soil_moisture: 0.34, surface_water_mm: 0.0, runoff_mm: 0.0 }
+        Self {
+            soil_moisture: 0.34,
+            surface_water_mm: 0.0,
+            runoff_mm: 0.0,
+            rainfall_mm: 0.0,
+            evaporation_mm: 0.0,
+        }
     }
 }
 
@@ -296,15 +309,33 @@ impl TropicalEnvironment {
             let dz = (z - self.shower_z) * 1.15;
             let footprint = (-(dx * dx + dz * dz) * 3.2).exp();
             let rainfall_mm = self.rain_rate_mm_per_hour * footprint / 60.0;
-            let infiltration = rainfall_mm.min((1.0 - cell.soil_moisture) * 0.018);
-            cell.soil_moisture = (cell.soil_moisture + infiltration
-                - (0.00010 + solar * 0.00022) * (1.0 - self.humidity * 0.45))
-                .clamp(0.0, 1.0);
+            cell.rainfall_mm += rainfall_mm;
+
+            // Soil moisture is a fraction of a 150 mm reference storage depth.
+            // Infiltration is therefore calculated in millimetres first, then
+            // converted to a storage fraction. The 6 mm/min cap is a bounded
+            // first-order infiltration capacity, not a universal soil constant.
+            const SOIL_CAPACITY_MM: f32 = 150.0;
+            const INFILTRATION_CAP_MM_PER_MIN: f32 = 6.0;
+            let soil_storage_before = cell.soil_moisture * SOIL_CAPACITY_MM;
+            let infiltration = rainfall_mm
+                .min(INFILTRATION_CAP_MM_PER_MIN)
+                .min((SOIL_CAPACITY_MM - soil_storage_before).max(0.0));
+            let soil_storage_wet = soil_storage_before + infiltration;
+            let soil_evaporation = soil_storage_wet.min(
+                (0.01 + solar * 0.04) * (1.0 - self.humidity * 0.45),
+            );
+            cell.soil_moisture =
+                ((soil_storage_wet - soil_evaporation) / SOIL_CAPACITY_MM).clamp(0.0, 1.0);
+
             let excess = (rainfall_mm - infiltration).max(0.0);
-            cell.surface_water_mm = (cell.surface_water_mm + excess - 0.0015).max(0.0);
-            let runoff = (cell.surface_water_mm * 0.035).min(cell.surface_water_mm);
-            cell.surface_water_mm -= runoff;
+            let surface_before_evaporation = cell.surface_water_mm + excess;
+            let surface_evaporation = surface_before_evaporation.min(0.0015);
+            let surface_after_evaporation = surface_before_evaporation - surface_evaporation;
+            let runoff = (surface_after_evaporation * 0.035).min(surface_after_evaporation);
+            cell.surface_water_mm = surface_after_evaporation - runoff;
             cell.runoff_mm += runoff;
+            cell.evaporation_mm += soil_evaporation + surface_evaporation;
         }
     }
 
@@ -395,6 +426,41 @@ mod environment_tests {
         assert!(wet > 0.34, "the shower must increase soil moisture beneath its footprint");
         assert!(recovered < wet, "soil moisture must decline gradually after rain stops");
         assert!(weather.cells.iter().any(|c| c.runoff_mm > 0.0));
+    }
+
+    #[test]
+    fn hydrology_water_budget_closes_for_each_cell() {
+        let mut clock = WorldClock::new(0x5741_5445);
+        let mut weather = TropicalEnvironment::new();
+        weather.air_temperature_c = 34.0;
+        weather.humidity = 0.99;
+        weather.cloud_cover = 0.95;
+        weather.rain_rate_mm_per_hour = 30.0;
+        weather.shower_x = 0.0;
+        weather.shower_z = 0.0;
+        for cell in &mut weather.cells {
+            cell.soil_moisture = 0.995;
+        }
+
+        for _ in 0..180 {
+            weather.advance_minute(&mut clock, 0.65);
+        }
+
+        const SOIL_CAPACITY_MM: f32 = 150.0;
+        for cell in &weather.cells {
+            let soil_storage_change =
+                (cell.soil_moisture - 0.995) * SOIL_CAPACITY_MM;
+            let accounted = soil_storage_change
+                + cell.surface_water_mm
+                + cell.runoff_mm
+                + cell.evaporation_mm;
+            let residual = cell.rainfall_mm - accounted;
+            assert!(
+                residual.abs() < 0.002,
+                "water budget residual {residual} mm; input {} mm",
+                cell.rainfall_mm
+            );
+        }
     }
 
     #[test]
