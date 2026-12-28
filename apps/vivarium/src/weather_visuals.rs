@@ -299,8 +299,8 @@ mod tests {
             vivarium_core::cloud::CloudDomain::tropical_cumulus([24, 12, 24], [80.0, 100.0, 80.0]);
         let density = super::cloud_density_bytes(&domain);
         assert_eq!(density.len(), 24 * 12 * 24);
-        assert!(density.iter().all(|sample| *sample <= u8::MAX));
         assert!(density.iter().any(|sample| *sample > 0));
+        assert!(density.iter().any(|sample| *sample == 0));
     }
 
     #[test]
