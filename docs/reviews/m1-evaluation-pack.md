@@ -190,3 +190,10 @@ The previously pending candidate run has completed successfully. [CI 52192943212
 The published [vivarium-m1-render artifact, ID 18009198241](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52192943212), contains a fresh 1280×720 PNG and runtime JSON. Artifact SHA-256: `09bf1b56dc5dec93cc07c1cbd7bfe4eb1db6d48bd9f8a70c4e7838d6d35ee5e3`. Runtime: 60.001 seconds, 12 samples, average 274.361% of one logical CPU, maximum RSS 519,036 KiB. The run used Mesa llvmpipe software Vulkan; performance and power conclusions cannot be extrapolated to target GPUs.
 
 The fresh render is available, but it has not yet been independently visually scored. Automated capture is not visual sign-off. Keep the visual acceptance matrix, native desktop resize/F11 checks and target-GPU measurements OPEN. M1 remains ACTIVE / NOT ACCEPTED; M2 remains NOT STARTED. See the [M1 Candidate Evidence Report](m1-candidate-evidence-2026-12-28.md) for the evidence digest, interpretation, review protocol and gate-by-gate disposition.
+
+
+## Superseding visual inspection — exact-head capture — 28 December 2026
+
+The exact-head PNG from source `7f6c61628cc16fa68958fcc6df8f6652ee37172e` (artifact `18009198241`) has now been directly inspected at 1280×720. The review is recorded in [M1 Visual Inspection](m1-visual-inspection-2026-12-28.md). The image establishes a rendered island, but the shallow-water shelf is **not visually established**: no distinct turquoise shelf, transparent layering or substrate contribution is discernible. The sandy rim is broad and nearly uniform; the island occupies a small central region against a largely uninterrupted blue field. The still cannot establish animation or target-GPU behaviour.
+
+This finding supersedes the prior statement that the exact-head image had not been visually inspected. It does not constitute maintainer sign-off. Do not create another cosmetic image variant. The remaining native desktop checks (resize/F11 and target-GPU measurements) still require a physical desktop. M1 remains ACTIVE / NOT ACCEPTED; M2 remains NOT STARTED.
