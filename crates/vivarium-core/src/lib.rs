@@ -332,12 +332,12 @@ impl TropicalEnvironment {
             let soil_evaporation =
                 soil_storage_wet.min((0.01 + solar * 0.04) * (1.0 - self.humidity * 0.45));
             let soil_storage_after_evaporation = soil_storage_wet - soil_evaporation;
-            let soil_saturation = (soil_storage_after_evaporation / SOIL_CAPACITY_MM).clamp(0.0, 1.0);
-            let drainage = soil_storage_after_evaporation
-                .min(DRAINAGE_MM_PER_MIN_AT_SATURATION * soil_saturation.powi(3));
-            cell.soil_moisture = ((soil_storage_after_evaporation - drainage)
-                / SOIL_CAPACITY_MM)
-                .clamp(0.0, 1.0);
+            let soil_saturation =
+                (soil_storage_after_evaporation / SOIL_CAPACITY_MM).clamp(0.0, 1.0);
+            let drainage =
+                soil_storage_after_evaporation.min(DRAINAGE_MM_PER_MIN_AT_SATURATION * soil_saturation.powi(3));
+            cell.soil_moisture =
+                ((soil_storage_after_evaporation - drainage) / SOIL_CAPACITY_MM).clamp(0.0, 1.0);
             cell.drainage_mm += drainage;
 
             let excess = (rainfall_mm - infiltration).max(0.0);
