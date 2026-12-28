@@ -1647,3 +1647,8 @@ Exact-head [CI 52192700003](https://github.com/zharia/uews_simulation_vivarium/a
 ## Candidate verification update — 28 December 2026
 
 Source head `7f6c61628cc16fa68958fcc6df8f6652ee37172e` hardens long-uptime wave-phase tests: a one-millisecond increment at (10^9) seconds must change both phases, and each wrap test now asserts the correct side of the phase seam. Exact-head CI [52192943212](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52192943212) is queued; CodeQL [52192943230](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52192943230) is pending. No pass or render is claimed. M1 remains ACTIVE / NOT ACCEPTED.
+
+
+## Current M1 execution checkpoint — 28 December 2026
+
+The current source candidate is [7f6c616](https://github.com/zharia/uews_simulation_vivarium/commit/7f6c61628cc16fa68958fcc6df8f6652ee37172e). Exact-head CI [52192943212](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52192943212) has passed Windows quality, MSRV and dependency policy. Linux provenance, formatting, action-pin and smoke-script checks have passed; Linux compilation remains in progress. Linux Clippy, render/runtime capture, evidence upload and Linux tests are pending. CodeQL [52192943230](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52192943230) has passed Actions analysis; Rust analysis remains in progress. No fresh render is available for this source candidate. The prior e84d242 render remains historical baseline only. M1 remains ACTIVE / NOT ACCEPTED; M2 remains NOT STARTED. The [M1 execution status](reviews/m1-execution-status-2026-12-28.md) and [M1 Evaluation Pack](reviews/m1-evaluation-pack.md) hold the current evidence ledger.
