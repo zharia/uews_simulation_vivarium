@@ -327,6 +327,10 @@ Coastal wave phase calculation now uses double-precision elapsed time and modulo
 Exact-head [CI 52192700003](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52192700003) and [CodeQL 52192700016](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52192700016) were pending when this note was written. The previous `e84d242` render is historical baseline evidence, not a capture of this source. M1 remains **ACTIVE / NOT ACCEPTED**; visual inspection, native desktop checks, target-GPU measurements and maintainer sign-off remain open. M2 remains **NOT STARTED**.
 
 
+## M1 evaluation
+
+The consolidated [M1 Evaluation Pack](docs/reviews/m1-evaluation-pack.md) is the review entry point. It records the scene scope, protected composition, terrain and water implementation, automated evidence, historical render baseline, visual acceptance matrix and remaining native-desktop/target-GPU gates. It explicitly distinguishes verified evidence from work still pending.
+
 ## Current source revision — 28 December 2026
 
 The phase-stability regression suite now proves that millisecond increments remain distinguishable at one billion seconds of uptime and checks both phase-wrap orientations explicitly. Source: [7f6c61628cc16fa68958fcc6df8f6652ee37172e](https://github.com/zharia/uews_simulation_vivarium/commit/7f6c61628cc16fa68958fcc6df8f6652ee37172e). Exact-head [CI](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52192943212) is queued and [CodeQL](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52192943230) pending. No exact-head verification or render is claimed. M1 remains ACTIVE / NOT ACCEPTED.
