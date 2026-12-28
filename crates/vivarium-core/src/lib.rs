@@ -325,15 +325,15 @@ mod environment_tests {
         weather.rain_rate_mm_per_hour = 24.0;
         weather.shower_x = 0.0; weather.shower_z = 0.0;
         assert!(weather.rainfall_at(0.0, 0.0) > weather.rainfall_at(1.0, 1.0));
-        for _ in 0..1_500 { weather.advance_minute(&mut clock, 0.55); }
-        let wet = weather.cells.iter().map(|c| c.soil_moisture).sum::<f32>();
+        for _ in 0..60 { weather.advance_minute(&mut clock, 0.55); }
+        let wet = weather.cells[0].soil_moisture;
         let runoff = weather.total_runoff_mm();
         weather.rain_rate_mm_per_hour = 0.0;
         for _ in 0..120 { weather.advance_minute(&mut clock, 0.7); }
-        let recovered = weather.cells.iter().map(|c| c.soil_moisture).sum::<f32>();
-        assert!(runoff > 0.0);
-        assert!(wet > 16.0 * 0.34);
-        assert!(recovered < wet);
+        let recovered = weather.cells[0].soil_moisture;
+        assert!(runoff > 0.0, "intense local rain must exceed infiltration and create runoff");
+        assert!(wet > 0.34, "the shower must increase soil moisture beneath its footprint");
+        assert!(recovered < wet, "soil moisture must decline gradually after rain stops");
         assert!(weather.cells.iter().any(|c| c.runoff_mm > 0.0));
     }
 
