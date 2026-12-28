@@ -331,6 +331,17 @@ mod tests {
     }
 
     #[test]
+    fn volumetric_density_responds_to_cloud_cover() {
+        let domain =
+            vivarium_core::cloud::CloudDomain::tropical_cumulus([24, 12, 24], [80.0, 100.0, 80.0]);
+        let fair = super::cloud_density_bytes(&domain, 0.12);
+        let overcast = super::cloud_density_bytes(&domain, 0.94);
+        let fair_total: u64 = fair.iter().map(|sample| u64::from(*sample)).sum();
+        let overcast_total: u64 = overcast.iter().map(|sample| u64::from(*sample)).sum();
+        assert!(overcast_total > fair_total);
+    }
+
+    #[test]
     fn deterministic_rain_field_has_stable_bounded_particle_parameters() {
         assert_eq!(RAIN_PARTICLES, 1_400);
         for index in 0..RAIN_PARTICLES as u32 {
