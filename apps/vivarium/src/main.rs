@@ -51,6 +51,9 @@ struct ShallowWaterExtension {
     /// Wind vector, cloud fraction and normalised rainfall intensity.
     #[uniform(100)]
     wind_weather: Vec4,
+    /// Shared 256-minute phase for deterministic local gust modulation.
+    #[uniform(100)]
+    wind_phase: f32,
 }
 
 impl MaterialExtension for ShallowWaterExtension {
@@ -704,10 +707,12 @@ fn animate_shallow_water(
     // precision as uptime grows.
     let wave_phases = shallow_water_wave_phases(time.elapsed_secs_f64());
     let wind_weather = shallow_water_weather_uniform(&environment.0);
+    let wind_phase = shallow_water_wind_phase(environment.0.elapsed_minutes());
     for material_handle in &water_entities {
         if let Some(mut material) = materials.get_mut(&material_handle.0) {
             material.extension.wave_phases = wave_phases;
             material.extension.wind_weather = wind_weather;
+            material.extension.wind_phase = wind_phase;
         }
     }
 }
@@ -793,6 +798,10 @@ fn shallow_water_wave_phases(elapsed_seconds: f64) -> Vec2 {
 }
 
 /// Pack authoritative wind, cloud and rainfall state for the shared water shader.
+fn shallow_water_wind_phase(elapsed_minutes: u64) -> f32 {
+    (elapsed_minutes % 256) as f32 * std::f32::consts::TAU / 256.0
+}
+
 fn shallow_water_weather_uniform(environment: &TropicalEnvironment) -> Vec4 {
     Vec4::new(
         environment.wind_x,
@@ -869,7 +878,8 @@ mod tests {
         ROOTCAUSE_HEIGHTFIELD_SIZE, ROOTCAUSE_SOURCE_METADATA, TropicalEnvironment,
         build_coastal_surface, coastal_height, island_radius, next_window_mode,
         rootcause_upland_relief, shallow_water_wave_phases, shallow_water_weather_uniform,
-        solar_direction, solar_fraction_at_minute, solar_light_response, weather_light_response,
+        solar_direction, solar_fraction_at_minute, solar_light_response, shallow_water_wind_phase,
+        weather_light_response,
     };
     use bevy::{
         mesh::VertexAttributeValues,
