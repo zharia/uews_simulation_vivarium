@@ -55,7 +55,7 @@ Source-level tests now cover:
 - Natural cloud development followed by a wet regime without forcing weather fields.
 - Downwind movement of the shower centre and rainfall maximum.
 
-**Not yet verified:** compilation, Clippy, shader/pipeline creation, Linux runtime smoke, and cross-platform CI for this source head. The last green CI run was for commit `4ef747b79571070ddc13d10082e8440fda6d999a`, before the visible-weather implementation; it must not be treated as verification of this implementation.
+**Exact-head verification:** CI run [52327295306](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52327295306) has passed Linux compilation, Clippy, Windows quality/tests, MSRV and dependency policy. Linux Bevy runtime capture, four-state captures, Linux tests and performance measurement are still in progress. The render shader is only accepted after the Bevy runtime capture passes.
 
 ## Performance intent
 
