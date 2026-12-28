@@ -99,3 +99,42 @@ The first exact-head run exposed a formatting failure in the new Bevy integratio
 5. Measure solver cost independently of rendering and verify representative weather captures.
 
 M2 remains ACTIVE.
+
+## Hydrology accounting correction — 28 December 2026
+
+The 4×4 surface hydrology now uses one consistent unit system:
+
+- Soil moisture is a fraction of a documented 150 mm reference storage depth.
+- Rainfall, infiltration, surface storage, runoff and evaporation are all represented in millimetres.
+- Infiltration is limited by remaining soil storage and a bounded 0.20 mm/min reference rate.
+- Soil evaporation is removed from soil-water storage before converting the remaining depth back to a moisture fraction.
+- Surface evaporation is removed from surface storage before runoff is calculated.
+- Each cell records cumulative rainfall input and cumulative evaporation, allowing its water budget to be audited.
+
+Added `hydrology_water_budget_closes_for_each_cell`, which checks the per-cell balance:
+
+`rainfall input = change in soil storage + surface storage + runoff + evaporation`
+
+The test runs a sustained local shower and checks the residual for every cell. The earlier implementation mixed millimetres of infiltration with a dimensionless soil-moisture fraction; that inconsistency is corrected.
+
+The warm-cloud long-run regression was also corrected: it now tests finite, bounded state rather than requiring condensate to persist after a long unforced run. A stable dry state is a valid outcome for that initial condition and should not be treated as a solver failure.
+
+## Current exact-head verification
+
+- Hydrology and cloud regression corrections are committed on `main`.
+- CI is running for the hydrology-adjusted source head. No passing result is claimed until the full Linux, Windows, MSRV, rendering-capture and test jobs complete.
+- The weather capture workflow already requests fair, overcast, rain and storm screenshots and uploads them as `vivarium-weather-validation`; those images remain required evidence, not presumed results.
+
+## M2 exit criteria still not satisfied
+
+M2 is **not complete**. The remaining blockers are concrete:
+
+1. The 3-D cloud solver is not connected to the renderer. The existing overlapping sphere meshes are still a stylised cloud-bank placeholder, not volumetric clouds.
+2. The cloud model's autoconverted condensate has no fallout trajectory or surface-rain coupling. The 3-D precipitation accumulator is not yet a surface rainfall authority.
+3. A volumetric shader/material path has not yet been implemented and validated on the supported render backends.
+4. Four-state screenshots must be produced by the Bevy application, inspected, and retained as CI artifacts; the existence of a capture script is not evidence that the captures pass visual acceptance.
+5. The hydrology model now has a per-cell water-balance regression, but spatial soil-wetting progression and drainage/percolation behaviour still require dedicated acceptance tests.
+6. Solver, hydrology and visual-update performance must be measured independently with recorded workloads and reproducible results.
+7. Weather-transition acceptance must demonstrate that preset and naturally evolving fair, overcast, rain and storm states produce distinct, causal visual changes without altering the locked camera, terrain or shoreline.
+
+Until these criteria pass, M2 remains ACTIVE.
