@@ -265,11 +265,7 @@ fn spawn_rain_field(
     commands.insert_resource(RainField { mesh, material, particles });
 }
 
-fn local_rain_wind(
-    environment: &vivarium_core::TropicalEnvironment,
-    x: f32,
-    z: f32,
-) -> Vec3 {
+fn local_rain_wind(environment: &vivarium_core::TropicalEnvironment, x: f32, z: f32) -> Vec3 {
     let [wind_x, wind_z] = environment.wind_at(x, z);
     Vec3::new(wind_x, 0.0, wind_z)
 }
@@ -349,7 +345,9 @@ fn unit_hash(mut value: u32) -> f32 {
 
 #[cfg(test)]
 mod tests {
-    use super::{RAIN_PARTICLES, local_rain_wind, rain_particle_visible, rain_visual_alpha, unit_hash};
+    use super::{
+        RAIN_PARTICLES, local_rain_wind, rain_particle_visible, rain_visual_alpha, unit_hash,
+    };
     use vivarium_core::TropicalEnvironment;
 
     #[test]
