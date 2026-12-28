@@ -47,7 +47,8 @@ fn fragment(
     let wave_amplitude = 0.025 + wind_speed * 0.012 + rainfall * 0.012;
     let atmospheric_dimming = 1.0 - cloud_cover * 0.045 - rainfall * 0.025;
 
-    out.color.rgb *= (1.0 + broad_wave * wave_amplitude) * atmospheric_dimming;
+    let water_light_response = (1.0 + broad_wave * wave_amplitude) * atmospheric_dimming;
+    out.color = vec4<f32>(out.color.rgb * water_light_response, out.color.a);
     out.color = main_pass_post_lighting_processing(pbr_input, out.color);
 
     return out;
