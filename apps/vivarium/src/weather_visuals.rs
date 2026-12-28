@@ -97,9 +97,7 @@ fn animate_cloud_bank(
 ) {
     let cloud = environment.0.cloud_cover.clamp(0.0, 1.0);
     let rain = (environment.0.rain_rate_mm_per_hour / 30.0).clamp(0.0, 1.0);
-    let storm = (cloud * 0.58 + rain * 0.42).clamp(0.0, 1.0);
-    let shade = 0.94 - storm * 0.48;
-    let opacity = (0.025 + cloud * 0.54).clamp(0.0, 0.58);
+    let (shade, opacity) = cloud_visual_response(cloud, rain);
 
     if let Some(material) = materials.get_mut(&material_handle.0) {
         material.base_color = Color::srgba(shade, shade * 1.015, shade * 1.04, opacity);
@@ -221,8 +219,7 @@ fn update_rain_field(
         let sample_x = (particle.x / (RAIN_FIELD_HALF_WIDTH * 2.0) + 0.5).clamp(0.0, 1.0);
         let sample_z = (particle.z / (RAIN_FIELD_HALF_DEPTH * 2.0) + 0.5).clamp(0.0, 1.0);
         let local_rate = environment.0.rainfall_at(sample_x, sample_z);
-        let density_limit = (local_rate / 18.0).clamp(0.0, 1.0);
-        if local_rate < 0.35 || particle.density > density_limit {
+        if !rain_particle_visible(local_rate, particle.density) {
             let hidden = [particle.x, RAIN_BOTTOM, particle.z];
             positions.extend_from_slice(&[hidden, hidden, hidden, hidden]);
             continue;
@@ -249,10 +246,29 @@ fn update_rain_field(
         mesh.insert_attribute(Mesh::ATTRIBUTE_POSITION, positions);
     }
 
-    let global_intensity = (environment.0.rain_rate_mm_per_hour / 24.0).clamp(0.0, 1.0);
-    let alpha = if visible == 0 { 0.0 } else { 0.22 + global_intensity * 0.55 };
+    let alpha = rain_visual_alpha(visible, environment.0.rain_rate_mm_per_hour);
     if let Some(material) = materials.get_mut(&field.material) {
         material.base_color = Color::srgba(0.64, 0.79, 0.94, alpha);
+    }
+}
+
+fn cloud_visual_response(cloud_cover: f32, rain_fraction: f32) -> (f32, f32) {
+    let cloud = cloud_cover.clamp(0.0, 1.0);
+    let rain = rain_fraction.clamp(0.0, 1.0);
+    let storm = (cloud * 0.58 + rain * 0.42).clamp(0.0, 1.0);
+    (0.94 - storm * 0.48, (0.025 + cloud * 0.54).clamp(0.0, 0.58))
+}
+
+fn rain_particle_visible(local_rate_mm_per_hour: f32, density: f32) -> bool {
+    local_rate_mm_per_hour >= 0.35
+        && density <= (local_rate_mm_per_hour / 18.0).clamp(0.0, 1.0)
+}
+
+fn rain_visual_alpha(visible_particles: usize, rain_rate_mm_per_hour: f32) -> f32 {
+    if visible_particles == 0 {
+        0.0
+    } else {
+        0.22 + (rain_rate_mm_per_hour / 24.0).clamp(0.0, 1.0) * 0.55
     }
 }
 
@@ -267,7 +283,9 @@ fn unit_hash(mut value: u32) -> f32 {
 
 #[cfg(test)]
 mod tests {
-    use super::{RAIN_PARTICLES, unit_hash};
+    use super::{
+        RAIN_PARTICLES, cloud_visual_response, rain_particle_visible, rain_visual_alpha, unit_hash,
+    };
 
     #[test]
     fn deterministic_rain_field_has_stable_bounded_particle_parameters() {
@@ -278,5 +296,32 @@ mod tests {
             assert_eq!(a, b);
             assert!((0.0..1.0).contains(&a));
         }
+    }
+
+    #[test]
+    fn cloud_bank_changes_from_light_scattered_cloud_to_dark_storm_mass() {
+        let fair = cloud_visual_response(0.22, 0.0);
+        let overcast = cloud_visual_response(0.85, 0.0);
+        let storm = cloud_visual_response(1.0, 1.0);
+        assert!(fair.1 < overcast.1);
+        assert!(overcast.1 < storm.1);
+        assert!(storm.0 < overcast.0);
+        assert!(overcast.0 < fair.0);
+    }
+
+    #[test]
+    fn rain_density_tracks_the_local_shower_and_stops_outside_its_footprint() {
+        assert!(!rain_particle_visible(0.0, 0.0));
+        assert!(!rain_particle_visible(0.2, 0.0));
+        assert!(rain_particle_visible(3.6, 0.15));
+        assert!(!rain_particle_visible(3.6, 0.25));
+        assert!(rain_particle_visible(24.0, 0.99));
+    }
+
+    #[test]
+    fn rainfall_alpha_is_zero_when_dry_and_rises_with_precipitation() {
+        assert_eq!(rain_visual_alpha(0, 24.0), 0.0);
+        assert_eq!(rain_visual_alpha(20, 0.0), 0.22);
+        assert!(rain_visual_alpha(20, 24.0) > rain_visual_alpha(20, 3.0));
     }
 }
