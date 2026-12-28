@@ -39,20 +39,14 @@ fn main() {
     println!("    \"simulated_seconds\": {},", CLOUD_STEPS * 10);
     println!("    \"wall_ms\": {:.3},", cloud_seconds * 1000.0);
     println!("    \"steps_per_second\": {:.3},", CLOUD_STEPS as f64 / cloud_seconds);
-    println!(
-        "    \"cell_updates_per_second\": {:.3},",
-        cloud_updates as f64 / cloud_seconds
-    );
+    println!("    \"cell_updates_per_second\": {:.3},", cloud_updates as f64 / cloud_seconds);
     println!("    \"surface_rain_mm\": {:.6}", surface_rain_mm);
     println!("  }},");
     println!("  \"surface_hydrology\": {{");
     println!("    \"cells\": 16,");
     println!("    \"minutes\": {HYDROLOGY_MINUTES},");
     println!("    \"wall_ms\": {:.3},", hydrology_seconds * 1000.0);
-    println!(
-        "    \"minutes_per_second\": {:.3},",
-        HYDROLOGY_MINUTES as f64 / hydrology_seconds
-    );
+    println!("    \"minutes_per_second\": {:.3},", HYDROLOGY_MINUTES as f64 / hydrology_seconds);
     println!("    \"runoff_mm_sum\": {:.6},", total_runoff_mm);
     println!("    \"deep_drainage_mm_sum\": {:.6}", total_drainage_mm);
     println!("  }}");
