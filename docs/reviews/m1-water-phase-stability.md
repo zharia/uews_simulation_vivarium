@@ -67,3 +67,10 @@ Both workflows were pending when this note was committed. No successful result o
 - Explicit maintainer visual sign-off.
 
 M1 remains **ACTIVE / NOT ACCEPTED**. M2 remains **NOT STARTED**.
+
+
+## Regression-test hardening — 28 December 2026
+
+Source revision `7f6c61628cc16fa68958fcc6df8f6652ee37172e` strengthens the numerical tests. At one billion seconds of uptime, the test now verifies that a further millisecond changes both bounded shader phases; this would be lost if elapsed time were first rounded to `f32`. Each independent wrap test also asserts the expected side of the seam (near (2\pi\) versus near zero) before checking sine/cosine continuity. This distinguishes a genuine wrap from a merely small trigonometric difference.
+
+Exact-head CI [52192943212](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52192943212) was queued and CodeQL [52192943230](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52192943230) pending when recorded. No test pass or fresh render is claimed yet.
