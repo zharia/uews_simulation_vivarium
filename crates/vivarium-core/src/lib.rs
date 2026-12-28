@@ -404,7 +404,8 @@ mod environment_tests {
     #[test]
     fn cloud_fallout_enters_surface_hydrology_and_local_rain_sampling() {
         let mut weather = TropicalEnvironment::new();
-        let initial_soil = std::array::from_fn(|index| weather.cells[index].soil_moisture);
+        let initial_soil: [f32; 16] =
+            std::array::from_fn(|index| weather.cells[index].soil_moisture);
         weather.apply_cloud_fallout_mm([0.4; 16]);
 
         assert!((weather.max_cloud_fallout_rate_mm_per_hour() - 24.0).abs() < 0.0001);
