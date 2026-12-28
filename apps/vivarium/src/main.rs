@@ -15,6 +15,7 @@ use bevy::{
     shader::ShaderRef,
     window::{MonitorSelection, PrimaryWindow, WindowMode},
 };
+use vivarium_core::WorldClock;
 
 /// Small forward-rendered material extension for the island's illustrated tonal treatment.
 #[derive(Asset, AsBindGroup, Reflect, Debug, Clone, Default)]
@@ -79,6 +80,14 @@ const OCEAN_EXTENT: f32 = 240.0;
 /// Direction in which sunlight travels through the scene (local -Z).
 const DAYLIGHT_DIRECTION: Vec3 = Vec3::new(-0.32, -0.88, -0.35);
 const SKY_FILL_ILLUMINANCE: f32 = 1_400.0;
+/// Stable initial world seed; persistence/configuration will own this in M6.
+const WORLD_SEED: u64 = 0x5649_5641_5249_554D;
+/// One fixed runtime second advances one logical world minute.
+const WORLD_TIME_SCALE: u32 = 60;
+
+/// Engine-independent authoritative time and seeded environmental random stream.
+#[derive(Resource)]
+struct WorldClockState(WorldClock);
 
 fn main() {
     App::new()
@@ -100,6 +109,7 @@ fn main() {
             ),
             MaterialPlugin::<ExtendedMaterial<StandardMaterial, ShallowWaterExtension>>::default(),
         ))
+        .insert_resource(WorldClockState(WorldClock::new(WORLD_SEED)))
         .insert_resource(ClearColor(Color::srgb(0.62, 0.79, 0.88)))
         // Broad cool skylight fills terrain facets turned away from the sun;
         // direct daylight still establishes the scene's primary direction.
@@ -120,6 +130,7 @@ fn main() {
             ),
         )
         .add_systems(Update, (toggle_fullscreen, animate_shallow_water))
+        .add_systems(FixedUpdate, advance_world_clock)
         .run();
 }
 
