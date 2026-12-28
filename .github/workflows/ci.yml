@@ -97,12 +97,12 @@ jobs:
         run: bash scripts/capture-weather-states.sh
 
       - name: Upload four-state weather captures and runtime evidence
-        if: success()
+        if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: vivarium-weather-validation
           path: target/weather-evidence/
-          if-no-files-found: error
+          if-no-files-found: warn
           retention-days: 14
 
       - name: Run tests

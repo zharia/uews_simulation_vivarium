@@ -30,7 +30,7 @@ for preset in fair overcast rain storm; do
   set +e
   VIVARIUM_WEATHER_CAPTURE_PRESET="$preset" timeout --signal=TERM --kill-after=5s 180s \
     xvfb-run -a -s "-screen 0 1280x720x24" \
-    bash scripts/capture-window.sh "$log" "$xwd_file" "$screenshot" "$vulkan_icd" "$metrics"
+    bash scripts/capture-window.sh "$log" "$xwd_file" "$screenshot" "$vulkan_icd" "$metrics" "$preset"
   status=$?
   set -e
   cat "$log"

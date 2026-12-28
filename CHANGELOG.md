@@ -9,6 +9,8 @@
 
 ### Fixed
 
+- Calibrated overcast/storm illumination floors to preserve readable terrain and ocean under cloud cover, and made the weather capture validator regime-aware (neutral clouded sky versus blue fair-weather sky).
+
 - Added saturation-dependent deep soil drainage/percolation and spatial soil-wetting regression coverage.
 - Added a reproducible release-mode cloud-solver and surface-hydrology benchmark, with CI artifact retention.
 

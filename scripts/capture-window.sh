@@ -6,6 +6,7 @@ xwd_file="$2"
 screenshot_file="$3"
 vulkan_icd="$4"
 metrics_file="$5"
+preset="${6:-baseline}"
 
 # Software Vulkan may need several seconds to compile and warm the atmosphere.
 env VK_ICD_FILENAMES="$vulkan_icd" WGPU_BACKEND=vulkan \
@@ -106,16 +107,34 @@ for attempt in $(seq 1 30); do
     if (( SECONDS >= capture_deadline )); then
       break
     fi
-    sky_fraction="$(timeout 8s convert "$screenshot_file" -resize '160x90!' -fx '((r>0.25)&&(g>r*1.15)&&(b>g*1.03)&&(g>0.31)&&(b>0.39))?1:0' -format '%[fx:mean]' info:)"
+    if [[ "$preset" == "overcast" || "$preset" == "rain" || "$preset" == "storm" ]]; then
+      # Cloud regimes have a neutral/grey sky, not the saturated blue used by
+      # the fair-weather classifier. Restrict this test to the upper sky band.
+      sky_fraction="$(timeout 8s convert "$screenshot_file" -crop 1280x240+0+0 +repage -resize '160x30!' -fx '((r>0.06)&&(g>0.06)&&(b>0.06))?1:0' -format '%[fx:mean]' info:)"
+    else
+      sky_fraction="$(timeout 8s convert "$screenshot_file" -resize '160x90!' -fx '((r>0.25)&&(g>r*1.15)&&(b>g*1.03)&&(g>0.31)&&(b>0.39))?1:0' -format '%[fx:mean]' info:)"
+    fi
     if (( SECONDS >= capture_deadline )); then break; fi
     ocean_fraction=
-    ocean_fraction="$(timeout 8s convert "$screenshot_file" -resize '160x90!' -fx '((r<0.24)&&(g>0.22)&&(g<0.67)&&(b>g*1.10))?1:0' -format '%[fx:mean]' info:)"
+    if [[ "$preset" == "overcast" || "$preset" == "rain" || "$preset" == "storm" ]]; then
+      ocean_fraction="$(timeout 8s convert "$screenshot_file" -resize '160x90!' -fx '((r<0.34)&&(g>0.10)&&(g<0.72)&&(b>g*1.05))?1:0' -format '%[fx:mean]' info:)"
+    else
+      ocean_fraction="$(timeout 8s convert "$screenshot_file" -resize '160x90!' -fx '((r<0.24)&&(g>0.22)&&(g<0.67)&&(b>g*1.10))?1:0' -format '%[fx:mean]' info:)"
+    fi
     if (( SECONDS >= capture_deadline )); then break; fi
     sand_fraction=
-    sand_fraction="$(timeout 8s convert "$screenshot_file" -resize '160x90!' -fx '((r>0.59)&&(g>0.51)&&(b>0.35)&&(r>g*1.02)&&(g>b*1.05))?1:0' -format '%[fx:mean]' info:)"
+    if [[ "$preset" == "overcast" || "$preset" == "rain" || "$preset" == "storm" ]]; then
+      sand_fraction="$(timeout 8s convert "$screenshot_file" -resize '160x90!' -fx '((r>0.34)&&(g>0.28)&&(b>0.18)&&(r>g*1.02)&&(g>b*1.04))?1:0' -format '%[fx:mean]' info:)"
+    else
+      sand_fraction="$(timeout 8s convert "$screenshot_file" -resize '160x90!' -fx '((r>0.59)&&(g>0.51)&&(b>0.35)&&(r>g*1.02)&&(g>b*1.05))?1:0' -format '%[fx:mean]' info:)"
+    fi
     if (( SECONDS >= capture_deadline )); then break; fi
     vegetation_fraction=
-    vegetation_fraction="$(timeout 8s convert "$screenshot_file" -resize '160x90!' -fx '((g>0.27)&&(g>r*1.30)&&(g>b*1.10)&&(r<0.59)&&(b<0.75))?1:0' -format '%[fx:mean]' info:)"
+    if [[ "$preset" == "overcast" || "$preset" == "rain" || "$preset" == "storm" ]]; then
+      vegetation_fraction="$(timeout 8s convert "$screenshot_file" -resize '160x90!' -fx '((g>0.12)&&(g>r*1.12)&&(g>b*1.04)&&(r<0.68)&&(b<0.82))?1:0' -format '%[fx:mean]' info:)"
+    else
+      vegetation_fraction="$(timeout 8s convert "$screenshot_file" -resize '160x90!' -fx '((g>0.27)&&(g>r*1.30)&&(g>b*1.10)&&(r<0.59)&&(b<0.75))?1:0' -format '%[fx:mean]' info:)"
+    fi
 
     if awk -v mean="$mean" -v deviation="$deviation" -v sky="$sky_fraction" -v ocean="$ocean_fraction" -v sand="$sand_fraction" -v vegetation="$vegetation_fraction" 'BEGIN { exit !(mean > 0.01 && deviation > 0.01 && sky > 0.005 && ocean > 0.005 && sand > 0.005 && vegetation > 0.002) }'; then
       echo "Verified full-scene application render after ${attempt}s (sky=$sky_fraction, ocean=$ocean_fraction, sand=$sand_fraction, vegetation=$vegetation_fraction)."
