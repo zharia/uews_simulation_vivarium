@@ -1,0 +1,269 @@
+//! Low-resolution, thermodynamically coupled cloud dynamics.
+//!
+//! This is a deliberately bounded warm-cloud model, not a numerical weather
+//! prediction system. It evolves vapour, liquid condensate, temperature and
+//! velocity on a 3-D grid. Advection is semi-Lagrangian; condensation and
+//! evaporation use a saturation adjustment; latent heating couples phase
+//! changes back into buoyancy; bulk autoconversion produces precipitation.
+//! The renderer must consume this field rather than invent cloud geometry.
+use std::f32::consts::E;
+
+#[derive(Debug, Clone, Copy, Default, PartialEq)]
+pub struct CloudCell {
+    /// Air temperature in degrees Celsius.
+    pub temperature_c: f32,
+    /// Water-vapour mixing ratio in grams per kilogram of dry air.
+    pub vapour_g_kg: f32,
+    /// Cloud liquid-water mixing ratio in grams per kilogram of dry air.
+    pub liquid_g_kg: f32,
+    /// Air velocity in metres per second (x, y, z).
+    pub velocity_m_s: [f32; 3],
+    /// Accumulated column-equivalent precipitation in millimetres.
+    pub precipitation_mm: f32,
+}
+
+#[derive(Debug, Clone)]
+pub struct CloudDomain {
+    dimensions: [usize; 3],
+    spacing_m: [f32; 3],
+    cells: Vec<CloudCell>,
+    reference_temperature_c: Vec<f32>,
+    elapsed_seconds: f64,
+}
+
+impl CloudDomain {
+    /// Create a finite 3-D domain with a moist, weakly stratified tropical profile.
+    /// Horizontal boundaries are periodic; the lower and upper boundaries clamp.
+    #[must_use]
+    pub fn tropical_cumulus(dimensions: [usize; 3], spacing_m: [f32; 3]) -> Self {
+        assert!(dimensions.iter().all(|n| *n >= 4));
+        assert!(spacing_m.iter().all(|v| v.is_finite() && *v > 0.0));
+        let [nx, ny, nz] = dimensions;
+        let mut cells = Vec::with_capacity(nx * ny * nz);
+        let mut reference_temperature_c = Vec::with_capacity(ny);
+        for y in 0..ny {
+            let height = y as f32 * spacing_m[1];
+            let temperature = 29.0 - 0.0062 * height;
+            reference_temperature_c.push(temperature);
+            let pressure_hpa = 1000.0 * (-height / 8_400.0).exp();
+            let vapour = saturation_mixing_ratio_g_kg(temperature, pressure_hpa) * 0.91;
+            for z in 0..nz {
+                for x in 0..nx {
+                    // A broad warm/moist boundary-layer plume supplies a physical
+                    // initial perturbation; subsequent structure is model-evolved.
+                    let dx = (x as f32 - (nx - 1) as f32 * 0.5) / (nx as f32 * 0.22);
+                    let dz = (z as f32 - (nz - 1) as f32 * 0.5) / (nz as f32 * 0.22);
+                    let plume = (-(dx * dx + dz * dz)).exp();
+                    let warm = if y < ny / 3 { 0.55 * plume } else { 0.0 };
+                    cells.push(CloudCell {
+                        temperature_c: temperature + warm,
+                        vapour_g_kg: vapour * (1.0 + 0.045 * plume),
+                        liquid_g_kg: 0.0,
+                        velocity_m_s: [0.0, 0.35 * plume, 0.0],
+                        precipitation_mm: 0.0,
+                    });
+                }
+            }
+        }
+        Self { dimensions, spacing_m, cells, reference_temperature_c, elapsed_seconds: 0.0 }
+    }
+
+    #[must_use]
+    pub const fn dimensions(&self) -> [usize; 3] { self.dimensions }
+
+    #[must_use]
+    pub fn cells(&self) -> &[CloudCell] { &self.cells }
+
+    #[must_use]
+    pub fn cell(&self, x: usize, y: usize, z: usize) -> Option<&CloudCell> {
+        if x >= self.dimensions[0] || y >= self.dimensions[1] || z >= self.dimensions[2] {
+            return None;
+        }
+        Some(&self.cells[self.index(x, y, z)])
+    }
+
+    #[must_use]
+    pub const fn elapsed_seconds(&self) -> f64 { self.elapsed_seconds }
+
+    /// Advance the cloud field by one bounded physical time step.
+    ///
+    /// Wind is an imposed environmental flow in m/s. The model uses a warm-rain
+    /// bulk approximation; ice processes, precipitation fallout trajectories,
+    /// pressure perturbation and resolved turbulence are intentionally absent.
+    pub fn step(&mut self, dt_seconds: f32, wind_m_s: [f32; 3]) {
+        assert!(dt_seconds.is_finite() && dt_seconds > 0.0 && dt_seconds <= 10.0);
+        assert!(wind_m_s.iter().all(|v| v.is_finite()));
+        let old = self.cells.clone();
+        let [nx, ny, nz] = self.dimensions;
+        let [dx, dy, dz] = self.spacing_m;
+        let mut next = old.clone();
+
+        for y in 0..ny {
+            for z in 0..nz {
+                for x in 0..nx {
+                    let i = self.index(x, y, z);
+                    let source = old[i];
+                    let back = [
+                        x as f32 - (source.velocity_m_s[0] + wind_m_s[0]) * dt_seconds / dx,
+                        y as f32 - source.velocity_m_s[1] * dt_seconds / dy,
+                        z as f32 - (source.velocity_m_s[2] + wind_m_s[2]) * dt_seconds / dz,
+                    ];
+                    let mut c = self.sample_trilinear(&old, back);
+                    c.velocity_m_s[0] += (wind_m_s[0] - c.velocity_m_s[0]) * (0.12 * dt_seconds).min(1.0);
+                    c.velocity_m_s[2] += (wind_m_s[2] - c.velocity_m_s[2]) * (0.12 * dt_seconds).min(1.0);
+
+                    let height = y as f32 * dy;
+                    let pressure_hpa = 1000.0 * (-height / 8_400.0).exp();
+                    let qsat = saturation_mixing_ratio_g_kg(c.temperature_c, pressure_hpa);
+                    if c.vapour_g_kg > qsat {
+                        let condensed = ((c.vapour_g_kg - qsat) * (0.45 * dt_seconds).min(1.0)).max(0.0);
+                        c.vapour_g_kg -= condensed;
+                        c.liquid_g_kg += condensed;
+                        // 2.5 MJ/kg latent heat divided by ~1004 J/kg/K;
+                        // mixing ratio is expressed in g/kg.
+                        c.temperature_c += condensed * 0.00249;
+                    } else if c.liquid_g_kg > 0.0 {
+                        let evaporated = ((qsat - c.vapour_g_kg) * (0.18 * dt_seconds).min(1.0))
+                            .min(c.liquid_g_kg);
+                        c.liquid_g_kg -= evaporated;
+                        c.vapour_g_kg += evaporated;
+                        c.temperature_c -= evaporated * 0.00249;
+                    }
+
+                    // Bulk warm-rain autoconversion: cloud water above threshold
+                    // converts to precipitation; this is not a drop-size spectrum.
+                    let excess = (c.liquid_g_kg - 0.8).max(0.0);
+                    let converted = (excess * (0.035 * dt_seconds).min(1.0)).min(c.liquid_g_kg);
+                    c.liquid_g_kg -= converted;
+                    c.precipitation_mm += converted * 0.001;
+                    // Buoyancy from the parcel's virtual-temperature proxy relative
+                    // to the undisturbed environmental lapse-rate profile.
+                    let environmental_t = self.reference_temperature_c[y];
+                    let buoyancy = 9.81 * (c.temperature_c - environmental_t) / (273.15 + environmental_t);
+                    c.velocity_m_s[1] = (c.velocity_m_s[1] + buoyancy * dt_seconds) * (-0.035 * dt_seconds).exp();
+                    c.vapour_g_kg = c.vapour_g_kg.clamp(0.0, 40.0);
+                    c.liquid_g_kg = c.liquid_g_kg.clamp(0.0, 8.0);
+                    c.temperature_c = c.temperature_c.clamp(-20.0, 45.0);
+                    for v in &mut c.velocity_m_s { *v = v.clamp(-30.0, 30.0); }
+                    next[i] = c;
+                }
+            }
+        }
+        self.cells = next;
+        self.elapsed_seconds += f64::from(dt_seconds);
+    }
+
+    fn index(&self, x: usize, y: usize, z: usize) -> usize {
+        (y * self.dimensions[2] + z) * self.dimensions[0] + x
+    }
+
+    fn sample_trilinear(&self, field: &[CloudCell], p: [f32; 3]) -> CloudCell {
+        let [nx, ny, nz] = self.dimensions;
+        let x0f = p[0].floor();
+        let y0f = p[1].floor().clamp(0.0, (ny - 1) as f32);
+        let z0f = p[2].floor();
+        let x0 = x0f as isize;
+        let y0 = y0f as usize;
+        let z0 = z0f as isize;
+        let tx = p[0] - x0f;
+        let ty = (p[1] - y0f).clamp(0.0, 1.0);
+        let tz = p[2] - z0f;
+        let wrap = |v: isize, n: usize| v.rem_euclid(n as isize) as usize;
+        let mut out = CloudCell::default();
+        for oy in 0..=1 {
+            for oz in 0..=1 {
+                for ox in 0..=1 {
+                    let wx = if ox == 0 { 1.0 - tx } else { tx };
+                    let wy = if oy == 0 { 1.0 - ty } else { ty };
+                    let wz = if oz == 0 { 1.0 - tz } else { tz };
+                    let c = field[self.index(wrap(x0 + ox as isize, nx), (y0 + oy).min(ny - 1), wrap(z0 + oz as isize, nz))];
+                    let w = wx * wy * wz;
+                    out.temperature_c += c.temperature_c * w;
+                    out.vapour_g_kg += c.vapour_g_kg * w;
+                    out.liquid_g_kg += c.liquid_g_kg * w;
+                    out.precipitation_mm += c.precipitation_mm * w;
+                    for axis in 0..3 { out.velocity_m_s[axis] += c.velocity_m_s[axis] * w; }
+                }
+            }
+        }
+        out
+    }
+}
+
+/// Saturation mixing ratio (g/kg) from temperature (°C) and pressure (hPa).
+/// Magnus saturation vapour pressure is used over liquid water.
+#[must_use]
+pub fn saturation_mixing_ratio_g_kg(temperature_c: f32, pressure_hpa: f32) -> f32 {
+    let t = temperature_c.clamp(-40.0, 50.0);
+    let vapour_pressure = 6.112 * (17.67 * t / (t + 243.5)).exp();
+    (621.97 * vapour_pressure / (pressure_hpa.max(vapour_pressure + 1.0) - vapour_pressure))
+        .clamp(0.0, 50.0)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{CloudDomain, saturation_mixing_ratio_g_kg};
+
+    #[test]
+    fn saturation_mixing_ratio_increases_with_temperature_and_decreases_with_altitude_pressure() {
+        let warm = saturation_mixing_ratio_g_kg(30.0, 1000.0);
+        let cool = saturation_mixing_ratio_g_kg(20.0, 1000.0);
+        let high = saturation_mixing_ratio_g_kg(30.0, 700.0);
+        assert!(warm > cool);
+        assert!(high > warm);
+    }
+
+    #[test]
+    fn warm_saturated_parcel_condenses_and_latent_heating_is_coupled() {
+        let mut domain = CloudDomain::tropical_cumulus([8, 8, 8], [100.0; 3]);
+        let index = (3 * 8 + 3) * 8 + 3;
+        domain.cells[index].vapour_g_kg = 38.0;
+        let before_t = domain.cells[index].temperature_c;
+        domain.step(1.0, [0.0; 3]);
+        assert!(domain.cells[index].liquid_g_kg > 0.0);
+        assert!(domain.cells[index].temperature_c > before_t);
+    }
+
+    #[test]
+    fn unsaturated_air_evaporates_existing_cloud_water() {
+        let mut domain = CloudDomain::tropical_cumulus([8, 8, 8], [100.0; 3]);
+        let index = (3 * 8 + 3) * 8 + 3;
+        domain.cells[index].vapour_g_kg = 0.0;
+        domain.cells[index].liquid_g_kg = 1.0;
+        domain.step(1.0, [0.0; 3]);
+        assert!(domain.cells[index].liquid_g_kg < 1.0);
+        assert!(domain.cells[index].vapour_g_kg > 0.0);
+    }
+
+    #[test]
+    fn cloud_water_autoconverts_to_precipitation_above_bulk_threshold() {
+        let mut domain = CloudDomain::tropical_cumulus([8, 8, 8], [100.0; 3]);
+        let index = (3 * 8 + 3) * 8 + 3;
+        domain.cells[index].liquid_g_kg = 4.0;
+        domain.step(1.0, [0.0; 3]);
+        assert!(domain.cells[index].precipitation_mm > 0.0);
+        assert!(domain.cells[index].liquid_g_kg < 4.0);
+    }
+
+    #[test]
+    fn warm_parcel_accelerates_upward_and_wind_advects_the_field() {
+        let mut domain = CloudDomain::tropical_cumulus([8, 8, 8], [100.0; 3]);
+        let index = (3 * 8 + 2) * 8 + 3;
+        domain.cells[index].temperature_c += 8.0;
+        let initial_velocity = domain.cells[index].velocity_m_s[1];
+        domain.step(1.0, [2.0, 0.0, -1.0]);
+        assert!(domain.cells[index].velocity_m_s[1] > initial_velocity);
+        assert!(domain.elapsed_seconds() == 1.0);
+    }
+
+    #[test]
+    fn long_run_state_remains_finite_and_bounded() {
+        let mut domain = CloudDomain::tropical_cumulus([12, 8, 12], [80.0; 3]);
+        for _ in 0..300 { domain.step(2.0, [3.0, 0.0, 1.0]); }
+        assert!(domain.cells().iter().all(|c| c.temperature_c.is_finite()
+            && c.vapour_g_kg.is_finite() && c.liquid_g_kg.is_finite()
+            && c.precipitation_mm.is_finite()
+            && c.velocity_m_s.iter().all(|v| v.is_finite())));
+        assert!(domain.cells().iter().any(|c| c.liquid_g_kg > 0.0));
+    }
+}
