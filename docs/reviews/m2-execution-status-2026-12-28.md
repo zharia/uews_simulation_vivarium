@@ -121,7 +121,7 @@ The warm-cloud long-run regression was also corrected: it now tests finite, boun
 ## Current exact-head verification
 
 - Hydrology and cloud regression corrections are committed on `main`.
-- The solar day/night cycle and end-to-end cloud-to-hydrology regression have since been added on `main`. Exact-head CI [52330297633](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52330297633) and CodeQL [52330297592](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52330297592) are validating the solar-cycle and end-to-end water-budget additions; no pass is claimed until the complete render, four-state, tests and benchmark jobs finish. The preceding source head passed Windows quality, MSRV, dependency policy, Linux compilation and Clippy, but its render capture did not complete before newer commits cancelled it.
+- The solar day/night cycle and end-to-end cloud-to-hydrology regression have since been added on `main`. Exact-head CI [52330871133](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52330871133) and CodeQL [52330871316](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52330871316) are validating the solar-cycle and end-to-end water-budget additions; no pass is claimed until the complete render, four-state, tests and benchmark jobs finish. The preceding source head passed Windows quality, MSRV, dependency policy, Linux compilation and Clippy, but its render capture did not complete before newer commits cancelled it.
 - The weather capture workflow already requests fair, overcast, rain and storm screenshots and uploads them as `vivarium-weather-validation`; those images remain required evidence, not presumed results.
 
 ## M2 exit criteria still not satisfied
