@@ -1,7 +1,7 @@
 # Weather visualisation architecture
 
 **Status:** Partial implementation on `main`; exact-head verification pending  
-**Source head at implementation:** `f0ef37f62bae97f9e4783c3ddb48c7ea8e44fa9a`  
+**Volumetric renderer source head:** `3cfa81a94909e85d09d7d2a9df474b868d99ad33`  
 **Engine:** Bevy 0.20.1
 
 ## Purpose
@@ -18,8 +18,7 @@ The ocean shader now responds more strongly to wind and rainfall. Direct dayligh
 
 `TropicalEnvironment::advance_minute` remains authoritative. The Bevy application advances it once per completed logical world minute. `WeatherVisualsPlugin` reads that state; it does not own a second weather clock or random stream.
 
-- Cloud positions drift continuously with the current wind vector.
-- Cloud alpha and colour are derived from cloud cover and rain intensity.
+- The 3-D density texture is rebuilt from the solver's liquid-water field when the cloud simulation or weather state changes. Cloud cover modulates optical density; wind and rainfall modify the volume's lighting response.
 - Rain particle positions are deterministic from their seeded static parameters and elapsed render time. No per-frame random-number generation is used.
 - Each particle samples local rainfall at its normalised field coordinate. Particles outside the active shower footprint collapse to degenerate geometry; dry weather sets the rain material alpha to zero.
 - Automated capture presets are held stable for the entire screenshot and runtime-observation window. The world clock still advances, but the preset prevents the environment model from replacing the selected fair/overcast/rain/storm conditions during evidence collection.
@@ -31,7 +30,7 @@ The ocean shader now responds more strongly to wind and rainfall. Direct dayligh
 
 | Response | Fair / dry | Overcast / storm |
 |---|---:|---:|
-| Cloud-bank opacity | Driven by current cloud cover; initial state is faintly clouded | Up to 0.565 |
+| Volumetric optical density | Scaled down under fair conditions | Increases with cloud cover; rain darkens the volume |
 | Cloud-bank shade | Near 0.94 | Down to 0.46 |
 | Rain streaks | Material alpha 0; no active particles | Up to 0.77 alpha, with local density up to the full 1,400-particle field |
 | Direct daylight | 1.0 multiplier | Bounded to 0.08 minimum |
@@ -39,7 +38,7 @@ The ocean shader now responds more strongly to wind and rainfall. Direct dayligh
 | Local terrain darkening | No shower darkening | Up to 27%, strongest at the moving shower centre |
 | Water response | Quiet broad wave field | Stronger wind/rain wave amplitude and up to 32% atmospheric dimming |
 
-These are authored response limits, not claims of physically calibrated meteorology. The cloud and rain effects are illustrative, low-overhead approximations; there is no volumetric cloud solver or fluid solver.
+These are authored response limits, not claims of physically calibrated meteorology. The cloud renderer is genuinely volumetric and samples a reduced warm-cloud solver; it is not a complete atmospheric or general-purpose fluid model.
 
 ## Simulation behaviour correction
 
@@ -60,7 +59,7 @@ Source-level tests now cover:
 
 ## Performance intent
 
-The renderer updates one 1,400-quad mesh and 16 cloud transforms. The rainfall sampler performs one bounded scalar sample per particle per frame. This is intentionally simple and avoids thousands of independent ECS entities, per-particle materials, a fluid solver, or a GPU simulation dependency. Runtime cost still needs measurement on the target GPU; the existing CI llvmpipe result is not a target-hardware benchmark.
+The renderer updates one 1,400-quad rain mesh and one 24 × 12 × 24 R8 cloud-density texture. The volume shader performs 48 front-to-back samples per covered pixel; the rain sampler performs one bounded scalar sample per particle per frame. Runtime cost still needs measurement on the target GPU; the CI llvmpipe result is not a target-hardware benchmark.
 
 ## 3-D cloud volume integration
 
