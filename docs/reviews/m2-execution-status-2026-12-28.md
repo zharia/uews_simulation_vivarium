@@ -93,7 +93,7 @@ The first exact-head run exposed a formatting failure in the new Bevy integratio
 ### Remaining cloud-specific work
 
 1. Run exact-head compilation, shader/pipeline validation and Linux runtime smoke for the new 3-D texture and raymarch material. Inspect the actual Bevy output before accepting the volume renderer.
-2. Verify precipitation fallout and cloud-to-surface water accounting end-to-end under exact-head tests; the current bounded terminal-velocity model is a first-order warm-rain approximation.
+2. The cloud-to-surface water budget now has an end-to-end regression: generated condensate is tracked through airborne fallout, surface-column accumulation, 4×4 area averaging and receiving hydrology storage/runoff. The bounded terminal-velocity model remains a first-order warm-rain approximation.
 3. Extend tests for grid transport, vertical boundary behaviour and mass/energy accounting; deterministic replay, periodic horizontal-boundary and Eulerian precipitation-location regressions are now present. Accumulated precipitation is retained at its grid location rather than advected with the air field.
 4. Measure solver cost independently of rendering and verify representative fair, overcast, rain and storm captures.
 
@@ -121,17 +121,17 @@ The warm-cloud long-run regression was also corrected: it now tests finite, boun
 ## Current exact-head verification
 
 - Hydrology and cloud regression corrections are committed on `main`.
-- CI run [52327295306](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52327295306) is validating the current source head. Exact-head CI [52327295306](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52327295306): Windows quality (including Clippy and tests), MSRV and dependency policy have passed; Linux compilation is active. Renderer smoke, four-state captures, Linux tests and the weather-performance artifact are still pending.
+- The solar day/night cycle and end-to-end cloud-to-hydrology regression have since been added on `main`. Exact-head CI [52329769070](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52329769070) and CodeQL [52329768852](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52329768852) are pending; no pass is claimed for these additions. The preceding source head passed Windows quality, MSRV, dependency policy, Linux compilation and Clippy, but its render capture did not complete before newer commits cancelled it.
 - The weather capture workflow already requests fair, overcast, rain and storm screenshots and uploads them as `vivarium-weather-validation`; those images remain required evidence, not presumed results.
 
 ## M2 exit criteria still not satisfied
 
 M2 is **not complete**. The remaining blockers are concrete:
 
-1. The 3-D solver-to-texture-to-raymarch path is now implemented in source, but exact-head shader/pipeline compilation and visual inspection remain outstanding.
-2. The cloud model now transports autoconverted condensate downward and couples surface-column increments into the 4×4 hydrology cells and local rain sampling. The reduced terminal-velocity approximation still needs exact-head regression and end-to-end mass-balance verification.
+1. The 3-D solver-to-texture-to-raymarch path and solar-responsive cloud lighting are implemented in source; exact-head shader/pipeline compilation and visual inspection remain outstanding.
+2. The cloud model transports autoconverted condensate downward and couples surface-column increments into the 4×4 hydrology cells and local rain sampling. An end-to-end area-weighted cloud-to-hydrology conservation regression is now present; exact-head execution remains pending. The reduced terminal-velocity approximation is first-order.
 3. Four-state screenshots must be produced by the Bevy application, inspected, and retained as CI artifacts; the existence of a capture script is not evidence that the captures pass visual acceptance.
-4. The hydrology model now has per-cell water-budget closure, saturation-dependent deep drainage and a spatial wetting regression. The reference drainage coefficient still needs calibration against representative soil classes.
+4. The hydrology model now has per-cell water-budget closure, saturation-dependent deep drainage and a spatial wetting regression. An end-to-end cloud-to-hydrology test also verifies area-weighted rainfall transfer and receiving-cell water-budget closure. The reference drainage coefficient still needs calibration against representative soil classes.
 5. A reproducible cloud-solver/hydrology benchmark has been added to CI; its exact-head performance artifact is still pending. Renderer frame cost must also be measured independently.
 6. Weather-transition acceptance must demonstrate that preset and naturally evolving fair, overcast, rain and storm states produce distinct, causal visual changes without altering the locked camera, terrain or shoreline.
 
