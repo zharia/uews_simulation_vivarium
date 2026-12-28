@@ -940,6 +940,12 @@ mod tests {
     }
 
     #[test]
+    fn ocean_wind_phase_wraps_with_the_shared_local_gust_period() {
+        assert!((shallow_water_wind_phase(0) - shallow_water_wind_phase(256)).abs() < 1.0e-6);
+        assert!((shallow_water_wind_phase(128) - std::f32::consts::PI).abs() < 1.0e-6);
+    }
+
+    #[test]
     fn ocean_weather_uniform_tracks_wind_cloud_and_rain() {
         let mut environment = TropicalEnvironment::new();
         environment.wind_x = -0.4;
