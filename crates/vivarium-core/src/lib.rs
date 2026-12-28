@@ -126,7 +126,7 @@ mod tests {
     fn world_time_advances_from_fixed_steps_not_render_deltas() {
         let mut clock = WorldClock::new(7);
         for _ in 0..64 {
-            clock.advance_fixed_step(Duration::from_millis(15_625), 60);
+            clock.advance_fixed_step(Duration::from_micros(15_625), 60);
         }
         assert_eq!(clock.tick().value(), 64);
         assert_eq!(clock.elapsed_seconds(), 60);
