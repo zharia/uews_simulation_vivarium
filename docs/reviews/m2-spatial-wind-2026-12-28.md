@@ -3,7 +3,7 @@
 **Date:** 28 December 2026  
 **Milestone:** M2 — Dynamic weather and environmental systems  
 **Roadmap task:** Implement a shared, spatially sampleable wind signal with prevailing flow, local exposure and bounded gusts.  
-**Source commit:** [3eef0c4e851aa7814b3c791d62605d00e19f57c7](https://github.com/zharia/uews_simulation_vivarium/commit/3eef0c4e851aa7814b3c791d62605d00e19f57c7)
+**Final source commit:** [f37f773d7440cf445f7f435772b843cfecb66cbe](https://github.com/zharia/uews_simulation_vivarium/commit/f37f773d7440cf445f7f435772b843cfecb66cbe)
 
 ## Implementation
 
@@ -20,11 +20,11 @@ The existing minute-level prevailing wind and seeded gust progression remain the
 Two tests were added:
 
 1. Interior shelter produces lower local wind magnitude than a coastal sample under a controlled prevailing wind.
-2. Repeated samples are identical; out-of-domain coordinates clamp to the boundary; outputs remain finite; and local modulation does not exceed its declared bound.
+2. Repeated samples are identical; out-of-domain coordinates clamp to the boundary; outputs remain finite; local modulation does not exceed its declared bound; and the upwind edge is more exposed than the lee.
 
 ## Verification
 
-Exact-head CI [52338240812](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52338240812) was triggered for the source commit and is pending/in progress. Formatting, compilation, Clippy, Linux and Windows tests, MSRV and dependency policy must pass before the roadmap task is marked complete. No verification pass is claimed in this record.
+Exact-head CI [52338402592](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52338402592) and CodeQL [52338402674](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52338402674) were queued for final source commit `f37f773`. Earlier runs targeted superseded source revisions. The task remains unverified pending these exact-head results. Formatting, compilation, Clippy, Linux and Windows tests, MSRV and dependency policy must pass before the roadmap task is marked complete. No verification pass is claimed in this record.
 
 ## Scope
 
