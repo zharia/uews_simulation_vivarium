@@ -9,6 +9,8 @@ var<uniform> volume_bounds_size: vec4<f32>;
 var cloud_density_texture: texture_3d<f32>;
 @group(constants::MATERIAL_BIND_GROUP) @binding(3)
 var cloud_density_sampler: sampler;
+@group(constants::MATERIAL_BIND_GROUP) @binding(4)
+var<uniform> volume_weather: vec4<f32>;
 
 const RAY_STEPS: u32 = 48u;
 
@@ -71,10 +73,20 @@ fn fragment(
         // Broad ambient fill and a restrained vertical lighting gradient give
         // the volume readable silver tops and cool, denser undersides.
         let height = clamp(uv.y, 0.0, 1.0);
-        let underside = vec3<f32>(0.47, 0.54, 0.63);
-        let sunlit_top = vec3<f32>(0.96, 0.98, 1.0);
+        let rain = clamp(volume_weather.w, 0.0, 1.0);
+        let underside = mix(
+            vec3<f32>(0.47, 0.54, 0.63),
+            vec3<f32>(0.34, 0.39, 0.48),
+            rain * 0.52
+        );
+        let sunlit_top = mix(
+            vec3<f32>(0.96, 0.98, 1.0),
+            vec3<f32>(0.79, 0.84, 0.91),
+            rain * 0.24
+        );
         let cloud_colour = mix(underside, sunlit_top, smoothstep(0.05, 0.95, height));
-        let illumination = 0.72 + 0.28 * height;
+        let wind_strength = clamp(length(volume_weather.xy), 0.0, 1.4);
+        let illumination = (0.72 + 0.28 * height) * (1.0 + wind_strength * 0.025);
         accumulated_light += cloud_colour * illumination * contribution;
         transmittance *= 1.0 - segment_alpha;
 
