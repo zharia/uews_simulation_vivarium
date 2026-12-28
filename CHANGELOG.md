@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ## [Unreleased]
 
 ### Added
+- Added and integrated an engine-independent 3-D warm-cloud model with semi-Lagrangian transport, saturation adjustment, condensation/evaporation, latent heating, buoyancy and bulk warm-rain conversion; Bevy advances six bounded solver steps per logical weather minute. Volumetric cloud presentation remains outstanding.
 - Began M2 environmental simulation with an engine-independent authoritative world clock, fixed-schedule Bevy integration and explicit seeded SplitMix64 progression. Six domain tests cover time progression, saturation, pause behaviour and deterministic replay.
 
 ### Changed
