@@ -247,6 +247,14 @@ Tasks, in order:
 
 **Objective:** Make the tropical island's atmosphere and weather evolve autonomously, spatially and causally, with persistent consequences for the environment. Follow the [Weather and Environmental Systems Specification](design/weather-and-environmental-systems.md), which is authoritative for the weather model and acceptance criteria.
 
+### M2 progress — deterministic weather and hydrology domain foundation
+
+- Added an engine-independent `TropicalEnvironment` to `vivarium-core`: bounded atmospheric temperature, humidity and cloud cover; a shared prevailing-wind vector with seeded gust variation; a moving localised shower footprint; and a derived broad weather regime.
+- Added a 4×4 hydrological field. Local rainfall is sampled spatially and drives infiltration, soil-moisture change, surface-water storage, runoff and gradual drying. These are authoritative domain values, not particle counts or shader effects.
+- Added deterministic replay, long-run bounds, spatial rainfall and persistent-hydrology tests. The model is deliberately low-resolution and does not introduce a fluid solver, external service or dependency.
+- Implementation commit: [`6cfd3de`](https://github.com/zharia/uews_simulation_vivarium/commit/6cfd3de4b6c587922e190e04d77ee0e09674d1c1). **Verification is pending:** no CI result is claimed for this commit yet.
+- This is a domain-model foundation, not a completed M2 vertical slice. It is not yet connected to Bevy presentation, the ocean, day/night lighting or runtime scheduling. The ordered next task remains gradual day/night lighting and a shared spatial wind signal; subsequent work must integrate this state rather than create parallel weather variables.
+
 ### M2 progress — authoritative logical world clock and seeded progression
 
 - Implemented `WorldClock` in `crates/vivarium-core/src/lib.rs`, retaining the engine-independent boundary. It tracks a saturating simulation tick, logical elapsed nanoseconds, day fraction and explicit world seed.
