@@ -92,6 +92,19 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
+      - name: Capture and verify fair, overcast, rain and storm rendering
+        timeout-minutes: 20
+        run: bash scripts/capture-weather-states.sh
+
+      - name: Upload four-state weather captures and runtime evidence
+        if: success()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: vivarium-weather-validation
+          path: target/weather-evidence/
+          if-no-files-found: error
+          retention-days: 14
+
       - name: Run tests
         timeout-minutes: 60
         run: cargo test --profile dev --locked --workspace --all-targets -- --nocapture
