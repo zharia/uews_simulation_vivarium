@@ -135,6 +135,43 @@ impl Default for CloudSimulationState {
     }
 }
 
+/// Convert vertically integrated condensate into a softened 2-D terrain shadow field.
+fn cloud_shadow_bytes(domain: &CloudDomain) -> Vec<u8> {
+    let [nx, ny, nz] = domain.dimensions();
+    let mut columns = vec![0.0_f32; nx * nz];
+    for z in 0..nz {
+        for x in 0..nx {
+            for y in 0..ny {
+                columns[z * nx + x] +=
+                    domain.cell(x, y, z).map_or(0.0, |cell| cell.liquid_g_kg);
+            }
+        }
+    }
+
+    // A separable 3×3 tent filter softens cell boundaries before projection.
+    let mut shadows = Vec::with_capacity(nx * nz);
+    for z in 0..nz {
+        for x in 0..nx {
+            let mut weighted = 0.0_f32;
+            let mut weight_sum = 0.0_f32;
+            for dz in -1_i32..=1 {
+                for dx in -1_i32..=1 {
+                    let sample_x = (x as i32 + dx).clamp(0, nx as i32 - 1) as usize;
+                    let sample_z = (z as i32 + dz).clamp(0, nz as i32 - 1) as usize;
+                    let weight = (if dx == 0 { 2.0 } else { 1.0 })
+                        * (if dz == 0 { 2.0 } else { 1.0 });
+                    weighted += columns[sample_z * nx + sample_x] * weight;
+                    weight_sum += weight;
+                }
+            }
+            let optical_depth = (weighted / weight_sum / 3.0).clamp(0.0, 1.0);
+            let softened = optical_depth * optical_depth * (3.0 - 2.0 * optical_depth);
+            shadows.push((softened * 255.0 + 0.5) as u8);
+        }
+    }
+    shadows
+}
+
 /// Advance the 3-D cloud field six ten-second steps for each completed world minute.
 fn advance_cloud_simulation(
     mut environment: ResMut<EnvironmentState>,
