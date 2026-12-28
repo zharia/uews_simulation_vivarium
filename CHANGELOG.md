@@ -85,3 +85,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Security
 - Dependency and code-scanning workflows added; GitHub repository-level secret protection settings require maintainer verification.
+
+
+### Added
+- Spatially sampled wind response in rain-streak trajectories and a projected cloud-shadow texture derived from the live 3-D condensate field; added exposure and shadow-field regression coverage.
+- Exact-head M2 verification evidence: Linux/Windows quality, MSRV, dependency policy and CodeQL passed; four weather-state captures and release-mode cloud/hydrology benchmark artifacts retained.
+
+### Changed
+- M2 status now distinguishes implemented and CI-verified weather coupling from outstanding cloud morphology, storm-event presentation, unattended sequence review and physical target-hardware profiling.
