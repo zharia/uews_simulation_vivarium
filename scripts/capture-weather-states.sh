@@ -47,26 +47,38 @@ for preset in fair overcast rain storm; do
   trap - EXIT
 done
 
-python3 - "$out" <<'PY'
+for preset in fair overcast rain storm; do
+  screenshot="$out/$preset.png"
+  metrics="$out/$preset-runtime.json"
+  read -r dimensions mean deviation < <(identify -format '%wx%h %[fx:mean] %[fx:standard_deviation]' "$screenshot")
+  if [[ "$dimensions" != "1280x720" ]] || ! awk -v mean="$mean" -v deviation="$deviation" 'BEGIN { exit !(mean > 0.01 && deviation > 0.01) }'; then
+    echo "Invalid or blank $preset capture: dimensions=$dimensions mean=$mean deviation=$deviation" >&2
+    exit 1
+  fi
+  python3 - "$metrics" "$preset" <<'PY'
 import json, sys
 from pathlib import Path
-from PIL import Image, ImageChops
-root = Path(sys.argv[1])
-names = ("fair", "overcast", "rain", "storm")
-images = []
-for name in names:
-    path = root / f"{name}.png"
-    image = Image.open(path).convert("RGB")
-    assert image.size == (1280, 720), (name, image.size)
-    assert ImageChops.invert(image).getbbox(), f"{name} is blank"
-    report = json.loads((root / f"{name}-runtime.json").read_text())
-    assert report["schema"] == "vivarium.runtime-observation.v1"
-    images.append(image)
-for i, left in enumerate(images):
-    for j, right in enumerate(images[i+1:], i+1):
-        diff = ImageChops.difference(left, right).convert("L")
-        mean = sum(diff.getdata()) / (1280 * 720)
-        assert mean > 0.5, f"Weather captures {names[i]} and {names[j]} are indistinguishable"
-        print(f"Verified visual distinction {names[i]} vs {names[j]}: mean absolute pixel delta={mean:.3f}")
-print("All four Bevy weather captures and runtime telemetry verified.")
+report = json.loads(Path(sys.argv[1]).read_text())
+assert report["schema"] == "vivarium.runtime-observation.v1", sys.argv[2]
+assert report["observation_seconds"] >= 59.0, sys.argv[2]
+assert report["sample_count"] >= 10, sys.argv[2]
+assert len(report["samples"]) == report["sample_count"], sys.argv[2]
+assert report["maximum_rss_kib"] > 0, sys.argv[2]
+print(f"Verified {sys.argv[2]} runtime telemetry: {report['sample_count']} samples over {report['observation_seconds']:.1f}s")
 PY
+done
+
+names=(fair overcast rain storm)
+for ((i=0; i<${#names[@]}; i++)); do
+  for ((j=i+1; j<${#names[@]}; j++)); do
+    left="$out/${names[i]}.png"
+    right="$out/${names[j]}.png"
+    mean="$(convert "$left" "$right" -compose difference -composite -colorspace Gray -format '%[fx:mean]' info:)"
+    awk -v mean="$mean" 'BEGIN { exit !(mean > 0.002) }' || {
+      echo "Weather captures ${names[i]} and ${names[j]} are visually indistinguishable (normalised mean pixel delta=$mean)." >&2
+      exit 1
+    }
+    echo "Verified visual distinction ${names[i]} vs ${names[j]}: normalised mean absolute pixel delta=$mean"
+  done
+done
+echo "All four Bevy weather captures and runtime telemetry verified."
