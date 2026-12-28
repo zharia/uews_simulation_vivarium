@@ -751,7 +751,8 @@ fn update_weather_lighting(
 /// Solar direct-light and sky-fill multipliers for the logical tropical day.
 fn solar_light_response(solar_fraction: f32) -> Vec2 {
     let phase = std::f32::consts::TAU * solar_fraction.clamp(0.0, 1.0);
-    let altitude = (phase - std::f32::consts::FRAC_PI_2).sin();
+    let raw_altitude = (phase - std::f32::consts::FRAC_PI_2).sin();
+    let altitude = if raw_altitude.abs() < 1e-5 { 0.0 } else { raw_altitude };
     let daylight = altitude.max(0.0);
     let twilight = ((altitude + 0.12) / 0.24).clamp(0.0, 1.0);
     Vec2::new(daylight.powf(0.7), 0.035 + daylight.sqrt() * 0.945 + twilight * 0.02)
