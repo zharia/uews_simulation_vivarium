@@ -399,7 +399,10 @@ mod tests {
         let mut domain = CloudDomain::tropical_cumulus([8, 8, 8], [80.0, 100.0, 80.0]);
         let top = domain.index(4, 7, 4);
         domain.cells[top].liquid_g_kg = 8.0;
-        domain.cells[top].vapour_g_kg = saturation_mixing_ratio_g_kg(temperature_at(7), pressure_at(7));
+        domain.cells[top].vapour_g_kg = saturation_mixing_ratio_g_kg(
+            29.0 - 0.0062 * 700.0,
+            1000.0 * (-700.0_f32 / 8_400.0).exp(),
+        );
 
         for _ in 0..40 {
             domain.step(10.0, [0.0, 0.0, 0.0]);
