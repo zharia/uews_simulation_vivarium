@@ -5,7 +5,7 @@ import bevy_pbr::render::{
 };
 
 struct ShallowWaterExtension {
-    elapsed_seconds: f32,
+    wave_phases: vec2<f32>,
 }
 
 @group(constants::MATERIAL_BIND_GROUP) @binding(100)
@@ -32,9 +32,9 @@ fn fragment(
     // as a quiet coastal surface rather than a stylised ripple effect.
     let world_xz = in.world_position.xz;
     let wave_a = sin(dot(world_xz, vec2<f32>(0.58, 0.31)) * 1.25
-        + shallow_water.elapsed_seconds * 0.11);
+        + shallow_water.wave_phases.x);
     let wave_b = sin(dot(world_xz, vec2<f32>(-0.24, 0.72)) * 0.92
-        - shallow_water.elapsed_seconds * 0.075);
+        + shallow_water.wave_phases.y);
     let broad_wave = (wave_a + wave_b) * 0.5;
     let light_variation = 1.0 + broad_wave * 0.035;
 
