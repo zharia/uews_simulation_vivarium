@@ -48,12 +48,7 @@ impl WorldClock {
     /// Create a world clock with an explicit, reproducible seed.
     #[must_use]
     pub const fn new(seed: u64) -> Self {
-        Self {
-            tick: SimulationTick::ZERO,
-            elapsed_nanos: 0,
-            seed,
-            random_state: seed,
-        }
+        Self { tick: SimulationTick::ZERO, elapsed_nanos: 0, seed, random_state: seed }
     }
 
     /// Current authoritative simulation step.
