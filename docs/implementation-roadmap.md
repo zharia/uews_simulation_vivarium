@@ -1769,3 +1769,24 @@ The replacement CI for `99ec035` then passed compilation but exposed a Clippy-de
 ## M2 shader and fixed-step test corrections — 28 December 2026
 
 Exact-head CI [52208783571](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52208783571) completed and exposed two independent defects that were not caught by compilation alone. The Linux runtime capture rejected a WGSL compound assignment to the rgb swizzle; the shader now computes the scalar light response and assigns a complete vec4, preserving alpha. Windows all-target tests exposed a clock-test unit error: Duration::from_millis(15_625) represented 15.625 seconds, not 15.625 milliseconds. The test now uses Duration::from_micros(15_625), matching its intended 64 fixed steps × 15.625 ms × 60 time scale = 60 logical seconds. These are correctness fixes, not visual redesigns. CodeQL [52208783588](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52208783588) passed both Rust and Actions analysis. Replacement exact-head CI is required before M2 can be called verified.
+
+
+## M2 verification and cloud-shadow integration — 28 December 2026
+
+**Exact source head:** `2547f914f6e3a813f7593355ea5cba1223e66282`.
+
+- Spatial wind is now consumed by the rain renderer per particle. Each particle samples the shared local wind field at its island coordinate; local wind controls streak shear and fall direction. The application regression `rain_streak_wind_uses_local_coastal_exposure` checks that exposed coastal rain responds more strongly than sheltered interior rain.
+- Projected cloud shadows are integrated into the terrain material. The 3-D condensate field is vertically integrated, softened with a separable 3×3 tent filter and uploaded as a 2-D shadow texture. Solar direction displaces the projection; the terrain shader applies bounded attenuation. The texture updates when the cloud solver advances. Application tests cover non-empty/localised shadow output and deterministic texture sizing.
+- Exact-head CI [52356596480](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52356596480) passed all jobs: Linux quality/runtime, Windows quality, Rust 1.97.1 MSRV and dependency policy. CodeQL [52356596423](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52356596423) passed. This includes the cloud-shadow integration and its Clippy/format/test corrections.
+- Fresh Bevy weather captures for fair, overcast, rain and storm were retained in [artifact 18077271892](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52356596480/artifacts/18077271892). All four frames are 1280×720 and non-blank; the four regimes are visually distinct. Direct inspection confirms the island and ocean composition remains intact and rainfall intensity increases from rain to storm. The cloud field is now perceptible, but the fair/overcast formations remain too sparse and soft to count as final visual acceptance. Cloud morphology remains an open M2 quality task; do not describe these captures as final art approval.
+- Release-mode benchmark artifact [18075459622](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52356596480/artifacts/18075459622) records the 24×12×24 cloud solver at 360 ten-second steps: 117.139 ms, 3,073.281 steps/s and 21.24 million cell updates/s. The 16-cell hydrology benchmark ran 10,000 minutes in 1.598 ms (6.256 million minutes/s). These are CI-host CPU measurements, not target-GPU renderer measurements.
+
+### Remaining M2 acceptance
+
+1. Improve cloud formation morphology and spatial continuity without changing the fixed island/camera composition; inspect new captures.
+2. Implement deterministic thunderstorm lightning and delayed thunder, plus humidity-driven mist and conditional rainbows where the existing scene supports them; test event start, delay, duration, expiry and replay.
+3. Complete an unattended normal-speed observation and accelerated deterministic sequence covering fair, trade-wind, overcast, shower, heavy rain, thunderstorm and clearing, including calm intervals.
+4. Measure renderer frame pacing, GPU volume cost, memory and idle/active power on supported physical target hardware. llvmpipe results are not substitutes.
+5. Keep reduced-model limitations explicit: no ice phase, pressure projection, resolved turbulence, drop-size distribution or external meteorological calibration.
+
+**Disposition:** M2 remains ACTIVE. The source-level wind, rain, cloud volume, cloud-shadow and hydrology paths now pass exact-head CI/CodeQL. Visual refinement, event presentation and physical-hardware profiling remain outstanding.
