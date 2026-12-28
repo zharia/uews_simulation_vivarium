@@ -22,7 +22,7 @@ fn main() {
     let surface_rain_mm: f32 = cloud.surface_precipitation_mm().iter().sum();
 
     let mut environment = TropicalEnvironment::new();
-    let mut clock = WorldClock::new(0x5745_4154_4845_52);
+    let mut clock = WorldClock::new(0x0057_4541_5448_4552);
     let hydrology_started = Instant::now();
     for _ in 0..HYDROLOGY_MINUTES {
         environment.advance_minute(&mut clock, 0.65);
