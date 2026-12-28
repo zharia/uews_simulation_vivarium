@@ -168,3 +168,16 @@ The Linux job has since advanced beyond compilation: provenance validation, form
 ## Superseding verification checkpoint — 28 December 2026
 
 CodeQL run [52192943230](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52192943230) has completed successfully, including Rust and GitHub Actions analysis. CI [52192943212](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52192943212) remains in progress. Windows quality, MSRV, dependency policy and Linux compilation/Clippy have passed. The Linux job is still in its bounded 35-minute smoke/render-capture step; artifact upload and Linux tests remain pending. No exact-head artifact exists yet. This supersedes the previous note that CodeQL Rust analysis was still running. M1 remains ACTIVE / NOT ACCEPTED.
+
+
+## Exact-head CI and security checkpoint — 28 December 2026, 00:29 UTC
+
+Source candidate: [7f6c61628cc16fa68958fcc6df8f6652ee37172e](https://github.com/zharia/uews_simulation_vivarium/commit/7f6c61628cc16fa68958fcc6df8f6652ee37172e).
+
+- [CodeQL 52192943230](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52192943230): **success**, both Rust and GitHub Actions analyses complete.
+- [CI 52192943212](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52192943212): still in progress. Windows compile/Clippy/tests, Rust 1.97.1 MSRV, dependency policy, Linux provenance, formatting, action-pin validation, smoke-script validation, Linux workspace compilation and Clippy have passed.
+- Linux's bounded build/smoke/render-capture step remains active. Artifact upload and Linux all-target tests have not begun. No artifact is available for this exact source head.
+
+The only active step has not yet exceeded its configured 35-minute bound at the time of this checkpoint. This is not a failed run, but neither is it a completed verification. The prior e84d242 artifact remains historical only. Do not score the visual matrix from that older image as if it represented this candidate.
+
+The source delta is test-only: it strengthens long-uptime phase precision and verifies the orientation of both wrap seams. No scene, material, shader, camera or geometry response changed. If the capture completes, evaluate the exact-head PNG using the visual matrix above; if it times out/fails, use the actual job evidence to diagnose it. Avoid speculative visual changes. M1 remains ACTIVE / NOT ACCEPTED; M2 remains NOT STARTED. The [execution status ledger](m1-execution-status-2026-12-28.md) is the concise status authority.
