@@ -142,3 +142,10 @@ This is a narrowly scoped numerical-stability improvement. The shader's spatial 
 Exact-head CI [52192700003](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52192700003) and CodeQL [52192700016](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52192700016) have been created for this source revision and were pending at the time of this documentation update. No result from the preceding `4c30880` run is being attributed to this newer source. Until the exact-head workflows complete and a fresh render artifact is published, the preceding `e84d242` source remains the last fully verified render baseline.
 
 M1 remains **ACTIVE / NOT ACCEPTED**. Visual inspection of the translucent-water render, native desktop resize/F11 validation, target-GPU frame pacing and idle-resource observations, and maintainer sign-off remain open. M2 remains **NOT STARTED**.
+
+
+## Regression evidence refinement — 28 December 2026
+
+The current candidate `7f6c61628cc16fa68958fcc6df8f6652ee37172e` adds a precision-sensitive assertion: at (10^9) seconds, adding one millisecond must advance each wave phase. It also explicitly checks the expected wrap orientation for each independently signed phase before checking trigonometric continuity. This makes the tests discriminate against loss of millisecond resolution in a single-precision elapsed-time path.
+
+Exact-head CI [52192943212](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52192943212) was queued and CodeQL [52192943230](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52192943230) pending at the time of this update. No render from this revision is available yet.
