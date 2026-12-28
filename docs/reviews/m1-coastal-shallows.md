@@ -224,3 +224,22 @@ This section supersedes the earlier pending/in-progress status above. The exact 
 - **Interpretation limit:** these resource figures are from Mesa llvmpipe software Vulkan on a GitHub-hosted Linux runner. They are diagnostic software-renderer measurements, not target-GPU performance, power or frame-pacing claims.
 
 The new translucent-water render now exists as a CI-produced candidate. The capture's automated checks establish that the application rendered the expected broad scene components; they do not establish aesthetic quality, correct transparency perception, absence of visual artefacts, or compliance with the approved water art direction. The PNG has not yet received human visual inspection. M1 therefore remains **ACTIVE / NOT ACCEPTED**. Outstanding acceptance work is actual image inspection, native desktop resizable-window/F11 validation, and target-GPU frame-pacing/idle-resource observations. M2 remains **NOT STARTED**.
+
+
+## Current implementation and evidence status — 28 December 2026
+
+This entry supersedes earlier descriptions of the shelf as opaque/static and earlier statements that the translucent candidate's exact-head verification was merely queued.
+
+### Current water implementation
+
+The current source candidate is [4c308807d25505852ee5c9e6763c653f286c5992](https://github.com/zharia/uews_simulation_vivarium/commit/4c308807d25505852ee5c9e6763c653f286c5992). The shelf uses a dedicated alpha-blended `ExtendedMaterial` and WESL fragment shader. Vertex opacity grades from 0.58 at the shoreline to 0.30 offshore, exposing a contribution from the underlying ocean plane. Two low-frequency directional wave fields modulate luminance by at most ±3.5%. The annular mesh remains static; there is no fluid solver, per-frame CPU mesh deformation, wave grid, extra geometry or dependency.
+
+The latest source refinement replaces the shared elapsed-time uniform and arbitrary 4,096-second reset with two independent phase values, each wrapped by its own (2\\pi) period. The shader's spatial fields and amplitude are unchanged. A regression test exercises phase bounds, finiteness, large elapsed-time values and sine/cosine continuity across each wrap boundary.
+
+### Exact-head verification
+
+The first attempt [CI 52191807607](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52191807607) stopped at rustfmt. The formatting-only correction is [4c30880](https://github.com/zharia/uews_simulation_vivarium/commit/4c308807d25505852ee5c9e6763c653f286c5992). Replacement [CI 52191916560](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52191916560) and [CodeQL 52191916491](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52191916491) are still in progress at this review update. The replacement CI has passed formatting, provenance, action-pin and smoke-script validation, dependency policy, MSRV, and Windows quality. Linux compilation and Rust CodeQL analysis have not yet completed. The earlier `e84d242` result does not verify this new phase-continuity code.
+
+### Review decision
+
+No fresh render or visual acceptance is claimed for `4c30880`. The prior render artifact belongs to `e84d242`, not this source candidate. M1 remains ACTIVE / NOT ACCEPTED. The next evidence must be a fresh exact-head capture and full CI/CodeQL completion, followed by actual image inspection. Native desktop resize/F11 validation and target-GPU frame-pacing/idle-resource observations remain open. M2 remains NOT STARTED.
