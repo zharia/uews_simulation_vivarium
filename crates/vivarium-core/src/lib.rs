@@ -440,7 +440,7 @@ mod environment_tests {
         let mut first_cloud = None;
         let mut first_wet = None;
 
-        for minute in 1..=120 {
+        for minute in 1..=60 {
             weather.advance_minute(&mut clock, (minute % 1_440) as f32 / 1_440.0);
             if first_cloud.is_none() && weather.cloud_cover > 0.48 {
                 first_cloud = Some(minute);
@@ -453,7 +453,7 @@ mod environment_tests {
         let cloud_minute = first_cloud.expect("natural convection must develop cloud cover");
         let wet_minute = first_wet.expect("natural convection must produce a wet regime");
         assert!(cloud_minute < wet_minute);
-        assert!(wet_minute < 120, "wet weather should emerge within two simulated hours");
+        assert!(wet_minute < 60, "wet weather should emerge within the first simulated hour");
     }
 
     #[test]
