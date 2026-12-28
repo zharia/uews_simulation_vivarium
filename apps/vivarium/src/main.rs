@@ -795,6 +795,7 @@ fn animate_shallow_water(
 
 /// Apply cloud and rainfall attenuation to direct daylight while increasing
 /// diffuse ambient fill under overcast conditions.
+#[allow(clippy::too_many_arguments)] // Bevy injects the weather, image and lighting resources independently.
 fn update_weather_lighting(
     environment: Res<EnvironmentState>,
     cloud: Res<CloudSimulationState>,
@@ -814,10 +815,10 @@ fn update_weather_lighting(
     let response =
         weather_light_response(environment.0.cloud_cover, environment.0.rain_rate_mm_per_hour);
     let direction = solar_direction(solar_fraction);
-    if cloud.is_changed() {
-        if let Some(mut image) = images.get_mut(&shadow_field.image) {
-            image.data = Some(cloud_shadow_bytes(&cloud.domain));
-        }
+    if cloud.is_changed()
+        && let Some(mut image) = images.get_mut(&shadow_field.image)
+    {
+        image.data = Some(cloud_shadow_bytes(&cloud.domain));
     }
     for (mut light, mut transform) in &mut daylight {
         light.illuminance = lux::RAW_SUNLIGHT * solar.x * response.x;
