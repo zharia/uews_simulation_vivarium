@@ -22,6 +22,7 @@ The ocean shader now responds more strongly to wind and rainfall. Direct dayligh
 - Cloud alpha and colour are derived from cloud cover and rain intensity.
 - Rain particle positions are deterministic from their seeded static parameters and elapsed render time. No per-frame random-number generation is used.
 - Each particle samples local rainfall at its normalised field coordinate. Particles outside the active shower footprint collapse to degenerate geometry; dry weather sets the rain material alpha to zero.
+- Automated capture presets are held stable for the entire screenshot and runtime-observation window. The world clock still advances, but the preset prevents the environment model from replacing the selected fair/overcast/rain/storm conditions during evidence collection.
 - The mesh's initial bounds include the maximum permitted wind shear. The animated vertices remain within that conservative AABB, avoiding per-frame bounds rebuilds.
 - Terrain wetting is computed in the terrain fragment shader from the shower centre and the same spatial falloff as the core model.
 - Cloud, rain, terrain and water presentation add no new crate dependencies and do not alter the fixed camera, RootCause terrain, coastline, ocean datum or shelf geometry.
