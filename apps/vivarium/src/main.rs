@@ -97,6 +97,10 @@ const WORLD_TIME_SCALE: u32 = 60;
 #[derive(Resource)]
 struct WorldClockState(WorldClock);
 
+/// Holds deterministic weather capture presets steady while screenshots are taken.
+#[derive(Resource, Default)]
+struct WeatherCapturePreset(bool);
+
 /// Authoritative atmospheric and hydrological state, advanced alongside world time.
 #[derive(Resource)]
 pub(crate) struct EnvironmentState(pub(crate) TropicalEnvironment);
@@ -152,6 +156,7 @@ fn main() {
             WeatherVisualsPlugin,
         ))
         .insert_resource(WorldClockState(WorldClock::new(WORLD_SEED)))
+        .insert_resource(WeatherCapturePreset::default())
         .insert_resource(EnvironmentState(TropicalEnvironment::new()))
         .insert_resource(CloudSimulationState::default())
         .insert_resource(ClearColor(Color::srgb(0.62, 0.79, 0.88)))
@@ -181,7 +186,10 @@ fn main() {
 
 /// Apply deterministic atmospheric conditions for automated renderer evidence.
 /// This is deliberately opt-in; ordinary launches retain naturally evolving weather.
-fn apply_weather_capture_preset(mut environment: ResMut<EnvironmentState>) {
+fn apply_weather_capture_preset(
+    mut environment: ResMut<EnvironmentState>,
+    mut capture: ResMut<WeatherCapturePreset>,
+) {
     let Ok(preset) = std::env::var("VIVARIUM_WEATHER_CAPTURE_PRESET") else {
         return;
     };
@@ -221,6 +229,7 @@ fn apply_weather_capture_preset(mut environment: ResMut<EnvironmentState>) {
             error!("Unknown VIVARIUM_WEATHER_CAPTURE_PRESET={other:?}");
         }
     }
+    capture.0 = true;
     info!(
         "WEATHER_CAPTURE_PRESET preset={} regime={:?} cloud_cover={:.2} rain_mm_per_hour={:.1} wind=({:.2},{:.2})",
         preset,
@@ -237,8 +246,15 @@ fn advance_world_clock(
     fixed_time: Res<Time<Fixed>>,
     mut world: ResMut<WorldClockState>,
     mut environment: ResMut<EnvironmentState>,
+    capture: Res<WeatherCapturePreset>,
 ) {
     world.0.advance_fixed_step(fixed_time.delta(), WORLD_TIME_SCALE);
+
+    // Deterministic screenshot presets must remain stable for the complete
+    // capture/telemetry window. Ordinary launches retain natural evolution.
+    if capture.0 {
+        return;
+    }
 
     // The environment evolves in logical minutes, not render frames or fixed
     // ticks. Catch-up is explicit, so altered fixed rates do not alter weather.
