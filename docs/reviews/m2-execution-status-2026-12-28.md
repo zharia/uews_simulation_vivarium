@@ -52,11 +52,10 @@ The failure was in the authored colour-region thresholds, not a shader compilati
 
 A subsequent exact-head run was cancelled by a newer commit before the full acceptance sequence completed. The next run exposed only rustfmt layout in the new wind sampler; that formatting was corrected in `e9decff`.
 
-**Current exact-head CI [52338486659](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52338486659):**
-- Formatting, script validation, Linux compilation and Clippy: PASS.
-- Linux Bevy runtime capture: in progress; four weather captures, all-target tests and the release-mode benchmark are queued behind it.
-- Windows 2025 quality/tests, Rust MSRV and dependency-policy jobs: PASS.
-- CodeQL [52338486705](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52338486705): PASS.
+**Current exact-head CI [52343702615](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52343702615):**
+- The previous e9 run completed four weather captures but failed only because Pillow was absent from the CI image; the validator now uses ImageMagick and Python's standard library.
+- The new source head `539b1c6` includes multi-layer cloud seeding, the raised far-face volume, local wind integration and a 32-step raymarch. Exact-head formatting, Linux/Windows tests, shader validation, four-state captures and benchmark are pending.
+- CodeQL [52343702695](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52343702695): in progress.
 
 No full exact-head pass or four-state visual acceptance is claimed in this record.
 
@@ -73,15 +72,15 @@ The Linux capture job produced all four actual Bevy frames and 60-second runtime
 
 All four PNGs are 1280 × 720 and non-blank. Pairwise normalised mean absolute pixel differences are: fair/overcast 0.0653; fair/rain 0.0742; fair/storm 0.0788; overcast/rain 0.0232; overcast/storm 0.0649; rain/storm 0.0620. Each exceeds the validator's 0.002 distinction threshold. Thus the four presets produce measurably different rendered scenes.
 
-**Visual defect found during inspection:** the island, sea, sky attenuation and rain streaks are visible, but the raymarched cloud volume is not perceptible in these captures. The volumetric-cloud visual acceptance gate therefore FAILS despite shader compilation and the four weather-state distinctions. The cloud density distribution, optical response and placement require correction before M2 can be accepted.
+**Visual defect found during inspection:** the e9 captures showed the island, sea, sky attenuation and rain streaks, but the raymarched cloud volume was not perceptible. Source head `539b1c6` now seeds distinct lower and elevated condensate formations, moves the volume above the camera's horizon line, increases the liquid-water density response, renders the far-face ray and reduces ray steps from 48 to 32. These are targeted corrections; the cloud-visibility gate remains unpassed until new captures are inspected.
 
 The CPU/RSS figures above are from the CI llvmpipe software Vulkan renderer. They are not target-GPU performance measurements. They establish a software-rendering baseline only; renderer GPU cost, frame pacing and power remain open.
 
 ## Remaining M2 acceptance
 
-1. Integrate `wind_at` into per-particle rainfall trajectories and add an application-level regression for the local wind response.
-2. Complete exact-head CI: Linux and Windows compilation/tests, Clippy, shader/pipeline validation, llvmpipe runtime smoke and all-target tests.
-3. Capture and inspect the actual fair, overcast, rain and storm Bevy frames. Confirm the four PNGs are non-blank, materially distinct and accompanied by runtime telemetry. Retain the images as CI artifacts.
+1. Inspect fresh captures after the two-layer cloud-field, raised-volume and far-face raymarch corrections; then implement and verify projected cloud shadows from the condensate field.
+2. Add event-driven thunderstorm lightning with distance-delayed thunder, humidity-driven fog/mist and conditional rainbows; include deterministic event-lifecycle tests.
+3. Complete exact-head CI: Linux and Windows compilation/tests, Clippy, shader/pipeline validation, llvmpipe runtime smoke and all-target tests.
 4. Retain the release-mode cloud-solver and surface-hydrology benchmark JSON. Record the measured grid, steps, wall time and throughput; do not infer target-GPU performance from llvmpipe.
 5. Complete target-hardware renderer profiling when the supported GPU is available. Measure volume-render cost separately from CPU solver/hydrology cost.
 6. Keep the known reduced-model limitations explicit: no ice phase, pressure projection, resolved turbulence, drop-size distribution or meteorological calibration against an external dataset.
