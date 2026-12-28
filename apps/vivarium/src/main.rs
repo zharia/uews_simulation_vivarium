@@ -44,6 +44,7 @@ struct ShallowWaterExtension {
     #[uniform(100)]
     wave_phases: Vec2,
     /// Wind vector, cloud fraction and normalised rainfall intensity.
+    #[uniform(100)]
     wind_weather: Vec4,
 }
 
