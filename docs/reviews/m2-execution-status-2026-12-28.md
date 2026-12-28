@@ -144,3 +144,8 @@ M2 remains **ACTIVE**. M3 remains **PENDING**. No completion claim is made until
 - **Next task:** verify the exact source head, inspect fresh fair/overcast captures for cloud density, separation, continuity and compositional balance, then make only a correction supported by that evidence.
 
 M2 remains ACTIVE. The cloud morphology acceptance gate is not yet closed; lightning/thunder, mist/rainbows, long unattended/accelerated sequence evidence and target-hardware profiling remain open.
+
+
+### Exact-head formatting correction — 28 December 2026
+
+CI [52388053974](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52388053974) correctly stopped at the Rust formatting gate. The failure was limited to rustfmt's preferred line wrapping in the new condensate-column test; no compile, Clippy or test result was produced by that run. Applied the formatter's exact layout without behavioural changes in [b756938](https://github.com/zharia/uews_simulation_vivarium/commit/b7569385d4a6cd18e00574e241877c14a4bb9584). Replacement exact-head CI [52388194218](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52388194218) and CodeQL [52388194070](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52388194070) are pending against `b756938`. The earlier 82f9e6a verification is superseded; no exact-head pass or visual acceptance is claimed.
