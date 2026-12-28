@@ -18,6 +18,8 @@ pub struct CloudCell {
     pub velocity_m_s: [f32; 3],
     /// Cumulative layer-generated column-equivalent precipitation in millimetres.
     pub precipitation_mm: f32,
+    /// Precipitation currently falling through this atmospheric cell, in millimetres.
+    pub falling_precipitation_mm: f32,
 }
 
 #[derive(Debug, Clone)]
@@ -26,6 +28,10 @@ pub struct CloudDomain {
     spacing_m: [f32; 3],
     cells: Vec<CloudCell>,
     reference_temperature_c: Vec<f32>,
+    /// Cumulative precipitation that has reached the surface, per x/z column.
+    surface_precipitation_mm: Vec<f32>,
+    /// New surface precipitation waiting to be coupled into surface hydrology.
+    pending_surface_precipitation_mm: Vec<f32>,
     elapsed_seconds: f64,
 }
 
@@ -68,11 +74,20 @@ impl CloudDomain {
                         liquid_g_kg: initial_condensate,
                         velocity_m_s: [0.0, 0.35 * plume, 0.0],
                         precipitation_mm: 0.0,
+                        falling_precipitation_mm: 0.0,
                     });
                 }
             }
         }
-        Self { dimensions, spacing_m, cells, reference_temperature_c, elapsed_seconds: 0.0 }
+        Self {
+            dimensions,
+            spacing_m,
+            cells,
+            reference_temperature_c,
+            surface_precipitation_mm: vec![0.0; nx * nz],
+            pending_surface_precipitation_mm: vec![0.0; nx * nz],
+            elapsed_seconds: 0.0,
+        }
     }
 
     #[must_use]
@@ -96,6 +111,20 @@ impl CloudDomain {
     #[must_use]
     pub const fn elapsed_seconds(&self) -> f64 {
         self.elapsed_seconds
+    }
+
+    /// Cumulative surface precipitation for each horizontal x/z column.
+    #[must_use]
+    pub fn surface_precipitation_mm(&self) -> &[f32] {
+        &self.surface_precipitation_mm
+    }
+
+    /// Take the precipitation that reached the surface since the previous call.
+    pub fn take_surface_precipitation_mm(&mut self) -> Vec<f32> {
+        std::mem::replace(
+            &mut self.pending_surface_precipitation_mm,
+            vec![0.0; self.dimensions[0] * self.dimensions[2]],
+        )
     }
 
     /// Advance the cloud field by one bounded physical time step.
@@ -125,6 +154,7 @@ impl CloudDomain {
                     // Accumulated precipitation is an Eulerian diagnostic, not
                     // an air-mass tracer; retain it at this grid location.
                     c.precipitation_mm = source.precipitation_mm;
+                    c.falling_precipitation_mm = source.falling_precipitation_mm;
                     c.velocity_m_s[0] +=
                         (wind_m_s[0] - c.velocity_m_s[0]) * (0.12 * dt_seconds).min(1.0);
                     c.velocity_m_s[2] +=
@@ -158,7 +188,10 @@ impl CloudDomain {
                         pressure_hpa * 100.0 / (287.05 * (c.temperature_c + 273.15));
                     // g/kg -> kg/kg, multiplied by dry-air mass per horizontal
                     // square metre in this layer. 1 kg/m² liquid water = 1 mm.
-                    c.precipitation_mm += converted * 0.001 * air_density_kg_m3 * dy;
+                    let generated_precipitation_mm =
+                        converted * 0.001 * air_density_kg_m3 * dy;
+                    c.precipitation_mm += generated_precipitation_mm;
+                    c.falling_precipitation_mm += generated_precipitation_mm;
                     // Buoyancy from the parcel's virtual-temperature proxy relative
                     // to the undisturbed environmental lapse-rate profile.
                     let environmental_t = self.reference_temperature_c[y];
@@ -176,6 +209,36 @@ impl CloudDomain {
                 }
             }
         }
+        // Terminal-velocity fallout is transported down one fractional layer
+        // per step. A separate additions buffer prevents a drop from crossing
+        // multiple layers during a single update.
+        let fall_fraction = (5.0 * dt_seconds / dy).clamp(0.0, 1.0);
+        let mut falling_additions = vec![0.0_f32; next.len()];
+        let mut surface_additions = vec![0.0_f32; nx * nz];
+        for y in 0..ny {
+            for z in 0..nz {
+                for x in 0..nx {
+                    let i = self.index(x, y, z);
+                    let falling = next[i].falling_precipitation_mm;
+                    let fallen = falling * fall_fraction;
+                    next[i].falling_precipitation_mm = falling - fallen;
+                    if y == 0 {
+                        surface_additions[z * nx + x] += fallen;
+                    } else {
+                        let destination = self.index(x, y - 1, z);
+                        falling_additions[destination] += fallen;
+                    }
+                }
+            }
+        }
+        for (cell, addition) in next.iter_mut().zip(falling_additions) {
+            cell.falling_precipitation_mm += addition;
+        }
+        for (index, amount) in surface_additions.into_iter().enumerate() {
+            self.surface_precipitation_mm[index] += amount;
+            self.pending_surface_precipitation_mm[index] += amount;
+        }
+
         self.cells = next;
         self.elapsed_seconds += f64::from(dt_seconds);
     }
@@ -329,6 +392,24 @@ mod tests {
         let left = domain.sample_trilinear(&domain.cells, [-0.25, 3.0, 3.0]);
         let right = domain.sample_trilinear(&domain.cells, [7.75, 3.0, 3.0]);
         assert_eq!(left, right);
+    }
+
+    #[test]
+    fn generated_precipitation_falls_to_the_surface_and_is_reported_once() {
+        let mut domain = CloudDomain::tropical_cumulus([8, 8, 8], [80.0, 100.0, 80.0]);
+        let top = domain.index(4, 7, 4);
+        domain.cells[top].liquid_g_kg = 8.0;
+        domain.cells[top].vapour_g_kg = saturation_mixing_ratio_g_kg(temperature_at(7), pressure_at(7));
+
+        for _ in 0..40 {
+            domain.step(10.0, [0.0, 0.0, 0.0]);
+        }
+
+        let cumulative: f32 = domain.surface_precipitation_mm().iter().sum();
+        assert!(cumulative > 0.0, "precipitation did not reach the surface");
+        let pending = domain.take_surface_precipitation_mm();
+        assert!((pending.iter().sum::<f32>() - cumulative).abs() < 0.0001);
+        assert!(domain.take_surface_precipitation_mm().iter().all(|amount| *amount == 0.0));
     }
 
     #[test]
