@@ -193,8 +193,12 @@ fn apply_weather_capture_preset(mut environment: ResMut<EnvironmentState>) {
     }
     info!(
         "WEATHER_CAPTURE_PRESET preset={} regime={:?} cloud_cover={:.2} rain_mm_per_hour={:.1} wind=({:.2},{:.2})",
-        preset, weather.regime, weather.cloud_cover, weather.rain_rate_mm_per_hour,
-        weather.wind_x, weather.wind_z
+        preset,
+        weather.regime,
+        weather.cloud_cover,
+        weather.rain_rate_mm_per_hour,
+        weather.wind_x,
+        weather.wind_z
     );
 }
 
