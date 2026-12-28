@@ -1700,14 +1700,14 @@ The exact-head artifact is [vivarium-m1-render / 18009198241](https://github.com
 
 ### Verification added
 
-- Core tests cover deterministic seeded histories, long-run bounded state, localised rainfall, persistent soil wetting, runoff generation, post-rain drying and finite/bounded rainfall sampling.
-- Application tests cover weather-uniform packing/clamping, cloud/rain lighting response and long-uptime wave-phase continuity.
+- Core tests cover deterministic seeded histories, long-run bounded state, localised rainfall, persistent soil wetting, runoff generation, post-rain drying, finite/bounded rainfall sampling, and transitions through unsettled, wet, dry-spell and trade-wind regimes.
+- Application tests cover weather-uniform packing/clamping, cloud/rain lighting response, per-minute solar phase during catch-up, and long-uptime wave-phase continuity.
 - No camera, terrain, shoreline, ocean datum, shelf geometry, RootCause asset, or fixed observer composition was changed.
 - No image capture or visual-review task is part of this M2 implementation checkpoint.
 
 ### Exact-head verification state
 
-The formatting-only correction was committed at `0439fac`; its CI/CodeQL run was superseded by subsequent direct-to-main commits and cancelled. The current implementation head is `a2eff7344600bed4084de1a945f043b8eb990bfc`. Exact-head CI and CodeQL must complete on the final documentation commit before this implementation is called verified. No passing CI, shader validation, runtime behaviour, or target-GPU performance is claimed yet.
+The formatting-only correction was committed at `0439fac`; its CI/CodeQL run was superseded by subsequent direct-to-main commits and cancelled. The current source head is `4b271585ccabb1baca1e48b25a065fd8e2c47df4`. Exact-head CI and CodeQL for this source revision must complete before the implementation is called verified. No passing CI, shader validation, runtime behaviour, or target-GPU performance is claimed yet.
 
 ### Remaining M2 work
 
