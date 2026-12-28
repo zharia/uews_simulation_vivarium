@@ -377,6 +377,13 @@ mod environment_tests {
         }
         let wet = weather.cells[0].soil_moisture;
         let runoff = weather.total_runoff_mm();
+
+        // Isolate post-storm drainage from a new convective cycle.
+        weather.air_temperature_c = 19.0;
+        weather.humidity = 0.38;
+        weather.cloud_cover = 0.05;
+        weather.wind_x = 0.1;
+        weather.wind_z = 0.1;
         weather.rain_rate_mm_per_hour = 0.0;
         for _ in 0..120 {
             weather.advance_minute(&mut clock, 0.7);
