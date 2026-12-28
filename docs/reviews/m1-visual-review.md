@@ -1435,3 +1435,43 @@ This section supersedes the earlier pending/in-progress status above. The exact 
 - **Interpretation limit:** these resource figures are from Mesa llvmpipe software Vulkan on a GitHub-hosted Linux runner. They are diagnostic software-renderer measurements, not target-GPU performance, power or frame-pacing claims.
 
 The new translucent-water render now exists as a CI-produced candidate. The capture's automated checks establish that the application rendered the expected broad scene components; they do not establish aesthetic quality, correct transparency perception, absence of visual artefacts, or compliance with the approved water art direction. The PNG has not yet received human visual inspection. M1 therefore remains **ACTIVE / NOT ACCEPTED**. Outstanding acceptance work is actual image inspection, native desktop resizable-window/F11 validation, and target-GPU frame-pacing/idle-resource observations. M2 remains **NOT STARTED**.
+
+
+## Current candidate review and visual sign-off record — 28 December 2026
+
+This entry supersedes earlier header/status references to `e84d242` as the current source candidate. The current source candidate is [4c308807d25505852ee5c9e6763c653f286c5992](https://github.com/zharia/uews_simulation_vivarium/commit/4c308807d25505852ee5c9e6763c653f286c5992), which replaces the arbitrary shared elapsed-time reset in the two coastal wave fields with independently wrapped phase values. The water geometry, opacity gradient, wave spatial frequencies and ±3.5% luminance modulation remain unchanged.
+
+### Evidence state at this update
+
+| Evidence | Result | Interpretation |
+|---|---|---|
+| Formatting, asset provenance, action pins, smoke-script syntax/tests | PASS | Corrected source cleared pre-build validation |
+| Rust 1.97.1 MSRV | PASS | Latest candidate |
+| Dependency policy | PASS | Latest candidate |
+| Windows compilation, Clippy and tests | PASS | Latest candidate |
+| Linux compilation / render capture / Linux tests | IN PROGRESS | No fresh render artifact yet |
+| Rust CodeQL | IN PROGRESS | Actions analysis has passed |
+| Previous exact-head PNG | AVAILABLE | Belongs to `e84d242`, not current candidate |
+| Human visual inspection | NOT PERFORMED | No visual claims are made |
+| Native desktop and target-GPU validation | OPEN | Requires physical target environment |
+
+Replacement [CI 52191916560](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52191916560) and [CodeQL 52191916491](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52191916491) are the authoritative current runs. The initial CI attempt [52191807607](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52191807607) stopped at rustfmt and is superseded by the formatting correction in [4c30880](https://github.com/zharia/uews_simulation_vivarium/commit/4c308807d25505852ee5c9e6763c653f286c5992).
+
+### Visual review protocol for the fresh candidate
+
+Inspect only the PNG published by the exact-head current CI run. Record a 0–5 score and a short evidence note for each criterion; a score is an observation aid, not an automated acceptance claim.
+
+| Criterion | 0–5 | Required observation |
+|---|---:|---|
+| Shoreline continuity | — | No gaps, z-fighting, detached shelf or abrupt beach boundary |
+| Shallow-water legibility | — | Reads as shallow/layered water rather than a turquoise plate or halo |
+| Substrate contribution | — | Underlying terrain/ocean colour visibly influences the shelf |
+| Outer-ocean integration | — | No conspicuous colour, roughness or specular ring at shelf edge |
+| Wave restraint | — | Broad, slow movement; no flicker, beating or distracting repetition |
+| Composition preservation | — | Approved island silhouette, camera, sand rim and blue negative space remain intact |
+
+A critical defect in shoreline continuity, shelf detachment, composition preservation or rendering stability blocks sign-off regardless of the aggregate score. Capture at native 1280×720 and inspect at 100% scale. A static screenshot cannot establish animation smoothness; observe a continuous capture or the running scene for long enough to assess the slow wave cycle. Record the renderer and device for any performance observation.
+
+### Current disposition
+
+**M1 ACTIVE / NOT ACCEPTED.** The exact-head render has not yet been produced for `4c30880`; therefore this dossier contains no visual score or aesthetic verdict for the phase-continuity candidate. Native desktop resize/F11, target-GPU frame pacing and idle-resource observations, and maintainer sign-off remain outstanding. M2 remains NOT STARTED.
