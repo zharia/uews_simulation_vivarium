@@ -132,3 +132,15 @@ The four automated Bevy weather captures (fair, overcast, rain and storm) are no
 6. Retain explicit reduced-model limitations: no ice phase, pressure projection, resolved turbulence, drop-size distribution or external meteorological calibration.
 
 M2 remains **ACTIVE**. M3 remains **PENDING**. No completion claim is made until the above gates have evidence. The README and roadmap are to be kept aligned with this disposition.
+
+
+## Cloud morphology refinement checkpoint — 28 December 2026
+
+- **Implementation commit:** [82f9e6a](https://github.com/zharia/uews_simulation_vivarium/commit/82f9e6ac5682b5c0f3756458062c0d640e4d4d2d).
+- **Changed file:** `crates/vivarium-core/src/cloud.rs`.
+- **Result:** the initial warm-cloud field now seeds three separated lower cumulus cells and one elevated turret. The solver remains authoritative after seeding; no decorative cloud geometry was introduced.
+- **Regression coverage:** added a measurable lower-layer column-condensate test requiring three separated peaks. Existing lower/elevated formation and deterministic replay tests remain.
+- **Verification:** exact-head CI [52388053974](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52388053974) and CodeQL [52388053960](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52388053960) were queued at the checkpoint. Their outcomes and a fresh render inspection are not yet available; no pass is claimed.
+- **Next task:** verify the exact source head, inspect fresh fair/overcast captures for cloud density, separation, continuity and compositional balance, then make only a correction supported by that evidence.
+
+M2 remains ACTIVE. The cloud morphology acceptance gate is not yet closed; lightning/thunder, mist/rainbows, long unattended/accelerated sequence evidence and target-hardware profiling remain open.
