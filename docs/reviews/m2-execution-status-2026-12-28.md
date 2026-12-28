@@ -84,7 +84,7 @@ Added `vivarium_core::cloud::CloudDomain`, a bounded 3-D warm-cloud dynamics pro
 - Scheduling: six bounded ten-second solver steps per completed logical weather minute; environmental wind is imposed as the horizontal flow.
 - Regression tests: saturation ordering, condensation and latent heating, evaporation, precipitation conversion, buoyancy/wind response and bounded finite state over an extended run.
 
-This is a **reduced warm-cloud prototype**, not a complete atmospheric model. It omits ice-phase processes, pressure projection, resolved turbulence, drop-size distributions, precipitation fallout and cloud-radiation feedback. Its precipitation accumulator now converts each layer's autoconverted condensate using moist-air density and layer thickness to produce a dimensionally consistent layer-generated column-equivalent amount. It still has no precipitation fallout/transport to the surface and is not a surface-rainfall budget. It is not yet connected to the cloud renderer; current cloud puffs remain illustrative geometry and must not be described as volumetric clouds.
+This is a **reduced warm-cloud prototype**, not a complete atmospheric model. It omits ice-phase processes, pressure projection, resolved turbulence, drop-size distributions, precipitation fallout and cloud-radiation feedback. Its precipitation accumulator now converts each layer's autoconverted condensate using moist-air density and layer thickness to produce a dimensionally consistent layer-generated column-equivalent amount. It still has no precipitation fallout/transport to the surface and is not a surface-rainfall budget. The Bevy presentation now packs `liquid_g_kg` into a 3-D R8 texture and raymarches that field through a bounded atmospheric volume using front-to-back Beer-Lambert integration. The 16-puff placeholder has been removed. Exact-head shader/pipeline compilation and runtime visual acceptance are still pending.
 
 Source integration commits: [3574b3d](https://github.com/zharia/uews_simulation_vivarium/commit/3574b3df1a7b3ab635a3eaa93c3cf8c8c0916b82), [3807753](https://github.com/zharia/uews_simulation_vivarium/commit/380775325df82c2de86fa8396e2556b489a3260d), [e2f7d84](https://github.com/zharia/uews_simulation_vivarium/commit/e2f7d84710966611ea0a27a848fcf6b4cc6f1d99), and [1fec94d](https://github.com/zharia/uews_simulation_vivarium/commit/1fec94d1f4981ea9d802bccbdb43436b62226392).
 
@@ -92,11 +92,10 @@ The first exact-head run exposed a formatting failure in the new Bevy integratio
 
 ### Remaining cloud-specific work
 
-1. Connect the evolving 3-D condensate field to the visual renderer.
-2. Replace illustrative cloud puffs with a real volume representation and validate shader/pipeline behaviour.
-3. Establish a physically coherent precipitation/fallout and water-budget coupling before using the cloud model as a rainfall authority.
-4. Extend tests for grid transport, vertical boundary behaviour and mass/energy accounting; deterministic replay, periodic horizontal-boundary and Eulerian precipitation-location regressions are now present. Accumulated precipitation is retained at its grid location rather than advected with the air field.
-5. Measure solver cost independently of rendering and verify representative weather captures.
+1. Run exact-head compilation, shader/pipeline validation and Linux runtime smoke for the new 3-D texture and raymarch material. Inspect the actual Bevy output before accepting the volume renderer.
+2. Establish physically coherent precipitation fallout and transport, then reconcile cloud-layer precipitation with the surface rainfall/hydrology budget before treating the cloud solver as a rainfall authority.
+3. Extend tests for grid transport, vertical boundary behaviour and mass/energy accounting; deterministic replay, periodic horizontal-boundary and Eulerian precipitation-location regressions are now present. Accumulated precipitation is retained at its grid location rather than advected with the air field.
+4. Measure solver cost independently of rendering and verify representative fair, overcast, rain and storm captures.
 
 M2 remains ACTIVE.
 
