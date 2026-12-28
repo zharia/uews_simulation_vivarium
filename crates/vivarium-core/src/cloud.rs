@@ -247,6 +247,17 @@ mod tests {
     }
 
     #[test]
+    fn tropical_initial_condition_contains_saturation_adjusted_condensate() {
+        let domain = CloudDomain::tropical_cumulus([24, 12, 24], [80.0, 100.0, 80.0]);
+        assert!(domain.cells().iter().any(|cell| cell.liquid_g_kg > 0.0));
+        assert!(domain.cells().iter().all(|cell| {
+            cell.vapour_g_kg.is_finite()
+                && cell.liquid_g_kg.is_finite()
+                && cell.temperature_c.is_finite()
+        }));
+    }
+
+    #[test]
     fn warm_saturated_parcel_condenses_and_latent_heating_is_coupled() {
         let mut domain = CloudDomain::tropical_cumulus([8, 8, 8], [100.0; 3]);
         let index = (3 * 8 + 3) * 8 + 3;
