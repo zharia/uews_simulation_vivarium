@@ -53,11 +53,10 @@ The failure was in the authored colour-region thresholds, not a shader compilati
 A subsequent exact-head run was cancelled by a newer commit before the full acceptance sequence completed. The next run exposed only rustfmt layout in the new wind sampler; that formatting was corrected in `e9decff`.
 
 **Current exact-head CI [52338486659](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52338486659):**
-- Formatting and initial script validation: PASS.
-- Linux compilation: in progress at the time of this record.
-- Clippy, Linux Bevy runtime capture, four weather captures, all-target tests and the release-mode benchmark: pending.
-- Windows, MSRV and dependency-policy jobs: running or pending.
-- CodeQL [52338486705](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52338486705): pending.
+- Formatting, script validation, Linux compilation and Clippy: PASS.
+- Linux Bevy runtime capture: in progress; four weather captures, all-target tests and the release-mode benchmark are queued behind it.
+- Windows 2025 quality/tests, Rust MSRV and dependency-policy jobs: PASS.
+- CodeQL [52338486705](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52338486705): PASS.
 
 No full exact-head pass or four-state visual acceptance is claimed in this record.
 
