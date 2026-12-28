@@ -53,10 +53,19 @@ impl CloudDomain {
                     let dz = (z as f32 - (nz - 1) as f32 * 0.5) / (nz as f32 * 0.22);
                     let plume = (-(dx * dx + dz * dz)).exp();
                     let warm = if y < ny / 3 { 0.55 * plume } else { 0.0 };
+                    let parcel_temperature = temperature + warm;
+                    // Seed a narrow, weakly supersaturated convective plume.
+                    // Saturation adjustment below transfers the excess vapour
+                    // into liquid water, conserving the initial water mass and
+                    // applying the corresponding latent heating.
+                    let parcel_vapour = vapour * (1.0 + 0.20 * plume);
+                    let parcel_qsat =
+                        saturation_mixing_ratio_g_kg(parcel_temperature, pressure_hpa);
+                    let initial_condensate = (parcel_vapour - parcel_qsat).max(0.0);
                     cells.push(CloudCell {
-                        temperature_c: temperature + warm,
-                        vapour_g_kg: vapour * (1.0 + 0.045 * plume),
-                        liquid_g_kg: 0.0,
+                        temperature_c: parcel_temperature + initial_condensate * 0.00249,
+                        vapour_g_kg: parcel_vapour - initial_condensate,
+                        liquid_g_kg: initial_condensate,
                         velocity_m_s: [0.0, 0.35 * plume, 0.0],
                         precipitation_mm: 0.0,
                     });
