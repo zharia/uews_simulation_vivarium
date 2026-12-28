@@ -235,11 +235,21 @@ Read the [branching policy](docs/development/branching-policy.md). The [reposito
 
 ## Project status
 
-Vivarium remains in M1: the first rendered tropical-island vertical slice. The compact continuous coastal mesh, pinned RootCause-backed upland source, ocean, atmosphere and fixed observer are implemented. The maintainer-approved miniature-world composition remains the visual reference: restrained island scale, soft relief, pale sandy rim, green upland and expansive blue negative space.
+Vivarium remains in **M1 — first rendered tropical-island vertical slice**. The latest source candidate is `4c308807d25505852ee5c9e6763c653f286c5992`. It retains the verified translucent coastal shelf and adds independently wrapped wave phases to eliminate the arbitrary 4,096-second animation reset.
 
-**Current application candidate:** six-band terrain shader with smoothstep-softened transitions and 0.30 blend (`cd17d207349e79ea42fedf930305f7b20a6f5c68`), with window/fullscreen operation and a sustained-render acceptance harness. The fresh 1280×720 candidate from [CI 52157730263](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52157730263) ([artifact 17995483979](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52157730263/artifacts/17995483979)) has been visually compared with the approved 0.38 baseline. The 0.30 candidate softens the dark upland tonal discontinuity while preserving the approved miniature-world composition. Exact-head CI 52157730263 passed Linux build, full-scene render, 60-second observation, second-frame verification, Linux all-target tests (16 app + 2 core), Windows compile/Clippy/tests, MSRV, dependency policy and CodeQL. Its PNG-only artifact omitted raw telemetry. Subsequent CI [52162648803](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52162648803) generated and validated the 12-sample telemetry JSON and successfully uploaded both files ([artifact 17997613682](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52162648803/artifacts/17997613682)), but a redundant host-shell path check failed before Linux tests. Workflow commit `1ab18cd` removes that invalid check and makes the artifact uploader enforce both files (`if-no-files-found: error`); a fresh run is still required. llvmpipe CPU/RSS figures are software-rendering measurements, not target-GPU evidence. M1 remains ACTIVE / NOT ACCEPTED pending a green post-fix CI run, native desktop window/F11 validation, target-GPU performance evidence and maintainer sign-off. M2 has not started.
+### Verification baseline and current candidate
 
-The [M1 Visual Review Dossier](docs/reviews/m1-visual-review.md) records the inspected render, maintainer-approved visual direction, camera comparison, evidence and acceptance rubric. The [Implementation Roadmap](docs/implementation-roadmap.md) remains authoritative for milestone order.
+The preceding candidate `e84d2420bb366316e959081edb8713a972e8d993` passed exact-head [CI 52184008195](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52184008195) and [CodeQL 52184008134](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52184008134). It passed Linux/Windows quality, Rust 1.97.1 MSRV, dependency policy, render/runtime capture, and 21 application + 2 core tests. Its fresh [render and runtime artifact 18005578584](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52184008195/artifacts/18005578584) contains a 1280×720 PNG and 60-second JSON report (artifact retention ends 3 January 2027).
+
+The wave-phase refinement is now in source. Its first CI attempt exposed rustfmt-only differences; those were corrected in `4c30880`. Exact-head [CI 52191916560](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52191916560) and [CodeQL 52191916491](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52191916491) are running against the corrected code. Do not treat the preceding candidate's passing results as verification of this change.
+
+The earlier CI telemetry (276.95% average CPU relative to one logical CPU; 515,604 KiB maximum RSS) came from Mesa llvmpipe software Vulkan. It is diagnostic software-renderer data, not target-GPU performance, power or frame-pacing evidence.
+
+### Acceptance status
+
+**M1: ACTIVE — NOT ACCEPTED.** The latest translucent-water image still requires human visual inspection. Native desktop resize/F11 validation, target-GPU frame-pacing and idle-resource observations, and maintainer sign-off remain open. **M2 has not started.**
+
+The [M1 Candidate Review Brief](docs/reviews/m1-candidate-review-2026-12-27.md) is the consolidated engineering and acceptance record. The [Implementation Roadmap](docs/implementation-roadmap.md) remains authoritative for milestone order. The pinned RootCause CLI R16 output remains an offline generated asset; RootCause is not a runtime dependency.
 
 ## License
 
