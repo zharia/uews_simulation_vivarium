@@ -225,6 +225,8 @@ pub struct TropicalEnvironment {
     pub shower_x: f32,
     pub shower_z: f32,
     pub cells: [HydrologyCell; 16],
+    /// Surface fallout delivered by the cloud solver during the current logical minute.
+    cloud_fallout_mm_per_minute: [f32; 16],
     elapsed_minutes: u64,
 }
 impl TropicalEnvironment {
@@ -243,12 +245,14 @@ impl TropicalEnvironment {
             shower_x: 0.5,
             shower_z: 0.5,
             cells: [HydrologyCell::default(); 16],
+            cloud_fallout_mm_per_minute: [0.0; 16],
             elapsed_minutes: 0,
         }
     }
 
     /// Advance the environmental model by one logical minute.
     pub fn advance_minute(&mut self, clock: &mut WorldClock, solar_fraction: f32) {
+        self.cloud_fallout_mm_per_minute = [0.0; 16];
         self.elapsed_minutes = self.elapsed_minutes.saturating_add(1);
         let solar = (solar_fraction.clamp(0.0, 1.0) * std::f32::consts::TAU
             - std::f32::consts::FRAC_PI_2)
@@ -338,12 +342,45 @@ impl TropicalEnvironment {
         }
     }
 
+    /// Apply one minute of cloud-solver surface fallout to the 4×4 hydrology grid.
+    /// Input values are per-cell millimetres accumulated during the preceding minute.
+    pub fn apply_cloud_fallout_mm(&mut self, fallout_mm: [f32; 16]) {
+        self.cloud_fallout_mm_per_minute = fallout_mm.map(|amount| amount.max(0.0));
+        const SOIL_CAPACITY_MM: f32 = 150.0;
+        const INFILTRATION_CAP_MM_PER_MIN: f32 = 0.20;
+
+        for (cell, rainfall_mm) in self.cells.iter_mut().zip(self.cloud_fallout_mm_per_minute) {
+            cell.rainfall_mm += rainfall_mm;
+            let soil_storage_before = cell.soil_moisture * SOIL_CAPACITY_MM;
+            let infiltration = rainfall_mm
+                .min(INFILTRATION_CAP_MM_PER_MIN)
+                .min((SOIL_CAPACITY_MM - soil_storage_before).max(0.0));
+            cell.soil_moisture =
+                ((soil_storage_before + infiltration) / SOIL_CAPACITY_MM).clamp(0.0, 1.0);
+
+            let excess = (rainfall_mm - infiltration).max(0.0);
+            let surface_before_runoff = cell.surface_water_mm + excess;
+            let runoff = (surface_before_runoff * 0.035).min(surface_before_runoff);
+            cell.surface_water_mm = surface_before_runoff - runoff;
+            cell.runoff_mm += runoff;
+        }
+    }
+
+    /// Highest cloud-fallout rate delivered during the current logical minute.
+    #[must_use]
+    pub fn max_cloud_fallout_rate_mm_per_hour(&self) -> f32 {
+        self.cloud_fallout_mm_per_minute.iter().copied().fold(0.0, f32::max) * 60.0
+    }
+
     /// Sample local rainfall at normalised island coordinates [0,1]².
     #[must_use]
     pub fn rainfall_at(&self, x: f32, z: f32) -> f32 {
+        let x_index = (x.clamp(0.0, 1.0) * 3.0).round() as usize;
+        let z_index = (z.clamp(0.0, 1.0) * 3.0).round() as usize;
+        let fallout = self.cloud_fallout_mm_per_minute[z_index * 4 + x_index] * 60.0;
         let dx = (x.clamp(0.0, 1.0) - self.shower_x) * 1.15;
         let dz = (z.clamp(0.0, 1.0) - self.shower_z) * 1.15;
-        self.rain_rate_mm_per_hour * (-(dx * dx + dz * dz) * 3.2).exp()
+        self.rain_rate_mm_per_hour * (-(dx * dx + dz * dz) * 3.2).exp() + fallout
     }
     #[must_use]
     pub fn total_runoff_mm(&self) -> f32 {
@@ -363,6 +400,21 @@ impl Default for TropicalEnvironment {
 #[cfg(test)]
 mod environment_tests {
     use super::{TropicalEnvironment, WeatherRegime, WorldClock};
+
+    #[test]
+    fn cloud_fallout_enters_surface_hydrology_and_local_rain_sampling() {
+        let mut weather = TropicalEnvironment::new();
+        let initial_soil = weather.cells.map(|cell| cell.soil_moisture);
+        weather.apply_cloud_fallout_mm([0.4; 16]);
+
+        assert!((weather.max_cloud_fallout_rate_mm_per_hour() - 24.0).abs() < 0.0001);
+        assert!(weather.rainfall_at(0.0, 0.0) > 20.0);
+        for (index, cell) in weather.cells.iter().enumerate() {
+            let soil_change = (cell.soil_moisture - initial_soil[index]) * 150.0;
+            let accounted = soil_change + cell.surface_water_mm + cell.runoff_mm;
+            assert!((cell.rainfall_mm - accounted).abs() < 0.002);
+        }
+    }
 
     #[test]
     fn seeded_weather_histories_are_reproducible() {
