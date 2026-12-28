@@ -115,17 +115,6 @@ fn spawn_cloud_volume(
             (environment.0.rain_rate_mm_per_hour / 30.0).clamp(0.0, 1.0),
         ),
     });
-    let material = materials.add(CloudVolumeMaterial {
-        bounds_min: Vec4::new(-15.0, 5.0, 6.0, 0.0),
-        bounds_size: Vec4::new(30.0, 10.0, 16.0, 0.0),
-        density_texture: image.clone(),
-        weather: Vec4::new(
-            environment.0.wind_x,
-            environment.0.wind_z,
-            environment.0.cloud_cover,
-            (environment.0.rain_rate_mm_per_hour / 30.0).clamp(0.0, 1.0),
-        ),
-    });
     commands.spawn((
         Mesh3d(meshes.add(Cuboid::new(30.0, 10.0, 16.0))),
         MeshMaterial3d(material),
