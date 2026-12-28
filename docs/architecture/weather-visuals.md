@@ -1,7 +1,7 @@
 # Weather visualisation architecture
 
 **Status:** Implemented on `main`; exact-head build and runtime verification pending  
-**Source head at implementation:** `fad8c5eca78e2f1d62fda4d9a07ee37c2259acab`  
+**Source head at implementation:** `db24a2b6df4ff79d29a47040fbde557934d24339`  
 **Engine:** Bevy 0.20.1
 
 ## Purpose
@@ -42,7 +42,7 @@ These are authored response limits, not claims of physically calibrated meteorol
 
 ## Simulation behaviour correction
 
-The previous instability and rain thresholds could leave the default seeded world in weak cloud and drizzle indefinitely. The convection onset and cloud target were recalibrated so a natural, unforced history can develop a wet regime. The deterministic default-seed regression expects cloud cover to rise first and a wet regime to emerge within 120 logical minutes. A separate transport regression verifies that the rainfall maximum advects downwind with the shower centre.
+The previous instability and rain thresholds could leave the default seeded world in weak cloud and drizzle indefinitely. The convection onset and cloud target were recalibrated so a natural, unforced history can develop a wet regime. The deterministic default-seed regression expects cloud cover to rise first and a wet regime to emerge within 60 logical minutes. A separate transport regression verifies that the rainfall maximum advects downwind with the shower centre.
 
 ## Verification
 
