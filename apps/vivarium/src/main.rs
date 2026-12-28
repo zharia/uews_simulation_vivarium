@@ -11,7 +11,7 @@ use bevy::{
     mesh::{Indices, PrimitiveTopology},
     pbr::{AtmosphereSettings, ExtendedMaterial, MaterialExtension},
     prelude::*,
-    render::render_resource::AsBindGroup,
+    render::render_resource::{AsBindGroup, Extent3d, TextureDimension, TextureFormat, TextureUsages},
     shader::ShaderRef,
     window::{MonitorSelection, PrimaryWindow, WindowMode},
 };
@@ -28,6 +28,12 @@ struct NaturalTerrainExtension {
     tonal_bands: u32,
     #[uniform(100)]
     weather: Vec4,
+    /// Direction from the sun towards the scene, used to project cloud shadows.
+    #[uniform(100)]
+    solar_direction: Vec4,
+    #[texture(101)]
+    #[sampler(102)]
+    cloud_shadow_texture: Handle<Image>,
 }
 
 impl MaterialExtension for NaturalTerrainExtension {
@@ -113,6 +119,11 @@ pub(crate) struct EnvironmentState(pub(crate) TropicalEnvironment);
 struct CloudSimulationState {
     domain: CloudDomain,
     advanced_minutes: u64,
+}
+
+#[derive(Resource)]
+struct CloudShadowField {
+    image: Handle<Image>,
 }
 
 impl Default for CloudSimulationState {
@@ -323,6 +334,9 @@ fn spawn_island_landform(
     mut commands: Commands,
     mut meshes: ResMut<Assets<Mesh>>,
     mut materials: ResMut<Assets<ExtendedMaterial<StandardMaterial, NaturalTerrainExtension>>>,
+    mut images: ResMut<Assets<Image>>,
+    cloud: Res<CloudSimulationState>,
+    environment: Res<EnvironmentState>,
 ) {
     // One continuous heightfield is essential here. The former implementation
     // laid a second green mesh over the sandy mesh; negative relief intersected
@@ -330,6 +344,24 @@ fn spawn_island_landform(
     // visible in the M1 captures. A single mesh owns both landform and material
     // boundaries, so no surface can occlude another.
     let island_mesh = meshes.add(build_coastal_surface(1.0, 1.0));
+    let [shadow_width, _, shadow_height] = cloud.domain.dimensions();
+    let shadow_bytes = cloud_shadow_bytes(&cloud.domain);
+    let mut shadow_image = Image::new_fill(
+        Extent3d {
+            width: shadow_width as u32,
+            height: shadow_height as u32,
+            depth_or_array_layers: 1,
+        },
+        TextureDimension::D2,
+        &shadow_bytes,
+        TextureFormat::R8Unorm,
+        RenderAssetUsages::MAIN_WORLD | RenderAssetUsages::RENDER_WORLD,
+    );
+    shadow_image.texture_descriptor.usage |= TextureUsages::COPY_DST;
+    let shadow_image = images.add(shadow_image);
+    let solar_fraction = solar_fraction_at_minute(environment.0.elapsed_minutes());
+    let sun_direction = solar_direction(solar_fraction);
+
     let island_material = materials.add(ExtendedMaterial {
         base: StandardMaterial {
             base_color: Color::WHITE,
@@ -337,8 +369,14 @@ fn spawn_island_landform(
             unlit: false,
             ..default()
         },
-        extension: NaturalTerrainExtension { tonal_bands: 6, weather: Vec4::ZERO },
+        extension: NaturalTerrainExtension {
+            tonal_bands: 6,
+            weather: Vec4::ZERO,
+            solar_direction: sun_direction.extend(0.0),
+            cloud_shadow_texture: shadow_image.clone(),
+        },
     });
+    commands.insert_resource(CloudShadowField { image: shadow_image });
     commands.spawn((
         Mesh3d(island_mesh),
         MeshMaterial3d(island_material),
@@ -721,6 +759,9 @@ fn animate_shallow_water(
 /// diffuse ambient fill under overcast conditions.
 fn update_weather_lighting(
     environment: Res<EnvironmentState>,
+    cloud: Res<CloudSimulationState>,
+    shadow_field: Res<CloudShadowField>,
+    mut images: ResMut<Assets<Image>>,
     mut daylight: Query<(&mut DirectionalLight, &mut Transform)>,
     mut ambient: ResMut<GlobalAmbientLight>,
     mut terrain_materials: ResMut<
@@ -735,6 +776,11 @@ fn update_weather_lighting(
     let response =
         weather_light_response(environment.0.cloud_cover, environment.0.rain_rate_mm_per_hour);
     let direction = solar_direction(solar_fraction);
+    if cloud.is_changed() {
+        if let Some(image) = images.get_mut(&shadow_field.image) {
+            image.data = Some(cloud_shadow_bytes(&cloud.domain));
+        }
+    }
     for (mut light, mut transform) in &mut daylight {
         light.illuminance = lux::RAW_SUNLIGHT * solar.x * response.x;
         transform.rotation = Transform::IDENTITY.looking_to(direction, Vec3::Y).rotation;
@@ -752,6 +798,7 @@ fn update_weather_lighting(
     for material_handle in &terrain_entities {
         if let Some(mut material) = terrain_materials.get_mut(&material_handle.0) {
             material.extension.weather = weather;
+            material.extension.solar_direction = direction.extend(0.0);
         }
     }
 }
