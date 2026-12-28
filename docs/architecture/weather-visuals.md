@@ -1,7 +1,7 @@
 # Weather visualisation architecture
 
 **Status:** Implemented on `main`; exact-head build and runtime verification pending  
-**Source head at implementation:** `122f16899b52e209f7daf3e55d493538f62eea31`  
+**Source head at implementation:** `400a748dc0faa9e05a38a4c0e6a1b871903244ad`  
 **Engine:** Bevy 0.20.1
 
 ## Purpose
