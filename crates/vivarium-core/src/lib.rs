@@ -316,7 +316,7 @@ impl TropicalEnvironment {
             // converted to a storage fraction. The 6 mm/min cap is a bounded
             // first-order infiltration capacity, not a universal soil constant.
             const SOIL_CAPACITY_MM: f32 = 150.0;
-            const INFILTRATION_CAP_MM_PER_MIN: f32 = 6.0;
+            const INFILTRATION_CAP_MM_PER_MIN: f32 = 0.20;
             let soil_storage_before = cell.soil_moisture * SOIL_CAPACITY_MM;
             let infiltration = rainfall_mm
                 .min(INFILTRATION_CAP_MM_PER_MIN)
