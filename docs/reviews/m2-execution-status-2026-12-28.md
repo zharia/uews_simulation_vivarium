@@ -121,7 +121,7 @@ The warm-cloud long-run regression was also corrected: it now tests finite, boun
 ## Current exact-head verification
 
 - Hydrology and cloud regression corrections are committed on `main`.
-- CI is running for the hydrology-adjusted source head. No passing result is claimed until the full Linux, Windows, MSRV, rendering-capture and test jobs complete.
+- CI run [52324586272](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52324586272) is validating the current source head; Windows, MSRV and dependency-policy jobs are running, while Linux compilation is active. No passing result is claimed until the full Linux, rendering-capture and test jobs complete.
 - The weather capture workflow already requests fair, overcast, rain and storm screenshots and uploads them as `vivarium-weather-validation`; those images remain required evidence, not presumed results.
 
 ## M2 exit criteria still not satisfied
