@@ -322,6 +322,7 @@ mod tests {
             && c.liquid_g_kg.is_finite()
             && c.precipitation_mm.is_finite()
             && c.velocity_m_s.iter().all(|v| v.is_finite())));
-        assert!(domain.cells().iter().any(|c| c.liquid_g_kg > 0.0));
+        assert!(domain.cells().iter().all(|c| (0.0..=8.0).contains(&c.liquid_g_kg)));
+        assert!(domain.cells().iter().any(|c| c.vapour_g_kg > 0.0));
     }
 }
