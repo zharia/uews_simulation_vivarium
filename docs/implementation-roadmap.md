@@ -1790,3 +1790,17 @@ Exact-head CI [52208783571](https://github.com/zharia/uews_simulation_vivarium/a
 5. Keep reduced-model limitations explicit: no ice phase, pressure projection, resolved turbulence, drop-size distribution or external meteorological calibration.
 
 **Disposition:** M2 remains ACTIVE. The source-level wind, rain, cloud volume, cloud-shadow and hydrology paths now pass exact-head CI/CodeQL. Visual refinement, event presentation and physical-hardware profiling remain outstanding.
+
+
+## M2 cloud morphology refinement — 28 December 2026
+
+The first morphology increment is committed directly to `main` as [82f9e6a](https://github.com/zharia/uews_simulation_vivarium/commit/82f9e6ac5682b5c0f3756458062c0d640e4d4d2d).
+
+- Replaced the two-plume initial cloud seed with three spatially separated boundary-layer cumulus cells and one elevated turret in `crates/vivarium-core/src/cloud.rs`.
+- The new formations are deterministic Gaussian condensate/updraft initial conditions. They remain initial conditions only: semi-Lagrangian transport, saturation adjustment, buoyancy and precipitation remain authoritative for subsequent cloud evolution.
+- Added `initial_boundary_layer_contains_three_separated_cumulus_cells`, which measures condensate by horizontal column and requires three spatially separated lower-layer peaks. The existing lower/elevated formation test remains in place.
+- This is a solver-field morphology correction, not a decorative renderer overlay. No island, camera, weather state, shader or dependency was changed.
+- Exact-head CI [52388053974](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52388053974) and CodeQL [52388053960](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52388053960) were queued against this commit at the time of this record. No test, compile, visual or security pass is claimed yet.
+- A fresh render artifact must be inspected before the morphology gate can be accepted. The test proves separated initial condensate formations, not that the final rendered cloud appearance is aesthetically accepted.
+
+**Disposition:** morphology refinement is in progress; M2 remains ACTIVE and M3 remains PENDING. The next task is exact-head verification and fresh-capture inspection, followed by any narrowly evidenced correction.
