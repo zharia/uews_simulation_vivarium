@@ -68,7 +68,6 @@ impl CloudDomain {
                         (z as f32 - (nz - 1) as f32 * 0.30) / (nz as f32 * 0.19);
                     let upper_plume =
                         (-(upper_dx * upper_dx + upper_dz * upper_dz)).exp() * 0.82;
-                    let plume = lower_plume.max(upper_plume);
                     let (warm, moisture) = if y < ny / 3 {
                         (0.55 * lower_plume, 0.20 * lower_plume)
                     } else if y >= 2 * ny / 3 {
