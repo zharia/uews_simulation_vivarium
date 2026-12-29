@@ -5,7 +5,7 @@
 **Branch:** `main`  
 **Current source candidate:** [cb99a90](https://github.com/zharia/uews_simulation_vivarium/commit/cb99a90e39d87712e227d6bfd5a44ea9bef0b1f3)  
 **Current CI:** [52566722101](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52566722101) — in progress  
-**Current CodeQL:** [52566722200](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52566722200) — in progress
+**Current CodeQL:** [52566722200](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52566722200) — Rust and Actions analyses passed
 
 ## Implemented system
 
@@ -684,3 +684,8 @@ Both Rust and Actions CodeQL analyses passed on source [88ee659](https://github.
 For source [88ee659](https://github.com/zharia/uews_simulation_vivarium/commit/88ee659c78c5257e4fc1344320675f2289f327a1), the Linux application built successfully, rendered and captured the complete scene, and completed a 90-second runtime measurement (18 samples, 601,052 KiB maximum RSS, 304.35% average CPU relative to one logical CPU). The weather trace still contained only minutes 0, 10, 20, 30 and 40. This runner's successive ten-minute logical observations arrived approximately 22–27 wall seconds apart; because the measurement begins after the first rendered frame, 90 seconds did not reach the required 50-minute sample. The four-state capture step was skipped and no cloud images were produced.
 
 Correction [cb99a90](https://github.com/zharia/uews_simulation_vivarium/commit/cb99a90e39d87712e227d6bfd5a44ea9bef0b1f3) sets the ordinary unforced weather observation to 165 seconds and raises the smoke timeout to 240 seconds. Weather-preset capture observations remain 90 seconds. The natural-weather JSON records the actual duration; the validator requires at least 164 seconds and retains the seven-sample gate. No weather or morphology thresholds were relaxed. Exact-head CI [52566722101](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52566722101) and CodeQL [52566722200](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52566722200) are running.
+
+
+### CodeQL completion for the 165-second evidence candidate — 29 December 2026
+
+Both Rust and Actions CodeQL analyses passed on source [cb99a90](https://github.com/zharia/uews_simulation_vivarium/commit/cb99a90e39d87712e227d6bfd5a44ea9bef0b1f3) in [run 52566722200](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52566722200). Exact-head CI [52566722101](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52566722101) has passed Windows tests (37 application, 43 core), MSRV and dependency policy. Linux formatting, action-pin validation and smoke-script validation passed; its Bevy build/smoke/weather-evidence step remains active. No four-state images or Linux test/benchmark evidence are yet available. Cloud morphology remains open pending exact-head visual review.
