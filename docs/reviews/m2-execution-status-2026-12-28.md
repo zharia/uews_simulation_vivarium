@@ -233,3 +233,12 @@ The four 1280×720 images were inspected individually. They show the island/ocea
 - Exact-head CI [52423667246](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52423667246) and CodeQL [52423667194](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52423667194) are running against af22a94. Fresh captures must be reviewed before accepting the renderer.
 
 M2 remains ACTIVE / NOT ACCEPTED. Lightning/thunder, mist/rainbows, long unattended/accelerated weather histories and physical target-hardware profiling remain open. No M3 work is authorised.
+
+
+## Cross-platform regression and corrective source checkpoint — 29 December 2026
+
+Exact-head CI [52423667246](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52423667246) exposed a real cross-platform regression in the lower-cumulus vertical-body assertion. Linux formatting, compilation and Clippy passed; Windows compilation and Clippy passed, but Windows workspace tests failed at `cloud::tests::seeded_cumulus_has_tapered_vertical_profiles`. The assertion found that the adjacent layer retained less than 55% of the peak condensate. This was not a runner or infrastructure failure.
+
+The corrective source commit [9e55fbd](https://github.com/zharia/uews_simulation_vivarium/commit/9e55fbd6aaa5fa989b658dec558dd24fe453058a) broadens the lower Gaussian vertical envelope from sigma 2.35 to 3.2 grid layers. The intent is to preserve a coherent lower-cumulus body across adjacent layers while retaining a tapered base and the separate elevated turret. The correction is committed directly to `main`; exact-head Linux/Windows tests, fresh render captures and CodeQL are required before acceptance.
+
+**Current disposition:** M2 ACTIVE / NOT ACCEPTED. The visual morphology gate remains open. Lightning/delayed thunder, humidity/temperature-driven mist, conditional rainbows, long deterministic weather sequences and physical target-hardware profiling remain outstanding. No target-GPU or power claim is inferred from llvmpipe.
