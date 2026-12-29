@@ -580,6 +580,16 @@ mod tests {
                 let max_y = positions.iter().map(|p| p[1]).fold(f32::NEG_INFINITY, f32::max);
                 assert!(min_x >= -8.61 && max_x <= 8.61);
                 assert!(max_y <= 9.21, "rainbow must remain inside the observer sky frame");
+                let Some(VertexAttributeValues::Float32x4(colours)) =
+                    mesh.attribute(Mesh::ATTRIBUTE_COLOR)
+                else {
+                    panic!("rainbow must expose spectral vertex colours");
+                };
+                assert_eq!(colours.len(), expected_vertices);
+                let band_colours: Vec<[f32; 4]> = (0..7)
+                    .map(|band| colours[band * 96 * 4])
+                    .collect();
+                assert!(band_colours.windows(2).all(|pair| pair[0] != pair[1]));
             }
         }
     }
