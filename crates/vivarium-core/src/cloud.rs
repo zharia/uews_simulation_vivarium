@@ -112,7 +112,11 @@ impl CloudDomain {
                     let lower_plume = (west + central + east).clamp(0.0, 1.0);
                     let (warm, moisture) = (
                         0.62 * lower_cloud + 0.34 * upper_cloud,
-                        0.23 * lower_cloud + 0.20 * upper_cloud,
+                        // Add a small vapour excess along the same narrow
+                        // condensate shoulders. This makes the bridge condense
+                        // without inflating the cloud's thermal column or
+                        // flattening the separate convective turrets.
+                        0.23 * lower_cloud + 0.20 * upper_cloud + 0.10 * bridge,
                     );
                     let parcel_temperature = temperature + warm;
                     // Saturation adjustment transfers supersaturated vapour
@@ -406,8 +410,14 @@ mod tests {
         assert!(central_peak > west_peak, "central turret should rise above the western shoulder");
         assert!(central_peak > east_peak, "central turret should rise above the eastern shoulder");
         let bridge = domain.cell(13, 3, 14).unwrap().liquid_g_kg;
+        let western_link = domain.cell(8, 3, 11).unwrap().liquid_g_kg;
+        let eastern_link = domain.cell(16, 3, 12).unwrap().liquid_g_kg;
         let clear_sky = domain.cell(0, 3, 0).unwrap().liquid_g_kg;
         assert!(bridge > 0.8, "oblique plume shoulders should form a condensate-bearing bridge");
+        assert!(
+            western_link > 0.4 && eastern_link > 0.4,
+            "both plume shoulders must carry condensate between their convective columns"
+        );
         assert!(
             clear_sky < 0.05,
             "unforced sky must remain clear; the lower cloud base must not fill the volume"
