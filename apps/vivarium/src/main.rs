@@ -1,5 +1,7 @@
 //! Vivarium desktop application entry point.
 
+use std::sync::Arc;
+
 use bevy::{
     asset::RenderAssetUsages,
     camera::Exposure,
@@ -123,6 +125,13 @@ pub(crate) struct EnvironmentState(pub(crate) TropicalEnvironment);
 pub(crate) struct AtmosphericState {
     pub(crate) effects: AtmosphericEffects,
     advanced_seconds: u64,
+}
+
+/// Procedurally synthesised thunder source and edge-trigger state.
+#[derive(Resource)]
+struct ThunderAudioState {
+    source: Handle<AudioSource>,
+    was_audible: bool,
 }
 
 /// Bevy-owned atmospheric cloud field, advanced in deterministic ten-second steps.
@@ -267,9 +276,13 @@ fn main() {
                 spawn_daylight,
                 announce_startup,
                 apply_weather_capture_preset,
+                spawn_thunder_audio,
             ),
         )
-        .add_systems(Update, (toggle_fullscreen, animate_shallow_water, update_weather_lighting))
+        .add_systems(
+            Update,
+            (toggle_fullscreen, animate_shallow_water, update_weather_lighting, play_delayed_thunder),
+        )
         .add_systems(
             FixedUpdate,
             (advance_world_clock, advance_cloud_simulation, advance_atmospheric_effects).chain(),
@@ -357,6 +370,69 @@ fn advance_world_clock(
         let solar_fraction = solar_fraction_at_minute(next_minute);
         environment.0.advance_minute(&mut world.0, solar_fraction);
     }
+}
+
+/// Build a short, deterministic, low-frequency thunder roll as a PCM WAV source.
+fn thunder_wav_bytes() -> Vec<u8> {
+    const SAMPLE_RATE: u32 = 22_050;
+    const SECONDS: u32 = 4;
+    let sample_count = SAMPLE_RATE * SECONDS;
+    let data_bytes = sample_count * 2;
+    let mut wav = Vec::with_capacity(44 + data_bytes as usize);
+    wav.extend_from_slice(b"RIFF");
+    wav.extend_from_slice(&(36 + data_bytes).to_le_bytes());
+    wav.extend_from_slice(b"WAVEfmt ");
+    wav.extend_from_slice(&16_u32.to_le_bytes());
+    wav.extend_from_slice(&1_u16.to_le_bytes());
+    wav.extend_from_slice(&1_u16.to_le_bytes());
+    wav.extend_from_slice(&SAMPLE_RATE.to_le_bytes());
+    wav.extend_from_slice(&(SAMPLE_RATE * 2).to_le_bytes());
+    wav.extend_from_slice(&2_u16.to_le_bytes());
+    wav.extend_from_slice(&16_u16.to_le_bytes());
+    wav.extend_from_slice(b"data");
+    wav.extend_from_slice(&data_bytes.to_le_bytes());
+
+    let mut random = 0x5448_554E_u32;
+    let mut low_frequency_noise = 0.0_f32;
+    for index in 0..sample_count {
+        let time = index as f32 / SAMPLE_RATE as f32;
+        random ^= random << 13;
+        random ^= random >> 17;
+        random ^= random << 5;
+        let noise = (random as f32 / u32::MAX as f32) * 2.0 - 1.0;
+        low_frequency_noise += (noise - low_frequency_noise) * 0.012;
+        let decay = (-time * 1.18).exp();
+        let rolling = (time * 2.0 * std::f32::consts::PI * 2.1).sin().mul_add(0.18, 0.72);
+        let crack = if time < 0.09 { noise * (-time * 34.0).exp() * 0.62 } else { 0.0 };
+        let sub_bass = (time * 2.0 * std::f32::consts::PI * 38.0).sin() * decay * 0.18;
+        let sample = (low_frequency_noise * decay * rolling * 0.92 + crack + sub_bass)
+            .clamp(-0.98, 0.98);
+        let pcm = (sample * i16::MAX as f32) as i16;
+        wav.extend_from_slice(&pcm.to_le_bytes());
+    }
+    wav
+}
+
+/// Register the synthesised source once; no external sound asset or licence is required.
+fn spawn_thunder_audio(
+    mut commands: Commands,
+    mut audio_assets: ResMut<Assets<AudioSource>>,
+) {
+    let source = audio_assets.add(AudioSource { bytes: Arc::from(thunder_wav_bytes()) });
+    commands.insert_resource(ThunderAudioState { source, was_audible: false });
+}
+
+/// Play once when the authoritative delayed-thunder lifecycle enters its audible phase.
+fn play_delayed_thunder(
+    atmosphere: Res<AtmosphericState>,
+    mut state: ResMut<ThunderAudioState>,
+    mut commands: Commands,
+) {
+    let audible = atmosphere.effects.thunder_audible();
+    if audible && !state.was_audible {
+        commands.spawn((AudioPlayer::new(state.source.clone()), PlaybackSettings::DESPAWN));
+    }
+    state.was_audible = audible;
 }
 
 /// Advance deterministic lightning, delayed thunder and optical weather effects
@@ -1529,6 +1605,17 @@ mod tests {
             "upland peaks must remain within the authored height envelope: {maximum}"
         );
         assert!(minimum > -0.20, "drainage must remain shallow: {minimum}");
+    }
+
+    #[test]
+    fn synthesised_thunder_is_a_valid_four_second_pcm_wave() {
+        let wav = thunder_wav_bytes();
+        assert_eq!(&wav[0..4], b"RIFF");
+        assert_eq!(&wav[8..12], b"WAVE");
+        assert_eq!(&wav[36..40], b"data");
+        assert_eq!(u32::from_le_bytes(wav[40..44].try_into().unwrap()), 22_050 * 4 * 2);
+        assert_eq!(wav.len(), 44 + 22_050 * 4 * 2);
+        assert!(wav[44..].chunks_exact(2).any(|sample| sample != [0, 0]));
     }
 
     #[test]
