@@ -64,21 +64,22 @@ impl CloudDomain {
                         let dz = (normal_z - centre_z) / width_z;
                         (-(dx * dx + dz * dz)).exp()
                     };
-                    // Build an irregular, weakly connected cloud base from three
-                    // compact convective columns. Distinct vertical centres and
-                    // restrained vertical spreads give the central turret a clear
-                    // height advantage without raising the entire cloud deck.
-                    let west = plume(0.19, 0.25, 0.13, 0.14);
-                    let central = plume(0.49, 0.72, 0.13, 0.13);
-                    let east = plume(0.80, 0.34, 0.13, 0.14);
+                    // Place the lower columns at nearly equal camera depth. The former diagonal
+                    // depth layout projected their unequal physical heights onto
+                    // almost one screen-space line from the fixed observer, making
+                    // three columns read as a flat canopy. Retain a slight depth
+                    // stagger so the connecting condensate shoulders remain oblique.
+                    let west = plume(0.19, 0.45, 0.13, 0.14);
+                    let central = plume(0.49, 0.55, 0.13, 0.13);
+                    let east = plume(0.80, 0.47, 0.13, 0.14);
                     let height = y as f32;
                     let west_column = west * (-((height - 2.2) / 1.9).powi(2)).exp();
                     let central_column = central * (-((height - 4.8) / 1.8).powi(2)).exp();
                     let east_column = east * (-((height - 2.6) / 2.0).powi(2)).exp();
                     // Join the three convective cells with narrow, oblique
-                    // condensate shoulders. A broad horizontal bridge reads as
-                    // a flat stratiform shelf; these segment-shaped links follow
-                    // the actual plume centres and leave the surrounding sky clear.
+                    // condensate shoulders. A broad shelf would erase the distinct
+                    // turret silhouette; these segment-shaped links follow the
+                    // plume centres and leave the surrounding sky clear.
                     let bridge_segment = |start_x: f32, start_z: f32, end_x: f32, end_z: f32| {
                         let segment_x = end_x - start_x;
                         let segment_z = end_z - start_z;
@@ -94,8 +95,8 @@ impl CloudDomain {
                     // Keep two narrow oblique condensate shoulders between the plume cores.
                     // Their moisture is confined to the lower cloud-base layer below.
                     let bridge = 0.34
-                        * (bridge_segment(0.19, 0.25, 0.49, 0.72)
-                            + bridge_segment(0.49, 0.72, 0.80, 0.34));
+                        * (bridge_segment(0.19, 0.45, 0.49, 0.55)
+                            + bridge_segment(0.49, 0.55, 0.80, 0.47));
                     let lower_plume = (west + central + east).clamp(0.0, 1.0);
                     // Keep the bridge in the lower cloud-base layer and suppress
                     // its contribution inside the plume cores. The prior moisture
@@ -410,13 +411,13 @@ mod tests {
                 })
                 .unwrap()
         };
-        let west_peak = peak_height(5, 6);
-        let central_peak = peak_height(12, 17);
-        let east_peak = peak_height(19, 8);
+        let west_peak = peak_height(5, 11);
+        let central_peak = peak_height(12, 13);
+        let east_peak = peak_height(19, 11);
         assert!(central_peak > west_peak, "central turret should rise above the western shoulder");
         assert!(central_peak > east_peak, "central turret should rise above the eastern shoulder");
-        let bridge = domain.cell(13, 3, 14).unwrap().liquid_g_kg;
-        let western_link = domain.cell(8, 3, 11).unwrap().liquid_g_kg;
+        let bridge = domain.cell(15, 3, 12).unwrap().liquid_g_kg;
+        let western_link = domain.cell(8, 3, 12).unwrap().liquid_g_kg;
         let eastern_link = domain.cell(16, 3, 12).unwrap().liquid_g_kg;
         let clear_sky = domain.cell(0, 3, 0).unwrap().liquid_g_kg;
         assert!(bridge > 0.8, "oblique plume shoulders should form a condensate-bearing bridge");
