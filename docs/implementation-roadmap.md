@@ -1982,3 +1982,8 @@ Uniform bridge moisture in candidate `5c91c55` exceeded the renderer's existing 
 
 
 The first localized moisture-taper candidate `3ca3ac2` stopped at the formatting gate; the source was corrected in `5f0e6c8`. Exact-head CI [52514336562](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52514336562) and CodeQL [52514336657](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52514336657) are pending. The earlier uniform-moisture attempt exceeded the existing renderer texture-headroom assertion; the tapered replacement retains the assertion and requires fresh visual review.
+
+
+## Cloud renderer root-cause fix — 29 December 2026
+
+The cloud bridge defect is now addressed at the renderer's density-erosion stage rather than by further altering the thermodynamic seed field. Commit [8547cc5](https://github.com/zharia/uews_simulation_vivarium/commit/8547cc5095b062120ad93b8d37c7e32f9eb8c192) makes procedural erosion proportional to raw condensate density; the former absolute noise subtraction could erase low-density bridge samples entirely. The approach is grounded in the density-remapping model used by real-time volumetric cloud rendering and published shallow-cumulus mixing research. Exact-head CI and visual evidence remain required; M2 is not yet accepted.
