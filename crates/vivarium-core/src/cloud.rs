@@ -68,13 +68,13 @@ impl CloudDomain {
                     // columns are set lower than the central crown, which remains
                     // within the observer's vertical frame instead of clipping
                     // above it. Narrow radii keep the three turrets distinct.
-                    let west = plume(0.19, 0.45, 0.09, 0.10);
-                    let central = plume(0.49, 0.55, 0.10, 0.10);
-                    let east = plume(0.80, 0.47, 0.09, 0.10);
+                    let west = plume(0.19, 0.45, 0.075, 0.09);
+                    let central = plume(0.49, 0.55, 0.09, 0.095);
+                    let east = plume(0.80, 0.47, 0.075, 0.09);
                     let height = y as f32;
-                    let west_column = west * (-((height - 2.0) / 1.65).powi(2)).exp();
+                    let west_column = west * (-((height - 1.55) / 1.35).powi(2)).exp();
                     let central_column = central * (-((height - 4.8) / 2.0).powi(2)).exp();
-                    let east_column = east * (-((height - 2.0) / 1.65).powi(2)).exp();
+                    let east_column = east * (-((height - 1.55) / 1.35).powi(2)).exp();
                     // Join the three convective cells with narrow, oblique
                     // condensate shoulders. A broad shelf would erase the distinct
                     // turret silhouette; these segment-shaped links follow the
@@ -89,7 +89,7 @@ impl CloudDomain {
                             .clamp(0.0, 1.0);
                         let dx = normal_x - (start_x + projection * segment_x);
                         let dz = normal_z - (start_z + projection * segment_z);
-                        (-(dx * dx + dz * dz) / (0.09 * 0.09)).exp()
+                        (-(dx * dx + dz * dz) / (0.075 * 0.075)).exp()
                     };
                     // Keep two narrow oblique condensate shoulders between the plume cores.
                     // They broaden the common lower base just enough to connect
