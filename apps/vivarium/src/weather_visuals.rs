@@ -126,7 +126,12 @@ fn spawn_cloud_volume(
                 / 30.0)
                 .clamp(0.0, 1.0),
         ),
-        illumination: Vec4::new(solar.x, solar.y, atmosphere.effects.flash_intensity, atmosphere.effects.rainbow_strength),
+        illumination: Vec4::new(
+            solar.x,
+            solar.y,
+            atmosphere.effects.flash_intensity,
+            atmosphere.effects.rainbow_strength,
+        ),
     });
     commands.spawn((
         Mesh3d(meshes.add(Cuboid::new(40.0, 18.0, 20.0))),
@@ -166,7 +171,12 @@ fn update_cloud_volume_texture(
         let solar = crate::solar_light_response(crate::solar_fraction_at_minute(
             environment.0.elapsed_minutes(),
         ));
-        material.illumination = Vec4::new(solar.x, solar.y, atmosphere.effects.flash_intensity, atmosphere.effects.rainbow_strength);
+        material.illumination = Vec4::new(
+            solar.x,
+            solar.y,
+            atmosphere.effects.flash_intensity,
+            atmosphere.effects.rainbow_strength,
+        );
     }
 }
 
