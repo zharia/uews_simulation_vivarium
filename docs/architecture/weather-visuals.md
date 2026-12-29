@@ -46,11 +46,20 @@ The previous instability and rain thresholds could leave the default seeded worl
 
 ## Spatial wind field
 
-The environment exposes a deterministic `wind_at(x,z)` sampler over normalised island coordinates. It combines the seeded prevailing vector with coast/interior shelter, upwind/lee exposure and a smooth bounded local gust modulation. Unit tests verify coast exposure, upwind/lee ordering, clamping, repeatability and bounded magnitude. The sampler is implemented in the core; rain-streak and cloud-advection consumers are the next integration gate.
+The environment exposes a deterministic `wind_at(x,z)` sampler over normalised island coordinates. It combines seeded prevailing flow with coast/interior shelter, upwind/lee exposure and smooth bounded local gust modulation. The same field now drives:
+- six-step spatial cloud advection in the warm-cloud domain;
+- per-particle rain-streak shear and trajectory;
+- the shallow-water shader's local coast/interior shelter, directional exposure and bounded gust response. The shader maps the island's world-space footprint to the same normalised domain and uses the same shelter, directional-exposure and gust coefficients.
+
+Core tests cover coastal exposure, upwind/lee ordering, clamping, repeatability and bounded magnitude. Presentation tests cover local rain-streak exposure, ocean wind/weather uniforms and wrapped local-gust phase. Exact-head CI [52572253219](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52572253219) passed on source [3e72453](https://github.com/zharia/uews_simulation_vivarium/commit/3e72453ae582affe051809a563221cc300628235).
 
 ## Solar cycle
 
 The logical day begins at local noon so the initial composition is naturally illuminated. A full 1,440-minute world day advances through dawn, daylight, dusk and night. Direct sun follows a bounded east-to-west arc; direct illuminance falls to zero at night while sky fill retains a low night floor. Weather attenuation multiplies, rather than replaces, solar illumination. Automated weather captures remain at the initial noon phase.
+
+## Projected cloud shadows
+
+The terrain receives a softened 2-D shadow field derived by vertically integrating the solver's 3-D liquid-condensate texture. The field is refreshed when the cloud simulation changes. The terrain shader displaces the sample along the current solar direction, attenuates it by cloud cover and daylight, and applies a restrained shadow strength so the island remains legible. The core application test checks that the field is non-empty, spatially localised and softly bounded; exact-head Linux shader/render capture and CI passed in [run 52572253219](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52572253219).
 
 ## Verification
 

@@ -1,11 +1,11 @@
 # M2 execution status — 28 December 2026
 
 **Milestone:** M2 — Dynamic weather and environmental systems  
-**Status:** ACTIVE — cloud morphology is awaiting exact-head Linux rendering and fresh four-state visual review  
+**Status:** ACTIVE — cloud morphology accepted; audio, integrated sequence and target-hardware evidence remain open  
 **Branch:** `main`  
-**Current source candidate:** [cb99a90](https://github.com/zharia/uews_simulation_vivarium/commit/cb99a90e39d87712e227d6bfd5a44ea9bef0b1f3)  
-**Current CI:** [52566722101](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52566722101) — in progress  
-**Current CodeQL:** [52566722200](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52566722200) — Rust and Actions analyses passed
+**Current source head:** [3e72453](https://github.com/zharia/uews_simulation_vivarium/commit/3e72453ae582affe051809a563221cc300628235)  
+**Current CI:** [52572253219](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52572253219) — all jobs passed  
+**Current CodeQL:** [52572253319](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52572253319) — Rust and Actions analyses passed
 
 ## Implemented system
 
@@ -689,3 +689,16 @@ Correction [cb99a90](https://github.com/zharia/uews_simulation_vivarium/commit/c
 ### CodeQL completion for the 165-second evidence candidate — 29 December 2026
 
 Both Rust and Actions CodeQL analyses passed on source [cb99a90](https://github.com/zharia/uews_simulation_vivarium/commit/cb99a90e39d87712e227d6bfd5a44ea9bef0b1f3) in [run 52566722200](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52566722200). Exact-head CI [52566722101](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52566722101) has passed Windows tests (37 application, 43 core), MSRV and dependency policy. Linux formatting, action-pin validation and smoke-script validation passed; its Bevy build/smoke/weather-evidence step remains active. No four-state images or Linux test/benchmark evidence are yet available. Cloud morphology remains open pending exact-head visual review.
+
+
+### Cloud morphology acceptance and exact-head M2 evidence — 29 December 2026
+
+The corrected natural-weather evidence recorder is implemented in `scripts/natural_weather_observation.py` with regression tests in `scripts/test_natural_weather_observation.py`. Exact-head CI validates the five-argument CLI contract and the acceptance rules before running the Bevy application. The 165-second normal-speed observation passed: nine ordered samples through world minute 80, Fair → Unsettled → Wet, cloud cover 0.380 → 0.662, rainfall reaching 16.55 mm/hour, 33 runtime samples, 602,772 KiB maximum RSS and 334.78% CPU relative to one logical core on llvmpipe. The application produced a valid 1280×720 initial scene and post-observation frame. Artifact [18168337572](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52572253219/artifacts/18168337572) contains the image and JSON evidence.
+
+The four-state weather capture and runtime evidence is [artifact 18167339209](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52572253219/artifacts/18167339209). Fair, overcast, rain and storm frames are each 1280×720; each preset ran for 90 seconds with 18 telemetry samples. All six pairwise visual-difference checks passed, with deltas 0.023193–0.126177. Manual native-resolution review accepts the connected three-column cumulus morphology: the central turret is clearly elevated above the two lower connected shoulders, and the prior broad two-lobed shelf defect is resolved. No morphology, bridge or density-headroom threshold was relaxed.
+
+The current exact-head CPU benchmark artifact [18169795598](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52572253219/artifacts/18169795598) records 2,041.208 solver steps/s and 14.11 million cell updates/s for the 24×12×24 cloud grid, plus 4.509 million 16-cell hydrology minutes/s for a 10,000-minute workload (2.218 ms). These are hosted CPU measurements. Runtime CPU/RSS and renderer evidence are from Mesa llvmpipe; they do not establish target-GPU cost, frame pacing or power.
+
+Exact-head CI [52572253219](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52572253219) passed Windows and Linux (37 application + 43 core tests each), MSRV Rust 1.97.1, dependency policy, Linux shader/render capture, four-state evidence, Linux tests and benchmarks. CodeQL [52572253319](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52572253319) passed both Rust and Actions analyses. Spatial wind consumers, local ocean response and projected cloud shadows are now recorded as implemented and exact-head verified.
+
+**M2 remains ACTIVE / NOT ACCEPTED.** The next task is real-device verification of audible distance-delayed one-shot thunder. The remaining exits are that audio check, an integrated application-level normal-speed and accelerated deterministic weather sequence, and target-hardware GPU/frame-pacing/memory/power measurements. Hosted CI has no audio device or physical target GPU. M3 remains PENDING.
