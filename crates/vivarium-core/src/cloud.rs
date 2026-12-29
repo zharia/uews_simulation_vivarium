@@ -403,10 +403,7 @@ mod tests {
         assert!(central_peak > east_peak, "central turret should rise above the eastern shoulder");
         let bridge = domain.cell(13, 3, 14).unwrap().liquid_g_kg;
         let clear_sky = domain.cell(0, 3, 0).unwrap().liquid_g_kg;
-        assert!(
-            bridge > 0.8,
-            "oblique plume shoulders should form a condensate-bearing bridge"
-        );
+        assert!(bridge > 0.8, "oblique plume shoulders should form a condensate-bearing bridge");
         assert!(
             clear_sky < 0.05,
             "unforced sky must remain clear; the lower cloud base must not fill the volume"
