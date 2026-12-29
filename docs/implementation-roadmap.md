@@ -434,11 +434,11 @@ A task is complete only when all applicable conditions hold:
 ## Current task pointer
 
 **Active milestone:** M2 — Dynamic weather and environmental systems.  
-**Current source candidate:** [6594cd8](https://github.com/zharia/uews_simulation_vivarium/commit/6594cd85f6d258169a1e71f4a807e49a10289adc).  
-**Exact-head CI:** [52556530370](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52556530370) — in progress.  
-**Exact-head CodeQL:** [52556530413](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52556530413) — in progress.
+**Current source candidate:** [dc9bf7d](https://github.com/zharia/uews_simulation_vivarium/commit/dc9bf7d1ddb15da376ab832e2347cc02470fc33c).  
+**Exact-head CI:** [52557152152](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52557152152) — pending.  
+**Exact-head CodeQL:** [52557152036](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52557152036) — pending.
 
-**Current task:** complete the cloud-morphology correction. The previous four-state candidate was inspected at native 1280×720 resolution and rejected because the connected cloud still read as a broad, smooth, two-lobed shelf. Commit 6594cd8 narrows the side cores and connecting shoulders and lowers the side turrets while preserving existing morphology thresholds. Do not mark this task complete until the new exact-head four-state captures have been inspected and accepted.
+**Current task:** complete the cloud-morphology correction. The prior four-state candidate was inspected at native 1280×720 resolution and rejected because the connected cloud still read as a broad, smooth, two-lobed shelf. Commit 6594cd8 narrowed the side cores and connecting shoulders and lowered the side turrets. Its Windows run exposed an initial texture-density headroom regression; commit dc9bf7d reduces the bridge multiplier from 0.36 to 0.34 without relaxing the existing test. The current exact-head Rust tests, Linux render and fresh four-state images must pass and be inspected before the cloud task can be accepted.
 
 **Remaining M2 work, in order after cloud morphology:**
 1. Complete remaining spatial wind consumers and exact-head regression verification, including the local ocean/surface response.
