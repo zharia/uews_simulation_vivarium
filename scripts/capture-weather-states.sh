@@ -33,7 +33,6 @@ for preset in fair overcast rain storm; do
     bash scripts/capture-window.sh "$log" "$xwd_file" "$screenshot" "$vulkan_icd" "$metrics" "$preset"
   status=$?
   set -e
-  cat "$log"
   if [[ "$status" -ne 0 || ! -s "$screenshot" || ! -s "$metrics" ]]; then
     echo "Capture failed for preset=$preset (exit=$status)." >&2
     exit 1
