@@ -150,6 +150,70 @@ class NaturalWeatherObservationTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "1,441"):
             validate_integrated_day([{"minute": i} for i in range(1_440)])
 
+    def test_integrated_day_recorder_requires_and_records_lightning_events(self) -> None:
+        from scripts.natural_weather_observation import record_integrated_day
+
+        samples = []
+        for minute in range(1_441):
+            if minute < 200:
+                regime, rain, cloud = "Fair", 0.0, 0.20
+            elif minute < 400:
+                regime, rain, cloud = "TradeWind", 0.0, 0.35
+            elif minute < 600:
+                regime, rain, cloud = "Unsettled", 2.0, 0.58
+            elif minute < 800:
+                regime, rain, cloud = "Wet", 8.0, 0.75
+            elif minute < 900:
+                regime, rain, cloud = "Wet", 18.0, 0.82
+            else:
+                regime, rain, cloud = "Fair", 0.0, 0.25
+            samples.append({
+                "minute": minute, "regime": regime, "temperature_c": 27.0,
+                "humidity": 0.8, "cloud_cover": cloud, "rain_rate_mm_per_hour": rain,
+                "wind_x": 0.2, "wind_z": 0.4,
+            })
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            log = root / "integrated.log"
+            output = root / "integrated.json"
+            log.write_text(
+                weather_log(samples)
+                + "WEATHER_LIGHTNING minute=812 strike_count=1 flash_intensity=0.840 thunder_delay_s=3.200\n",
+                encoding="utf-8",
+            )
+            report = record_integrated_day(log, output)
+            self.assertEqual(report["lightning_event_count"], 1)
+            self.assertEqual(report["lightning_events"][0]["minute"], 812)
+
+    def test_integrated_day_recorder_rejects_missing_lightning(self) -> None:
+        from scripts.natural_weather_observation import record_integrated_day
+
+        samples = []
+        for minute in range(1_441):
+            if minute < 200:
+                regime, rain, cloud = "Fair", 0.0, 0.20
+            elif minute < 400:
+                regime, rain, cloud = "TradeWind", 0.0, 0.35
+            elif minute < 600:
+                regime, rain, cloud = "Unsettled", 2.0, 0.58
+            elif minute < 800:
+                regime, rain, cloud = "Wet", 8.0, 0.75
+            elif minute < 900:
+                regime, rain, cloud = "Wet", 18.0, 0.82
+            else:
+                regime, rain, cloud = "Fair", 0.0, 0.25
+            samples.append({
+                "minute": minute, "regime": regime, "temperature_c": 27.0,
+                "humidity": 0.8, "cloud_cover": cloud, "rain_rate_mm_per_hour": rain,
+                "wind_x": 0.2, "wind_z": 0.4,
+            })
+        with tempfile.TemporaryDirectory() as temporary:
+            log = Path(temporary) / "integrated.log"
+            output = Path(temporary) / "integrated.json"
+            log.write_text(weather_log(samples), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "no generated lightning"):
+                record_integrated_day(log, output)
+
     def test_integrated_day_rejects_non_finite_state(self) -> None:
         from scripts.natural_weather_observation import validate_integrated_day
 

@@ -1,5 +1,8 @@
 ## Unreleased
 
+### Added
+- Integrated Bevy weather evidence now records generated lightning strikes with flash intensity and distance-derived thunder delay; the 24-hour acceptance trace fails if a thunderstorm is only inferred from rain/cloud thresholds without an actual lightning event.
+
 ### Improved
 - Hardened both normal-speed and integrated-day weather evidence validation: reject unknown regimes, non-finite atmospheric values, humidity/cloud fractions outside [0, 1], and negative rainfall before writing acceptance artifacts.
 

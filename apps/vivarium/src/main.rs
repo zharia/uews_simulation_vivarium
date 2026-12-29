@@ -136,6 +136,7 @@ pub(crate) struct EnvironmentState(pub(crate) TropicalEnvironment);
 pub(crate) struct AtmosphericState {
     pub(crate) effects: AtmosphericEffects,
     advanced_seconds: u64,
+    last_logged_strike_count: u64,
 }
 
 /// Procedurally synthesised thunder source and edge-trigger state.
@@ -276,6 +277,7 @@ fn main() {
         .insert_resource(AtmosphericState {
             effects: AtmosphericEffects::default(),
             advanced_seconds: 0,
+            last_logged_strike_count: 0,
         })
         .insert_resource(CloudSimulationState::default())
         .insert_resource(ClearColor(Color::srgb(0.62, 0.79, 0.88)))
@@ -556,6 +558,7 @@ fn advance_atmospheric_effects(
     mut world: ResMut<WorldClockState>,
     environment: Res<EnvironmentState>,
     mut atmosphere: ResMut<AtmosphericState>,
+    integrated_sequence: Res<IntegratedWeatherSequenceMode>,
 ) {
     let completed_seconds = world.0.elapsed_seconds();
     while atmosphere.advanced_seconds < completed_seconds {
@@ -563,6 +566,18 @@ fn advance_atmospheric_effects(
         let solar = solar_fraction_at_minute(next_second / 60);
         atmosphere.effects.advance_second(&environment.0, &mut world.0, solar, [0.5, 0.5]);
         atmosphere.advanced_seconds = next_second;
+        if integrated_sequence.0
+            && atmosphere.effects.strike_count > atmosphere.last_logged_strike_count
+        {
+            atmosphere.last_logged_strike_count = atmosphere.effects.strike_count;
+            info!(
+                "WEATHER_LIGHTNING minute={} strike_count={} flash_intensity={:.3} thunder_delay_s={:.3}",
+                next_second / 60,
+                atmosphere.effects.strike_count,
+                atmosphere.effects.flash_intensity,
+                atmosphere.effects.thunder_delay_s
+            );
+        }
     }
 }
 

@@ -10,6 +10,33 @@ import shutil
 import sys
 from pathlib import Path
 
+LIGHTNING_PATTERN = re.compile(
+    r"WEATHER_LIGHTNING minute=(?P<minute>\\d+) strike_count=(?P<count>\\d+) "
+    r"flash_intensity=(?P<intensity>[-+0-9.eE]+) thunder_delay_s=(?P<delay>[-+0-9.eE]+)"
+)
+
+
+def parse_lightning_events(log_path: Path) -> list[dict[str, float | int]]:
+    events = []
+    for line in log_path.read_text(encoding="utf-8", errors="replace").splitlines():
+        match = LIGHTNING_PATTERN.search(line)
+        if match is None:
+            continue
+        values = match.groupdict()
+        event = {
+            "minute": int(values["minute"]),
+            "strike_count": int(values["count"]),
+            "flash_intensity": float(values["intensity"]),
+            "thunder_delay_s": float(values["delay"]),
+        }
+        if not math.isfinite(event["flash_intensity"]) or not math.isfinite(event["thunder_delay_s"]):
+            raise ValueError(f"Non-finite lightning event values: {event}")
+        if not 0.0 <= event["flash_intensity"] <= 1.0 or event["thunder_delay_s"] < 0.0:
+            raise ValueError(f"Invalid lightning event values: {event}")
+        events.append(event)
+    return events
+
+
 KNOWN_REGIMES = {"Fair", "TradeWind", "Unsettled", "Wet"}
 
 
@@ -197,11 +224,16 @@ def validate_integrated_day(samples: list[dict[str, object]]) -> dict[str, objec
 
 def record_integrated_day(log_path: Path, output_path: Path) -> dict[str, object]:
     report = validate_integrated_day(parse_samples(log_path))
+    lightning_events = parse_lightning_events(log_path)
+    if not lightning_events:
+        raise ValueError("Integrated application trace contains no generated lightning event")
+    report["lightning_event_count"] = len(lightning_events)
+    report["lightning_events"] = lightning_events
     output_path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     print(
         "Verified integrated Bevy weather sequence: "
         f"{report['sample_count']} samples; regimes={report['regimes_seen']}; "
         f"shower={report['first_shower_minute']}m; heavy rain={report['first_heavy_rain_minute']}m; "
-        f"thunderstorm={report['first_thunderstorm_minute']}m; clearing after wet={report['fair_after_wet']}"
+        f"thunderstorm={report['first_thunderstorm_minute']}m; lightning_events={report['lightning_event_count']}; clearing after wet={report['fair_after_wet']}"
     )
     return report
