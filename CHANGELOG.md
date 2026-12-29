@@ -1,5 +1,8 @@
 ## Unreleased
 
+### Changed
+- Clarified milestone ownership: repeatable software verification is automated and does not depend on maintainer-operated tests; physical-device thunder audibility and target-GPU profiling are retained as mandatory M7 product-hardening gates rather than blocking M2 software acceptance.
+
 ### Fixed
 - Bound the accelerated integrated weather evidence run to one complete logical day, preserving the exact 1,441-sample acceptance contract without changing ordinary world progression.
 
