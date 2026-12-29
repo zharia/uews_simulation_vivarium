@@ -255,8 +255,12 @@ fn spawn_cloud_volume(
         // The fixed observer looks down across the island. Keep both seeded
         // condensate layers within its upper sky frustum instead of placing
         // the solver volume entirely above the camera's view.
-        bounds_min: Vec4::new(-20.0, -2.0, -22.0, 0.0),
-        bounds_size: Vec4::new(40.0, 18.0, 20.0, 0.0),
+        // Give the solver field a more cumulus-like observer-scale aspect:
+        // modestly tighten its horizontal span and increase vertical relief.
+        // The texture remains the authoritative cloud shape; this only changes
+        // the volume's world-space presentation.
+        bounds_min: Vec4::new(-18.0, -2.0, -22.0, 0.0),
+        bounds_size: Vec4::new(36.0, 22.0, 20.0, 0.0),
         density_texture: image.clone(),
         weather: Vec4::new(
             environment.0.wind_x,
@@ -277,9 +281,9 @@ fn spawn_cloud_volume(
         ),
     });
     commands.spawn((
-        Mesh3d(meshes.add(Cuboid::new(40.0, 18.0, 20.0))),
+        Mesh3d(meshes.add(Cuboid::new(36.0, 22.0, 20.0))),
         MeshMaterial3d(material.clone()),
-        Transform::from_xyz(0.0, 7.0, -12.0),
+        Transform::from_xyz(0.0, 9.0, -12.0),
         Name::new("Solver-driven volumetric tropical cloud"),
     ));
     commands.insert_resource(CloudDensityField { image, material });
