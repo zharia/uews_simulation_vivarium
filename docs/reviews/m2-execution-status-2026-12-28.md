@@ -348,3 +348,16 @@ Remaining acceptance gates, without substitution:
 5. Profile on the actual target hardware: GPU time, frame pacing, memory and idle/active power. GitHub-hosted Mesa llvmpipe cannot provide this evidence; no target-hardware runner or measurement data is available in this execution context.
 
 **Disposition: M2 ACTIVE / NOT ACCEPTED.** The outstanding runtime, visual and physical-hardware gates are not waived. M3 remains PENDING.
+
+
+## Render inspection and cloud morphology correction — 29 December 2026
+
+The complete CI run [52439192577](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52439192577) finished successfully on source head `ec3a394`. Linux and Windows quality jobs, MSRV 1.97.1, dependency policy, Linux M1 render smoke, all four weather-state capture checks, Linux tests, Windows tests and the weather benchmark step completed successfully. CodeQL [52439192564](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52439192564) also passed.
+
+**Manual visual acceptance did not pass.** Inspection of the four 1280×720 images in artifact `vivarium-weather-validation` shows that the three principal clouds remain detached, rounded puffs. Rain streaks and the rainbow are visible and the four weather presets are visually distinct, but that does not satisfy the volumetric cumulus morphology requirement. The cloud field is therefore still a release blocker.
+
+The same artifact records four 60-second llvmpipe observations: mean CPU 386.2–386.8% of one logical CPU and maximum RSS 570,064–573,264 KiB. These measurements are software-renderer observations, not target-GPU performance. All four logs warn that no audio device was found; the WAV source is generated and the Bevy playback trigger is wired, but audible playback is **not** verified by this headless run.
+
+A further morphology correction was committed as [a1ee81d](https://github.com/zharia/uews_simulation_vivarium/commit/a1ee81da22112a2ffb739c620105ae21f0784e49). The initial cloud condensate now uses three overlapping, anisotropic convective columns with different vertical centres and widths plus a weak, uneven lower cloud base. This is intended to replace the repeated spherical silhouette with connected cloud shoulders and unequal turrets while retaining the numerical cloud field as the renderer's source. The change requires a new full CI run and fresh manual screenshot review; no visual improvement is claimed until that evidence is available.
+
+**Disposition: M2 ACTIVE / NOT ACCEPTED.** Remaining acceptance gates: review the new four-state images; verify audible thunder on a real audio device; execute a deterministic integrated long-duration weather sequence; and profile the physical target GPU for frame pacing, memory and power. The last two hardware measurements cannot be honestly supplied by GitHub-hosted llvmpipe.
