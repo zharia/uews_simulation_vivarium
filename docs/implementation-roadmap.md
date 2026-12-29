@@ -1974,3 +1974,8 @@ The initial stronger-bridge candidate [7d48237](https://github.com/zharia/uews_s
 ## Condensate-path refinement — 29 December 2026
 
 Candidate [5c91c55](https://github.com/zharia/uews_simulation_vivarium/commit/5c91c55c89a269ed680142afd3edded3b1a343b7) adds a small moisture excess along the existing narrow bridge path rather than further enlarging its geometry or thermal profile. The morphology regression now checks both intermediate links and the clear-sky control. Exact-head CI [52513653801](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52513653801) and CodeQL [52513653836](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52513653836) are pending; fresh image review remains mandatory.
+
+
+## Localized bridge moisture refinement — 29 December 2026
+
+Uniform bridge moisture in candidate `5c91c55` exceeded the renderer's existing initial-density headroom assertion. Candidate [3ca3ac2](https://github.com/zharia/uews_simulation_vivarium/commit/3ca3ac20bd37fa96daaf7efd3728dd0f696a3dfb) now tapers that moisture contribution against local cloud-core density, preserving core separation/headroom while targeting the weak bridge links. Exact-head validation and fresh image review remain pending.
