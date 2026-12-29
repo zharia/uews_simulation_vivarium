@@ -1969,3 +1969,8 @@ M2 remains ACTIVE / NOT ACCEPTED. The unattended seven-regime sequence, audible 
 ## Cloud morphology regression and correction — 29 December 2026
 
 The initial stronger-bridge candidate [7d48237](https://github.com/zharia/uews_simulation_vivarium/commit/7d482377f681c88ad1699e965255ba8da267151a) failed two existing cloud morphology tests because the increased lower-base strength/spread flattened the cloud field. The tests were retained unchanged. Corrected candidate [c5fcd92](https://github.com/zharia/uews_simulation_vivarium/commit/c5fcd929352072b453d126a18b630a230ddc2a5c) uses a smaller localised bridge increase and restores the narrower vertical profile. Exact-head CI [52513404840](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52513404840) and CodeQL [52513404742](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52513404742) are pending. Fresh render inspection remains mandatory; M2 is not accepted.
+
+
+## Condensate-path refinement — 29 December 2026
+
+Candidate [5c91c55](https://github.com/zharia/uews_simulation_vivarium/commit/5c91c55c89a269ed680142afd3edded3b1a343b7) adds a small moisture excess along the existing narrow bridge path rather than further enlarging its geometry or thermal profile. The morphology regression now checks both intermediate links and the clear-sky control. Exact-head CI [52513653801](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52513653801) and CodeQL [52513653836](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52513653836) are pending; fresh image review remains mandatory.
