@@ -34,9 +34,17 @@ VIVARIUM_INTEGRATED_WEATHER_SEQUENCE=1 VK_ICD_FILENAMES="$icd" WGPU_BACKEND=vulk
    sleep 1
   done
   [[ -n "$wid" ]] || { cat "$1"; exit 1; }
-  xwd -id "$wid" -silent -out "$2.xwd"
-  convert "$2.xwd" "$2"
-  identify -format "%wx%h %[fx:mean] %[fx:standard_deviation]\n" "$2" | awk '\''$1=="1280x720" && $2>0.01 && $3>0.01 {ok=1} END {exit !ok}'\''
+  rendered=false
+  for attempt in $(seq 1 30); do
+   xwd -id "$wid" -silent -out "$2.xwd"
+   convert "$2.xwd" "$2"
+   if identify -format "%wx%h %[fx:mean] %[fx:standard_deviation]\\n" "$2" | awk '\''$1=="1280x720" && $2>0.01 && $3>0.01 {ok=1} END {exit !ok}'\''; then
+    rendered=true
+    break
+   fi
+   sleep 1
+  done
+  [[ "$rendered" == true ]] || { echo "No complete rendered scene appeared." >&2; exit 1; }
   for _ in $(seq 1 360); do
    grep -Fq "INTEGRATED_WEATHER_SEQUENCE complete: 1440 natural world minutes" "$1" && exit 0
    kill -0 "$pid" 2>/dev/null || { cat "$1"; exit 1; }
