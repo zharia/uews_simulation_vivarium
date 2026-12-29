@@ -786,7 +786,6 @@ impl AtmosphericEffects {
 
         // A simple dew-point depression proxy is sufficient for a bounded
         // low-altitude mist trigger; it is not a thermodynamic fog solver.
-        let saturation_deficit = (1.0 - weather.humidity.clamp(0.0, 1.0)).max(0.0);
         let cool_air_factor = ((27.0 - weather.air_temperature_c) / 8.0).clamp(0.0, 1.0);
         let moisture_factor = ((weather.humidity - 0.78) / 0.20).clamp(0.0, 1.0);
         let mist_target = moisture_factor
