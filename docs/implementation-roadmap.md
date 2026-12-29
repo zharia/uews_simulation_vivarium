@@ -2007,3 +2007,8 @@ The first corrected cloud candidate, 03e0896, still failed visual acceptance. It
 Benchmark 03e0896 measured 3,483.472 solver steps/s on the 24×12×24 cloud grid and 6.82 million 16-cell hydrology minutes/s on hosted CPU. The render evidence is Mesa llvmpipe: it is not target-GPU, frame-pacing or power evidence. Hosted CI also has no audio device, so physical thunder audibility remains open.
 
 **M2 remains ACTIVE / NOT ACCEPTED.** Outstanding exits: exact-head cloud visual acceptance; normal-speed unattended visual observation with recorded natural weather progression; thunder playback on an audio-capable runtime; target-GPU frame pacing, memory and idle/active power measurements. M3 remains PENDING. The detailed audit and evidence are in [the M2 execution record](reviews/m2-execution-status-2026-12-28.md).
+
+
+### Production-seed verification note — 29 December 2026
+
+The unforced 24-hour weather regression currently uses a dedicated validation seed. The application's fixed WORLD_SEED is distinct. The first-hour cloud-onset test uses the production seed, but full-day storm, lightning and recovery under that exact application seed remain to be verified. Do not treat the validation-seed replay as proof of the production-seed daily sequence; see the [M2 execution record](reviews/m2-execution-status-2026-12-28.md).
