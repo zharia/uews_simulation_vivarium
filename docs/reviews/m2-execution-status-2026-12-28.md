@@ -442,3 +442,12 @@ This checkpoint supersedes the earlier statements that CI [52508367711](https://
 5. Keep the reduced warm-cloud model limitations explicit; do not imply meteorological calibration or production weather-prediction fidelity.
 
 **Disposition: M2 ACTIVE / NOT ACCEPTED. M3 remains PENDING.** No later milestone work is being started while these M2 gates remain open.
+
+
+## Cloud-bridge correction checkpoint — 29 December 2026, 11:46 UTC
+
+The first stronger-bridge candidate [7d48237](https://github.com/zharia/uews_simulation_vivarium/commit/7d482377f681c88ad1699e965255ba8da267151a) exposed a real regression in the existing morphology tests: increasing bridge strength and vertical spread flattened the lower formation enough to erase the intended horizontal distinction and central-turret height. Windows compilation and Clippy passed; 39/41 core tests passed, with the two cloud-morphology regressions failing. The test suite was not weakened.
+
+The source was immediately corrected in [c5fcd92](https://github.com/zharia/uews_simulation_vivarium/commit/c5fcd929352072b453d126a18b630a230ddc2a5c): bridge strength is now a restrained 0.34 and the lower-base vertical profile is returned to a narrower 1.5-layer spread centred at 1.9. This preserves the original separation constraints while making a smaller, localised bridge adjustment. Exact-head CI [52513404840](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52513404840) and CodeQL [52513404742](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52513404742) are queued. No pass is claimed until those checks and fresh images complete.
+
+**M2 remains ACTIVE / NOT ACCEPTED.** The cloud visual gate is still open; the unattended weather sequence, audio-device thunder verification and target-hardware profiling also remain open. M3 remains PENDING.
