@@ -58,6 +58,8 @@ Vivarium's visual identity is **refined stylised naturalism**: an illustrated tr
 
 **M2 — Dynamic weather and environmental systems: ACTIVE / NOT YET ACCEPTED.**
 
+The first four-state weather captures were rejected in visual review. The cloud renderer has since been overhauled on `main` with continuous 3-D billow noise, domain warping, denser raymarching and revised cloud lighting. This is an unverified rendering candidate, not an accepted result: the exact-head CI/runtime capture and human visual review remain outstanding. See the [29 December M2 cloud-rendering record](docs/implementation-roadmap.md).
+
 The M1 tropical-island vertical slice is complete. M2 now includes deterministic logical weather progression, a full solar cycle, spatial wind exposure, a three-dimensional warm-cloud solver, solver-driven cloud-volume rendering, local rain response, projected cloud shadows, wind-responsive ocean presentation and tested cloud-to-surface hydrology.
 
 The latest verified integrated weather baseline is [2547f91](https://github.com/zharia/uews_simulation_vivarium/commit/2547f914f6e3a813f7593355ea5cba1223e66282). Exact-source-head [CI 52356596480](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52356596480) and [CodeQL 52356596423](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52356596423) passed. CI covered Linux and Windows quality checks, the Rust 1.97.1 MSRV, dependency policy, rendered weather captures, tests and weather-system benchmarks.
