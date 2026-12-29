@@ -853,7 +853,9 @@ mod atmospheric_effect_tests {
         let mut discovery_clock = WorldClock::new(0x4C49_4748_544E_494E);
         for _ in 0..10_000 {
             discovery.advance_second(&weather, &mut discovery_clock, 0.6, [0.5, 0.5]);
-            if discovery.strike_count > 0 { break; }
+            if discovery.strike_count > 0 {
+                break;
+            }
         }
         assert!(discovery.strike_count > 0, "seeded storm must produce lightning");
         let strike = discovery.strike_position;
@@ -865,7 +867,9 @@ mod atmospheric_effect_tests {
         for _ in 0..10_000 {
             near.advance_second(&weather, &mut near_clock, 0.6, strike);
             far.advance_second(&weather, &mut far_clock, 0.6, [0.0, 0.0]);
-            if near.strike_count > 0 && far.strike_count > 0 { break; }
+            if near.strike_count > 0 && far.strike_count > 0 {
+                break;
+            }
         }
         assert!(near.strike_count > 0 && far.strike_count > 0);
         assert_eq!(near.thunder_delay_s, 0.0);
