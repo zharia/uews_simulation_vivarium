@@ -387,3 +387,10 @@ M2 remains **ACTIVE / NOT ACCEPTED**. The remaining release gates are exact-head
 ### WAV lockfile and thunder test checkpoint — 29 December 2026
 
 The WAV decoder dependency has been refreshed and verified on the main branch. Lockfile workflow [52437407466](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52437407466) passed locked workspace resolution/compilation and `cargo deny --all-features check`, publishing [5d6b846](https://github.com/zharia/uews_simulation_vivarium/commit/5d6b846bacbd4bde5613de23b94ba2aab7f8a511). The thunder waveform and one-shot edge-trigger regression helpers are now explicitly imported by the app test module. A fresh full CI/CodeQL run on the lockfile-bearing head is required before accepting the new audio and rendering implementation. M2 remains **ACTIVE / NOT ACCEPTED**.
+
+
+### Exact-head CI checkpoint — 29 December 2026
+
+The latest source candidate is [ec3a394](https://github.com/zharia/uews_simulation_vivarium/commit/ec3a394c55cc8e769af03b8c7dbb5d2610c421a0). Linux formatting, compilation, Clippy, script checks, dependency policy and Rust 1.97.1 MSRV have passed; CodeQL [52439192564](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52439192564) passed. Full CI [52439192577](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52439192577) is still running Windows tests and the Linux smoke/render capture. The next evidence required is a fresh fair/overcast/rain/storm capture for visual review.
+
+M2 remains **ACTIVE / NOT ACCEPTED** pending full CI, visual acceptance, audio-capable runtime verification, integrated unattended weather-sequence validation and physical target-hardware performance/power evidence.
