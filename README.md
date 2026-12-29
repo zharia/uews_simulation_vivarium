@@ -394,3 +394,9 @@ The WAV decoder dependency has been refreshed and verified on the main branch. L
 The latest source candidate is [ec3a394](https://github.com/zharia/uews_simulation_vivarium/commit/ec3a394c55cc8e769af03b8c7dbb5d2610c421a0). Linux formatting, compilation, Clippy, script checks, dependency policy and Rust 1.97.1 MSRV have passed; CodeQL [52439192564](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52439192564) passed. Full CI [52439192577](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52439192577) is still running Windows tests and the Linux smoke/render capture. The next evidence required is a fresh fair/overcast/rain/storm capture for visual review.
 
 M2 remains **ACTIVE / NOT ACCEPTED** pending full CI, visual acceptance, audio-capable runtime verification, integrated unattended weather-sequence validation and physical target-hardware performance/power evidence.
+
+### M2 execution disposition — 29 December 2026
+
+CodeQL passed on [ec3a394](https://github.com/zharia/uews_simulation_vivarium/commit/ec3a394c55cc8e769af03b8c7dbb5d2610c421a0), but exact-source CI [52439192577](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52439192577) remains incomplete: Windows tests and Linux render smoke/capture have not reported completion, and no fresh four-state artifact is available. The passing Linux quality/MSRV/dependency checks do not constitute a full CI pass. M2 remains ACTIVE / NOT ACCEPTED.
+
+Outstanding acceptance evidence: complete exact-source CI and inspect all four weather captures; verify thunder playback on an audio-capable runtime; run the integrated unattended/accelerated weather sequence; and obtain GPU/frame-pacing/memory/power measurements on the actual target hardware. Hosted llvmpipe cannot satisfy the physical-hardware gate. See the [M2 execution record](docs/reviews/m2-execution-status-2026-12-28.md) for the full register.
