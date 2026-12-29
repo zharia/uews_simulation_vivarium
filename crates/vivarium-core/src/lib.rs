@@ -113,8 +113,6 @@ mod tests {
     use crate::cloud::CloudDomain;
     use std::time::Duration;
 
-
-
     #[test]
     fn coupled_cloud_weather_and_hydrology_remain_finite_through_tropical_day() {
         let mut clock = WorldClock::new(0x5649_5641_5249_554D);
