@@ -96,11 +96,11 @@ impl CloudDomain {
                     // vertical body to read as one connected cloud base in the
                     // observer view. The bridge remains confined to the two plume
                     // centre-lines; it does not introduce a scene-wide cloud sheet.
-                    let bridge = 0.52
+                    let bridge = 0.34
                         * (bridge_segment(0.19, 0.25, 0.49, 0.72)
                             + bridge_segment(0.49, 0.72, 0.80, 0.34));
                     let lower_base = (0.04 * west + 0.05 * central + 0.04 * east + bridge)
-                        * (-((height - 2.25) / 1.7).powi(2)).exp();
+                        * (-((height - 1.9) / 1.5).powi(2)).exp();
                     let lower_cloud = (0.82 * west_column
                         + 0.94 * central_column
                         + 0.76 * east_column
