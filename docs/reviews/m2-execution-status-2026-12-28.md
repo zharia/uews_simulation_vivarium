@@ -364,7 +364,7 @@ A further morphology correction was committed as [a1ee81d](https://github.com/zh
 
 ### Current execution checkpoint — 29 December 2026
 
-The current `main` head is [faeb7d0](https://github.com/zharia/uews_simulation_vivarium/commit/faeb7d0ebfbfe0d463cbc6a47db168669e85e163). The source includes the asymmetric cumulus-column regression, the four-simulated-hour coupled weather/cloud/hydrology regression (240 logical minutes, 1,440 cloud steps, finite-state checks and non-zero cloud fallout), and the recent precipitation assertion correction.
+The source-validation candidate is [faeb7d0](https://github.com/zharia/uews_simulation_vivarium/commit/faeb7d0ebfbfe0d463cbc6a47db168669e85e163); the progress-record commits were then added to `main` as [2a19bd7](https://github.com/zharia/uews_simulation_vivarium/commit/2a19bd70105e0529454e5e80f3fb0a6fdf2f88af), [601d6c5](https://github.com/zharia/uews_simulation_vivarium/commit/601d6c53878e52fe54d3d0a9ffee475d6d2a3b91) and [96ca886](https://github.com/zharia/uews_simulation_vivarium/commit/96ca88665d12de9ba64b04a4f9748a10ade0d67f). The source includes the asymmetric cumulus-column regression, the four-simulated-hour coupled weather/cloud/hydrology regression (240 logical minutes, 1,440 cloud steps, finite-state checks and non-zero cloud fallout), and the recent precipitation assertion correction.
 
 Windows validation on this head completed successfully: compile, Clippy, formatting, and **37 application tests plus 41 core tests**. MSRV 1.97.1 and dependency-policy jobs passed. CodeQL [52494148035](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52494148035) passed on the same head.
 
