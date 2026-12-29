@@ -649,3 +649,12 @@ The Windows 2025 job for [dc9bf7d](https://github.com/zharia/uews_simulation_viv
 ### Linux exact-head progress — 29 December 2026
 
 For source [dc9bf7d](https://github.com/zharia/uews_simulation_vivarium/commit/dc9bf7d1ddb15da376ab832e2347cc02470fc33c), Linux formatting, action-pin validation, smoke-script validation, compilation and Clippy have passed. The Linux Bevy build/smoke/render-evidence step is now running. The Windows suite (37 application + 43 core tests), MSRV and dependency-policy jobs have passed. CodeQL Actions analysis has passed; Rust analysis remains in progress. Four-state captures, Linux tests and benchmark evidence are not yet available.
+
+
+### Exact-head cloud correction verification — 29 December 2026
+
+For source [dc9bf7d](https://github.com/zharia/uews_simulation_vivarium/commit/dc9bf7d1ddb15da376ab832e2347cc02470fc33c), the Windows 2025 quality job completed successfully: compilation, Clippy and all tests passed (37 application tests and 43 core tests). The formerly failing `volume_texture_contains_the_initial_solver_condensate_field` assertion now passes without changing its ceiling. Rust 1.97.1 MSRV and dependency-policy checks also passed.
+
+Both CodeQL analyses (Actions and Rust) completed successfully in [run 52557152036](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52557152036).
+
+Linux exact-head CI [52557152152](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52557152152) passed formatting, action-pin validation, smoke/runtime-script validation, locked compilation and Clippy. The Linux job remains in `Build, smoke-test and capture M1 scene`; no M1 render artifact, four-state weather artifact, Linux test result or benchmark has been published yet. The exact-head run is still in progress. The cloud-morphology change therefore remains **OPEN / NOT VISUALLY ACCEPTED**. M2 remains ACTIVE / NOT ACCEPTED; M3 remains PENDING.
