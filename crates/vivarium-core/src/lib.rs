@@ -379,7 +379,10 @@ impl TropicalEnvironment {
         self.shower_z = (self.shower_z + self.wind_z * 0.003).rem_euclid(1.0);
         let rain_target = if instability > 0.48 && self.cloud_cover > 0.55 {
             4.0 + instability * 26.0
-        } else if instability > 0.30 && self.cloud_cover > 0.42 {
+        // A marginal cloud deck must not sustain drizzle indefinitely. This
+        // slightly higher threshold lets a thinning post-convective cloud field
+        // shut off new rainfall and complete a genuine clearing interval.
+        } else if instability > 0.30 && self.cloud_cover > 0.44 {
             1.2 + instability * 5.0
         } else {
             0.0
