@@ -14,6 +14,7 @@ Runbooks are the operational source of truth for repeatable development and asse
 | RB-06 | [Accept and integrate assets](06-accept-and-integrate-assets.md) | Moving a candidate into the runtime asset tree |
 | RB-07 | [Upgrade the toolchain](07-upgrade-toolchain.md) | Reviewing and changing a pinned upstream tool revision |
 | RB-08 | [Produce hard-surface geometry](08-produce-hard-surface-geometry.md) | Sculta parametric, polyhedral, CSG and designed-geometry assets |
+| RB-09 | [Verify delayed thunder audio](09-verify-thunder-audio.md) | A real audio-device check of distance-delayed, one-shot thunder playback |
 
 ## Standard workflow
 

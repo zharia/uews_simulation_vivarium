@@ -254,6 +254,11 @@ Follow the [Visual Style Guide](../style/visual-style-guide.md). Weather effects
 
 Audio and visual effects are presentation. They do not drive simulation state.
 
+### Real-device thunder verification
+
+The synthesised thunder WAV is registered once and played on the transition into the authoritative delayed-thunder audible interval. The edge-trigger regression test covers one-shot behaviour; the real-device diagnostic is documented in [RB-09](../runbooks/09-verify-thunder-audio.md). Set `VIVARIUM_THUNDER_AUDIO_TEST=1` only for that procedure. It injects a single 2.5 km strike, uses 1× world time for the test process and expects one thunder playback after approximately 7.29 seconds. CI has no physical audio device and cannot satisfy the audibility gate.
+
+
 ## 11. Scheduling, persistence and performance
 
 ### 11.1 Multirate scheduling

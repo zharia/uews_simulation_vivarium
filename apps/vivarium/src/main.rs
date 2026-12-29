@@ -119,6 +119,10 @@ struct WeatherCapturePreset(bool);
 #[derive(Resource)]
 struct WeatherObservationMode(bool);
 
+/// Opt-in, deterministic real-device check for delayed one-shot thunder playback.
+#[derive(Resource)]
+struct ThunderAudioTestMode(bool);
+
 /// Authoritative atmospheric and hydrological state, advanced alongside world time.
 #[derive(Resource)]
 pub(crate) struct EnvironmentState(pub(crate) TropicalEnvironment);
@@ -258,6 +262,9 @@ fn main() {
         .insert_resource(WeatherObservationMode(
             std::env::var_os("VIVARIUM_WEATHER_OBSERVATION").is_some(),
         ))
+        .insert_resource(ThunderAudioTestMode(
+            std::env::var_os("VIVARIUM_THUNDER_AUDIO_TEST").is_some(),
+        ))
         .insert_resource(EnvironmentState(TropicalEnvironment::new()))
         .insert_resource(AtmosphericState {
             effects: AtmosphericEffects::default(),
@@ -283,6 +290,7 @@ fn main() {
                 announce_startup,
                 apply_weather_capture_preset,
                 spawn_thunder_audio,
+                arm_thunder_audio_test,
             ),
         )
         .add_systems(
@@ -383,8 +391,9 @@ fn advance_world_clock(
     mut environment: ResMut<EnvironmentState>,
     capture: Res<WeatherCapturePreset>,
     observation: Res<WeatherObservationMode>,
+    thunder_test: Res<ThunderAudioTestMode>,
 ) {
-    world.0.advance_fixed_step(fixed_time.delta(), WORLD_TIME_SCALE);
+    world.0.advance_fixed_step(fixed_time.delta(), world_time_scale(thunder_test.0));
 
     // Deterministic screenshot presets must remain stable for the complete
     // capture/telemetry window. Ordinary launches retain natural evolution.
@@ -452,6 +461,41 @@ fn spawn_thunder_audio(mut commands: Commands, mut audio_assets: ResMut<Assets<A
     commands.insert_resource(ThunderAudioState { source, was_audible: false });
 }
 
+/// A fixed 2.5 km strike makes the real-device audio check reproducible.
+const THUNDER_AUDIO_TEST_DISTANCE_M: f32 = 2_500.0;
+
+/// Seed one visible strike and its physically derived thunder travel interval.
+fn thunder_audio_test_effects() -> AtmosphericEffects {
+    AtmosphericEffects {
+        flash_remaining_s: 0.16,
+        thunder_delay_s: THUNDER_AUDIO_TEST_DISTANCE_M / 343.0,
+        strike_position: [1.0, 0.5],
+        flash_intensity: 1.0,
+        strike_count: 1,
+        ..default()
+    }
+}
+
+/// Keep the test delay audible in wall time: one logical second per real second.
+fn world_time_scale(thunder_test: bool) -> u32 {
+    if thunder_test { 1 } else { WORLD_TIME_SCALE }
+}
+
+/// Opt-in startup event; ordinary launches remain fully natural and unchanged.
+fn arm_thunder_audio_test(
+    mut atmosphere: ResMut<AtmosphericState>,
+    test_mode: Res<ThunderAudioTestMode>,
+) {
+    if !test_mode.0 {
+        return;
+    }
+    atmosphere.effects = thunder_audio_test_effects();
+    info!(
+        "THUNDER_AUDIO_TEST armed: lightning flash now; one-shot thunder expected after {:.2} seconds (2.5 km at 343 m/s).",
+        THUNDER_AUDIO_TEST_DISTANCE_M / 343.0
+    );
+}
+
 /// Detect only the transition into the audible phase, preventing per-frame retriggers.
 fn thunder_audio_trigger(audible: bool, was_audible: bool) -> bool {
     audible && !was_audible
@@ -462,9 +506,17 @@ fn play_delayed_thunder(
     atmosphere: Res<AtmosphericState>,
     mut state: ResMut<ThunderAudioState>,
     mut commands: Commands,
+    test_mode: Res<ThunderAudioTestMode>,
+    world: Res<WorldClockState>,
 ) {
     let audible = atmosphere.effects.thunder_audible();
     if thunder_audio_trigger(audible, state.was_audible) {
+        if test_mode.0 {
+            info!(
+                "THUNDER_AUDIO_TEST playback started at logical_second={} (one-shot interval).",
+                world.0.elapsed_seconds()
+            );
+        }
         commands.spawn((AudioPlayer::new(state.source.clone()), PlaybackSettings::DESPAWN));
     }
     state.was_audible = audible;
@@ -1648,6 +1700,25 @@ mod tests {
         assert!(!thunder_audio_trigger(true, true));
         assert!(!thunder_audio_trigger(false, true));
         assert!(!thunder_audio_trigger(false, false));
+    }
+
+    #[test]
+    fn thunder_audio_test_uses_distance_delay_and_wall_time_scale() {
+        let mut effects = thunder_audio_test_effects();
+        assert!(!effects.thunder_audible());
+        assert!((effects.thunder_delay_s - (2_500.0 / 343.0)).abs() < 1.0e-6);
+        assert_eq!(world_time_scale(true), 1);
+        assert_eq!(world_time_scale(false), WORLD_TIME_SCALE);
+
+        let weather = TropicalEnvironment::new();
+        let mut clock = WorldClock::new(DEFAULT_WORLD_SEED);
+        for _ in 0..7 {
+            effects.advance_second(&weather, &mut clock, 0.5, [0.5, 0.5]);
+            assert!(!effects.thunder_audible(), "distant thunder must remain delayed");
+        }
+        effects.advance_second(&weather, &mut clock, 0.5, [0.5, 0.5]);
+        assert!(effects.thunder_audible(), "thunder must become audible after the distance delay");
+        assert_eq!(effects.thunder_remaining_s, 2.4);
     }
 
     #[test]

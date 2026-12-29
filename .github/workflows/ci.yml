@@ -58,7 +58,7 @@ jobs:
 
       - name: Validate smoke and runtime-measurement scripts
         run: |
-          bash -n scripts/capture-window.sh scripts/smoke-launch.sh scripts/capture-weather-states.sh scripts/test-runtime-measurement.sh scripts/benchmark-weather-systems.sh
+          bash -n scripts/capture-window.sh scripts/smoke-launch.sh scripts/capture-weather-states.sh scripts/test-runtime-measurement.sh scripts/benchmark-weather-systems.sh scripts/test-thunder-audio.sh
           python3 -m py_compile scripts/measure-runtime.py scripts/natural_weather_observation.py scripts/test_natural_weather_observation.py
           python3 -m unittest scripts.test_natural_weather_observation
           bash scripts/test-runtime-measurement.sh
