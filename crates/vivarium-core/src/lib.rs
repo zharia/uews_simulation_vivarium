@@ -132,6 +132,7 @@ mod tests {
 
             let [nx, _, nz] = clouds.dimensions();
             let columns = clouds.take_surface_precipitation_mm();
+            total_cloud_fallout_mm += columns.iter().sum::<f32>();
             let mut fallout = [0.0_f32; 16];
             let mut counts = [0_u32; 16];
             for z in 0..nz {
@@ -172,7 +173,7 @@ mod tests {
 
         assert_eq!(weather.elapsed_minutes(), 240);
         assert!((clouds.elapsed_seconds() - 14_400.0).abs() < 0.001);
-        assert!(clouds.cells().iter().any(|cell| cell.liquid_g_kg > 0.0));
+        assert!(total_cloud_fallout_mm > 0.0, "cloud precipitation must reach the surface during the integrated sequence");
     }
 
     #[test]
