@@ -466,3 +466,10 @@ Candidate [5c91c55](https://github.com/zharia/uews_simulation_vivarium/commit/5c
 
 
 The uniform-moisture candidate [5c91c55](https://github.com/zharia/uews_simulation_vivarium/commit/5c91c55c89a269ed680142afd3edded3b1a343b7) failed the existing texture-headroom assertion because it raised peak initial condensate too far. The localized taper candidate [3ca3ac2](https://github.com/zharia/uews_simulation_vivarium/commit/3ca3ac20bd37fa96daaf7efd3728dd0f696a3dfb) addresses that by reducing bridge-specific moisture near already dense cloud cores. Its first Linux run stopped at rustfmt; the exact formatting correction is [5f0e6c8](https://github.com/zharia/uews_simulation_vivarium/commit/5f0e6c89065df09e6f1be58882de4bebd262338d). Exact-head CI [52514336562](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52514336562) and CodeQL [52514336657](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52514336657) are pending.
+
+
+## Root-cause correction: shader erosion — 29 December 2026
+
+Research and source tracing identified the cloud-bridge fragmentation as a renderer defect. The solver density texture stores `liquid_g_kg / 4`; the volume shader was subtracting an absolute noise term (up to 0.21) irrespective of raw density. That can remove all weak condensate in a bridge and fragment one solver-connected field into separate visible lobes. The shader correction [8547cc5](https://github.com/zharia/uews_simulation_vivarium/commit/8547cc5095b062120ad93b8d37c7e32f9eb8c192) makes erosion proportional to raw solver density, retaining low-density links while preserving detail erosion on dense cores. This follows the density-remapping principle in the SIGGRAPH 2017 Nubis cloud-density model and is consistent with shallow-cumulus core/periphery mixing literature (Cambridge DOI 10.1017/CBO9781316117422.017; AGU DOI 10.1029/2023GL105746).
+
+The previous shader and solver tuning experiments are retained in the history; no acceptance test was removed. Exact-head CI and fresh images are the next gate. M2 remains ACTIVE / NOT ACCEPTED until the images and remaining weather/audio/hardware gates pass.
