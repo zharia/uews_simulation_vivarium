@@ -1,3 +1,8 @@
+## Unreleased
+
+### Fixed
+- Bound the accelerated integrated weather evidence run to one complete logical day, preserving the exact 1,441-sample acceptance contract without changing ordinary world progression.
+
 # Changelog
 
 ## Unreleased
