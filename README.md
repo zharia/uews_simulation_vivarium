@@ -430,3 +430,6 @@ Latest candidate: [3ca3ac2](https://github.com/zharia/uews_simulation_vivarium/c
 
 
 The localized moisture-taper candidate's rustfmt correction is committed as [5f0e6c8](https://github.com/zharia/uews_simulation_vivarium/commit/5f0e6c89065df09e6f1be58882de4bebd262338d). Exact-head CI [52514336562](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52514336562) and CodeQL [52514336657](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52514336657) are pending. The uniform-moisture experiment failed the texture-headroom assertion; no tests were weakened.
+
+
+**Cloud rendering root cause fixed in source:** [8547cc5](https://github.com/zharia/uews_simulation_vivarium/commit/8547cc5095b062120ad93b8d37c7e32f9eb8c192) scales procedural erosion by the solver's raw condensate density. This prevents shader noise from deleting weak but physically present bridge condensate. See the updated [weather visualisation architecture](docs/architecture/weather-visuals.md) and [M2 execution record](docs/reviews/m2-execution-status-2026-12-28.md). Exact-head validation and fresh captures remain pending.
