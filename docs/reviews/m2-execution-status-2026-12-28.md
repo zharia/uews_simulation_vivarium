@@ -331,3 +331,20 @@ On exact candidate [ec3a394](https://github.com/zharia/uews_simulation_vivarium/
 The visual corrections still require a fresh four-state artifact and manual inspection. Audio output still requires a physical audio-capable runtime check. A full integrated unattended weather sequence and physical target-GPU/frame-pacing/memory/power measurements remain acceptance gates. Hosted llvmpipe cannot satisfy the physical hardware gate.
 
 **Disposition: M2 ACTIVE / NOT ACCEPTED.**
+
+## CI stall and remaining acceptance gates — 29 December 2026
+
+The latest source candidate remains [ec3a394](https://github.com/zharia/uews_simulation_vivarium/commit/ec3a394c55cc8e769af03b8c7dbb5d2610c421a0). Its CodeQL run [52439192564](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52439192564) completed successfully, including Rust and Actions analysis. CI [52439192577](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52439192577) has not completed: the Windows test step and Linux `Build, smoke-test and capture M1 scene` step remain reported `in_progress`; the run's last reported update is 03:13:14 UTC. No weather-capture artifact is available from this run. This is not a passing CI result and no new visual approval is claimed.
+
+The exact source candidate has passed the reported Linux formatting, action-pin, script-validation, compile, Clippy and dependency-policy steps; Windows compile/Clippy; MSRV Rust 1.97.1; and CodeQL. The Windows test suite and Linux smoke/render stage remain unverified. The four-state weather-capture stage, Linux full test/benchmark stages and artifact upload have not been reached on this attempt.
+
+The implementation now includes deterministic lightning and distance-delayed thunder state, generated WAV thunder audio with rising-edge playback, bounded mist and seven-band rainbow rendering, and additional regression checks. Automated code/tests do not establish that thunder is audible on a real output device or that the new visual treatment is acceptable. Those require audio-capable runtime and fresh image review.
+
+Remaining acceptance gates, without substitution:
+1. Resolve the stalled CI attempt or obtain a fresh completed exact-source CI run; require Windows and Linux tests, render smoke, four weather captures, benchmarks and artifact publication.
+2. Inspect fair, overcast, rain and storm screenshots at full resolution. Cloud morphology and rainbow composition remain unaccepted until a human visual review says otherwise.
+3. Verify delayed thunder on an audio-capable runtime, including audibility, delay, one-shot playback and no retrigger while the audible interval remains active.
+4. Run and record an integrated unattended/accelerated application sequence across calm, trade-wind, overcast, shower, heavy rain, thunderstorm and clearing. Core deterministic replay tests are not equivalent to this application-level gate.
+5. Profile on the actual target hardware: GPU time, frame pacing, memory and idle/active power. GitHub-hosted Mesa llvmpipe cannot provide this evidence; no target-hardware runner or measurement data is available in this execution context.
+
+**Disposition: M2 ACTIVE / NOT ACCEPTED.** The outstanding runtime, visual and physical-hardware gates are not waived. M3 remains PENDING.
