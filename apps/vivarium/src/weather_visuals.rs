@@ -334,7 +334,7 @@ fn cloud_density_bytes(domain: &vivarium_core::cloud::CloudDomain, cloud_cover: 
                 let liquid = domain.cell(x, y, z).map_or(0.0, |cell| cell.liquid_g_kg);
                 let coverage_response = 0.08 + cloud_cover.clamp(0.0, 1.0) * 0.92;
                 density
-                    .push((liquid / 1.2 * coverage_response).clamp(0.0, 1.0).mul_add(255.0, 0.5)
+                    .push((liquid / 4.0 * coverage_response).clamp(0.0, 1.0).mul_add(255.0, 0.5)
                         as u8);
             }
         }
@@ -508,8 +508,12 @@ mod tests {
             vivarium_core::cloud::CloudDomain::tropical_cumulus([24, 12, 24], [80.0, 100.0, 80.0]);
         let density = super::cloud_density_bytes(&domain, 0.8);
         assert_eq!(density.len(), 24 * 12 * 24);
-        assert!(density.iter().any(|sample| *sample > 0));
+        assert!(density.iter().any(|sample| *sample > 40 && *sample < 220));
         assert!(density.contains(&0));
+        assert!(
+            density.iter().copied().max().unwrap_or_default() < 220,
+            "initial condensate must retain headroom for volumetric billow detail"
+        );
     }
 
     #[test]
