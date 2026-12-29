@@ -49,10 +49,10 @@ fn cloud_detail(p: vec3<f32>) -> f32 {
         hash_noise(p * 0.075 + vec3<f32>(4.2, 17.3, 1.8)),
         hash_noise(p * 0.075 + vec3<f32>(9.7, 5.1, 19.2))
     ) - vec3<f32>(0.5);
-    let q = p + warp * 2.4;
-    let broad = value_noise(q * 0.18);
-    let billow = value_noise(q * 0.46 + vec3<f32>(7.0, 3.0, 11.0));
-    return broad * 0.62 + billow * 0.38;
+    let q = p + warp * 3.6;
+    let broad = value_noise(q * 0.26);
+    let billow = value_noise(q * 0.72 + vec3<f32>(7.0, 3.0, 11.0));
+    return broad * 0.48 + billow * 0.52;
 }
 
 @fragment
@@ -90,9 +90,9 @@ fn fragment(in: VertexOutput) -> @location(0) vec4<f32> {
         // progressively finer edge breakup without the blocky cell-noise
         // erosion that made the previous volume resemble stacked discs.
         let detail = cloud_detail(world_position);
-        let erosion = (detail - 0.5) * 0.34;
-        let density = smoothstep(0.025, 0.34, raw_density + erosion)
-            * mix(0.72, 1.18, detail);
+        let erosion = (detail - 0.5) * 0.58;
+        let density = smoothstep(0.075, 0.43, raw_density + erosion)
+            * mix(0.58, 1.32, detail);
         if density < 0.012 { continue; }
 
         let gx = textureSampleLevel(cloud_density_texture, cloud_density_sampler, uv + vec3<f32>(texel.x, 0.0, 0.0), 0.0).r
