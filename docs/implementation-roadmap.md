@@ -1787,6 +1787,13 @@ Outstanding acceptance work remains:
 
 M3 remains PENDING. No milestone acceptance is inferred from the shader commits or software-renderer CI alone.
 
+
+### Shader-cost correction — 29 December 2026
+
+The first post-overhaul CI reached the Bevy/Mesa scene-capture step after Linux formatting, compilation and Clippy, Windows compile/Clippy/tests, MSRV and dependency policy passed. Its software-renderer capture did not complete within the observation window available at review. The initial three-octave noise implementation performed 48 hash evaluations per ray sample, in addition to density-gradient texture reads; this was unnecessarily expensive for the required llvmpipe validation path.
+
+Reduced the cloud-detail field to a three-component arithmetic warp plus two interpolated 3-D noise octaves, and restored the raymarch to 48 steps. This retains broad and billow-scale density erosion while materially reducing per-ray work. Committed as [`4a107e1`](https://github.com/zharia/uews_simulation_vivarium/commit/4a107e14cb7fcb1fa26feaa3b06c576a6f828213). The prior CI [52413167136](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52413167136) is superseded by this source change; exact-head runtime captures and visual inspection are required again. No visual acceptance is claimed.
+
 ## M2 compile-gate correction — 28 December 2026
 
 Exact-head CI [52202614377](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52202614377) completed with failures on Windows, Linux and Rust 1.97.1. Formatting and dependency-policy checks passed; CodeQL [52202614345](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52202614345) passed. The compile failure was isolated to the application test module: the weather-lighting regression test called the module-private `weather_light_response` helper without importing it, and used `Vec2` without bringing that Bevy type into the test prelude. The production helper and runtime call site were present; this was a test-scope import defect, not a weather-model or shader error.
