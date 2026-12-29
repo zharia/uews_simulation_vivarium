@@ -5,6 +5,14 @@
 **Product boundary:** [Project Mandate](../PROJECT_MANDATE.md)  
 **Agent execution rules:** [Agent Execution Protocol](development/agent-execution-protocol.md)
 
+## M2 evidence update — 29 December 2026
+
+The exact-head implementation at `8d80e4e` passed CI [52503606273](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52503606273): Linux and Windows quality, Rust 1.97.1 MSRV, dependency policy, 37 application tests, 41 core tests, the Bevy scene smoke test, four-state capture and the cloud/hydrology benchmark. The benchmark measured 2,685.794 cloud solver steps/s on hosted CI CPU hardware.
+
+The four captured weather states were inspected. Weather differentiation, rainfall and rainbow presentation are visible, but the clouds still read as three separate rounded masses. **The visual acceptance gate remains open.** A targeted shader density/erosion correction was committed as `ce09dde`; its exact-head CI [52508367711](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52508367711) and CodeQL [52508367739](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52508367739) are running. Do not accept the correction until fresh captures are visually inspected.
+
+M2 still requires: (1) corrected four-state visual acceptance; (2) deterministic unattended weather-cycle integration evidence; (3) audible thunder verification on an audio-capable runtime; and (4) target-GPU frame-time, memory and power profiling. CI CPU throughput is not GPU evidence. M2 remains ACTIVE; M3 remains PENDING. The detailed evidence and exit gates are in [the M2 execution record](reviews/m2-execution-status-2026-12-28.md).
+
 ## North star
 
 Deliver one beautiful, convincing, low-overhead tropical-island ambient world that continues to unfold without observer input.
