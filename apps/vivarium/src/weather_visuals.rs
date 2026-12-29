@@ -185,22 +185,33 @@ fn mist_haze_mesh() -> Mesh {
 
 fn rainbow_arc_mesh() -> Mesh {
     const SEGMENTS: usize = 96;
-    const OUTER_RADIUS: f32 = 19.0;
-    const INNER_RADIUS: f32 = 18.2;
-    let mut positions = Vec::with_capacity(SEGMENTS * 4);
-    let mut colours = Vec::with_capacity(SEGMENTS * 4);
-    let mut indices = Vec::with_capacity(SEGMENTS * 6);
-    for segment in 0..SEGMENTS {
-        let a0 = segment as f32 / SEGMENTS as f32 * std::f32::consts::PI;
-        let a1 = (segment + 1) as f32 / SEGMENTS as f32 * std::f32::consts::PI;
-        for angle in [a0, a1] {
-            positions.push([angle.cos() * OUTER_RADIUS, 0.8 + angle.sin() * OUTER_RADIUS, -18.0]);
-            positions.push([angle.cos() * INNER_RADIUS, 0.8 + angle.sin() * INNER_RADIUS, -18.0]);
-            colours.push([1.0, 0.18, 0.08, 0.88]);
-            colours.push([0.48, 0.20, 0.92, 0.88]);
+    const BANDS: [[f32; 3]; 7] = [
+        [0.92, 0.12, 0.10], [1.00, 0.42, 0.08], [0.98, 0.82, 0.12],
+        [0.18, 0.72, 0.32], [0.12, 0.42, 0.88], [0.28, 0.20, 0.68],
+        [0.58, 0.18, 0.72],
+    ];
+    const OUTER_RADIUS: f32 = 8.6;
+    const BAND_WIDTH: f32 = 0.18;
+    const CENTRE_HEIGHT: f32 = 0.6;
+    const DEPTH: f32 = -12.0;
+    let mut positions = Vec::with_capacity(SEGMENTS * BANDS.len() * 4);
+    let mut colours = Vec::with_capacity(SEGMENTS * BANDS.len() * 4);
+    let mut indices = Vec::with_capacity(SEGMENTS * BANDS.len() * 6);
+    for (band, colour) in BANDS.iter().enumerate() {
+        let outer = OUTER_RADIUS - band as f32 * BAND_WIDTH;
+        let inner = outer - BAND_WIDTH * 0.82;
+        for segment in 0..SEGMENTS {
+            let a0 = segment as f32 / SEGMENTS as f32 * std::f32::consts::PI;
+            let a1 = (segment + 1) as f32 / SEGMENTS as f32 * std::f32::consts::PI;
+            for angle in [a0, a1] {
+                positions.push([angle.cos() * outer, CENTRE_HEIGHT + angle.sin() * outer, DEPTH]);
+                positions.push([angle.cos() * inner, CENTRE_HEIGHT + angle.sin() * inner, DEPTH]);
+                colours.push([colour[0], colour[1], colour[2], 0.72]);
+                colours.push([colour[0], colour[1], colour[2], 0.72]);
+            }
+            let base = ((band * SEGMENTS + segment) * 4) as u32;
+            indices.extend_from_slice(&[base, base + 2, base + 1, base + 1, base + 2, base + 3]);
         }
-        let base = (segment * 4) as u32;
-        indices.extend_from_slice(&[base, base + 2, base + 1, base + 1, base + 2, base + 3]);
     }
     let mut mesh = Mesh::new(
         PrimitiveTopology::TriangleList,
@@ -550,7 +561,7 @@ mod tests {
         use bevy::mesh::{Mesh, VertexAttributeValues};
 
         for (mesh, expected_vertices) in
-            [(super::mist_haze_mesh(), 769), (super::rainbow_arc_mesh(), 384)]
+            [(super::mist_haze_mesh(), 769), (super::rainbow_arc_mesh(), 96 * 7 * 4)]
         {
             let Some(VertexAttributeValues::Float32x3(positions)) =
                 mesh.attribute(Mesh::ATTRIBUTE_POSITION)
@@ -559,6 +570,13 @@ mod tests {
             };
             assert_eq!(positions.len(), expected_vertices);
             assert!(positions.iter().flatten().all(|value| value.is_finite()));
+            if positions.len() == 96 * 7 * 4 {
+                let min_x = positions.iter().map(|p| p[0]).fold(f32::INFINITY, f32::min);
+                let max_x = positions.iter().map(|p| p[0]).fold(f32::NEG_INFINITY, f32::max);
+                let max_y = positions.iter().map(|p| p[1]).fold(f32::NEG_INFINITY, f32::max);
+                assert!(min_x >= -8.61 && max_x <= 8.61);
+                assert!(max_y <= 9.21, "rainbow must remain inside the observer sky frame");
+            }
         }
     }
 }
