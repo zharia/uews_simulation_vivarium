@@ -69,9 +69,9 @@ impl CloudDomain {
                     // vertical centre and width: the resulting field has a broad
                     // ragged underside, unequal cauliflower turrets and shoulders
                     // rather than three detached, spherical Gaussian puffs.
-                    let west = plume(0.19, 0.25, 0.30, 0.32);
-                    let central = plume(0.49, 0.72, 0.31, 0.30);
-                    let east = plume(0.80, 0.34, 0.28, 0.32);
+                    let west = plume(0.19, 0.25, 0.26, 0.27);
+                    let central = plume(0.49, 0.72, 0.27, 0.26);
+                    let east = plume(0.80, 0.34, 0.25, 0.28);
                     let height = y as f32;
                     let west_column = west * (-((height - 2.4) / 3.7).powi(2)).exp();
                     let central_column = central * (-((height - 3.5) / 3.0).powi(2)).exp();
