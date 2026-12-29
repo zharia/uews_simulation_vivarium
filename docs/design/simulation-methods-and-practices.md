@@ -92,19 +92,19 @@ The table is the high-level status index. Detailed application rules follow.
 | Pattern-oriented modelling (POM) | Specify ecological credibility through observable patterns at multiple levels, rather than fitting isolated behaviours | Adopted — policy | Model design and validation as relevant; first inhabitants M5 |
 | ODD model description | Consistent description of purpose, entities/state, processes/scheduling, design concepts, initialisation, inputs and submodels | Adopted — policy | Documentation whenever a substantive model is introduced |
 | Verification vs validation | Separate checking implementation against specification from checking model credibility for its intended experience | Adopted — policy | All simulation milestones |
-| Deterministic and seeded stochastic simulation | Reproducible tests, world generation and controlled random events | Adopted — implemented for the M2 world clock's SplitMix64 stream; broader environmental use remains in progress | M2 weather progression; M3 asset generation; M5 behaviour; M6 continuity |
-| Fixed-step authoritative progression | Decouple simulation progression from render frame rate | Adopted — implemented for authoritative logical world time in the Bevy fixed schedule; broader process scheduling remains in progress | M2 weather progression and later simulation milestones |
-| Multirate / timescale-aware scheduling | Update processes at rates appropriate to their phenomena | Adopted — policy; runtime implementation milestone-gated | M2 onward |
-| Spatially heterogeneous environmental fields | Represent meaningful local differences in exposure, light, moisture, wind, substrate and habitat | Planned — milestone-gated | M2 environment; M5 habitat |
-| Explicit ecological feedback and causal traceability | Ensure organisms and ecological processes can change conditions that affect subsequent processes | Adopted — policy; model-specific implementation milestone-gated | M2, M4, M5 and later |
+| Deterministic and seeded stochastic simulation | Reproducible tests, world generation and controlled random events | Adopted — implemented for the world clock, cloud solver, weather evolution, hydrology and atmospheric event stream; identical seeded daily replay is CI-tested | M2 weather progression; M3 asset generation; M5 behaviour; M6 continuity |
+| Fixed-step authoritative progression | Decouple simulation progression from render frame rate | Adopted — implemented for authoritative world time and its weather consumers in Bevy FixedUpdate; render-frame deltas do not drive environmental progression | M2 weather progression and later simulation milestones |
+| Multirate / timescale-aware scheduling | Update processes at rates appropriate to their phenomena | Adopted — implemented across logical-minute weather, six ten-second cloud steps per weather minute, one-second atmospheric effects and frame-rate presentation | M2 onward |
+| Spatially heterogeneous environmental fields | Represent meaningful local differences in exposure, light, moisture, wind, substrate and habitat | Adopted — implemented for local wind exposure, cloud density, shower footprints, rainfall and island hydrology; ecological consumers remain later work | M2 environment; M5 habitat |
+| Explicit ecological feedback and causal traceability | Ensure organisms and ecological processes can change conditions that affect subsequent processes | Adopted — implemented for wind/cloud/weather coupling and cloud-fallout-to-hydrology consequences; vegetation and inhabitant feedback remain later work | M2, M4, M5 and later |
 | Bounded agent responsibility separation | Distinguish physical state, perception, drives/constraints, behaviour selection and locomotion | Planned — milestone-gated | M5 |
 | Resource and energy accounting | Model only costs/gains needed to make selected behaviour causally credible | Planned — milestone-gated | M5 |
 | Localised spatial event signals | Bounded events such as food discovery or disturbance, with real producers and consumers | Conditional — milestone-gated | M5, only where an interaction requires it |
 | Spatial partitioning / neighbour indexing | Accelerate local queries when measured population/query cost warrants it | Conditional — profile first | M5 or later |
-| Ecological succession | Represent gradual habitat and community change through bounded local state transitions | Planned — later model evolution | After foundational environmental and inhabitant processes are stable |
+| Ecological succession | Represent gradual habitat and community change through bounded local state transitions | Adopted — implemented for persistent rainfall, soil-water storage, surface water, runoff, drainage and drying; ecological damage/recovery responses remain later work | M2/M4/M5 |
 | Disturbance and recovery | Give storms or other events persistent, bounded ecological consequences | Planned — later model evolution | After M2/M4 foundations |
 | Detrital and nutrient cycling | Simplified litter, decomposition and nutrient return where visible ecological feedback benefits | Conditional — later model evolution | Only when a concrete ecological loop needs it |
-| Simplified hydrology | Rainfall, infiltration, runoff, drainage and moisture retention without fluid-dynamics simulation | Conditional — later model evolution | Only when habitat/vegetation behaviour needs it |
+| Simplified hydrology | Rainfall, infiltration, runoff, drainage and moisture retention without fluid-dynamics simulation | Adopted — implemented as bounded first-order rainfall, infiltration, moisture storage, runoff, drainage and drying; no fluid-dynamics solver | M2 |
 | Resource landscapes and bounded foraging | Let food distribution, accessibility and local cost influence organism activity | Planned — milestone-gated | M5 |
 | Hierarchical bounded behaviour | Separate locomotion, immediate activity and broader activity cycles without heavyweight AI | Planned — milestone-gated | M5 |
 | Invariant and property-based testing | Check model constraints across examples and generated initial conditions | Adopted — policy | All domain-model milestones |
@@ -197,7 +197,7 @@ The engine-independent `WorldClock` in `crates/vivarium-core/src/lib.rs` owns:
 
 The desktop runtime advances it only from Bevy's `FixedUpdate` schedule using `Time<Fixed>::delta()`. Rendering-frame deltas are not an input to authoritative time. The initial runtime seed is a stable explicit constant; persistence/configuration of world identity belongs to M6. The current 60:1 logical-time scale is a first runtime rate, not a claim of calibrated natural time. Six unit tests cover progression, pause, saturation, seed replay, seed divergence and bounded sampling.
 
-This foundation is implemented; it does not yet imply that weather, wind, lighting or other environmental processes consume the clock. Those causal consumers are introduced by subsequent M2 tasks.
+This foundation is now consumed by M2 weather and cloud progression, hydrology updates and one-second atmospheric electrical/optical effects. The app advances six ten-second cloud steps for each completed logical weather minute; presentation remains separate from authoritative state. Persistence and restoration of world identity remain M6 work.
 
 
 ### 5.2 Fixed-step simulation
@@ -336,7 +336,7 @@ Accepted design policies for the weather model:
 - **Presentation separation:** clouds, particles, lightning and audio project authoritative state but do not determine environmental outcomes.
 - **Pattern-oriented validation:** test event, local habitat, island-wide and longer-term patterns, not merely attractive effects.
 
-These are adopted design policies and milestone-gated plans, not claims that a weather runtime already exists. Simplified hydrology is part of M2's required causal minimum; vegetation-specific response and inhabitant behaviour remain M4/M5 work.
+These policies now have a working, CI-tested M2 runtime: seeded weather and atmospheric events, shared wind and cloud consumers, local rainfall, simplified island hydrology and a reproducible unattended 24-hour cycle. Cloud morphology remains under visual review; the model is intentionally reduced and uncalibrated. Vegetation-specific response and inhabitant behaviour remain M4/M5 work.
 
 ## 9. Conditional and rejected techniques
 
