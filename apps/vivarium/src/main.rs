@@ -562,7 +562,11 @@ fn advance_atmospheric_effects(
     mut atmosphere: ResMut<AtmosphericState>,
     integrated_sequence: Res<IntegratedWeatherSequenceMode>,
 ) {
-    let completed_seconds = world.0.elapsed_seconds();
+    let completed_seconds = if integrated_sequence.0 {
+        world.0.elapsed_seconds().min(86_400)
+    } else {
+        world.0.elapsed_seconds()
+    };
     while atmosphere.advanced_seconds < completed_seconds {
         let next_second = atmosphere.advanced_seconds.saturating_add(1);
         let solar = solar_fraction_at_minute(next_second / 60);
