@@ -395,6 +395,15 @@ mod tests {
             domain.cell(12, 3, 12).unwrap().liquid_g_kg > 0.8,
             "overlapping columns should produce a condensate-bearing bridge"
         );
+        assert!(
+            domain.cell(0, 3, 0).unwrap().liquid_g_kg < 0.05,
+            "unforced sky must remain clear; the lower cloud base must not fill the volume"
+        );
+        assert!(
+            domain.cell(12, 3, 12).unwrap().liquid_g_kg
+                > domain.cell(0, 3, 0).unwrap().liquid_g_kg + 0.75,
+            "the condensate bridge must remain localised against clear surrounding air"
+        );
     }
 
     #[test]
