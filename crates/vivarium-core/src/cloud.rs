@@ -82,9 +82,8 @@ impl CloudDomain {
                     // oblique bridge preserves shoulder continuity without
                     // depositing condensate across empty sky.
                     let bridge = plume(0.50, 0.49, 0.46, 0.14);
-                    let lower_base =
-                        (0.04 * west + 0.05 * central + 0.04 * east + 0.90 * bridge)
-                            * (-((height - 1.7) / 1.5).powi(2)).exp();
+                    let lower_base = (0.04 * west + 0.05 * central + 0.04 * east + 0.90 * bridge)
+                        * (-((height - 1.7) / 1.5).powi(2)).exp();
                     let lower_cloud = (0.82 * west_column
                         + 0.94 * central_column
                         + 0.76 * east_column
