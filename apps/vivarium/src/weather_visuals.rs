@@ -586,6 +586,7 @@ mod tests {
                     panic!("rainbow must expose spectral vertex colours");
                 };
                 assert_eq!(colours.len(), expected_vertices);
+                assert!(colours.iter().flatten().all(|value| value.is_finite() && (0.0..=1.0).contains(value)));
                 let band_colours: Vec<[f32; 4]> = (0..7)
                     .map(|band| colours[band * 96 * 4])
                     .collect();
