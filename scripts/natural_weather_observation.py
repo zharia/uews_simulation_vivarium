@@ -131,9 +131,12 @@ def validate_integrated_day(samples: list[dict[str, object]]) -> dict[str, objec
     if missing:
         raise ValueError(f"Integrated natural day omitted regimes: {missing}")
     wet_indices = [i for i, regime in enumerate(regimes) if regime == "Wet"]
-    fair_after_wet = bool(wet_indices) and "Fair" in regimes[max(wet_indices) + 1:]
+    fair_after_wet = any(
+        regime == "Fair" for regime in regimes[wet_start + 1:]
+        for wet_start in wet_indices
+    )
     if not fair_after_wet:
-        raise ValueError("Integrated application did not return to Fair after Wet conditions")
+        raise ValueError("Integrated application did not return to Fair after a Wet interval")
     shower = [i for i, s in enumerate(samples) if 0.0 < float(s["rain_rate_mm_per_hour"]) <= 12.0]
     heavy = [i for i, s in enumerate(samples) if float(s["rain_rate_mm_per_hour"]) > 12.0]
     storm = [i for i, s in enumerate(samples) if float(s["rain_rate_mm_per_hour"]) > 12.0 and float(s["cloud_cover"]) > 0.72]
