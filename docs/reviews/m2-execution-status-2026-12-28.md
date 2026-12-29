@@ -197,3 +197,39 @@ M2 remains ACTIVE / NOT ACCEPTED. Outstanding gates: exact-head CI/runtime and f
 - **CodeQL:** [52417524554](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52417524554). GitHub Actions analysis passed; Rust analysis remains in progress.
 - **Disposition:** M2 remains ACTIVE / NOT ACCEPTED. Do not advance to lightning, mist/rainbows or sequence validation until this first task's exact-head render and fresh four-state visual review are complete. Physical target-hardware profiling remains a separate later exit gate.
 - **Documentation alignment:** the roadmap task pointer now identifies source head 327a854 and these exact-head CI/CodeQL runs in commit [39cd0dd](https://github.com/zharia/uews_simulation_vivarium/commit/39cd0dd6e16fbd148e3055adffefa2d5291bca05).
+
+
+## Exact-head renderer evidence and visual rejection — 29 December 2026
+
+**Verified source:** [327a854](https://github.com/zharia/uews_simulation_vivarium/commit/327a85498409fc5a350b4787040d9efa054902c0)  
+**CI:** [52417524235](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52417524235) — completed successfully.  
+**CodeQL:** [52417524554](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52417524554) — completed successfully; Rust and Actions analyses passed.
+
+### Automated verification
+
+- Linux: formatting, action pins, asset provenance, smoke/runtime-script checks, workspace/all-target compilation and Clippy passed.
+- Windows: workspace/all-target compilation, Clippy and tests passed.
+- Rust 1.97.1 MSRV and dependency policy passed.
+- Linux Bevy M1 smoke/render capture passed.
+- Four deterministic fair/overcast/rain/storm captures and 60-second runtime observations passed the automation's validity and pairwise image-difference checks.
+- Linux workspace tests: 69 passed, 0 failed.
+- Cloud/hydrology benchmark completed and uploaded.
+
+### Visual review — NOT ACCEPTED
+
+The four 1280×720 images were inspected individually. They show the island/ocean composition and differentiated rain intensity, but the cloud formations remain small, isolated, soft-edged discs. They lack convincing vertical billow, coherent depth and a sufficiently rich cloud silhouette. The automated pairwise pixel-difference check only proves that presets render differently; it does not prove professional visual quality. The cloud morphology gate remains OPEN. These images are evidence of the current defect, not approved product captures.
+
+### Measured CI workload
+
+- Cloud solver: 24×12×24 grid, 360 steps / 3,600 simulated seconds in 122.747 ms; 2,932.863 steps/s and 20.272 million cell updates/s.
+- Surface hydrology: 16 cells × 10,000 minutes in 1.691 ms.
+- 60-second software-renderer observations: average approximately 372% of one logical CPU; maximum RSS approximately 546–549 MiB across the four presets.
+- Runtime and resource figures are from Mesa llvmpipe software Vulkan on GitHub-hosted Linux. They do not establish physical-GPU frame pacing, GPU cost, memory or power.
+
+### Follow-up correction now on main
+
+- [54105af](https://github.com/zharia/uews_simulation_vivarium/commit/54105afa05e08a2fcb2f12204a53c503aea82552): broadened the lower and elevated solver condensate vertical envelopes and added a vertical-body regression assertion.
+- [af22a94](https://github.com/zharia/uews_simulation_vivarium/commit/af22a94f83b9aa5d4a5b0f6ce8da3026ef2e84c3): strengthened continuous shader density breakup and detail modulation.
+- Exact-head CI [52423667246](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52423667246) and CodeQL [52423667194](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52423667194) are running against af22a94. Fresh captures must be reviewed before accepting the renderer.
+
+M2 remains ACTIVE / NOT ACCEPTED. Lightning/thunder, mist/rainbows, long unattended/accelerated weather histories and physical target-hardware profiling remain open. No M3 work is authorised.
