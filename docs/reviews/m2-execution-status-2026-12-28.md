@@ -1,11 +1,11 @@
 # M2 execution status — 28 December 2026
 
 **Milestone:** M2 — Dynamic weather and environmental systems  
-**Status:** ACTIVE — implementation substantially integrated; exact-head acceptance is in progress  
+**Status:** ACTIVE — cloud morphology is awaiting exact-head Linux rendering and fresh four-state visual review  
 **Branch:** `main`  
-**Source head:** `e9decffb4eb37a26a869fab8a137f22b8a527783`  
-**Current CI:** [52338486659](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52338486659)  
-**Current CodeQL:** [52338486705](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52338486705)
+**Current source candidate:** [dc9bf7d](https://github.com/zharia/uews_simulation_vivarium/commit/dc9bf7d1ddb15da376ab832e2347cc02470fc33c)  
+**Current CI:** [52557152152](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52557152152) — Linux render/capture stage in progress; Windows, MSRV and dependency-policy checks passed  
+**Current CodeQL:** [52557152036](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52557152036) — Rust and Actions analyses passed
 
 ## Implemented system
 
