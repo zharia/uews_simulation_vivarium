@@ -69,9 +69,9 @@ impl CloudDomain {
                     // vertical centre and width: the resulting field has a broad
                     // ragged underside, unequal cauliflower turrets and shoulders
                     // rather than three detached, spherical Gaussian puffs.
-                    let west = plume(0.19, 0.25, 0.22, 0.25);
-                    let central = plume(0.49, 0.72, 0.24, 0.21);
-                    let east = plume(0.80, 0.34, 0.20, 0.27);
+                    let west = plume(0.19, 0.25, 0.30, 0.32);
+                    let central = plume(0.49, 0.72, 0.31, 0.30);
+                    let east = plume(0.80, 0.34, 0.28, 0.32);
                     let height = y as f32;
                     let west_column = west * (-((height - 2.4) / 3.7).powi(2)).exp();
                     let central_column = central * (-((height - 3.5) / 3.0).powi(2)).exp();
@@ -360,6 +360,34 @@ mod tests {
                 && cell.liquid_g_kg.is_finite()
                 && cell.temperature_c.is_finite()
         }));
+    }
+
+    #[test]
+    fn seeded_cumulus_has_asymmetric_columns_and_a_condensate_bridge() {
+        let domain = CloudDomain::tropical_cumulus([24, 12, 24], [80.0, 100.0, 80.0]);
+        let peak_height = |x: usize, z: usize| {
+            (0..12)
+                .max_by(|left, right| {
+                    domain.cell(x, *left, z).unwrap().liquid_g_kg
+                        .total_cmp(&domain.cell(x, *right, z).unwrap().liquid_g_kg)
+                })
+                .unwrap()
+        };
+        let west_peak = peak_height(5, 6);
+        let central_peak = peak_height(12, 17);
+        let east_peak = peak_height(19, 8);
+        assert!(
+            central_peak > west_peak,
+            "central turret should rise above the western shoulder"
+        );
+        assert_ne!(
+            west_peak, east_peak,
+            "the two outer columns must not share a uniform vertical profile"
+        );
+        assert!(
+            domain.cell(12, 3, 12).unwrap().liquid_g_kg > 0.8,
+            "overlapping columns should produce a condensate-bearing bridge"
+        );
     }
 
     #[test]
