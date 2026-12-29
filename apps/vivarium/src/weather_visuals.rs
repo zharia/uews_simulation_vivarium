@@ -547,7 +547,7 @@ mod tests {
 
     #[test]
     fn mist_and_rainbow_meshes_have_finite_nonempty_geometry() {
-        use bevy::mesh::VertexAttributeValues;
+        use bevy::mesh::{Mesh, VertexAttributeValues};
 
         for (mesh, expected_vertices) in
             [(super::mist_haze_mesh(), 769), (super::rainbow_arc_mesh(), 384)]
