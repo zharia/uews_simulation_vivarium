@@ -96,11 +96,6 @@ class NaturalWeatherObservationTests(unittest.TestCase):
         with self.assertRaisesRegex(SystemExit, "LOG OUTPUT_JSON"):
             main(["one", "two", "three", "four"])
 
-
-if __name__ == "__main__":
-    unittest.main()
-
-
     def test_integrated_day_requires_weather_regimes_and_causal_phases(self) -> None:
         from natural_weather_observation import validate_integrated_day
 
@@ -118,9 +113,11 @@ if __name__ == "__main__":
                 regime, rain, cloud = "Wet", 18.0, 0.82
             else:
                 regime, rain, cloud = "Fair", 0.0, 0.25
-            samples.append({"minute": minute, "regime": regime, "temperature_c": 27.0,
+            samples.append({
+                "minute": minute, "regime": regime, "temperature_c": 27.0,
                 "humidity": 0.8, "cloud_cover": cloud, "rain_rate_mm_per_hour": rain,
-                "wind_x": 0.2, "wind_z": 0.4})
+                "wind_x": 0.2, "wind_z": 0.4,
+            })
         report = validate_integrated_day(samples)
         self.assertTrue(report["fair_after_wet"])
         self.assertEqual(report["first_thunderstorm_minute"], 800)
@@ -130,3 +127,7 @@ if __name__ == "__main__":
 
         with self.assertRaisesRegex(ValueError, "1,441"):
             validate_integrated_day([{"minute": i} for i in range(1_440)])
+
+
+if __name__ == "__main__":
+    unittest.main()
