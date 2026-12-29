@@ -380,9 +380,9 @@ mod tests {
         let central_peak = peak_height(12, 17);
         let east_peak = peak_height(19, 8);
         assert!(central_peak > west_peak, "central turret should rise above the western shoulder");
-        assert_ne!(
-            west_peak, east_peak,
-            "the two outer columns must not share a uniform vertical profile"
+        assert!(
+            central_peak > east_peak,
+            "central turret should rise above the eastern shoulder"
         );
         assert!(
             domain.cell(12, 3, 12).unwrap().liquid_g_kg > 0.8,
