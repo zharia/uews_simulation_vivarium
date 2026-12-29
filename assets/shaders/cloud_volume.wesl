@@ -119,11 +119,13 @@ fn fragment(in: VertexOutput) -> @location(0) vec4<f32> {
         let weather_colour = mix(shaped_colour, shaped_colour * storm_tint, rain * 0.52);
         let night_colour = vec3<f32>(0.045, 0.065, 0.105);
         let cloud_colour = mix(night_colour, weather_colour, daylight);
-        let illumination = (0.16 + 0.84 * daylight) * mix(0.42, 1.0, sky_fill);
+        let flash = clamp(volume_illumination.z, 0.0, 1.0);
+        let flash_colour = mix(cloud_colour, vec3<f32>(0.92, 0.96, 1.0), flash);
+        let illumination = (0.16 + 0.84 * daylight) * mix(0.42, 1.0, sky_fill) + flash * 1.8;
         let extinction = density * (0.92 + rain * 0.24);
         let segment_alpha = 1.0 - exp(-extinction * step_length * 0.78);
         let contribution = transmittance * segment_alpha;
-        accumulated_light += cloud_colour * illumination * contribution;
+        accumulated_light += flash_colour * illumination * contribution;
         transmittance *= 1.0 - segment_alpha;
         if transmittance < 0.01 { break; }
     }
