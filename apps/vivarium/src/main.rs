@@ -1630,7 +1630,8 @@ mod tests {
         assert_eq!(&wav[36..40], b"data");
         assert_eq!(u32::from_le_bytes(wav[40..44].try_into().unwrap()), 22_050 * 4 * 2);
         assert_eq!(wav.len(), 44 + 22_050 * 4 * 2);
-        assert!(wav[44..].chunks_exact(2).any(|sample| sample != [0, 0]));
+        let pcm_samples = wav[44..].as_chunks::<2>().0;
+        assert!(pcm_samples.iter().any(|sample| *sample != [0, 0]));
     }
 
     #[test]
