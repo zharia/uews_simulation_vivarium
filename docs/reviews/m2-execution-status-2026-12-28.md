@@ -242,3 +242,20 @@ Exact-head CI [52423667246](https://github.com/zharia/uews_simulation_vivarium/a
 The corrective source commit [9e55fbd](https://github.com/zharia/uews_simulation_vivarium/commit/9e55fbd6aaa5fa989b658dec558dd24fe453058a) broadens the lower Gaussian vertical envelope from sigma 2.35 to 3.2 grid layers. The intent is to preserve a coherent lower-cumulus body across adjacent layers while retaining a tapered base and the separate elevated turret. The correction is committed directly to `main`; exact-head Linux/Windows tests, fresh render captures and CodeQL are required before acceptance.
 
 **Current disposition:** M2 ACTIVE / NOT ACCEPTED. The visual morphology gate remains open. Lightning/delayed thunder, humidity/temperature-driven mist, conditional rainbows, long deterministic weather sequences and physical target-hardware profiling remain outstanding. No target-GPU or power claim is inferred from llvmpipe.
+
+
+## Atmospheric effects implementation and render inspection — 29 December 2026
+
+The exact-head run for [9e55fbd](https://github.com/zharia/uews_simulation_vivarium/commit/9e55fbd6aaa5fa989b658dec558dd24fe453058a) completed successfully: Linux quality, Windows quality, dependency policy, MSRV and both CodeQL analyses passed. The workspace test output records 34 application tests and 35 core tests passing. The weather benchmark reported 3,012.475 cloud-solver steps/s (24×12×24 grid; 360 steps / 3,600 simulated seconds in 119.503 ms), 20.822 million cell updates/s, and 10,000 hydrology minutes in 1.612 ms. These are hosted CI results, not physical GPU measurements.
+
+The four exact-head captures were inspected. The island and rain response are visible and the weather states differ, but cloud volume remains cut off at the top of the observer frame and its silhouettes remain overly rounded/isolated. The visual gate therefore **still fails**. The capture archive is artifact [18106640323](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52425842943/artifacts/18106640323).
+
+New source work on `main`:
+- [b3157e5](https://github.com/zharia/uews_simulation_vivarium/commit/b3157e5037397c5ec9c1495e43fcfc3efdb62329) adds a deterministic `AtmosphericEffects` domain model: seeded lightning, distance-derived thunder delay, humidity/temperature/wind-driven mist density, and sunlight/local-rain-conditioned rainbow strength.
+- [8b0c504](https://github.com/zharia/uews_simulation_vivarium/commit/8b0c504348d09783c0287bce2535c3a80e32cf2c) strengthens first-strike thunder-distance ordering tests.
+- [d9f957c](https://github.com/zharia/uews_simulation_vivarium/commit/d9f957c862bbd430f62c8f503f59fcb2d70bfd2e) lowers the solver volume to bring the cloud formations into the observer sky frame.
+- [19ffe71](https://github.com/zharia/uews_simulation_vivarium/commit/19ffe71caaa63690897a0dba8f1e7de61b1c31dc), [4b01e16](https://github.com/zharia/uews_simulation_vivarium/commit/4b01e16dc3b9d510ff866f8540e29a69ee2eebd2), [768d01d](https://github.com/zharia/uews_simulation_vivarium/commit/768d01d7b3edca0daacd824415c4d091f3e085e3), and [7810ba9](https://github.com/zharia/uews_simulation_vivarium/commit/7810ba939c374761e03d64599d36fe0f8a0aeb4a) connect deterministic effect advancement to fixed world time and feed lightning flash illumination into the volumetric cloud shader.
+
+The new code is not yet accepted: exact-head CI/CodeQL must pass and new captures must be inspected. Thunder audio, visible mist and visible rainbow rendering are still open; the domain model alone does not close those presentation tasks. Long-duration deterministic sequences remain to be run against the integrated application. Physical target-GPU frame pacing, memory and power measurements remain unproven by hosted llvmpipe.
+
+**Disposition: M2 ACTIVE / NOT ACCEPTED.**
