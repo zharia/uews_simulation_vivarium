@@ -1160,7 +1160,8 @@ mod tests {
         build_coastal_surface, cloud_shadow_bytes, coastal_height, island_radius, next_window_mode,
         rootcause_upland_relief, shallow_water_wave_phases, shallow_water_weather_uniform,
         shallow_water_wind_phase, solar_direction, solar_fraction_at_minute, solar_light_response,
-        thunder_audio_trigger, thunder_wav_bytes, weather_light_response,
+        thunder_audio_test_effects, thunder_audio_trigger, thunder_wav_bytes, weather_light_response,
+        world_time_scale, DEFAULT_WORLD_SEED, WORLD_TIME_SCALE, WorldClock,
     };
     use bevy::{
         mesh::VertexAttributeValues,
