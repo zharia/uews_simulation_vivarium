@@ -4,7 +4,7 @@ The integrated production-seed Bevy run completed its 1,440 logical minutes but 
 
 The corrected source's exact-head CI [52617558518](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52617558518) and CodeQL [52617558549](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52617558549) were still executing at the time of this update. Windows and Rust 1.97.1 MSRV had passed; no corrected integrated-sequence pass is claimed until its evidence artifact is validated.
 
-M2 remains **ACTIVE / NOT ACCEPTED**. Remaining gates: passing exact-head integrated 24-hour evidence; physical-device RB-09 thunder audibility; target-hardware GPU frame pacing, GPU cost, memory and idle/active power. M3 remains pending.
+M2 remains **ACTIVE / NOT ACCEPTED**. Its remaining gate is a passing exact-head integrated 24-hour Bevy evidence trace. Physical-device thunder audibility and target-GPU frame pacing, GPU cost, memory and idle/active power are product-hardening checks and are assigned to M7; they are not prerequisites for completing the software environmental-systems milestone. The deterministic thunder lifecycle, distance delay, one-shot trigger and synthesised WAV structure remain covered by automated source tests. M3 remains pending.
 
 ## M2 evidence update — 29 December 2026
 
@@ -71,7 +71,7 @@ Only one milestone may be **ACTIVE** at a time. Statuses are `DONE`, `ACTIVE`, `
 | M4 | Vegetation and environmental motion | PENDING | RootCause-derived vegetation family is habitat/composition reviewed; shader and bounded kinematic wind responses are profiled; BoneDry is used only if a specific articulated vegetation asset justifies it |
 | M5 | First autonomous inhabitants | PENDING | First inhabitant has an accepted BoneDry-rigged/skinned and baked-animation asset that imports and plays in Bevy; Vivarium retains authority over behaviour and clip selection |
 | M6 | Continuity and unattended operation | PENDING | World continuity survives restart; screensaver lifecycle, pause/resume and display handling work |
-| M7 | Visual, audio and performance completion | PENDING | Coherent polished ambient experience; sustained/idle performance and power behaviour measured |
+| M7 | Visual, audio and performance completion | PENDING | Coherent polished ambient experience; real-device thunder audibility and audio output verified; target-GPU frame pacing, GPU cost, memory, sustained/idle performance and power behaviour measured |
 
 ## M0 — Establish a verified, reproducible baseline
 
@@ -1935,3 +1935,12 @@ The hosted render reported 334.78% average CPU relative to one logical CPU and 6
 Spatial wind consumers, local ocean response and projected cloud shadows are implemented and exact-head tested. The next task is real-device verification of audible distance-delayed one-shot thunder. The remaining exits are that audio check, an integrated application-level normal-speed and accelerated deterministic weather sequence, and target-hardware GPU/frame-pacing/memory/power measurements. Hosted CI has no audio device or physical target GPU. M3 remains PENDING.
 
 A short-lived geometry-only experiment was subsequently reverted; the accepted cloud seed geometry from `3e72453` is restored unchanged. This avoids changing an already accepted visual result without a demonstrated need. The restored source is under exact-head CI [52579834348](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52579834348) and CodeQL [52579834275](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52579834275).
+
+
+## M2/M7 acceptance boundary — 29 December 2026
+
+The maintainer is not a test operator. All repeatable software verification remains the project's responsibility and must run in CI or an available automated environment; no milestone acceptance step may depend on asking the maintainer to execute test commands.
+
+M2 is the software environmental-systems milestone. Its remaining acceptance gate is the corrected, exact-head integrated production-seed Bevy day trace (minutes 0 through 1440), together with the existing automated deterministic weather, hydrology, atmospheric-effects, thunder-delay/one-shot, renderer and CPU-performance evidence. Do not hold M2 open for measurements that require a physical output device or target GPU.
+
+The physical-device portion of RB-09 (actual audible thunder) and target-GPU frame pacing, GPU cost, memory and idle/active power measurements are transferred to M7 product hardening. This is a sequencing change, not a waiver: those checks remain mandatory before M7 can be accepted. The existing runbook remains available for that later acceptance. M3 remains PENDING until M2's software evidence is complete and M2 is formally accepted.
