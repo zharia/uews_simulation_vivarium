@@ -161,7 +161,7 @@ def validate_integrated_day(samples: list[dict[str, object]]) -> dict[str, objec
 
 def record_integrated_day(log_path: Path, output_path: Path) -> dict[str, object]:
     report = validate_integrated_day(parse_samples(log_path))
-    output_path.write_text(json.dumps(report, indent=2) + "\\n", encoding="utf-8")
+    output_path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     print(
         "Verified integrated Bevy weather sequence: "
         f"{report['sample_count']} samples; regimes={report['regimes_seen']}; "
