@@ -411,3 +411,10 @@ Exact-head CI [52494148223](https://github.com/zharia/uews_simulation_vivarium/a
 The implementation already contains WAV decoding and a delayed, edge-triggered thunder playback path. A headless capture without an audio device cannot prove audible playback. The coupled four-hour core regression is evidence for deterministic model coupling, but it is not a substitute for the requested application-level unattended/accelerated regime sequence. That application-level sequence still needs execution and recorded output. Physical target GPU/frame pacing/memory/power profiling also remains unverified; hosted llvmpipe is not a substitute and no target-hardware runner is available in this execution context.
 
 **Disposition: M2 ACTIVE / NOT ACCEPTED.** No visual, audio-device or physical-hardware acceptance is claimed. The remaining evidence gates are explicitly retained rather than waived.
+
+
+## Current M2 execution status — 29 December 2026
+
+Exact-head CI [52508367711](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52508367711) and CodeQL [52508367739](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52508367739) passed on `ce09dde`: 37 application tests, 41 core tests, runtime captures and benchmark passed. Fresh images ([artifact 18139324687](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52508367711/artifacts/18139324687)) still show three distinct cloud lobes; visual acceptance is **not** granted.
+
+The next localized condensate-shoulder correction is committed as [7d48237](https://github.com/zharia/uews_simulation_vivarium/commit/7d482377f681c88ad1699e965255ba8da267151a). Exact-head CI [52512905287](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52512905287) and CodeQL [52512905208](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52512905208) are pending. M2 remains **ACTIVE / NOT ACCEPTED** until cloud visuals, the unattended weather sequence, audible thunder and target-hardware profiling are evidenced. M3 remains pending.
