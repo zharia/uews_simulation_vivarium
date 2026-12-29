@@ -525,7 +525,7 @@ impl Default for TropicalEnvironment {
 
 #[cfg(test)]
 mod environment_tests {
-    use super::{AtmosphericEffects, TropicalEnvironment, WeatherRegime, WorldClock};
+    use super::{AtmosphericEffects, DEFAULT_WORLD_SEED, TropicalEnvironment, WeatherRegime, WorldClock};
 
     #[test]
     fn soil_drainage_is_greater_at_higher_saturation() {
