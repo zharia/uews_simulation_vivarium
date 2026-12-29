@@ -433,3 +433,12 @@ The localized moisture-taper candidate's rustfmt correction is committed as [5f0
 
 
 **Cloud rendering root cause fixed in source:** [8547cc5](https://github.com/zharia/uews_simulation_vivarium/commit/8547cc5095b062120ad93b8d37c7e32f9eb8c192) scales procedural erosion by the solver's raw condensate density. This prevents shader noise from deleting weak but physically present bridge condensate. See the updated [weather visualisation architecture](docs/architecture/weather-visuals.md) and [M2 execution record](docs/reviews/m2-execution-status-2026-12-28.md). Exact-head validation and fresh captures remain pending.
+
+
+### M2 verification update — 29 December 2026
+
+Exact-source CI for [8547cc5](https://github.com/zharia/uews_simulation_vivarium/commit/8547cc5095b062120ad93b8d37c7e32f9eb8c192) passed: Linux/Windows quality, MSRV, dependency policy, full test/render/benchmark workflow; CodeQL passed. Fresh four-state captures are retained in [artifact 18143736910](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52515675727/artifacts/18143736910). Inspection confirms that the cloud condensate bridge is now visibly connected in overcast, rain and storm; the former detached-lobes failure is corrected. The cloud remains too smooth and horizontally flattened for final morphology acceptance.
+
+The release benchmark measured 3,632 cloud steps/s (24×12×24 grid) and 1.332 ms for the 16-cell, 10,000-minute hydrology benchmark. Hosted Mesa llvmpipe CPU/RSS figures are not target-GPU evidence.
+
+**M2 remains ACTIVE / NOT ACCEPTED; M3 remains PENDING.** Remaining gates: improve and accept observer-scale cloud morphology; run and record the integrated unattended/accelerated weather sequence; verify audible delayed one-shot thunder on an audio-capable runtime; and profile target-GPU frame pacing, memory and idle/active power. See the [M2 execution record](docs/reviews/m2-execution-status-2026-12-28.md) for exact evidence and dispositions.
