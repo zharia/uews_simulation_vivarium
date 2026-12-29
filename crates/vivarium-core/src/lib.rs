@@ -754,7 +754,6 @@ mod environment_tests {
         assert!(wet_minute < 60, "wet weather should emerge within the first simulated hour");
     }
 
-
     #[test]
     fn unattended_tropical_weather_lifecycle_is_reproducible_and_leaves_persistent_aftermath() {
         fn replay(seed: u64) -> (
@@ -845,7 +844,10 @@ mod environment_tests {
                 was_audible = audible;
             }
             assert!(effects.strike_count > 0, "storm must generate seeded lightning");
-            assert!(audible_intervals > 0, "at least one lightning event must produce audible thunder");
+            assert!(
+                audible_intervals > 0,
+                "at least one lightning event must produce audible thunder"
+            );
 
             // Let the rain decay naturally. The runoff and wet soil remain after
             // the visible storm has passed, then soil moisture begins to recede.
@@ -876,7 +878,10 @@ mod environment_tests {
                 soil_after_recovery < soil_after_first_hour,
                 "soil moisture must begin recovering after the storm"
             );
-            assert!(weather.total_runoff_mm() > 0.5, "runoff remains a cumulative aftermath record");
+            assert!(
+                weather.total_runoff_mm() > 0.5,
+                "runoff remains a cumulative aftermath record"
+            );
 
             (
                 stages,
