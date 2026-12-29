@@ -368,7 +368,10 @@ mod tests {
         let peak_height = |x: usize, z: usize| {
             (0..12)
                 .max_by(|left, right| {
-                    domain.cell(x, *left, z).unwrap().liquid_g_kg
+                    domain
+                        .cell(x, *left, z)
+                        .unwrap()
+                        .liquid_g_kg
                         .total_cmp(&domain.cell(x, *right, z).unwrap().liquid_g_kg)
                 })
                 .unwrap()
@@ -376,10 +379,7 @@ mod tests {
         let west_peak = peak_height(5, 6);
         let central_peak = peak_height(12, 17);
         let east_peak = peak_height(19, 8);
-        assert!(
-            central_peak > west_peak,
-            "central turret should rise above the western shoulder"
-        );
+        assert!(central_peak > west_peak, "central turret should rise above the western shoulder");
         assert_ne!(
             west_peak, east_peak,
             "the two outer columns must not share a uniform vertical profile"
