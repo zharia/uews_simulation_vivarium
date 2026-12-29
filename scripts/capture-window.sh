@@ -184,74 +184,7 @@ fi
 if [[ "${VIVARIUM_WEATHER_OBSERVATION:-0}" == "1" ]]; then
   observation_file="$(dirname "$metrics_file")/vivarium-natural-weather-observation.json"
   observation_end_file="$(dirname "$metrics_file")/vivarium-natural-weather-observation-end.png"
-  python3 - "$log_file" "$observation_file" "$post_observation_file" "$observation_end_file" "$observation_seconds" <<'PY'
-import json
-import re
-import shutil
-import sys
-from pathlib import Path
-
-log_path, output_path, end_frame, end_output = map(Path, sys.argv[1:])
-pattern = re.compile(
-    r"WEATHER_OBSERVATION minute=(?P<minute>\d+) regime=(?P<regime>[A-Za-z]+) "
-    r"temp_c=(?P<temperature>[-+0-9.eE]+) humidity=(?P<humidity>[-+0-9.eE]+) "
-    r"cloud=(?P<cloud>[-+0-9.eE]+) rain_mm_per_hour=(?P<rain>[-+0-9.eE]+) "
-    r"wind_x=(?P<wind_x>[-+0-9.eE]+) wind_z=(?P<wind_z>[-+0-9.eE]+)"
-)
-samples = []
-for line in log_path.read_text(encoding="utf-8", errors="replace").splitlines():
-    match = pattern.search(line)
-    if not match:
-        continue
-    values = match.groupdict()
-    samples.append({
-        "minute": int(values["minute"]),
-        "regime": values["regime"],
-        "temperature_c": float(values["temperature"]),
-        "humidity": float(values["humidity"]),
-        "cloud_cover": float(values["cloud"]),
-        "rain_rate_mm_per_hour": float(values["rain"]),
-        "wind_x": float(values["wind_x"]),
-        "wind_z": float(values["wind_z"]),
-    })
-if len(samples) < 7:
-    raise SystemExit(f"Expected initial plus six 10-minute weather observations; found {len(samples)}")
-minutes = [sample["minute"] for sample in samples]
-if minutes[0] != 0 or minutes[-1] < 50:
-    raise SystemExit(f"Weather observation window is incomplete: minutes={minutes}")
-if minutes != sorted(set(minutes)) or any(minute % 10 for minute in minutes):
-    raise SystemExit(f"Weather observations are not unique ordered 10-minute samples: {minutes}")
-if samples[0]["regime"] != "Fair":
-    raise SystemExit(f"Ordinary application must start in Fair conditions, got {samples[0]['regime']}")
-regimes = sorted({sample["regime"] for sample in samples})
-maximum_cloud = max(sample["cloud_cover"] for sample in samples)
-if len(regimes) < 2 or maximum_cloud <= samples[0]["cloud_cover"] + 0.10:
-    raise SystemExit(
-        f"Natural weather did not visibly vary in the unattended window: regimes={regimes}, "
-        f"initial_cloud={samples[0]['cloud_cover']}, max_cloud={maximum_cloud}"
-    )
-shutil.copy2(end_frame, end_output)
-report = {
-    "schema": "vivarium.natural-weather-observation.v1",
-    "world_seed_hex": "0x564956415249554d",
-    "runtime_mode": "ordinary application launch; no weather capture preset or accelerated test clock",
-    "wall_observation_seconds": float(sys.argv[5]),
-    "sample_interval_world_minutes": 10,
-    "sample_count": len(samples),
-    "regimes_observed": regimes,
-    "maximum_cloud_cover": maximum_cloud,
-    "samples": samples,
-    "start_frame": "vivarium-m1.png",
-    "end_frame": end_output.name,
-}
-output_path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
-print(
-    f"Verified normal-speed weather observation: {len(samples)} samples over "
-    f"world minutes {minutes[0]}–{minutes[-1]}; regimes={regimes}; "
-    f"maximum cloud cover={maximum_cloud:.3f}"
-)
-PY
-fi
+  python3 scripts/natural_weather_observation.py "$log_file" "$observation_file" "$post_observation_file" "$observation_end_file" "$observation_seconds"fi
 
 rm -f "$post_observation_file"
 echo "Post-observation frame verified: ${dimensions}; initial weather-state screenshot preserved; interval-based runtime telemetry: ${metrics_file}."

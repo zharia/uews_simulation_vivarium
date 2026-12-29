@@ -1,0 +1,101 @@
+"""Regression tests for the natural-weather evidence recorder."""
+
+from __future__ import annotations
+
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+from scripts.natural_weather_observation import main, validate_samples
+
+
+def sample(minute: int, regime: str, cloud: float) -> dict[str, object]:
+    return {
+        "minute": minute,
+        "regime": regime,
+        "temperature_c": 29.0,
+        "humidity": 0.88,
+        "cloud_cover": cloud,
+        "rain_rate_mm_per_hour": 0.0,
+        "wind_x": 0.55,
+        "wind_z": 0.12,
+    }
+
+
+def weather_log(samples: list[dict[str, object]]) -> str:
+    return "\n".join(
+        "WEATHER_OBSERVATION "
+        f"minute={item['minute']} regime={item['regime']} temp_c={item['temperature_c']:.3f} "
+        f"humidity={item['humidity']:.4f} cloud={item['cloud_cover']:.4f} "
+        f"rain_mm_per_hour={item['rain_rate_mm_per_hour']:.3f} "
+        f"wind_x={item['wind_x']:.4f} wind_z={item['wind_z']:.4f}"
+        for item in samples
+    ) + "\n"
+
+
+class NaturalWeatherObservationTests(unittest.TestCase):
+    def valid_samples(self) -> list[dict[str, object]]:
+        return [
+            sample(0, "Fair", 0.38),
+            sample(10, "Fair", 0.43),
+            sample(20, "Fair", 0.47),
+            sample(30, "Unsettled", 0.50),
+            sample(40, "Unsettled", 0.52),
+            sample(50, "Unsettled", 0.54),
+            sample(60, "Wet", 0.56),
+        ]
+
+    def test_requires_seven_ordered_ten_minute_observations(self) -> None:
+        with self.assertRaisesRegex(ValueError, "found 6"):
+            validate_samples(self.valid_samples()[:-1])
+
+        duplicate = self.valid_samples()
+        duplicate[5] = sample(40, "Unsettled", 0.54)
+        with self.assertRaisesRegex(ValueError, "unique ordered"):
+            validate_samples(duplicate)
+
+    def test_requires_natural_regime_and_cloud_variation(self) -> None:
+        wrong_start = self.valid_samples()
+        wrong_start[0] = sample(0, "Unsettled", 0.38)
+        with self.assertRaisesRegex(ValueError, "start in Fair"):
+            validate_samples(wrong_start)
+
+        flat = [sample(i * 10, "Fair", 0.38) for i in range(7)]
+        with self.assertRaisesRegex(ValueError, "did not visibly vary"):
+            validate_samples(flat)
+
+    def test_cli_accepts_all_five_arguments_and_writes_evidence(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            log_path = root / "application.log"
+            output_path = root / "natural-weather.json"
+            end_frame = root / "post-observation.png"
+            end_output = root / "recorded-end-frame.png"
+            log_path.write_text(weather_log(self.valid_samples()), encoding="utf-8")
+            end_frame.write_bytes(b"test-frame")
+
+            result = main(
+                [
+                    str(log_path),
+                    str(output_path),
+                    str(end_frame),
+                    str(end_output),
+                    "165",
+                ]
+            )
+
+            self.assertEqual(result, 0)
+            report = json.loads(output_path.read_text(encoding="utf-8"))
+            self.assertEqual(report["wall_observation_seconds"], 165.0)
+            self.assertEqual(report["sample_count"], 7)
+            self.assertEqual(report["samples"][-1]["minute"], 60)
+            self.assertEqual(end_output.read_bytes(), b"test-frame")
+
+    def test_cli_rejects_wrong_argument_count(self) -> None:
+        with self.assertRaisesRegex(SystemExit, "LOG OUTPUT_JSON"):
+            main(["one", "two", "three", "four"])
+
+
+if __name__ == "__main__":
+    unittest.main()
