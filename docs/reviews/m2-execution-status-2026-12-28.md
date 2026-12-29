@@ -546,3 +546,12 @@ The initial lifecycle-test commit [485c61b](https://github.com/zharia/uews_simul
 ### Final Rust formatting pass for unattended lifecycle test — 29 December 2026, 12:56 UTC
 
 The e8d7b4e run identified two final rustfmt-only differences in the test helper signature and a wrapped aggregate expression. Both were corrected exactly as reported, without changing the scenario, assertions or test thresholds, in [6c4f18e](https://github.com/zharia/uews_simulation_vivarium/commit/6c4f18edcd953e5ffdd1ec0cd5b4169607082ae4). CI [52525182555](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52525182555) and CodeQL [52525182521](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52525182521) are the authoritative current-head checks.
+
+
+## Observer-depth projection correction — 29 December 2026, 12:58 UTC
+
+Camera-space analysis exposed the central geometric cause of the flattened canopy. The fixed observer is at (0, 13, 24), looking towards (0, 1, 0). The old seeded lower columns were placed at substantially different depths: west z=0.25, central z=0.72 and east z=0.34. Under the camera's upward screen vector, the depth offsets almost exactly cancelled their unequal physical peak heights. The central column was numerically taller but projected at almost the same screen-space height as the two shoulders.
+
+Commit [c87117b](https://github.com/zharia/uews_simulation_vivarium/commit/c87117bf2271e36ebe5041acba86e839b9247bde) aligns the three lower columns to a narrow depth band (z=0.45, 0.55 and 0.47), preserving their distinct x positions and unequal vertical centres. The two narrow oblique bridge segments follow the relocated plume centres. The morphology test sample coordinates were moved with the formations; the existing thresholds for central-turret dominance, bridge condensate, three separated lower cells, clear sky, and vertical taper remain unchanged. This is a geometry correction grounded in the observer transform, not a relaxed acceptance criterion.
+
+Exact-head CI and fresh four-state captures are required. No visual pass is claimed at this checkpoint. The prior in-flight 6c4f18e render run was superseded by this code correction before its four-state artifact had been uploaded.
