@@ -306,3 +306,12 @@ Still open after this implementation checkpoint:
 4. Obtain physical target-hardware GPU, frame-pacing, memory and idle/active power measurements. Hosted Mesa llvmpipe cannot satisfy this gate; it requires the actual target machine and remains an external hardware dependency.
 
 **Disposition: M2 ACTIVE / NOT ACCEPTED.** No M3 work is authorised.
+
+
+## WAV dependency lock and regression-test correction — 29 December 2026
+
+The first lockfile refresh attempt correctly caught a test-module import omission in the new thunder regression test. The test module now explicitly imports `thunder_wav_bytes` and `thunder_audio_trigger` in [ccedddd](https://github.com/zharia/uews_simulation_vivarium/commit/cceddd0dfbe97e8a4e348e507010830c5382d377). The Bevy WAV feature is documented in the workspace manifest at [3169e54](https://github.com/zharia/uews_simulation_vivarium/commit/3169e54c3d4f1a534aef5b993b9ecf8bf05d713a).
+
+The refreshed lockfile was successfully generated, resolved with `cargo metadata --locked`, and checked by `cargo check --locked --workspace --all-targets`; `cargo deny --all-features check` also passed. Lockfile workflow [52437407466](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52437407466) completed successfully and published the lockfile as [5d6b846](https://github.com/zharia/uews_simulation_vivarium/commit/5d6b846bacbd4bde5613de23b94ba2aab7f8a511).
+
+Exact-head CI [52437407409](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52437407409) and CodeQL [52437407473](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52437407473) were triggered on 3169e54; they are not yet the final lockfile-bearing head. A new full CI/CodeQL pass must validate the published lockfile and latest source together. M2 remains ACTIVE / NOT ACCEPTED.
