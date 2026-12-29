@@ -98,11 +98,11 @@ def parse_samples(log_path: Path) -> list[dict[str, object]]:
 
 
 def validate_samples(samples: list[dict[str, object]]) -> tuple[list[str], float]:
-    validate_physical_ranges(samples)
     if len(samples) < 7:
         raise ValueError(
             f"Expected initial plus six 10-minute weather observations; found {len(samples)}"
         )
+    validate_physical_ranges(samples)
 
     minutes = [int(sample["minute"]) for sample in samples]
     if minutes[0] != 0 or minutes[-1] < 50:
@@ -179,9 +179,9 @@ if __name__ == "__main__":
 
 def validate_integrated_day(samples: list[dict[str, object]]) -> dict[str, object]:
     """Require a complete, unforced production-seed day from the Bevy app."""
-    validate_physical_ranges(samples)
     if len(samples) != 1_441:
         raise ValueError(f"Expected 1,441 minute samples, found {len(samples)}")
+    validate_physical_ranges(samples)
     minutes = [int(sample["minute"]) for sample in samples]
     if minutes != list(range(1_441)):
         raise ValueError("Integrated application trace must contain every minute 0..1440 exactly once")
