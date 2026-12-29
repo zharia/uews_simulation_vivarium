@@ -22,8 +22,11 @@ pub struct WeatherVisualsPlugin;
 impl Plugin for WeatherVisualsPlugin {
     fn build(&self, app: &mut App) {
         app.add_plugins(MaterialPlugin::<CloudVolumeMaterial>::default())
-            .add_systems(Startup, (spawn_cloud_volume, spawn_rain_field))
-            .add_systems(Update, (update_cloud_volume_texture, update_rain_field));
+            .add_systems(Startup, (spawn_cloud_volume, spawn_rain_field, spawn_atmospheric_optics))
+            .add_systems(
+                Update,
+                (update_cloud_volume_texture, update_rain_field, update_atmospheric_optics),
+            );
     }
 }
 
@@ -82,6 +85,124 @@ struct RainField {
     mesh: Handle<Mesh>,
     material: Handle<StandardMaterial>,
     particles: Vec<RainParticle>,
+}
+
+#[derive(Resource)]
+struct AtmosphericOpticalFields {
+    mist_material: Handle<StandardMaterial>,
+    rainbow_material: Handle<StandardMaterial>,
+}
+
+fn spawn_atmospheric_optics(
+    mut commands: Commands,
+    mut meshes: ResMut<Assets<Mesh>>,
+    mut materials: ResMut<Assets<StandardMaterial>>,
+) {
+    let mist_material = materials.add(StandardMaterial {
+        base_color: Color::srgba(0.82, 0.89, 0.94, 0.0),
+        unlit: true,
+        alpha_mode: AlphaMode::Blend,
+        cull_mode: None,
+        ..default()
+    });
+    let rainbow_material = materials.add(StandardMaterial {
+        base_color: Color::srgba(1.0, 1.0, 1.0, 0.0),
+        unlit: true,
+        alpha_mode: AlphaMode::Blend,
+        cull_mode: None,
+        ..default()
+    });
+    commands.spawn((
+        Mesh3d(meshes.add(mist_haze_mesh())),
+        MeshMaterial3d(mist_material.clone()),
+        Transform::IDENTITY,
+        Name::new("Humidity-driven near-surface mist"),
+    ));
+    commands.spawn((
+        Mesh3d(meshes.add(rainbow_arc_mesh())),
+        MeshMaterial3d(rainbow_material.clone()),
+        Transform::IDENTITY,
+        Name::new("Sunlight and rainfall-conditioned rainbow"),
+    ));
+    commands.insert_resource(AtmosphericOpticalFields { mist_material, rainbow_material });
+}
+
+fn update_atmospheric_optics(
+    atmosphere: Res<AtmosphericState>,
+    fields: Res<AtmosphericOpticalFields>,
+    mut materials: ResMut<Assets<StandardMaterial>>,
+) {
+    if let Some(mut mist) = materials.get_mut(&fields.mist_material) {
+        mist.base_color = Color::srgba(0.82, 0.89, 0.94, atmosphere.effects.mist_density * 0.24);
+    }
+    if let Some(mut rainbow) = materials.get_mut(&fields.rainbow_material) {
+        rainbow.base_color = Color::srgba(1.0, 1.0, 1.0, atmosphere.effects.rainbow_strength * 0.82);
+    }
+}
+
+fn mist_haze_mesh() -> Mesh {
+    const RINGS: usize = 12;
+    const SEGMENTS: usize = 64;
+    const RADIUS: f32 = 15.0;
+    let mut positions = vec![[0.0, 0.55, 0.0]];
+    let mut colours = vec![[0.88, 0.93, 0.97, 0.30]];
+    let mut indices = Vec::with_capacity(RINGS * SEGMENTS * 6);
+    for ring in 1..=RINGS {
+        let radial = ring as f32 / RINGS as f32;
+        let alpha = (1.0 - radial).powi(2) * 0.30;
+        for segment in 0..SEGMENTS {
+            let angle = segment as f32 / SEGMENTS as f32 * std::f32::consts::TAU;
+            positions.push([angle.cos() * RADIUS * radial, 0.55, angle.sin() * RADIUS * radial]);
+            colours.push([0.88, 0.93, 0.97, alpha]);
+        }
+    }
+    for segment in 0..SEGMENTS {
+        let next = (segment + 1) % SEGMENTS;
+        indices.extend_from_slice(&[0, (1 + segment) as u32, (1 + next) as u32]);
+    }
+    for ring in 1..RINGS {
+        let inner = 1 + (ring - 1) * SEGMENTS;
+        let outer = 1 + ring * SEGMENTS;
+        for segment in 0..SEGMENTS {
+            let next = (segment + 1) % SEGMENTS;
+            let a = (inner + segment) as u32;
+            let b = (inner + next) as u32;
+            let c = (outer + segment) as u32;
+            let d = (outer + next) as u32;
+            indices.extend_from_slice(&[a, c, b, b, c, d]);
+        }
+    }
+    let mut mesh = Mesh::new(PrimitiveTopology::TriangleList, RenderAssetUsages::MAIN_WORLD | RenderAssetUsages::RENDER_WORLD);
+    mesh.insert_attribute(Mesh::ATTRIBUTE_POSITION, positions);
+    mesh.insert_attribute(Mesh::ATTRIBUTE_COLOR, colours);
+    mesh.insert_indices(Indices::U32(indices));
+    mesh
+}
+
+fn rainbow_arc_mesh() -> Mesh {
+    const SEGMENTS: usize = 96;
+    const OUTER_RADIUS: f32 = 19.0;
+    const INNER_RADIUS: f32 = 18.2;
+    let mut positions = Vec::with_capacity(SEGMENTS * 4);
+    let mut colours = Vec::with_capacity(SEGMENTS * 4);
+    let mut indices = Vec::with_capacity(SEGMENTS * 6);
+    for segment in 0..SEGMENTS {
+        let a0 = segment as f32 / SEGMENTS as f32 * std::f32::consts::PI;
+        let a1 = (segment + 1) as f32 / SEGMENTS as f32 * std::f32::consts::PI;
+        for angle in [a0, a1] {
+            positions.push([angle.cos() * OUTER_RADIUS, 0.8 + angle.sin() * OUTER_RADIUS, -18.0]);
+            positions.push([angle.cos() * INNER_RADIUS, 0.8 + angle.sin() * INNER_RADIUS, -18.0]);
+            colours.push([1.0, 0.18, 0.08, 0.88]);
+            colours.push([0.48, 0.20, 0.92, 0.88]);
+        }
+        let base = (segment * 4) as u32;
+        indices.extend_from_slice(&[base, base + 2, base + 1, base + 1, base + 2, base + 3]);
+    }
+    let mut mesh = Mesh::new(PrimitiveTopology::TriangleList, RenderAssetUsages::MAIN_WORLD | RenderAssetUsages::RENDER_WORLD);
+    mesh.insert_attribute(Mesh::ATTRIBUTE_POSITION, positions);
+    mesh.insert_attribute(Mesh::ATTRIBUTE_COLOR, colours);
+    mesh.insert_indices(Indices::U32(indices));
+    mesh
 }
 
 fn spawn_cloud_volume(
