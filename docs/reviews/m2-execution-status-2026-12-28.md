@@ -176,3 +176,14 @@ Committed directly to `main` as [d869a06](https://github.com/zharia/uews_simulat
 Exact-head CI [52400980511](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52400980511) and CodeQL [52400980510](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52400980510) were triggered for this candidate. Their outcomes and fresh rendered images must be inspected before accepting the correction. This candidate is not yet verified or visually accepted.
 
 **Next action:** complete the d869a06 exact-head CI/CodeQL gates and inspect its new four-state render. If it materially improves cloud form without artefacts or unacceptable runtime cost, retain it; otherwise correct the measured defect. Do not mark M2 complete while atmospheric events, long-sequence evidence and target-hardware profiling remain open.
+
+
+## Shader runtime failure and correction — 29 December 2026
+
+The latest exact-head CI [52414003380](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52414003380), source `4a107e14cb7fcb1fa26feaa3b06c576a6f828213`, passed Linux compilation and Clippy, Windows compilation/Clippy/tests, Rust 1.97.1 MSRV and dependency policy. The Linux M1 render capture failed because Bevy's WESL parser rejected `assets/shaders/cloud_volume.wesl:58`: `fragment` appeared where the parser expected `::`. Downstream four-state capture, Linux tests and benchmark were skipped. The capture log explicitly recorded the shader pipeline error and refused the image.
+
+Inspection found the precise defect: `cloud_detail()` did not close after `return broad * 0.62 + billow * 0.38;`, so the `@fragment` entry point was parsed inside the preceding function. Added the missing closing brace directly to `main` in [327a854](https://github.com/zharia/uews_simulation_vivarium/commit/327a85498409fc5a350b4787040d9efa054902c0). This is a syntax-only correction; shader calculations and visual parameters are unchanged.
+
+CodeQL [52414003387](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52414003387) passed both analyses on the previous source head, not on `327a854`. The available GitHub repository integration supports file commits but does not expose workflow dispatch; these integration-authored commits do not trigger Actions. Consequently, the correction has **not** yet received exact-head CI, runtime shader validation or fresh visual capture. Do not infer a pass from the preceding run.
+
+M2 remains ACTIVE / NOT ACCEPTED. Outstanding gates: exact-head CI/runtime and four-state capture; human cloud morphology review; deterministic lightning/delayed thunder; humidity-driven mist and conditional rainbows with lifecycle tests; normal-speed and accelerated seeded weather sequences; release benchmark evidence; and physical target-hardware frame-pacing/GPU/memory/power profiling. No M3 work is authorised.
