@@ -238,6 +238,44 @@ if __name__ == "__main__":
     raise SystemExit(main())
 
 
+def find_clearing_dry_period(
+    samples: list[dict[str, object]],
+    after_minute: int,
+    minimum_minutes: int = 60,
+) -> dict[str, int]:
+    """Require a sustained post-thunderstorm interval of genuinely clear, dry weather."""
+    run_start: int | None = None
+    run_end: int | None = None
+    for sample in samples:
+        minute = int(sample["minute"])
+        clear_and_dry = (
+            minute > after_minute
+            and float(sample["rain_rate_mm_per_hour"]) <= 0.15
+            and float(sample["cloud_cover"]) <= 0.44
+            and str(sample["regime"]) in {"Fair", "TradeWind"}
+        )
+        if clear_and_dry:
+            if run_start is None:
+                run_start = minute
+            run_end = minute
+            duration = minute - run_start + 1
+            if duration >= minimum_minutes:
+                return {
+                    "start_minute": run_start,
+                    "end_minute": minute,
+                    "duration_minutes": duration,
+                }
+        else:
+            run_start = None
+            run_end = None
+
+    raise ValueError(
+        "Integrated application did not produce a post-thunderstorm clearing "
+        f"period of at least {minimum_minutes} consecutive minutes "
+        "(rain <= 0.15 mm/h, cloud cover <= 0.44, Fair or TradeWind)"
+    )
+
+
 def validate_integrated_day(samples: list[dict[str, object]]) -> dict[str, object]:
     """Require a complete, unforced production-seed day from the Bevy app."""
     if len(samples) != 1_441:
@@ -267,6 +305,8 @@ def validate_integrated_day(samples: list[dict[str, object]]) -> dict[str, objec
         raise ValueError("Integrated application trace contains no heavy-rain interval")
     if not storm:
         raise ValueError("Integrated application trace contains no thunderstorm cloud/rain interval")
+    first_thunderstorm_minute = int(samples[storm[0]]["minute"])
+    clearing = find_clearing_dry_period(samples, first_thunderstorm_minute)
     return {
         "schema": "vivarium.integrated-weather-sequence.v1",
         "runtime_mode": "Bevy application; production seed; no weather presets",
@@ -275,13 +315,13 @@ def validate_integrated_day(samples: list[dict[str, object]]) -> dict[str, objec
         "regimes_seen": sorted(set(regimes)),
         "first_shower_minute": shower[0],
         "first_heavy_rain_minute": heavy[0],
-        "first_thunderstorm_minute": storm[0],
+        "first_thunderstorm_minute": first_thunderstorm_minute,
         "fair_after_wet": fair_after_wet,
+        "clearing_dry_period": clearing,
         "maximum_cloud_cover": max(float(s["cloud_cover"]) for s in samples),
         "maximum_rain_rate_mm_per_hour": max(float(s["rain_rate_mm_per_hour"]) for s in samples),
         "samples": samples,
     }
-
 
 def record_integrated_day(log_path: Path, output_path: Path) -> dict[str, object]:
     report = validate_integrated_day(parse_samples(log_path))
