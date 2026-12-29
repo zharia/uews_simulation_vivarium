@@ -1876,3 +1876,10 @@ CI [52388053974](https://github.com/zharia/uews_simulation_vivarium/actions/runs
 CI [52423667246](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52423667246) exposed a Windows test failure in the lower-cumulus vertical-body assertion; Linux compile/Clippy and Windows compile/Clippy had passed. The source correction [9e55fbd](https://github.com/zharia/uews_simulation_vivarium/commit/9e55fbd6aaa5fa989b658dec558dd24fe453058a) broadens the lower condensate envelope (sigma 2.35 → 3.2 grid layers) to retain adjacent-layer body. This is not yet verified. The new exact-head CI/CodeQL and its render artefacts must be inspected before the morphology gate can close.
 
 **M2 remains ACTIVE / NOT ACCEPTED.** Remaining gates: professional cloud morphology, lightning with distance-delayed thunder, humidity/temperature-driven mist, conditional rainbows, deterministic normal-speed and accelerated sequences, and physical target-hardware GPU/frame-pacing/memory/power measurements. Hosted llvmpipe data is not target-hardware evidence.
+
+
+### 29 December 2026 — atmospheric effects and visual review
+
+The 9e55fbd exact-head Linux/Windows CI, MSRV, dependency policy and CodeQL passed. Its four rendered captures were reviewed: cloud volumes remain cropped at the top of the observer frame and visually too rounded/isolated; do not accept the cloud morphology gate.
+
+The new deterministic atmospheric-effects model and fixed-world-time wiring are recorded in the [M2 execution review](reviews/m2-execution-status-2026-12-28.md). It models seeded lightning, distance-delayed thunder, mist and rainbow conditions, and connects flash intensity to the cloud shader. Thunder audio and visible mist/rainbow renderers remain outstanding. A lowered cloud-volume placement is now committed but awaits fresh exact-head render evidence. Long unattended/accelerated application sequences and physical target-hardware profiling remain open. M2 is still ACTIVE / NOT ACCEPTED.
