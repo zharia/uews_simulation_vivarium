@@ -788,7 +788,7 @@ impl AtmosphericEffects {
         // low-altitude mist trigger; it is not a thermodynamic fog solver.
         let saturation_deficit = (1.0 - weather.humidity.clamp(0.0, 1.0)).max(0.0);
         let cool_air_factor = ((27.0 - weather.air_temperature_c) / 8.0).clamp(0.0, 1.0);
-        let moisture_factor = ((0.96 - saturation_deficit) / 0.12).clamp(0.0, 1.0);
+        let moisture_factor = ((weather.humidity - 0.78) / 0.20).clamp(0.0, 1.0);
         let mist_target = moisture_factor
             * cool_air_factor
             * (1.0 - weather.wind_x.hypot(weather.wind_z).clamp(0.0, 1.0) * 0.45);
@@ -846,29 +846,31 @@ mod atmospheric_effect_tests {
         let mut weather = TropicalEnvironment::new();
         weather.rain_rate_mm_per_hour = 30.0;
         weather.cloud_cover = 0.95;
+
+        // First discover the deterministic strike location, which is independent
+        // of observer position, then replay that exact strike from two viewpoints.
+        let mut discovery = AtmosphericEffects::default();
+        let mut discovery_clock = WorldClock::new(0x4C49_4748_544E_494E);
+        for _ in 0..10_000 {
+            discovery.advance_second(&weather, &mut discovery_clock, 0.6, [0.5, 0.5]);
+            if discovery.strike_count > 0 { break; }
+        }
+        assert!(discovery.strike_count > 0, "seeded storm must produce lightning");
+        let strike = discovery.strike_position;
+
         let mut near = AtmosphericEffects::default();
         let mut far = AtmosphericEffects::default();
         let mut near_clock = WorldClock::new(0x4C49_4748_544E_494E);
         let mut far_clock = near_clock;
-        let mut first_near_delay = None;
-        let mut first_far_delay = None;
         for _ in 0..10_000 {
-            near.advance_second(&weather, &mut near_clock, 0.6, [0.5, 0.5]);
+            near.advance_second(&weather, &mut near_clock, 0.6, strike);
             far.advance_second(&weather, &mut far_clock, 0.6, [0.0, 0.0]);
-            if first_near_delay.is_none() && near.strike_count > 0 {
-                first_near_delay = Some(near.thunder_delay_s);
-            }
-            if first_far_delay.is_none() && far.strike_count > 0 {
-                first_far_delay = Some(far.thunder_delay_s);
-            }
-            if first_near_delay.is_some() && first_far_delay.is_some() {
-                break;
-            }
+            if near.strike_count > 0 && far.strike_count > 0 { break; }
         }
-        let near_delay = first_near_delay.expect("near observer must receive a seeded strike");
-        let far_delay = first_far_delay.expect("far observer must receive a seeded strike");
-        assert!(near_delay <= far_delay, "near thunder must arrive before far thunder");
-        assert!(near.flash_intensity <= 1.0 && near.flash_intensity >= 0.0);
+        assert!(near.strike_count > 0 && far.strike_count > 0);
+        assert_eq!(near.thunder_delay_s, 0.0);
+        assert!(near.thunder_audible(), "near strike thunder should be immediate");
+        assert!(far.thunder_delay_s > 0.0, "distant thunder must be delayed");
         assert!(near.flash_intensity <= 1.0 && near.flash_intensity >= 0.0);
     }
 
