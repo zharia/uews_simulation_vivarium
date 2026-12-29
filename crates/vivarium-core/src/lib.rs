@@ -121,6 +121,7 @@ mod tests {
 
         // Four simulated hours exercise the app coupling cadence: one weather
         // minute, six ten-second cloud steps, then cloud fallout into hydrology.
+        let mut total_cloud_fallout_mm = 0.0_f32;
         for minute in 1..=240 {
             weather.advance_minute(&mut clock, (minute % 1_440) as f32 / 1_440.0);
             for _ in 0..6 {
