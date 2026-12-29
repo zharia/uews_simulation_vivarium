@@ -72,8 +72,8 @@ impl CloudDomain {
                     // vertical envelope. A layer-wide constant produced broad,
                     // pancake-like condensate slabs even though the horizontal
                     // columns were spatially separated.
-                    let lower_vertical = (-((y as f32 - 2.0) / 1.55).powi(2)).exp();
-                    let upper_vertical = (-((y as f32 - 9.2) / 1.25).powi(2)).exp();
+                    let lower_vertical = (-((y as f32 - 2.6) / 2.35).powi(2)).exp();
+                    let upper_vertical = (-((y as f32 - 8.9) / 1.95).powi(2)).exp();
                     let lower_cloud = lower_plume * lower_vertical;
                     let upper_cloud = upper_plume * upper_vertical;
                     let (warm, moisture) = (
@@ -414,6 +414,10 @@ mod tests {
         assert!(
             layer_max[upper_peak] > layer_max[11] * 1.5,
             "upper turret should taper towards its top"
+        );
+        assert!(
+            layer_max[lower_peak + 1] > layer_max[lower_peak] * 0.55,
+            "lower cumulus should retain vertical body rather than collapse into a thin disc"
         );
     }
 
