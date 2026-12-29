@@ -1765,6 +1765,28 @@ The formatting-only correction was committed at `0439fac`; its CI/CodeQL run was
 **M2 remains ACTIVE.** The environmental model now has causal hydrology and drives water and lighting; it is not yet a completed, accepted vertical slice.
 
 
+
+## M2 renderer overhaul verification — 29 December 2026
+
+The prior fair/overcast/rain/storm captures were rejected by visual review. They demonstrated state differences but not professional cloud morphology or a convincing thunderstorm. The renderer was changed directly on `main`:
+
+- [`febcdc6`](https://github.com/zharia/uews_simulation_vivarium/commit/febcdc62848def9859175caf87ce6bd5dd2c6fc5): continuous interpolated 3-D value noise, domain warping, broad/billow/fine cloud detail, revised volumetric extinction and lighting, and a 64-step raymarch.
+- [`53333b3`](https://github.com/zharia/uews_simulation_vivarium/commit/53333b372ffa613df0dc186033745b13240e6cc0): replaced the trigonometric hash with an arithmetic hash to reduce per-sample shader cost.
+
+Exact-source CI [52413167136](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52413167136) has passed Linux formatting, action-pin and runtime-script validation, compilation, Clippy, Windows compile/Clippy/tests, Rust 1.97.1 MSRV and dependency policy. The Linux job is currently at the actual Bevy/Mesa application smoke capture; the four weather-state captures, Linux test suite and performance artifact are downstream and not yet complete. CodeQL [52413165729](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52413165729) is still running. No shader-runtime or visual pass is claimed until those steps complete.
+
+The current CI renderer is Mesa llvmpipe software Vulkan. It validates shader compilation/runtime compatibility and provides reproducible captures, but it cannot establish physical target-GPU frame pacing, GPU cost or power. M2 therefore remains ACTIVE. A human visual review of the new four-state captures is still mandatory; image-difference checks only establish that states differ, not that they look good.
+
+Outstanding acceptance work remains:
+1. Inspect new fair/overcast/rain/storm captures and refine cloud morphology/lighting until they meet the Visual Style Guide.
+2. Add deterministic lightning and delayed thunder with bounded, replayable event lifecycles and tests.
+3. Add humidity/temperature-driven mist and scene-conditioned rainbow activation/expiry, with lifecycle tests.
+4. Complete normal-speed and accelerated unattended weather sequences across calm, trade-wind, overcast, shower, heavy rain, thunderstorm and clearing.
+5. Profile physical target hardware for frame pacing, GPU cost, memory and idle/active power; CI software-renderer figures are not substitutes.
+6. Preserve the reduced warm-cloud model limitations: no ice phase, pressure projection, resolved turbulence, drop-size distribution or external meteorological calibration.
+
+M3 remains PENDING. No milestone acceptance is inferred from the shader commits or software-renderer CI alone.
+
 ## M2 compile-gate correction — 28 December 2026
 
 Exact-head CI [52202614377](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52202614377) completed with failures on Windows, Linux and Rust 1.97.1. Formatting and dependency-policy checks passed; CodeQL [52202614345](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52202614345) passed. The compile failure was isolated to the application test module: the weather-lighting regression test called the module-private `weather_light_response` helper without importing it, and used `Vec2` without bringing that Bevy type into the test prelude. The production helper and runtime call site were present; this was a test-scope import defect, not a weather-model or shader error.
