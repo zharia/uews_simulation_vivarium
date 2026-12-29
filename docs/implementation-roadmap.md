@@ -1869,3 +1869,10 @@ CI [52388053974](https://github.com/zharia/uews_simulation_vivarium/actions/runs
 - **Exact-head revalidation:** push-triggered CI [52417524235](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52417524235) and CodeQL [52417524554](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52417524554) have now started on `327a854`. At the last poll, MSRV and dependency policy passed; Linux compilation, Windows quality and both CodeQL analyses were still running. Runtime shader validation, fresh captures, Linux tests and the benchmark remain unverified. The preceding failed run is not validation of this correction.
 
 **Current disposition:** M2 ACTIVE / NOT ACCEPTED. The next mandatory gate is an exact-head Linux Bevy launch and shader/pipeline capture on `327a854`, followed by inspection of fresh weather captures, Linux tests and benchmark. Lightning/thunder, mist/rainbows, unattended sequence evidence and physical target-hardware profiling remain outstanding. No M3 work is authorised.
+
+
+### Latest M2 source correction — 29 December 2026
+
+CI [52423667246](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52423667246) exposed a Windows test failure in the lower-cumulus vertical-body assertion; Linux compile/Clippy and Windows compile/Clippy had passed. The source correction [9e55fbd](https://github.com/zharia/uews_simulation_vivarium/commit/9e55fbd6aaa5fa989b658dec558dd24fe453058a) broadens the lower condensate envelope (sigma 2.35 → 3.2 grid layers) to retain adjacent-layer body. This is not yet verified. The new exact-head CI/CodeQL and its render artefacts must be inspected before the morphology gate can close.
+
+**M2 remains ACTIVE / NOT ACCEPTED.** Remaining gates: professional cloud morphology, lightning with distance-delayed thunder, humidity/temperature-driven mist, conditional rainbows, deterministic normal-speed and accelerated sequences, and physical target-hardware GPU/frame-pacing/memory/power measurements. Hosted llvmpipe data is not target-hardware evidence.
