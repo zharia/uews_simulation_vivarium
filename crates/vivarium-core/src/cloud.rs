@@ -69,18 +69,28 @@ impl CloudDomain {
                     // vertical centre and width: the resulting field has a broad
                     // ragged underside, unequal cauliflower turrets and shoulders
                     // rather than three detached, spherical Gaussian puffs.
-                    let west = plume(0.19, 0.25, 0.26, 0.27);
-                    let central = plume(0.49, 0.72, 0.27, 0.26);
-                    let east = plume(0.80, 0.34, 0.25, 0.28);
+                    let west = plume(0.19, 0.25, 0.21, 0.22);
+                    let central = plume(0.49, 0.72, 0.20, 0.19);
+                    let east = plume(0.80, 0.34, 0.20, 0.22);
                     let height = y as f32;
-                    let west_column = west * (-((height - 2.4) / 3.7).powi(2)).exp();
-                    let central_column = central * (-((height - 3.5) / 3.0).powi(2)).exp();
-                    let east_column = east * (-((height - 2.8) / 4.1).powi(2)).exp();
-                    let lower_base = (-((height - 1.8) / 2.1).powi(2)).exp();
+                    let west_column = west * (-((height - 2.2) / 2.1).powi(2)).exp();
+                    let central_column = central * (-((height - 3.3) / 2.2).powi(2)).exp();
+                    let east_column = east * (-((height - 2.6) / 2.4).powi(2)).exp();
+                    // Keep the lower bridge attached to the convective cells.
+                    // A height-only base filled the entire horizontal volume and
+                    // rendered as a broad, detached stratiform disc. The narrow
+                    // oblique bridge preserves shoulder continuity without
+                    // depositing condensate across empty sky.
+                    let bridge = plume(0.50, 0.49, 0.46, 0.14);
+                    let lower_base = (0.04 * west
+                        + 0.05 * central
+                        + 0.04 * east
+                        + 0.90 * bridge)
+                        * (-((height - 1.7) / 1.5).powi(2)).exp();
                     let lower_cloud = (0.82 * west_column
                         + 0.94 * central_column
                         + 0.76 * east_column
-                        + 0.11 * lower_base)
+                        + lower_base)
                         .clamp(0.0, 1.25);
                     let upper_plume = plume(0.70, 0.31, 0.19, 0.18) * 0.82;
                     let upper_vertical = (-((height - 8.7) / 2.25).powi(2)).exp();
