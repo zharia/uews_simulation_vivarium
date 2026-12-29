@@ -895,8 +895,8 @@ mod environment_tests {
             )
         }
 
-        let first = replay(0x5745_4154_4845_52);
-        let second = replay(0x5745_4154_4845_52);
+        let first = replay(0x0057_4541_5448_4552);
+        let second = replay(0x0057_4541_5448_4552);
         assert_eq!(first, second, "the unattended lifecycle must replay exactly from its seed");
         assert_eq!(
             first.0,
