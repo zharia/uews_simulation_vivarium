@@ -14,7 +14,7 @@ var<uniform> volume_weather: vec4<f32>;
 @group(constants::MATERIAL_BIND_GROUP) @binding(5)
 var<uniform> volume_illumination: vec4<f32>;
 
-const RAY_STEPS: u32 = 64u;
+const RAY_STEPS: u32 = 48u;
 
 fn hash_noise(p: vec3<f32>) -> f32 {
     var q = fract(p * vec3<f32>(0.1031, 0.1030, 0.0973));
@@ -42,17 +42,17 @@ fn value_noise(p: vec3<f32>) -> f32 {
 }
 
 fn cloud_detail(p: vec3<f32>) -> f32 {
+    // One low-cost vector warp and two interpolated octaves retain organic
+    // billow structure without multiplying software-renderer cost per ray step.
     let warp = vec3<f32>(
-        value_noise(p * 0.075 + vec3<f32>(13.1, 2.7, 8.4)),
-        value_noise(p * 0.075 + vec3<f32>(4.2, 17.3, 1.8)),
-        value_noise(p * 0.075 + vec3<f32>(9.7, 5.1, 19.2))
+        hash_noise(p * 0.075 + vec3<f32>(13.1, 2.7, 8.4)),
+        hash_noise(p * 0.075 + vec3<f32>(4.2, 17.3, 1.8)),
+        hash_noise(p * 0.075 + vec3<f32>(9.7, 5.1, 19.2))
     ) - vec3<f32>(0.5);
-    let q = p + warp * 3.0;
-    let broad = value_noise(q * 0.16);
-    let billow = value_noise(q * 0.39 + vec3<f32>(7.0, 3.0, 11.0));
-    let fine = value_noise(q * 0.82 + vec3<f32>(17.0, 13.0, 5.0));
-    return broad * 0.52 + billow * 0.33 + fine * 0.15;
-}
+    let q = p + warp * 2.4;
+    let broad = value_noise(q * 0.18);
+    let billow = value_noise(q * 0.46 + vec3<f32>(7.0, 3.0, 11.0));
+    return broad * 0.62 + billow * 0.38;
 
 @fragment
 fn fragment(in: VertexOutput) -> @location(0) vec4<f32> {
