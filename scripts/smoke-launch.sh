@@ -38,8 +38,6 @@ env -u VIVARIUM_WEATHER_CAPTURE_PRESET VIVARIUM_WEATHER_OBSERVATION=1 \
 status=$?
 set -e
 
-cat "$log_file"
-
 if [[ "$status" -ne 0 ]]; then
   echo "Headless render capture or application startup failed (exit: $status)." >&2
   exit "$status"
