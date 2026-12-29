@@ -568,3 +568,43 @@ The Windows Clippy pass on c87117b caught only uneven hexadecimal byte grouping 
 ### Exact-head validation update — 29 December 2026, 13:10 UTC
 
 For code head [e231841](https://github.com/zharia/uews_simulation_vivarium/commit/e2318412f580ba04f0cad482b8891253e6804c51): Windows compilation, Clippy and all tests passed (37 application tests; 42 core tests). The new unattended lifecycle regression passed. MSRV and dependency policy passed. Both CodeQL analyses passed in [52526278863](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52526278863). Linux formatting, compilation and Clippy passed; the Linux Bevy smoke-render/capture step remains active in [CI 52526278900](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52526278900), so no new weather screenshots or performance artifact have yet been accepted.
+
+
+## Consolidated M2 evidence — 29 December 2026, 17:04 SAST
+
+### Natural weather lifecycle
+
+The weather evolution was audited beyond the original staged test. The old wind equation accumulated a permanent drift, holding the broad regime in trade-wind conditions; it also lacked a sufficient recovery path after wet periods. The model now relaxes wind toward a prevailing tropical vector, includes wind-driven drying, and couples an established rain core to a storm-cloud response. The first-hour regression now owns cloud-onset acceptance; a separate full-day regression owns the heavy-rain and thunderstorm requirements.
+
+The full-day test starts from TropicalEnvironment::new() and does not alter weather fields, wind, cloud cover, rain rate or shower position. Over 1,440 unattended logical minutes it requires fair, trade-wind, unsettled and wet regimes, heavy rain, storm cloud cover, lightning, at least one delayed audible-thunder interval, measurable accumulated rainfall and runoff. Weather and electrical events share the same seeded random clock. Two complete runs must compare identically.
+
+- Weather evolution: [a85b57a](https://github.com/zharia/uews_simulation_vivarium/commit/a85b57a3addf5d98a3728e6bf59ebd625458ff13)
+- Formatting: [6222950](https://github.com/zharia/uews_simulation_vivarium/commit/6222950078e210ff2d9fdd196f4bd4329c72450b)
+- First-hour/full-day test separation: [03e0896](https://github.com/zharia/uews_simulation_vivarium/commit/03e0896c1b074acb3cea2828a960c0c997577548)
+- Exact-head CI [52540986874](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52540986874) and CodeQL [52540986901](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52540986901) passed. Windows recorded 37 application tests and 43 core tests, including both unforced weather regressions.
+
+### Cloud morphology: rejected captures and current candidate
+
+The successful 03e0896 CI produced all four weather captures. Visual inspection rejected the cloud result: the central crown was pushed to the top edge and appeared as a tiny detached remnant, while the two side clouds remained disconnected. Automated image validity and pairwise-difference checks did not detect this morphological failure. The rejected image evidence is artifact [18153848185](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52540986874/artifacts/18153848185).
+
+The current source candidate [932efd4](https://github.com/zharia/uews_simulation_vivarium/commit/932efd4ac4b42c5c8a5e43349957ca666cf1e1dd) brings the central lower plume back from vertical centre 6.1 to 4.8, lowers the side plume centres to layer 2.0, slightly narrows the side cores, thickens the lower condensate bridge, and moves the small elevated plume down to 7.8. The existing height-separation, vertical-taper, three-cell separation, bridge-liquid and upper-layer continuity thresholds have not been relaxed.
+
+For 932efd4, Windows compilation/Clippy and all 80 tests passed (37 application; 43 core); MSRV, dependency policy and CodeQL passed. Linux formatting, compilation and Clippy passed; the live Bevy smoke/render stage is still running in [CI 52545833656](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52545833656). **No visual acceptance is claimed for 932efd4 until its own four-state images are inspected.**
+
+### Performance evidence and its boundary
+
+The completed 03e0896 benchmark artifact [18153608799](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52540986874/artifacts/18153608799) records 3,483.472 cloud-solver steps/s for the 24×12×24 grid (24.08 million cell updates/s) and 6.82 million 16-cell hydrology minutes/s. These are hosted-CPU domain benchmarks.
+
+The corresponding rendering observations ran on Mesa llvmpipe software Vulkan: approximately 3.7 CPU cores consumed and 558–563 MiB RSS during the four-state windows. They are not target-GPU measurements, nor do they establish power draw or frame pacing on the intended hardware.
+
+### M2 disposition
+
+- Unforced seeded 24-hour weather evolution and deterministic replay: **implemented and CI-tested**.
+- Staged weather/hydrology aftermath and recovery: **CI-tested**.
+- Cloud morphology: **OPEN / NOT ACCEPTED**, pending manual review of the exact-head 932efd4 captures.
+- Normal-speed unattended variation with recorded weather-state observations: **OPEN**. The full-day test is deterministic simulation evidence, not a normal-speed visual observation.
+- Audible thunder on a real audio-capable output device: **OPEN**. WAV validity and logical one-shot/delay tests do not establish physical audibility; hosted Linux reported no audio device.
+- Target-GPU frame pacing, memory and idle/active power: **OPEN**. llvmpipe evidence is not a substitute.
+- Reduced warm-cloud model limitations remain explicit; this is not a complete or calibrated numerical weather model.
+
+**M2 remains ACTIVE / NOT ACCEPTED. M3 remains PENDING.**
