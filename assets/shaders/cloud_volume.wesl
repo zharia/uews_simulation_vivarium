@@ -53,6 +53,7 @@ fn cloud_detail(p: vec3<f32>) -> f32 {
     let broad = value_noise(q * 0.18);
     let billow = value_noise(q * 0.46 + vec3<f32>(7.0, 3.0, 11.0));
     return broad * 0.62 + billow * 0.38;
+}
 
 @fragment
 fn fragment(in: VertexOutput) -> @location(0) vec4<f32> {
