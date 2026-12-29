@@ -1964,3 +1964,8 @@ Exact-head CI [52508367711](https://github.com/zharia/uews_simulation_vivarium/a
 The next source correction is [7d48237](https://github.com/zharia/uews_simulation_vivarium/commit/7d482377f681c88ad1699e965255ba8da267151a), which strengthens the localized solver condensate shoulders and raises their vertical body without widening them into a scene-wide sheet. Exact-head CI [52512905287](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52512905287) and CodeQL [52512905208](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52512905208) are pending. Do not accept until the new images are inspected.
 
 M2 remains ACTIVE / NOT ACCEPTED. The unattended seven-regime sequence, audible thunder on an audio-capable runtime, and target-GPU/frame-pacing/memory/power profile remain outstanding. M3 remains PENDING.
+
+
+## Cloud morphology regression and correction — 29 December 2026
+
+The initial stronger-bridge candidate [7d48237](https://github.com/zharia/uews_simulation_vivarium/commit/7d482377f681c88ad1699e965255ba8da267151a) failed two existing cloud morphology tests because the increased lower-base strength/spread flattened the cloud field. The tests were retained unchanged. Corrected candidate [c5fcd92](https://github.com/zharia/uews_simulation_vivarium/commit/c5fcd929352072b453d126a18b630a230ddc2a5c) uses a smaller localised bridge increase and restores the narrower vertical profile. Exact-head CI [52513404840](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52513404840) and CodeQL [52513404742](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52513404742) are pending. Fresh render inspection remains mandatory; M2 is not accepted.
