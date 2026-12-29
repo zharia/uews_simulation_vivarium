@@ -189,7 +189,7 @@ from pathlib import Path
 
 log_path, output_path, end_frame, end_output = map(Path, sys.argv[1:])
 pattern = re.compile(
-    r"WEATHER_OBSERVATION minute=(?P<minute>\\d+) regime=(?P<regime>[A-Za-z]+) "
+    r"WEATHER_OBSERVATION minute=(?P<minute>\d+) regime=(?P<regime>[A-Za-z]+) "
     r"temp_c=(?P<temperature>[-+0-9.eE]+) humidity=(?P<humidity>[-+0-9.eE]+) "
     r"cloud=(?P<cloud>[-+0-9.eE]+) rain_mm_per_hour=(?P<rain>[-+0-9.eE]+) "
     r"wind_x=(?P<wind_x>[-+0-9.eE]+) wind_z=(?P<wind_z>[-+0-9.eE]+)"
@@ -240,7 +240,7 @@ report = {
     "start_frame": "vivarium-m1.png",
     "end_frame": end_output.name,
 }
-output_path.write_text(json.dumps(report, indent=2) + "\\n", encoding="utf-8")
+output_path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
 print(
     f"Verified normal-speed weather observation: {len(samples)} samples over "
     f"world minutes {minutes[0]}–{minutes[-1]}; regimes={regimes}; "
