@@ -12,7 +12,7 @@ homepage = "https://github.com/zharia/uews_simulation_vivarium"
 authors = ["Zharia contributors"]
 
 [workspace.dependencies]
-bevy = "0.20.1"
+bevy = { version = "0.20.1", features = ["wav"] }
 
 [profile.dev]
 opt-level = 1
