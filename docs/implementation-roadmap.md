@@ -1996,3 +1996,14 @@ The condensate-preserving shader correction [8547cc5](https://github.com/zharia/
 Measured release-mode cloud solver throughput is 3,632 steps/s on the 24×12×24 grid; surface hydrology completes the 16-cell/10,000-minute benchmark in 1.332 ms. These are CPU benchmark results. The render/runtime captures use Mesa llvmpipe and do not satisfy target-GPU performance or power gates.
 
 M2 remains ACTIVE / NOT ACCEPTED; M3 remains PENDING. Outstanding M2 gates are: (1) final cloud-morphology review; (2) integrated deterministic unattended/accelerated weather-sequence evidence; (3) audible delayed one-shot thunder on a real audio-capable runtime; and (4) target-GPU frame-time, memory and idle/active power profiling. Full detail: [M2 execution record](reviews/m2-execution-status-2026-12-28.md).
+
+
+## M2 evidence update — 29 December 2026, 17:04 SAST
+
+The weather model now has a passing unforced 24-hour seeded regression: it progresses through fair, trade-wind, unsettled and wet regimes, reaches heavy rain and thunderstorm electrical activity, produces rainfall/runoff, and replays exactly from the same seed. The weather correction is in a85b57a; the first-hour cloud-onset test and full-day weather acceptance were separated in 03e0896. Exact-head CI 52540986874 and CodeQL 52540986901 passed, with 37 application tests and 43 core tests.
+
+The first corrected cloud candidate, 03e0896, still failed visual acceptance. Its fresh overcast/rain/storm captures placed the central crown against the top edge and left the side clouds disconnected. Current code head 932efd4 lowers the central plume, side peaks and elevated formation, and strengthens the lower bridge without reducing existing morphology thresholds. Windows compilation, Clippy and tests pass; MSRV, dependency policy and CodeQL pass. Exact-head Linux CI 52545833656 is still in its Bevy smoke-render stage. Do not mark cloud shape accepted until its own four-state images are inspected.
+
+Benchmark 03e0896 measured 3,483.472 solver steps/s on the 24×12×24 cloud grid and 6.82 million 16-cell hydrology minutes/s on hosted CPU. The render evidence is Mesa llvmpipe: it is not target-GPU, frame-pacing or power evidence. Hosted CI also has no audio device, so physical thunder audibility remains open.
+
+**M2 remains ACTIVE / NOT ACCEPTED.** Outstanding exits: exact-head cloud visual acceptance; normal-speed unattended visual observation with recorded natural weather progression; thunder playback on an audio-capable runtime; target-GPU frame pacing, memory and idle/active power measurements. M3 remains PENDING. The detailed audit and evidence are in [the M2 execution record](reviews/m2-execution-status-2026-12-28.md).
