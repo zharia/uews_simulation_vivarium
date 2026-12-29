@@ -496,3 +496,23 @@ The release-mode benchmark measured 360 cloud steps on a 24 × 12 × 24 grid in 
 4. Profile GPU time, frame pacing, GPU memory and idle/active power on the actual target hardware. Hosted llvmpipe cannot satisfy this gate.
 
 **Disposition: M2 ACTIVE / NOT ACCEPTED. M3 remains PENDING.** The bridge correction is validated; the project is not complete and no remaining gate is waived.
+
+
+## Cumulus morphology regression and correction — 29 December 2026, 12:50 UTC
+
+The fresh four-state captures from the exact-head 8547cc5 run establish that the bridge is continuous but the cloud still reads as a smooth, broad horizontal canopy. This is a visual failure, despite the prior bridge-continuity pass. The four images and runtime records are in artifact [18143736910](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52515675727/artifacts/18143736910).
+
+The first observer-scale seed-geometry retune was committed in [910e10c](https://github.com/zharia/uews_simulation_vivarium/commit/910e10cc969cb2777cbbe2075c602854e85200a9), followed by a local bridge-moisture adjustment in [b6f6540](https://github.com/zharia/uews_simulation_vivarium/commit/b6f6540b91bce19a2ce1c5390417b69ae9cc59a8). That candidate exposed three regressions in the existing cloud-shape tests: the central turret no longer had a higher peak than the western shoulder, lower/elevated formations lost horizontal separation, and the lower cloud profile no longer tapered sufficiently. Those tests were retained unchanged.
+
+Source inspection isolated the cause: the broadened vertical profiles and an altitude-unbounded bridge vapour excess filled the central column and obscured the intended height hierarchy. Candidate [b078a05](https://github.com/zharia/uews_simulation_vivarium/commit/b078a05d3169e76fd55fb72a9564306de221950e) narrows the west/east/central vertical profiles, raises the central turret, relocates the elevated formation away from the lower eastern column, and confines bridge moisture to the lower bridge layer outside the plume cores. The Linux job for that candidate stopped at rustfmt before compilation; Windows validation was cancelled by the subsequent formatting-only commit.
+
+The formatting correction is [80b0640](https://github.com/zharia/uews_simulation_vivarium/commit/80b0640e47b57097c970b1e52ce28af58572cae2). Its exact-head CI [52523998523](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52523998523) and CodeQL [52523998484](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52523998484) are pending. **No morphology test or visual gate is claimed to pass at this checkpoint.** Fresh fair, overcast, rain and storm captures must be inspected before the next shape change.
+
+### Current disposition
+
+- Cloud solver and renderer morphology: **OPEN / NOT ACCEPTED** pending exact-head test results and fresh captures.
+- Deterministic full weather lifecycle: existing seeded-history and four-hour coupled tests are useful but do not yet constitute the requested unattended lifecycle record.
+- Thunder audio: WAV validity and logical one-shot tests pass; actual output-device audibility remains unverified.
+- Hardware profiling: llvmpipe measurements are not target-GPU or power evidence.
+
+**M2 remains ACTIVE / NOT ACCEPTED. M3 remains PENDING.**
