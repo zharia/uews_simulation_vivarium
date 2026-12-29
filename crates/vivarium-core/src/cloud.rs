@@ -64,18 +64,17 @@ impl CloudDomain {
                         let dz = (normal_z - centre_z) / width_z;
                         (-(dx * dx + dz * dz)).exp()
                     };
-                    // Place the lower columns at nearly equal camera depth. The former diagonal
-                    // depth layout projected their unequal physical heights onto
-                    // almost one screen-space line from the fixed observer, making
-                    // three columns read as a flat canopy. Retain a slight depth
-                    // stagger so the connecting condensate shoulders remain oblique.
-                    let west = plume(0.19, 0.45, 0.13, 0.14);
-                    let central = plume(0.49, 0.55, 0.13, 0.13);
-                    let east = plume(0.80, 0.47, 0.13, 0.14);
+                    // Keep three compact lower cores in a narrow camera-depth band. Their
+                    // horizontal radii are deliberately smaller than half the
+                    // inter-core spacing, so the renderer sees distinct turrets
+                    // rather than one pre-merged horizontal canopy.
+                    let west = plume(0.19, 0.45, 0.10, 0.11);
+                    let central = plume(0.49, 0.55, 0.10, 0.10);
+                    let east = plume(0.80, 0.47, 0.10, 0.11);
                     let height = y as f32;
-                    let west_column = west * (-((height - 2.2) / 1.9).powi(2)).exp();
-                    let central_column = central * (-((height - 4.8) / 1.8).powi(2)).exp();
-                    let east_column = east * (-((height - 2.6) / 2.0).powi(2)).exp();
+                    let west_column = west * (-((height - 2.2) / 1.65).powi(2)).exp();
+                    let central_column = central * (-((height - 6.1) / 1.6).powi(2)).exp();
+                    let east_column = east * (-((height - 2.5) / 1.65).powi(2)).exp();
                     // Join the three convective cells with narrow, oblique
                     // condensate shoulders. A broad shelf would erase the distinct
                     // turret silhouette; these segment-shaped links follow the
@@ -90,10 +89,11 @@ impl CloudDomain {
                             .clamp(0.0, 1.0);
                         let dx = normal_x - (start_x + projection * segment_x);
                         let dz = normal_z - (start_z + projection * segment_z);
-                        (-(dx * dx + dz * dz) / (0.12 * 0.12)).exp()
+                        (-(dx * dx + dz * dz) / (0.075 * 0.075)).exp()
                     };
-                    // Keep two narrow oblique condensate shoulders between the plume cores.
-                    // Their moisture is confined to the lower cloud-base layer below.
+                    // Keep two thin oblique condensate shoulders between the plume cores.
+                    // Their narrower footprint preserves visible gaps above the
+                    // common low base instead of filling the whole horizontal span.
                     let bridge = 0.34
                         * (bridge_segment(0.19, 0.45, 0.49, 0.55)
                             + bridge_segment(0.49, 0.55, 0.80, 0.47));
@@ -103,7 +103,7 @@ impl CloudDomain {
                     // excess was applied at every altitude, creating a vertical
                     // condensate column above the central core and flattening the
                     // apparent turret hierarchy.
-                    let bridge_vertical = (-((height - 1.9) / 2.0).powi(2)).exp();
+                    let bridge_vertical = (-((height - 1.7) / 1.65).powi(2)).exp();
                     let bridge_shoulder = bridge * (1.0 - lower_plume).clamp(0.0, 1.0);
                     let lower_base = (0.04 * west + 0.05 * central + 0.04 * east + bridge_shoulder)
                         * bridge_vertical;
@@ -112,8 +112,8 @@ impl CloudDomain {
                         + 0.76 * east_column
                         + lower_base)
                         .clamp(0.0, 1.25);
-                    let upper_plume = plume(0.78, 0.86, 0.13, 0.13) * 0.82;
-                    let upper_vertical = (-((height - 8.7) / 2.25).powi(2)).exp();
+                    let upper_plume = plume(0.78, 0.86, 0.11, 0.11) * 0.82;
+                    let upper_vertical = (-((height - 8.7) / 1.95).powi(2)).exp();
                     let upper_cloud = upper_plume * upper_vertical;
                     let (warm, moisture) = (
                         0.62 * lower_cloud + 0.34 * upper_cloud,
@@ -414,8 +414,8 @@ mod tests {
         let west_peak = peak_height(5, 11);
         let central_peak = peak_height(12, 13);
         let east_peak = peak_height(19, 11);
-        assert!(central_peak > west_peak, "central turret should rise above the western shoulder");
-        assert!(central_peak > east_peak, "central turret should rise above the eastern shoulder");
+        assert!(central_peak >= west_peak + 3, "central turret must rise at least three layers above the western shoulder");
+        assert!(central_peak >= east_peak + 3, "central turret must rise at least three layers above the eastern shoulder");
         let bridge = domain.cell(15, 3, 12).unwrap().liquid_g_kg;
         let western_link = domain.cell(8, 3, 12).unwrap().liquid_g_kg;
         let eastern_link = domain.cell(16, 3, 12).unwrap().liquid_g_kg;
