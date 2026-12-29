@@ -563,3 +563,8 @@ The camera-space calculation makes this visible in numbers. With the previous lo
 ### Seed literal lint correction — 29 December 2026, 13:02 UTC
 
 The Windows Clippy pass on c87117b caught only uneven hexadecimal byte grouping in the new deterministic lifecycle test. Both occurrences were rewritten as the equivalent value `0x0057_4541_5448_4552` in [e231841](https://github.com/zharia/uews_simulation_vivarium/commit/e2318412f580ba04f0cad482b8891253e6804c51). No model values, event sequence, assertions or thresholds changed. The c87117b workflow was superseded before Linux render captures uploaded; e231841 is the new exact code head for validation.
+
+
+### Exact-head validation update — 29 December 2026, 13:10 UTC
+
+For code head [e231841](https://github.com/zharia/uews_simulation_vivarium/commit/e2318412f580ba04f0cad482b8891253e6804c51): Windows compilation, Clippy and all tests passed (37 application tests; 42 core tests). The new unattended lifecycle regression passed. MSRV and dependency policy passed. Both CodeQL analyses passed in [52526278863](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52526278863). Linux formatting, compilation and Clippy passed; the Linux Bevy smoke-render/capture step remains active in [CI 52526278900](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52526278900), so no new weather screenshots or performance artifact have yet been accepted.
