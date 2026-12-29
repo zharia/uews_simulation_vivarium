@@ -842,17 +842,23 @@ mod atmospheric_effect_tests {
         let mut far = AtmosphericEffects::default();
         let mut near_clock = WorldClock::new(0x4C49_4748_544E_494E);
         let mut far_clock = near_clock;
-        let mut near_strike = false;
-        let mut far_strike = false;
+        let mut first_near_delay = None;
+        let mut first_far_delay = None;
         for _ in 0..10_000 {
             near.advance_second(&weather, &mut near_clock, 0.6, [0.5, 0.5]);
             far.advance_second(&weather, &mut far_clock, 0.6, [0.0, 0.0]);
-            near_strike |= near.strike_count > 0;
-            far_strike |= far.strike_count > 0;
-            if near_strike && far_strike { break; }
+            if first_near_delay.is_none() && near.strike_count > 0 {
+                first_near_delay = Some(near.thunder_delay_s);
+            }
+            if first_far_delay.is_none() && far.strike_count > 0 {
+                first_far_delay = Some(far.thunder_delay_s);
+            }
+            if first_near_delay.is_some() && first_far_delay.is_some() { break; }
         }
-        assert!(near_strike && far_strike, "seeded storm must produce lightning");
-        assert!(near.thunder_delay_s <= far.thunder_delay_s || near.thunder_audible());
+        let near_delay = first_near_delay.expect("near observer must receive a seeded strike");
+        let far_delay = first_far_delay.expect("far observer must receive a seeded strike");
+        assert!(near_delay <= far_delay, "near thunder must arrive before far thunder");
+        assert!(near.flash_intensity <= 1.0 && near.flash_intensity >= 0.0);
         assert!(near.flash_intensity <= 1.0 && near.flash_intensity >= 0.0);
     }
 
@@ -887,7 +893,7 @@ mod atmospheric_effect_tests {
         let mut effects = AtmosphericEffects::default();
         let mut clock = WorldClock::new(11);
         for _ in 0..120 {
-            effects.advance_second(&weather, &mut clock, 0.25, [0.5, 0.5]);
+            effects.advance_second(&weather, &mut clock, 0.5, [0.5, 0.5]);
         }
         let sunny_rainbow = effects.rainbow_strength;
         for _ in 0..120 {
