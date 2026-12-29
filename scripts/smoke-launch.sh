@@ -33,7 +33,7 @@ trap 'rm -f "$log_file" "$xwd_file"' EXIT
 # independently and shader failures cannot be hidden by nested bash quoting.
 set +e
 env -u VIVARIUM_WEATHER_CAPTURE_PRESET VIVARIUM_WEATHER_OBSERVATION=1 \
-  timeout --signal=TERM --kill-after=5s 180s xvfb-run -a -s "-screen 0 1280x720x24" \
+  timeout --signal=TERM --kill-after=5s 240s xvfb-run -a -s "-screen 0 1280x720x24" \
   bash scripts/capture-window.sh "$log_file" "$xwd_file" "$screenshot_file" "$vulkan_icd" "$metrics_file"
 status=$?
 set -e
@@ -59,7 +59,7 @@ from pathlib import Path
 
 report = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
 assert report["schema"] == "vivarium.runtime-observation.v1"
-assert report["observation_seconds"] >= 89.0
+assert report["observation_seconds"] >= 164.0
 assert report["sample_count"] >= 10
 assert len(report["samples"]) == report["sample_count"]
 assert report["maximum_rss_kib"] > 0
@@ -68,7 +68,7 @@ natural = json.loads((Path(sys.argv[1]).parent / "vivarium-natural-weather-obser
 assert natural["schema"] == "vivarium.natural-weather-observation.v1"
 assert natural["world_seed_hex"] == "0x564956415249554d"
 assert natural["runtime_mode"].startswith("ordinary application launch")
-assert natural["wall_observation_seconds"] >= 89
+assert natural["wall_observation_seconds"] >= 164
 assert natural["sample_count"] >= 7
 assert natural["samples"][0]["minute"] == 0
 assert natural["samples"][-1]["minute"] >= 50
@@ -80,4 +80,4 @@ assert end_frame.is_file() and end_frame.stat().st_size > 0
 print(f"Verified natural weather: {natural['sample_count']} samples, regimes={natural['regimes_observed']}, final minute={natural['samples'][-1]['minute']}")
 PY
 
-echo "Vivarium initialised on Mesa llvmpipe Vulkan, remained running for a 90-second stability observation, and produced a verified scene render, natural-weather state trace and end-frame evidence."
+echo "Vivarium initialised on Mesa llvmpipe Vulkan, remained running for a 165-second stability observation, and produced a verified scene render, natural-weather state trace and end-frame evidence."
