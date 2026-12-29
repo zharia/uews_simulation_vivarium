@@ -266,7 +266,7 @@ fn main() {
         .insert_resource(WeatherObservationMode(
             std::env::var_os("VIVARIUM_WEATHER_OBSERVATION").is_some(),
         ))
-                .insert_resource(ThunderAudioTestMode(
+        .insert_resource(ThunderAudioTestMode(
             std::env::var_os("VIVARIUM_THUNDER_AUDIO_TEST").is_some(),
         ))
         .insert_resource(IntegratedWeatherSequenceMode(
@@ -401,11 +401,7 @@ fn advance_world_clock(
     thunder_test: Res<ThunderAudioTestMode>,
     integrated_sequence: Res<IntegratedWeatherSequenceMode>,
 ) {
-    let time_scale = if integrated_sequence.0 {
-        600
-    } else {
-        world_time_scale(thunder_test.0)
-    };
+    let time_scale = if integrated_sequence.0 { 600 } else { world_time_scale(thunder_test.0) };
     world.0.advance_fixed_step(fixed_time.delta(), time_scale);
 
     // Deterministic screenshot presets must remain stable for the complete
@@ -428,7 +424,9 @@ fn advance_world_clock(
             log_weather_observation(next_minute, &environment.0);
         }
         if integrated_sequence.0 && next_minute == 1_440 {
-            info!("INTEGRATED_WEATHER_SEQUENCE complete: 1440 natural world minutes; production seed; no weather presets.");
+            info!(
+                "INTEGRATED_WEATHER_SEQUENCE complete: 1440 natural world minutes; production seed; no weather presets."
+            );
         }
     }
 }
