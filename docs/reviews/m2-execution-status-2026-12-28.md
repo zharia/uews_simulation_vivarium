@@ -259,3 +259,12 @@ New source work on `main`:
 The new code is not yet accepted: exact-head CI/CodeQL must pass and new captures must be inspected. Thunder audio, visible mist and visible rainbow rendering are still open; the domain model alone does not close those presentation tasks. Long-duration deterministic sequences remain to be run against the integrated application. Physical target-GPU frame pacing, memory and power measurements remain unproven by hosted llvmpipe.
 
 **Disposition: M2 ACTIVE / NOT ACCEPTED.**
+
+
+## Renderer integration and latest verification checkpoint — 29 December 2026
+
+Visible atmospheric presentation has now been added: a humidity-controlled near-surface haze mesh and a sunlight/rain-conditioned rainbow arc are driven by the deterministic `AtmosphericEffects` state. Lightning intensity is passed into the cloud shader for a flash response. The app geometry tests assert finite vertex positions and expected mesh sizes. These effects are implemented, but visual acceptance awaits fresh captures.
+
+The first exact-head run containing the new geometry passed formatting but exposed a test-only missing `Mesh` import in the MSRV compile. The import was corrected in [ffdc4be](https://github.com/zharia/uews_simulation_vivarium/commit/ffdc4be3b7c3693d226b6a5c3aa0d7597c1f67d5). Latest exact-head CI [52430736292](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52430736292) and CodeQL [52430736240](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52430736240) are queued/pending; no pass is claimed yet.
+
+Remaining acceptance gates: fresh cloud morphology captures after the observer-volume shift; visible mist/rainbow/flash review; thunder audio playback and lifecycle validation; long unattended and accelerated application sequences; and target-hardware GPU/frame-pacing/memory/power measurements. M2 remains ACTIVE / NOT ACCEPTED.
