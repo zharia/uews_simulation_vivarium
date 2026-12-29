@@ -373,3 +373,12 @@ The 9e55fbd candidate passed Linux and Windows quality, MSRV, dependency policy 
 
 
 **Latest exact-head checkpoint:** Windows compile, Clippy and all 74 tests pass on [4699658](https://github.com/zharia/uews_simulation_vivarium/commit/469965824122f47dd298d0cc694fb89d0aef63c0); MSRV and dependency policy pass. Linux render/capture and Rust CodeQL are still running. The M2 visual gate remains open.
+
+
+### M2 latest evidence and implementation checkpoint — 29 December 2026
+
+Exact-head CI [52431446225](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52431446225) and CodeQL [52431446156](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52431446156) passed on [4699658](https://github.com/zharia/uews_simulation_vivarium/commit/469965824122f47dd298d0cc694fb89d0aef63c0). The four resulting weather images were inspected: the cloud forms remain too spherical and disconnected, while the rain/storm rainbow is clipped. These visual criteria were not accepted.
+
+A corrective pass is now on `main`: [bd8e174](https://github.com/zharia/uews_simulation_vivarium/commit/bd8e174110858ddd9a9bb70f95835b11c2b6ac90) strengthens volumetric cloud billow and edge erosion; [c2c16c7](https://github.com/zharia/uews_simulation_vivarium/commit/c2c16c77c452d36d25e9ae813e8c9805ef750d03) reframes the rainbow as seven spectral bands; [6c74f04](https://github.com/zharia/uews_simulation_vivarium/commit/6c74f04137071a85097febe83caf9cb582be6704) enables WAV decoding; and [fac5261](https://github.com/zharia/uews_simulation_vivarium/commit/fac5261aaef0db7e9d074519337150c565878ac8) adds procedurally synthesised thunder audio triggered by the delayed-thunder lifecycle. Exact-head [CI 52436896396](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52436896396) and [CodeQL 52436896336](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52436896336) are being verified. These changes are not yet declared validated.
+
+M2 remains **ACTIVE / NOT ACCEPTED**. The remaining release gates are exact-head verification and new image review; audio playback verification on an audio-capable runtime; an integrated unattended/accelerated weather sequence; and physical target-hardware performance/power evidence. Hosted llvmpipe does not establish target-GPU behaviour. The [M2 execution record](docs/reviews/m2-execution-status-2026-12-28.md) and [implementation roadmap](docs/implementation-roadmap.md) are authoritative.
