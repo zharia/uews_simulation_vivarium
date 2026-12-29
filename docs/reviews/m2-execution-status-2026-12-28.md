@@ -541,3 +541,8 @@ Implementation commit: [485c61b](https://github.com/zharia/uews_simulation_vivar
 ### Lifecycle-test formatting correction — 29 December 2026, 12:55 UTC
 
 The initial lifecycle-test commit [485c61b](https://github.com/zharia/uews_simulation_vivarium/commit/485c61b187379e5cb577437053dc667c41433f51) was rejected by the Linux formatting gate before compilation. The test logic was retained; formatting was corrected in [e8d7b4e](https://github.com/zharia/uews_simulation_vivarium/commit/e8d7b4e31c1a092840b80bc5eed9db803dee14a7). Exact-head CI [52525021464](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52525021464) and CodeQL [52525021379](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52525021379) are now running against the formatted source. The prior 485c61b run stopped at formatting and did not validate the lifecycle test.
+
+
+### Final Rust formatting pass for unattended lifecycle test — 29 December 2026, 12:56 UTC
+
+The e8d7b4e run identified two final rustfmt-only differences in the test helper signature and a wrapped aggregate expression. Both were corrected exactly as reported, without changing the scenario, assertions or test thresholds, in [6c4f18e](https://github.com/zharia/uews_simulation_vivarium/commit/6c4f18edcd953e5ffdd1ec0cd5b4169607082ae4). CI [52525182555](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52525182555) and CodeQL [52525182521](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52525182521) are the authoritative current-head checks.
