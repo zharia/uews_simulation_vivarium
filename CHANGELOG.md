@@ -1,5 +1,8 @@
 ## Unreleased
 
+### Added
+- Added a headless Bevy audio integration check using ALSA's virtual null PCM device. CI now verifies that the real audio playback path starts exactly one distance-delayed thunder source at the expected logical second without requiring maintainer-operated hardware tests; physical audibility remains a separate device-level check.
+
 ### Improved
 - Stream Bevy application logs live during headless scene and weather-state captures, so stalled or failed renderer observations expose their actual progress in the CI log rather than hiding it until capture completion.
 

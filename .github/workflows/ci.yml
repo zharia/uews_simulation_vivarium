@@ -58,7 +58,7 @@ jobs:
 
       - name: Validate smoke and runtime-measurement scripts
         run: |
-          bash -n scripts/capture-window.sh scripts/smoke-launch.sh scripts/capture-weather-states.sh scripts/test-runtime-measurement.sh scripts/benchmark-weather-systems.sh scripts/test-thunder-audio.sh scripts/test-integrated-weather-sequence.sh
+          bash -n scripts/capture-window.sh scripts/smoke-launch.sh scripts/capture-weather-states.sh scripts/test-runtime-measurement.sh scripts/benchmark-weather-systems.sh scripts/test-thunder-audio.sh scripts/test-thunder-audio-virtual.sh scripts/test-integrated-weather-sequence.sh
           python3 -m py_compile scripts/measure-runtime.py scripts/natural_weather_observation.py scripts/test_natural_weather_observation.py
           python3 -m unittest scripts.test_natural_weather_observation
           bash scripts/test-runtime-measurement.sh
@@ -111,6 +111,10 @@ jobs:
       - name: Run tests
         timeout-minutes: 60
         run: cargo test --profile dev --locked --workspace --all-targets -- --nocapture
+
+      - name: Verify thunder playback through virtual ALSA output
+        timeout-minutes: 2
+        run: bash scripts/test-thunder-audio-virtual.sh
 
       - name: Run integrated 24-hour Bevy weather sequence
         timeout-minutes: 10
