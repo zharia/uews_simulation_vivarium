@@ -104,8 +104,7 @@ impl CloudDomain {
                     // apparent turret hierarchy.
                     let bridge_vertical = (-((height - 1.9) / 2.0).powi(2)).exp();
                     let bridge_shoulder = bridge * (1.0 - lower_plume).clamp(0.0, 1.0);
-                    let lower_base = (0.04 * west + 0.05 * central + 0.04 * east
-                        + bridge_shoulder)
+                    let lower_base = (0.04 * west + 0.05 * central + 0.04 * east + bridge_shoulder)
                         * bridge_vertical;
                     let lower_cloud = (0.82 * west_column
                         + 0.94 * central_column
