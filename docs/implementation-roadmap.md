@@ -4,7 +4,7 @@ The integrated production-seed Bevy run completed its 1,440 logical minutes but 
 
 The corrected source's exact-head CI [52617558518](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52617558518) and CodeQL [52617558549](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52617558549) were still executing at the time of this update. Windows and Rust 1.97.1 MSRV had passed; no corrected integrated-sequence pass is claimed until its evidence artifact is validated.
 
-M2 remains **ACTIVE / NOT ACCEPTED**. Its remaining gate is a passing exact-head integrated 24-hour Bevy evidence trace. Physical-device thunder audibility and target-GPU frame pacing, GPU cost, memory and idle/active power are product-hardening checks and are assigned to M7; they are not prerequisites for completing the software environmental-systems milestone. The deterministic thunder lifecycle, distance delay, one-shot trigger and synthesised WAV structure remain covered by automated source tests. M3 remains pending.
+M2 remains **ACTIVE / NOT ACCEPTED**. Remaining gates: passing exact-head integrated 24-hour evidence; physical-device RB-09 thunder audibility; target-hardware GPU frame pacing, GPU cost, memory and idle/active power. M3 remains pending.
 
 ## M2 evidence update — 29 December 2026
 
