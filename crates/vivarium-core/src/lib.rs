@@ -337,8 +337,7 @@ impl TropicalEnvironment {
         // replenish after rain rather than remaining permanently saturated.
         let wind_drying =
             self.wind_x.hypot(self.wind_z).clamp(0.0, 1.0) * (1.0 - self.cloud_cover) * 0.00025;
-        let evaporation =
-            solar * (1.0 - self.cloud_cover) * 0.0007 + wind_drying;
+        let evaporation = solar * (1.0 - self.cloud_cover) * 0.0007 + wind_drying;
         self.humidity =
             (self.humidity + evaporation - self.rain_rate_mm_per_hour * 0.000012).clamp(0.38, 0.99);
 
@@ -347,9 +346,8 @@ impl TropicalEnvironment {
         // bound, causing the regime classifier to report trade wind indefinitely.
         let gust = (clock.next_random_f32() - 0.5) * 0.035;
         self.wind_x = (self.wind_x + gust + (0.48 - self.wind_x) * 0.0015).clamp(-1.0, 1.0);
-        self.wind_z =
-            (self.wind_z + (clock.next_random_f32() - 0.5) * 0.025 - self.wind_z * 0.002)
-                .clamp(-1.0, 1.0);
+        self.wind_z = (self.wind_z + (clock.next_random_f32() - 0.5) * 0.025 - self.wind_z * 0.002)
+            .clamp(-1.0, 1.0);
 
         // Tropical convection responds to warm, moisture-laden boundary air.
         // Gusts suppress broad cloud cover, while an established rain core feeds
@@ -358,12 +356,10 @@ impl TropicalEnvironment {
         let instability = ((self.air_temperature_c - 23.5) / 8.5).clamp(0.0, 1.0)
             * ((self.humidity - 0.55) / 0.40).clamp(0.0, 1.0);
         let wind_speed = self.wind_x.hypot(self.wind_z).clamp(0.0, 1.0);
-        let storm_anvil = if self.rain_rate_mm_per_hour > 12.0 && instability > 0.45 {
-            0.22
-        } else {
-            0.0
-        };
-        let cloud_target = (0.16 + instability * 0.84 - wind_speed * 0.12 + storm_anvil
+        let storm_anvil =
+            if self.rain_rate_mm_per_hour > 12.0 && instability > 0.45 { 0.22 } else { 0.0 };
+        let cloud_target = (0.16 + instability * 0.84 - wind_speed * 0.12
+            + storm_anvil
             + (clock.next_random_f32() - 0.5) * 0.08)
             .clamp(0.05, 1.0);
         self.cloud_cover += (cloud_target - self.cloud_cover) * 0.035;
@@ -865,10 +861,7 @@ mod environment_tests {
             first.storm_minutes > 0,
             "natural conditions never satisfied the thunderstorm trigger"
         );
-        assert!(
-            first.effects.strike_count > 0,
-            "the unforced storm did not generate lightning"
-        );
+        assert!(first.effects.strike_count > 0, "the unforced storm did not generate lightning");
         assert!(
             first.audible_intervals > 0,
             "natural lightning did not produce delayed audible-thunder intervals"
