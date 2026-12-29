@@ -1,6 +1,6 @@
 # RB-09 — Verify delayed thunder audio
 
-**Status:** Required M7 real-device product-hardening procedure (software lifecycle regressions remain part of M2 CI)  
+**Status:** Required M2 real-device acceptance procedure  
 **Scope:** Verify the existing synthesised thunder source, distance-derived delay and edge-triggered one-shot playback on a real audio output device. This procedure does not add user interaction or alter ordinary weather behaviour.
 
 ## Prerequisites
