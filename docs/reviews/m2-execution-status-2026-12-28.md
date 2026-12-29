@@ -418,3 +418,6 @@ This checkpoint supersedes earlier statements that the exact-head Linux render, 
 5. Keep the reduced warm-cloud model limitations explicit; do not imply meteorological calibration or production weather-prediction fidelity.
 
 **Disposition: M2 ACTIVE / NOT ACCEPTED. M3 remains PENDING.** No later milestone work is authorised until these gates are evidenced.
+
+
+- **Correction CodeQL result:** CodeQL [52508367739](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52508367739) has now completed successfully. The correction's Windows quality, Rust 1.97.1 MSRV and dependency-policy jobs have also passed. Linux has passed formatting, script validation, compilation and Clippy; its four-state capture step is still running. The corrected render has not yet been visually accepted.
