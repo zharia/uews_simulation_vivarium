@@ -1939,3 +1939,11 @@ Exact-head CI [52494148223](https://github.com/zharia/uews_simulation_vivarium/a
 The implementation already contains WAV decoding and a delayed, edge-triggered thunder playback path. A headless capture without an audio device cannot prove audible playback. The coupled four-hour core regression is evidence for deterministic model coupling, but it is not a substitute for the requested application-level unattended/accelerated regime sequence. That application-level sequence still needs execution and recorded output. Physical target GPU/frame pacing/memory/power profiling also remains unverified; hosted llvmpipe is not a substitute and no target-hardware runner is available in this execution context.
 
 **Disposition: M2 ACTIVE / NOT ACCEPTED.** No visual, audio-device or physical-hardware acceptance is claimed. The remaining evidence gates are explicitly retained rather than waived.
+
+
+
+### Exact-head continuation checkpoint — 29 December 2026
+
+Implementation head [8d80e4e](https://github.com/zharia/uews_simulation_vivarium/commit/8d80e4e55c9f9ff399229b5c6fe9ae86dc88c73a) is under exact-head CI [52503606273](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52503606273) and CodeQL [52503606152](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52503606152). Windows quality, MSRV 1.97.1, dependency policy and both CodeQL analyses passed. Linux formatting, action-pin/script validation, compilation and Clippy passed; its M1 smoke/render capture remains in progress. No exact-head render artifact, four-state visual evidence, Linux test result or benchmark is yet claimed. The preceding source head 4993d61 passed the full CI/CodeQL matrix, including 41 core tests and the cloud/hydrology benchmark.
+
+The active M2 task remains cloud morphology verification: inspect fresh fair/overcast/rain/storm captures of the anisotropic three-column solver field and condensate bridge. Do not advance the task pointer until the actual images are reviewed. Following that, M2 still requires audio-device thunder verification, an integrated unattended/accelerated weather sequence, and physical target-hardware GPU/frame-pacing/memory/power evidence. Hosted llvmpipe is not a substitute. M2 remains ACTIVE; M3 remains PENDING.
