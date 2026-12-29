@@ -20,7 +20,8 @@ use bevy::{
     window::{MonitorSelection, PrimaryWindow, WindowMode},
 };
 use vivarium_core::{
-    AtmosphericEffects, TropicalEnvironment, WeatherRegime, WorldClock, cloud::CloudDomain,
+    AtmosphericEffects, DEFAULT_WORLD_SEED, TropicalEnvironment, WeatherRegime, WorldClock,
+    cloud::CloudDomain,
 };
 
 mod weather_visuals;
@@ -103,8 +104,6 @@ const OCEAN_EXTENT: f32 = 240.0;
 /// Direction in which sunlight travels through the scene (local -Z).
 const DAYLIGHT_DIRECTION: Vec3 = Vec3::new(-0.32, -0.88, -0.35);
 const SKY_FILL_ILLUMINANCE: f32 = 1_400.0;
-/// Stable initial world seed; persistence/configuration will own this in M6.
-const WORLD_SEED: u64 = 0x5649_5641_5249_554D;
 /// One fixed runtime second advances one logical world minute.
 const WORLD_TIME_SCALE: u32 = 60;
 
@@ -115,6 +114,10 @@ struct WorldClockState(WorldClock);
 /// Holds deterministic weather capture presets steady while screenshots are taken.
 #[derive(Resource, Default)]
 struct WeatherCapturePreset(bool);
+
+/// Enables structured natural-weather observations during the ordinary smoke run.
+#[derive(Resource)]
+struct WeatherObservationMode(bool);
 
 /// Authoritative atmospheric and hydrological state, advanced alongside world time.
 #[derive(Resource)]
@@ -250,8 +253,11 @@ fn main() {
             MaterialPlugin::<ExtendedMaterial<StandardMaterial, ShallowWaterExtension>>::default(),
             WeatherVisualsPlugin,
         ))
-        .insert_resource(WorldClockState(WorldClock::new(WORLD_SEED)))
+        .insert_resource(WorldClockState(WorldClock::new(DEFAULT_WORLD_SEED)))
         .insert_resource(WeatherCapturePreset::default())
+        .insert_resource(WeatherObservationMode(
+            std::env::var_os("VIVARIUM_WEATHER_OBSERVATION").is_some(),
+        ))
         .insert_resource(EnvironmentState(TropicalEnvironment::new()))
         .insert_resource(AtmosphericState {
             effects: AtmosphericEffects::default(),
@@ -300,51 +306,69 @@ fn main() {
 fn apply_weather_capture_preset(
     mut environment: ResMut<EnvironmentState>,
     mut capture: ResMut<WeatherCapturePreset>,
+    observation: Res<WeatherObservationMode>,
 ) {
-    let Ok(preset) = std::env::var("VIVARIUM_WEATHER_CAPTURE_PRESET") else {
-        return;
-    };
-    let weather = &mut environment.0;
-    match preset.as_str() {
-        "fair" => {
-            weather.regime = WeatherRegime::Fair;
-            weather.cloud_cover = 0.12;
-            weather.rain_rate_mm_per_hour = 0.0;
-            weather.shower_x = 0.5;
-            weather.shower_z = 0.5;
+    if let Ok(preset) = std::env::var("VIVARIUM_WEATHER_CAPTURE_PRESET") {
+        let weather = &mut environment.0;
+        match preset.as_str() {
+            "fair" => {
+                weather.regime = WeatherRegime::Fair;
+                weather.cloud_cover = 0.12;
+                weather.rain_rate_mm_per_hour = 0.0;
+                weather.shower_x = 0.5;
+                weather.shower_z = 0.5;
+            }
+            "overcast" => {
+                weather.regime = WeatherRegime::Unsettled;
+                weather.cloud_cover = 0.94;
+                weather.rain_rate_mm_per_hour = 0.0;
+                weather.shower_x = 0.5;
+                weather.shower_z = 0.5;
+            }
+            "rain" => {
+                weather.regime = WeatherRegime::Wet;
+                weather.cloud_cover = 0.88;
+                weather.rain_rate_mm_per_hour = 12.0;
+                weather.shower_x = 0.5;
+                weather.shower_z = 0.5;
+            }
+            "storm" => {
+                weather.regime = WeatherRegime::Wet;
+                weather.cloud_cover = 1.0;
+                weather.rain_rate_mm_per_hour = 30.0;
+                weather.shower_x = 0.5;
+                weather.shower_z = 0.5;
+                weather.wind_x = 0.95;
+                weather.wind_z = 0.55;
+            }
+            other => {
+                error!("Unknown VIVARIUM_WEATHER_CAPTURE_PRESET={other:?}");
+            }
         }
-        "overcast" => {
-            weather.regime = WeatherRegime::Unsettled;
-            weather.cloud_cover = 0.94;
-            weather.rain_rate_mm_per_hour = 0.0;
-            weather.shower_x = 0.5;
-            weather.shower_z = 0.5;
-        }
-        "rain" => {
-            weather.regime = WeatherRegime::Wet;
-            weather.cloud_cover = 0.88;
-            weather.rain_rate_mm_per_hour = 12.0;
-            weather.shower_x = 0.5;
-            weather.shower_z = 0.5;
-        }
-        "storm" => {
-            weather.regime = WeatherRegime::Wet;
-            weather.cloud_cover = 1.0;
-            weather.rain_rate_mm_per_hour = 30.0;
-            weather.shower_x = 0.5;
-            weather.shower_z = 0.5;
-            weather.wind_x = 0.95;
-            weather.wind_z = 0.55;
-        }
-        other => {
-            error!("Unknown VIVARIUM_WEATHER_CAPTURE_PRESET={other:?}");
-        }
+        capture.0 = true;
+        info!(
+            "WEATHER_CAPTURE_PRESET preset={} regime={:?} cloud_cover={:.2} rain_mm_per_hour={:.1} wind=({:.2},{:.2})",
+            preset,
+            weather.regime,
+            weather.cloud_cover,
+            weather.rain_rate_mm_per_hour,
+            weather.wind_x,
+            weather.wind_z
+        );
     }
-    capture.0 = true;
+
+    if observation.0 {
+        log_weather_observation(0, &environment.0);
+    }
+}
+
+fn log_weather_observation(minute: u64, weather: &TropicalEnvironment) {
     info!(
-        "WEATHER_CAPTURE_PRESET preset={} regime={:?} cloud_cover={:.2} rain_mm_per_hour={:.1} wind=({:.2},{:.2})",
-        preset,
+        "WEATHER_OBSERVATION minute={} regime={:?} temp_c={:.3} humidity={:.4} cloud={:.4} rain_mm_per_hour={:.3} wind_x={:.4} wind_z={:.4}",
+        minute,
         weather.regime,
+        weather.air_temperature_c,
+        weather.humidity,
         weather.cloud_cover,
         weather.rain_rate_mm_per_hour,
         weather.wind_x,
@@ -358,6 +382,7 @@ fn advance_world_clock(
     mut world: ResMut<WorldClockState>,
     mut environment: ResMut<EnvironmentState>,
     capture: Res<WeatherCapturePreset>,
+    observation: Res<WeatherObservationMode>,
 ) {
     world.0.advance_fixed_step(fixed_time.delta(), WORLD_TIME_SCALE);
 
@@ -374,6 +399,9 @@ fn advance_world_clock(
         let next_minute = environment.0.elapsed_minutes().saturating_add(1);
         let solar_fraction = solar_fraction_at_minute(next_minute);
         environment.0.advance_minute(&mut world.0, solar_fraction);
+        if observation.0 && next_minute % 10 == 0 {
+            log_weather_observation(next_minute, &environment.0);
+        }
     }
 }
 

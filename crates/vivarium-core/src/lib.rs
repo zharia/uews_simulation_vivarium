@@ -6,6 +6,10 @@ use std::time::Duration;
 
 pub mod cloud;
 
+/// Stable application world seed. The renderer, normal runtime and deterministic
+/// unattended weather regressions all consume this exact seed.
+pub const DEFAULT_WORLD_SEED: u64 = 0x5649_5641_5249_554D;
+
 /// A monotonically increasing authoritative simulation step.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct SimulationTick(u64);
@@ -109,13 +113,13 @@ impl WorldClock {
 
 #[cfg(test)]
 mod tests {
-    use super::{SimulationTick, TropicalEnvironment, WorldClock};
+    use super::{DEFAULT_WORLD_SEED, SimulationTick, TropicalEnvironment, WorldClock};
     use crate::cloud::CloudDomain;
     use std::time::Duration;
 
     #[test]
     fn coupled_cloud_weather_and_hydrology_remain_finite_through_tropical_day() {
-        let mut clock = WorldClock::new(0x5649_5641_5249_554D);
+        let mut clock = WorldClock::new(DEFAULT_WORLD_SEED);
         let mut weather = TropicalEnvironment::new();
         let mut clouds = CloudDomain::tropical_cumulus([24, 12, 24], [80.0, 100.0, 80.0]);
 
@@ -775,6 +779,7 @@ mod environment_tests {
             effects: AtmosphericEffects,
             clock: WorldClock,
             regimes_seen: [bool; 4],
+            fair_after_wet: bool,
             storm_minutes: usize,
             audible_intervals: usize,
             maximum_cloud_cover: f32,
@@ -786,6 +791,8 @@ mod environment_tests {
             let mut weather = TropicalEnvironment::new();
             let mut effects = AtmosphericEffects::default();
             let mut regimes_seen = [false; 4];
+            let mut wet_seen = false;
+            let mut fair_after_wet = false;
             let mut storm_minutes = 0;
             let mut audible_intervals = 0;
             let mut was_audible = false;
@@ -801,10 +808,16 @@ mod environment_tests {
                 weather.advance_minute(&mut clock, solar_fraction);
 
                 match weather.regime {
-                    WeatherRegime::Fair => regimes_seen[0] = true,
+                    WeatherRegime::Fair => {
+                        regimes_seen[0] = true;
+                        fair_after_wet |= wet_seen;
+                    }
                     WeatherRegime::TradeWind => regimes_seen[1] = true,
                     WeatherRegime::Unsettled => regimes_seen[2] = true,
-                    WeatherRegime::Wet => regimes_seen[3] = true,
+                    WeatherRegime::Wet => {
+                        regimes_seen[3] = true;
+                        wet_seen = true;
+                    }
                     WeatherRegime::DrySpell => {}
                 }
                 if weather.rain_rate_mm_per_hour > 12.0 && weather.cloud_cover > 0.72 {
@@ -828,6 +841,7 @@ mod environment_tests {
                 effects,
                 clock,
                 regimes_seen,
+                fair_after_wet,
                 storm_minutes,
                 audible_intervals,
                 maximum_cloud_cover,
@@ -835,13 +849,17 @@ mod environment_tests {
             }
         }
 
-        let first = replay(0x0057_4541_5448_4552);
-        let second = replay(0x0057_4541_5448_4552);
+        let first = replay(DEFAULT_WORLD_SEED);
+        let second = replay(DEFAULT_WORLD_SEED);
         assert_eq!(first, second, "the unattended natural day must replay identically");
         assert!(
             first.regimes_seen.iter().all(|seen| *seen),
             "the unforced day must include fair, trade-wind, unsettled and wet regimes: {:?}",
             first.regimes_seen
+        );
+        assert!(
+            first.fair_after_wet,
+            "the production-seed day must return to fair conditions after its wet period"
         );
         assert!(
             first.maximum_cloud_cover > 0.72,

@@ -32,7 +32,8 @@ trap 'rm -f "$log_file" "$xwd_file"' EXIT
 # The capture logic lives in its own script so its shell quoting is checked
 # independently and shader failures cannot be hidden by nested bash quoting.
 set +e
-timeout --signal=TERM --kill-after=5s 180s xvfb-run -a -s "-screen 0 1280x720x24" \
+env -u VIVARIUM_WEATHER_CAPTURE_PRESET VIVARIUM_WEATHER_OBSERVATION=1 \
+  timeout --signal=TERM --kill-after=5s 180s xvfb-run -a -s "-screen 0 1280x720x24" \
   bash scripts/capture-window.sh "$log_file" "$xwd_file" "$screenshot_file" "$vulkan_icd" "$metrics_file"
 status=$?
 set -e
@@ -63,6 +64,20 @@ assert report["sample_count"] >= 10
 assert len(report["samples"]) == report["sample_count"]
 assert report["maximum_rss_kib"] > 0
 print(f"Verified runtime evidence JSON: {report['sample_count']} samples over {report['observation_seconds']:.1f}s")
+natural = json.loads((Path(sys.argv[1]).parent / "vivarium-natural-weather-observation.json").read_text(encoding="utf-8"))
+assert natural["schema"] == "vivarium.natural-weather-observation.v1"
+assert natural["world_seed_hex"] == "0x564956415249554d"
+assert natural["runtime_mode"].startswith("ordinary application launch")
+assert natural["wall_observation_seconds"] >= 59
+assert natural["sample_count"] >= 7
+assert natural["samples"][0]["minute"] == 0
+assert natural["samples"][-1]["minute"] >= 50
+assert natural["samples"][0]["regime"] == "Fair"
+assert len(natural["regimes_observed"]) >= 2
+assert natural["maximum_cloud_cover"] > natural["samples"][0]["cloud_cover"] + 0.10
+end_frame = Path(sys.argv[1]).parent / natural["end_frame"]
+assert end_frame.is_file() and end_frame.stat().st_size > 0
+print(f"Verified natural weather: {natural['sample_count']} samples, regimes={natural['regimes_observed']}, final minute={natural['samples'][-1]['minute']}")
 PY
 
-echo "Vivarium initialised on Mesa llvmpipe Vulkan, remained running for a 60-second stability observation, and produced a verified non-blank 1280x720 application-window render capture plus interval-based runtime telemetry."
+echo "Vivarium initialised on Mesa llvmpipe Vulkan, remained running for a 60-second stability observation, and produced a verified scene render, natural-weather state trace and end-frame evidence."

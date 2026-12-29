@@ -89,6 +89,8 @@ jobs:
           path: |
             ${{ runner.temp }}/vivarium-m1.png
             target/m1-evidence/vivarium-m1-runtime.json
+            target/m1-evidence/vivarium-natural-weather-observation.json
+            target/m1-evidence/vivarium-natural-weather-observation-end.png
           if-no-files-found: error
           retention-days: 7
 
