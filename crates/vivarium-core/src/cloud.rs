@@ -68,13 +68,17 @@ impl CloudDomain {
                     // columns are set lower than the central crown, which remains
                     // within the observer's vertical frame instead of clipping
                     // above it. Narrow radii keep the three turrets distinct.
-                    let west = plume(0.19, 0.45, 0.075, 0.09);
-                    let central = plume(0.49, 0.55, 0.09, 0.095);
-                    let east = plume(0.80, 0.47, 0.075, 0.09);
+                    let west = plume(0.22, 0.45, 0.065, 0.08);
+                    let central = plume(0.49, 0.55, 0.075, 0.085);
+                    let east = plume(0.77, 0.47, 0.065, 0.08);
                     let height = y as f32;
-                    let west_column = west * (-((height - 1.55) / 1.35).powi(2)).exp();
-                    let central_column = central * (-((height - 4.8) / 2.0).powi(2)).exp();
-                    let east_column = east * (-((height - 1.55) / 1.35).powi(2)).exp();
+                    // Give the two lower shoulders compact, rising columns and
+                    // lift the central crown into a distinctly taller turret.
+                    // Narrower horizontal spacing shortens the shelf silhouette;
+                    // the lower condensate bridge still joins all three cores.
+                    let west_column = west * (-((height - 2.0) / 1.15).powi(2)).exp();
+                    let central_column = central * (-((height - 5.6) / 1.65).powi(2)).exp();
+                    let east_column = east * (-((height - 2.0) / 1.15).powi(2)).exp();
                     // Join the three convective cells with narrow, oblique
                     // condensate shoulders. A broad shelf would erase the distinct
                     // turret silhouette; these segment-shaped links follow the
@@ -95,8 +99,8 @@ impl CloudDomain {
                     // They broaden the common lower base just enough to connect
                     // the columns while leaving the upper turret silhouettes apart.
                     let bridge = 0.34
-                        * (bridge_segment(0.19, 0.45, 0.49, 0.55)
-                            + bridge_segment(0.49, 0.55, 0.80, 0.47));
+                        * (bridge_segment(0.22, 0.45, 0.49, 0.55)
+                            + bridge_segment(0.49, 0.55, 0.77, 0.47));
                     let lower_plume = (west + central + east).clamp(0.0, 1.0);
                     // Keep the bridge in the lower cloud-base layer and suppress
                     // its contribution inside the plume cores. The prior moisture
