@@ -12,6 +12,7 @@ homepage = "https://github.com/zharia/uews_simulation_vivarium"
 authors = ["Zharia contributors"]
 
 [workspace.dependencies]
+# WAV decoding is used by the deterministic, procedurally synthesised thunder effect.
 bevy = { version = "0.20.1", features = ["wav"] }
 
 [profile.dev]
