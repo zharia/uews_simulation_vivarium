@@ -184,7 +184,8 @@ fi
 if [[ "${VIVARIUM_WEATHER_OBSERVATION:-0}" == "1" ]]; then
   observation_file="$(dirname "$metrics_file")/vivarium-natural-weather-observation.json"
   observation_end_file="$(dirname "$metrics_file")/vivarium-natural-weather-observation-end.png"
-  python3 scripts/natural_weather_observation.py "$log_file" "$observation_file" "$post_observation_file" "$observation_end_file" "$observation_seconds"fi
+  python3 scripts/natural_weather_observation.py "$log_file" "$observation_file" "$post_observation_file" "$observation_end_file" "$observation_seconds"
+fi
 
 rm -f "$post_observation_file"
 echo "Post-observation frame verified: ${dimensions}; initial weather-state screenshot preserved; interval-based runtime telemetry: ${metrics_file}."
