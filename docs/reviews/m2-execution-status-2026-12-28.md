@@ -558,3 +558,8 @@ Exact-head CI and fresh four-state captures are required. No visual pass is clai
 
 
 The camera-space calculation makes this visible in numbers. With the previous lower-plume centres and their sampled peak layers, the camera-up projections were approximately 9.75 (west), 10.19 (central), and 9.65 (east): a total apparent height spread of only 0.54 scene units. With the relocated depth band and unchanged peak layers, the projections are approximately 6.97, 11.14, and 8.61 respectively. The central peak is now projected 2.53 units above the eastern shoulder and 4.17 above the western shoulder. These are geometric predictions from the fixed camera transform and sampled solver peaks; the four rendered images remain the acceptance evidence.
+
+
+### Seed literal lint correction — 29 December 2026, 13:02 UTC
+
+The Windows Clippy pass on c87117b caught only uneven hexadecimal byte grouping in the new deterministic lifecycle test. Both occurrences were rewritten as the equivalent value `0x0057_4541_5448_4552` in [e231841](https://github.com/zharia/uews_simulation_vivarium/commit/e2318412f580ba04f0cad482b8891253e6804c51). No model values, event sequence, assertions or thresholds changed. The c87117b workflow was superseded before Linux render captures uploaded; e231841 is the new exact code head for validation.
