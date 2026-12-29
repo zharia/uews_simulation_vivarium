@@ -109,8 +109,67 @@ impl WorldClock {
 
 #[cfg(test)]
 mod tests {
-    use super::{SimulationTick, WorldClock};
+    use super::{SimulationTick, TropicalEnvironment, WorldClock};
+    use crate::cloud::CloudDomain;
     use std::time::Duration;
+
+
+
+    #[test]
+    fn coupled_cloud_weather_and_hydrology_remain_finite_through_tropical_day() {
+        let mut clock = WorldClock::new(0x5649_5641_5249_554D);
+        let mut weather = TropicalEnvironment::new();
+        let mut clouds = CloudDomain::tropical_cumulus([24, 12, 24], [80.0, 100.0, 80.0]);
+
+        // Four simulated hours exercise the app coupling cadence: one weather
+        // minute, six ten-second cloud steps, then cloud fallout into hydrology.
+        for minute in 1..=240 {
+            weather.advance_minute(&mut clock, (minute % 1_440) as f32 / 1_440.0);
+            for _ in 0..6 {
+                clouds.step_with_wind_field(10.0, |x, z| {
+                    let [wind_x, wind_z] = weather.wind_at(x, z);
+                    [wind_x * 4.0, 0.0, wind_z * 4.0]
+                });
+            }
+
+            let [nx, _, nz] = clouds.dimensions();
+            let columns = clouds.take_surface_precipitation_mm();
+            let mut fallout = [0.0_f32; 16];
+            let mut counts = [0_u32; 16];
+            for z in 0..nz {
+                for x in 0..nx {
+                    let target = (z * 4 / nz) * 4 + (x * 4 / nx);
+                    fallout[target] += columns[z * nx + x];
+                    counts[target] += 1;
+                }
+            }
+            for index in 0..16 {
+                if counts[index] > 0 {
+                    fallout[index] /= counts[index] as f32;
+                }
+            }
+            weather.apply_cloud_fallout_mm(fallout);
+
+            assert!(clouds.cells().iter().all(|cell| {
+                cell.temperature_c.is_finite()
+                    && cell.vapour_g_kg.is_finite()
+                    && cell.liquid_g_kg.is_finite()
+                    && cell.velocity_m_s.iter().all(|v| v.is_finite())
+                    && cell.falling_precipitation_mm.is_finite()
+                    && cell.falling_precipitation_mm >= 0.0
+            }), "cloud state became invalid at simulated minute {minute}");
+            assert!(weather.cells.iter().all(|cell| {
+                cell.soil_moisture.is_finite()
+                    && (0.0..=1.0).contains(&cell.soil_moisture)
+                    && cell.surface_water_mm.is_finite()
+                    && cell.runoff_mm.is_finite()
+            }), "hydrology state became invalid at simulated minute {minute}");
+        }
+
+        assert_eq!(weather.elapsed_minutes(), 240);
+        assert!((clouds.elapsed_seconds() - 14_400.0).abs() < 0.001);
+        assert!(clouds.cells().iter().any(|cell| cell.liquid_g_kg > 0.0));
+    }
 
     #[test]
     fn tick_advances_monotonically_and_does_not_wrap() {
