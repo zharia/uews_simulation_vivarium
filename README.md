@@ -462,3 +462,8 @@ The 90-second smoke-observation correction required one additional fix: the actu
 
 
 The current source candidate [88ee659](https://github.com/zharia/uews_simulation_vivarium/commit/88ee659c78c5257e4fc1344320675f2289f327a1) has passed both Rust and Actions CodeQL analyses in [run 52561597389](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52561597389). Windows (37 application and 43 core tests), Rust 1.97.1 MSRV and dependency policy are also green. Linux formatting, compilation and Clippy pass; its application render and 90-second normal-weather evidence step remains active in [CI 52561597390](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52561597390).
+
+
+### Natural-weather evidence duration — 29 December 2026
+
+The 90-second observation still stopped at world minute 40 on the slower llvmpipe runner. The current candidate [cb99a90](https://github.com/zharia/uews_simulation_vivarium/commit/cb99a90e39d87712e227d6bfd5a44ea9bef0b1f3) now allows 165 seconds for the ordinary unforced weather trace and 240 seconds for the smoke wrapper, while retaining the seven-sample requirement. Deterministic weather-preset captures keep their 90-second runtime window. Exact-head CI [52566722101](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52566722101) and CodeQL [52566722200](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52566722200) are running. Cloud morphology remains open pending fresh four-state review.
