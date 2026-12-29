@@ -281,7 +281,12 @@ fn main() {
         )
         .add_systems(
             Update,
-            (toggle_fullscreen, animate_shallow_water, update_weather_lighting, play_delayed_thunder),
+            (
+                toggle_fullscreen,
+                animate_shallow_water,
+                update_weather_lighting,
+                play_delayed_thunder,
+            ),
         )
         .add_systems(
             FixedUpdate,
@@ -405,8 +410,8 @@ fn thunder_wav_bytes() -> Vec<u8> {
         let rolling = (time * 2.0 * std::f32::consts::PI * 2.1).sin().mul_add(0.18, 0.72);
         let crack = if time < 0.09 { noise * (-time * 34.0).exp() * 0.62 } else { 0.0 };
         let sub_bass = (time * 2.0 * std::f32::consts::PI * 38.0).sin() * decay * 0.18;
-        let sample = (low_frequency_noise * decay * rolling * 0.92 + crack + sub_bass)
-            .clamp(-0.98, 0.98);
+        let sample =
+            (low_frequency_noise * decay * rolling * 0.92 + crack + sub_bass).clamp(-0.98, 0.98);
         let pcm = (sample * i16::MAX as f32) as i16;
         wav.extend_from_slice(&pcm.to_le_bytes());
     }
@@ -414,10 +419,7 @@ fn thunder_wav_bytes() -> Vec<u8> {
 }
 
 /// Register the synthesised source once; no external sound asset or licence is required.
-fn spawn_thunder_audio(
-    mut commands: Commands,
-    mut audio_assets: ResMut<Assets<AudioSource>>,
-) {
+fn spawn_thunder_audio(mut commands: Commands, mut audio_assets: ResMut<Assets<AudioSource>>) {
     let source = audio_assets.add(AudioSource { bytes: Arc::from(thunder_wav_bytes()) });
     commands.insert_resource(ThunderAudioState { source, was_audible: false });
 }
