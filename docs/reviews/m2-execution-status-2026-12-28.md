@@ -3,9 +3,9 @@
 **Milestone:** M2 — Dynamic weather and environmental systems  
 **Status:** ACTIVE — cloud morphology is awaiting exact-head Linux rendering and fresh four-state visual review  
 **Branch:** `main`  
-**Current source candidate:** [dc9bf7d](https://github.com/zharia/uews_simulation_vivarium/commit/dc9bf7d1ddb15da376ab832e2347cc02470fc33c)  
-**Current CI:** [52557152152](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52557152152) — Linux render/capture stage in progress; Windows, MSRV and dependency-policy checks passed  
-**Current CodeQL:** [52557152036](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52557152036) — Rust and Actions analyses passed
+**Current source candidate:** [d17a2f1](https://github.com/zharia/uews_simulation_vivarium/commit/d17a2f1fda5ccdab54d3b972db68f06460f59f7f)  
+**Current CI:** [52560963824](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52560963824) — queued after extending the normal-speed evidence window  
+**Current CodeQL:** [52560963873](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52560963873) — queued
 
 ## Implemented system
 
@@ -658,3 +658,12 @@ For source [dc9bf7d](https://github.com/zharia/uews_simulation_vivarium/commit/d
 Both CodeQL analyses (Actions and Rust) completed successfully in [run 52557152036](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52557152036).
 
 Linux exact-head CI [52557152152](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52557152152) passed formatting, action-pin validation, smoke/runtime-script validation, locked compilation and Clippy. The Linux job remains in `Build, smoke-test and capture M1 scene`; no M1 render artifact, four-state weather artifact, Linux test result or benchmark has been published yet. The exact-head run is still in progress. The cloud-morphology change therefore remains **OPEN / NOT VISUALLY ACCEPTED**. M2 remains ACTIVE / NOT ACCEPTED; M3 remains PENDING.
+
+
+### Linux smoke-evidence timing correction — 29 December 2026
+
+The Linux job for [dc9bf7d](https://github.com/zharia/uews_simulation_vivarium/commit/dc9bf7d1ddb15da376ab832e2347cc02470fc33c) completed the application build (14m 19s), launched Bevy successfully on Mesa llvmpipe Vulkan, captured a complete 1280×720 island scene and completed the 60-second runtime measurement. The scene classifier passed (sky 0.00944, ocean 0.90521, sand 0.04896, vegetation 0.02174). Runtime telemetry recorded 587,716 KiB maximum RSS and 290.08% average CPU relative to one logical core. These are software-renderer observations, not target-GPU performance measurements.
+
+The step failed only after the observation validator found five normal-speed weather samples (minutes 0, 10, 20, 30 and 40) rather than the required initial plus six subsequent samples. The final sample occurred before the 60-second measurement ended; the 50- and 60-minute samples would have arrived just after that window. The four-state capture step was consequently skipped and no new weather images were uploaded. The trace did establish a natural Fair-to-Unsettled transition and increasing cloud cover.
+
+Correction [d17a2f1](https://github.com/zharia/uews_simulation_vivarium/commit/d17a2f1fda5ccdab54d3b972db68f06460f59f7f) extends the ordinary-launch observation and runtime measurement to 90 seconds, records 90 seconds in the natural-weather evidence JSON, and raises the minimum accepted duration to 89 seconds. The seven-sample requirement and all weather/model thresholds remain unchanged. Fresh exact-head CI [52560963824](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52560963824) and CodeQL [52560963873](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52560963873) are queued. Cloud morphology remains OPEN / NOT ACCEPTED pending the new four-state images.
