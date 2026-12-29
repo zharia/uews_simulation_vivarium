@@ -14,10 +14,42 @@ var<uniform> volume_weather: vec4<f32>;
 @group(constants::MATERIAL_BIND_GROUP) @binding(5)
 var<uniform> volume_illumination: vec4<f32>;
 
-const RAY_STEPS: u32 = 48u;
+const RAY_STEPS: u32 = 64u;
 
 fn hash_noise(p: vec3<f32>) -> f32 {
     return fract(sin(dot(p, vec3<f32>(127.1, 311.7, 74.7))) * 43758.5453);
+}
+
+fn value_noise(p: vec3<f32>) -> f32 {
+    let cell = floor(p);
+    let f = fract(p);
+    let u = f * f * (vec3<f32>(3.0) - 2.0 * f);
+    let n000 = hash_noise(cell + vec3<f32>(0.0, 0.0, 0.0));
+    let n100 = hash_noise(cell + vec3<f32>(1.0, 0.0, 0.0));
+    let n010 = hash_noise(cell + vec3<f32>(0.0, 1.0, 0.0));
+    let n110 = hash_noise(cell + vec3<f32>(1.0, 1.0, 0.0));
+    let n001 = hash_noise(cell + vec3<f32>(0.0, 0.0, 1.0));
+    let n101 = hash_noise(cell + vec3<f32>(1.0, 0.0, 1.0));
+    let n011 = hash_noise(cell + vec3<f32>(0.0, 1.0, 1.0));
+    let n111 = hash_noise(cell + vec3<f32>(1.0, 1.0, 1.0));
+    let x00 = mix(n000, n100, u.x);
+    let x10 = mix(n010, n110, u.x);
+    let x01 = mix(n001, n101, u.x);
+    let x11 = mix(n011, n111, u.x);
+    return mix(mix(x00, x10, u.y), mix(x01, x11, u.y), u.z);
+}
+
+fn cloud_detail(p: vec3<f32>) -> f32 {
+    let warp = vec3<f32>(
+        value_noise(p * 0.075 + vec3<f32>(13.1, 2.7, 8.4)),
+        value_noise(p * 0.075 + vec3<f32>(4.2, 17.3, 1.8)),
+        value_noise(p * 0.075 + vec3<f32>(9.7, 5.1, 19.2))
+    ) - vec3<f32>(0.5);
+    let q = p + warp * 3.0;
+    let broad = value_noise(q * 0.16);
+    let billow = value_noise(q * 0.39 + vec3<f32>(7.0, 3.0, 11.0));
+    let fine = value_noise(q * 0.82 + vec3<f32>(17.0, 13.0, 5.0));
+    return broad * 0.52 + billow * 0.33 + fine * 0.15;
 }
 
 @fragment
@@ -51,17 +83,14 @@ fn fragment(in: VertexOutput) -> @location(0) vec4<f32> {
         let uv = (world_position - bounds_min) / volume_bounds_size.xyz;
         let raw_density = textureSampleLevel(cloud_density_texture, cloud_density_sampler, uv, 0.0).r;
 
-        // Preserve the solver's condensate silhouette while sharpening its
-        // optical boundary and eroding it with deterministic multi-scale detail.
-        let coarse_detail = hash_noise(floor(world_position * 0.42));
-        let fine_detail = hash_noise(floor(world_position * 1.35));
-        let erosion = (coarse_detail - 0.5) * 0.075 + (fine_detail - 0.5) * 0.045;
-        let density = smoothstep(0.055, 0.34, raw_density + erosion);
-        if density < 0.015 { continue; }
+        // Continuous 3-D value noise creates broad cauliflower lobes and
+        // progressively finer edge breakup without the blocky cell-noise
+        // erosion that made the previous volume resemble stacked discs.
+        let detail = cloud_detail(world_position);
+        let erosion = (detail - 0.5) * 0.19;
+        let density = smoothstep(0.045, 0.30, raw_density + erosion);
+        if density < 0.012 { continue; }
 
-        // Estimate the condensate boundary normal from the actual 3-D solver
-        // texture. This gives each turret a lit crown and a shaded underside,
-        // rather than the former uniform, height-only disc illumination.
         let gx = textureSampleLevel(cloud_density_texture, cloud_density_sampler, uv + vec3<f32>(texel.x, 0.0, 0.0), 0.0).r
             - textureSampleLevel(cloud_density_texture, cloud_density_sampler, uv - vec3<f32>(texel.x, 0.0, 0.0), 0.0).r;
         let gy = textureSampleLevel(cloud_density_texture, cloud_density_sampler, uv + vec3<f32>(0.0, texel.y, 0.0), 0.0).r
@@ -70,19 +99,25 @@ fn fragment(in: VertexOutput) -> @location(0) vec4<f32> {
             - textureSampleLevel(cloud_density_texture, cloud_density_sampler, uv - vec3<f32>(0.0, 0.0, texel.z), 0.0).r;
         let normal = normalize(vec3<f32>(-gx, -gy, -gz) + vec3<f32>(0.0001, 0.0001, 0.0001));
         let sun_direction = normalize(vec3<f32>(-0.42, 0.78, 0.46));
-        let crown_light = max(dot(normal, sun_direction), 0.0);
+        let sun_cosine = dot(normal, sun_direction);
+        let crown_light = max(sun_cosine, 0.0);
+        let forward_scatter = pow(max(dot(-ray_direction, sun_direction), 0.0), 5.0);
         let height = clamp(uv.y, 0.0, 1.0);
-        let underside = mix(vec3<f32>(0.40, 0.47, 0.57), vec3<f32>(0.27, 0.32, 0.41), rain * 0.58);
-        let sunlit_top = mix(vec3<f32>(0.98, 0.99, 1.0), vec3<f32>(0.78, 0.83, 0.90), rain * 0.25);
-        let vertical_colour = mix(underside, sunlit_top, smoothstep(0.05, 0.95, height));
-        let shaped_colour = mix(vertical_colour * 0.72, vertical_colour * 1.12, crown_light);
-        let night_colour = vec3<f32>(0.065, 0.09, 0.14);
-        let cloud_colour = mix(night_colour, shaped_colour, daylight);
-        let wind_strength = clamp(length(volume_weather.xy), 0.0, 1.4);
-        let illumination = (0.18 + 0.82 * daylight) * (0.72 + 0.28 * height)
-            * mix(0.35, 1.0, sky_fill) * (1.0 + wind_strength * 0.025);
-        let extinction = density * 0.78;
-        let segment_alpha = 1.0 - exp(-extinction * step_length);
+
+        let cool_shadow = vec3<f32>(0.29, 0.37, 0.49);
+        let warm_shadow = vec3<f32>(0.43, 0.43, 0.43);
+        let underside = mix(cool_shadow, warm_shadow, daylight * 0.45);
+        let sunlit_top = mix(vec3<f32>(0.98, 0.99, 1.0), vec3<f32>(1.0, 0.91, 0.78), (1.0 - sky_fill) * 0.28);
+        let vertical_colour = mix(underside, sunlit_top, smoothstep(0.12, 0.88, height));
+        let silver_lining = pow(crown_light, 2.4) * 0.34;
+        let shaped_colour = vertical_colour * (0.70 + crown_light * 0.48 + forward_scatter * 0.32 + silver_lining);
+        let storm_tint = vec3<f32>(0.48, 0.56, 0.68);
+        let weather_colour = mix(shaped_colour, shaped_colour * storm_tint, rain * 0.52);
+        let night_colour = vec3<f32>(0.045, 0.065, 0.105);
+        let cloud_colour = mix(night_colour, weather_colour, daylight);
+        let illumination = (0.16 + 0.84 * daylight) * mix(0.42, 1.0, sky_fill);
+        let extinction = density * (0.92 + rain * 0.24);
+        let segment_alpha = 1.0 - exp(-extinction * step_length * 0.78);
         let contribution = transmittance * segment_alpha;
         accumulated_light += cloud_colour * illumination * contribution;
         transmittance *= 1.0 - segment_alpha;
