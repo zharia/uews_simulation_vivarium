@@ -11,7 +11,7 @@ import sys
 from pathlib import Path
 
 LIGHTNING_PATTERN = re.compile(
-    r"WEATHER_LIGHTNING minute=(?P<minute>\\d+) strike_count=(?P<count>\\d+) "
+    r"WEATHER_LIGHTNING minute=(?P<minute>\d+) strike_count=(?P<count>\d+) "
     r"flash_intensity=(?P<intensity>[-+0-9.eE]+) thunder_delay_s=(?P<delay>[-+0-9.eE]+)"
 )
 
