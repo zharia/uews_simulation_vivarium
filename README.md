@@ -454,3 +454,8 @@ The latest cloud-morphology correction [dc9bf7d](https://github.com/zharia/uews_
 ### Linux weather-evidence gate correction — 29 December 2026
 
 The [dc9bf7d CI run](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52557152152) successfully built and launched the application on llvmpipe and captured the full island scene. It stopped at the normal-speed weather trace check after five samples (minutes 0–40), short of the existing seven-sample requirement. The observation window was extended to 90 seconds in [d17a2f1](https://github.com/zharia/uews_simulation_vivarium/commit/d17a2f1fda5ccdab54d3b972db68f06460f59f7f), without relaxing the acceptance requirement. Exact-head CI [52560963824](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52560963824) and CodeQL [52560963873](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52560963873) are queued. Cloud morphology remains open pending fresh four-state image review.
+
+
+### Final normal-speed evidence-window correction — 29 December 2026
+
+The 90-second smoke-observation correction required one additional fix: the actual runtime-measurement call still requested 60 seconds. That invocation is now corrected in [88ee659](https://github.com/zharia/uews_simulation_vivarium/commit/88ee659c78c5257e4fc1344320675f2289f327a1), aligning the measured interval, recorded duration and seven-sample requirement. Exact-head CI [52561597390](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52561597390) and CodeQL [52561597389](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52561597389) are pending. Cloud morphology remains open pending fresh four-state review.
