@@ -444,3 +444,8 @@ Exact-source CI for [8547cc5](https://github.com/zharia/uews_simulation_vivarium
 The release benchmark measured 3,632 cloud steps/s (24×12×24 grid) and 1.332 ms for the 16-cell, 10,000-minute hydrology benchmark. Hosted Mesa llvmpipe CPU/RSS figures are not target-GPU evidence.
 
 **M2 remains ACTIVE / NOT ACCEPTED; M3 remains PENDING.** Remaining gates: improve and accept observer-scale cloud morphology; run and record the integrated unattended/accelerated weather sequence; verify audible delayed one-shot thunder on an audio-capable runtime; and profile target-GPU frame pacing, memory and idle/active power. See the [M2 execution record](docs/reviews/m2-execution-status-2026-12-28.md) for exact evidence and dispositions.
+
+
+### M2 exact-head checkpoint — 29 December 2026
+
+The latest cloud-morphology correction [dc9bf7d](https://github.com/zharia/uews_simulation_vivarium/commit/dc9bf7d1ddb15da376ab832e2347cc02470fc33c) passes the Windows suite (37 application tests and 43 core tests), Rust 1.97.1 MSRV, dependency policy and both CodeQL analyses. The previously failing cloud texture-density headroom test now passes without relaxing its assertion. Linux formatting, compilation and Clippy also pass; the Linux Bevy render/capture stage remains active in [CI 52557152152](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52557152152). Fresh four-state images are not yet available, so cloud morphology remains **OPEN / NOT ACCEPTED**. M2 remains active; see the [implementation roadmap](docs/implementation-roadmap.md) and [execution record](docs/reviews/m2-execution-status-2026-12-28.md) for the ordered outstanding gates.
