@@ -156,7 +156,11 @@ echo "Captured rendered scene: $screenshot_file"
 
 # Measure process CPU using /proc tick deltas over real monotonic intervals.
 # ps %CPU is a lifetime average and is unsuitable for idle-interval telemetry.
-python3 scripts/measure-runtime.py "$app_pid" 90 5 "$metrics_file"
+observation_seconds=90
+if [[ "${VIVARIUM_WEATHER_OBSERVATION:-0}" == "1" ]]; then
+  observation_seconds=165
+fi
+python3 scripts/measure-runtime.py "$app_pid" "$observation_seconds" 5 "$metrics_file"
 
 window_id="$(timeout 5s xwininfo -root -tree 2>/dev/null | awk '/"vivarium"/ { print $1; exit }' || true)"
 post_observation_file="${screenshot_file%.png}-post-observation.png"
@@ -180,7 +184,7 @@ fi
 if [[ "${VIVARIUM_WEATHER_OBSERVATION:-0}" == "1" ]]; then
   observation_file="$(dirname "$metrics_file")/vivarium-natural-weather-observation.json"
   observation_end_file="$(dirname "$metrics_file")/vivarium-natural-weather-observation-end.png"
-  python3 - "$log_file" "$observation_file" "$post_observation_file" "$observation_end_file" <<'PY'
+  python3 - "$log_file" "$observation_file" "$post_observation_file" "$observation_end_file" "$observation_seconds" <<'PY'
 import json
 import re
 import shutil
@@ -231,7 +235,7 @@ report = {
     "schema": "vivarium.natural-weather-observation.v1",
     "world_seed_hex": "0x564956415249554d",
     "runtime_mode": "ordinary application launch; no weather capture preset or accelerated test clock",
-    "wall_observation_seconds": 90,
+    "wall_observation_seconds": float(sys.argv[5]),
     "sample_interval_world_minutes": 10,
     "sample_count": len(samples),
     "regimes_observed": regimes,
