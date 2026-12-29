@@ -421,3 +421,24 @@ This checkpoint supersedes earlier statements that the exact-head Linux render, 
 
 
 - **Correction CodeQL result:** CodeQL [52508367739](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52508367739) has now completed successfully. The correction's Windows quality, Rust 1.97.1 MSRV and dependency-policy jobs have also passed. Linux has passed formatting, script validation, compilation and Clippy; its four-state capture step is still running. The corrected render has not yet been visually accepted.
+
+
+## Superseding exact-head checkpoint — 29 December 2026, 11:42 UTC
+
+This checkpoint supersedes the earlier statements that CI [52508367711](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52508367711) was still running.
+
+- **Validated source head:** [ce09dde](https://github.com/zharia/uews_simulation_vivarium/commit/ce09dde1cfce5c98cc2ca52eb58286e9a4ce73df). Exact-head CI completed successfully: Linux and Windows quality, Rust 1.97.1 MSRV, dependency policy, formatting, compilation, Clippy, runtime capture, tests and benchmark passed. CodeQL [52508367739](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52508367739) passed Rust and Actions analysis.
+- **Tests:** 37 application tests and 41 core tests passed, including the coupled tropical-day cloud/weather/hydrology regression.
+- **Fresh render evidence:** four 1280 × 720 captures and runtime logs are in [weather validation artifact 18139324687](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52508367711/artifacts/18139324687). Fair is clear; overcast shows three distinct cloud lobes; rain and storm show rainfall and a rainbow. The intended condensate bridge still does not read as a continuous formation. **The visual gate remains FAILED / OPEN.** The density-threshold shader correction alone did not resolve the rendered morphology.
+- **Performance:** cloud solver: 360 steps over a 24 × 12 × 24 grid in 133.877 ms, or 2,689.034 steps/s and 18.59 million cell updates/s. Surface hydrology: 10,000 minutes over 16 cells in 1.861 ms. These are hosted CI CPU measurements, not target-GPU performance. Performance evidence is [artifact 18140417798](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52508367711/artifacts/18140417798).
+- **Next source correction:** [7d48237](https://github.com/zharia/uews_simulation_vivarium/commit/7d482377f681c88ad1699e965255ba8da267151a) strengthens only the localized solver condensate shoulders and raises their vertical body, retaining the existing plume-centre-line constraint rather than adding a scene-wide cloud sheet. Exact-head CI [52512905287](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52512905287) and CodeQL [52512905208](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52512905208) have been triggered; results and fresh captures are pending. This is a targeted hypothesis, not yet a visual pass.
+
+### Remaining M2 exit gates
+
+1. Validate [7d48237](https://github.com/zharia/uews_simulation_vivarium/commit/7d482377f681c88ad1699e965255ba8da267151a) and inspect its four fresh renders. The bridge must be visually continuous while surrounding sky remains clear and the cloud footprint remains localised.
+2. Run and record a deterministic unattended/accelerated sequence spanning calm, trade-wind, overcast, shower, heavy rain, thunderstorm and clearing, with transition and persistence assertions.
+3. Verify thunder audibility, delay and one-shot behaviour on an audio-capable runtime; headless tests do not establish audible output.
+4. Profile GPU time, frame pacing, memory and idle/active power on target hardware. Hosted llvmpipe cannot satisfy this gate.
+5. Keep the reduced warm-cloud model limitations explicit; do not imply meteorological calibration or production weather-prediction fidelity.
+
+**Disposition: M2 ACTIVE / NOT ACCEPTED. M3 remains PENDING.** No later milestone work is being started while these M2 gates remain open.
