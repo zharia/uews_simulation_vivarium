@@ -1,5 +1,8 @@
 ## Unreleased
 
+### Improved
+- Stream Bevy application logs live during headless scene and weather-state captures, so stalled or failed renderer observations expose their actual progress in the CI log rather than hiding it until capture completion.
+
 ### Fixed
 - Bound the accelerated integrated weather evidence run to one complete logical day, preserving the exact 1,441-sample acceptance contract without changing ordinary world progression.
 
