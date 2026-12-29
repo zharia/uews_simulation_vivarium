@@ -377,6 +377,20 @@ fn apply_weather_capture_preset(
     }
 }
 
+/// Bound the integrated evidence run to one complete logical day.
+///
+/// The accelerated Bevy clock can advance beyond midnight before the host
+/// process observes the completion marker. Keep the authoritative weather
+/// trace at exactly minutes 0..=1440 while leaving ordinary runs unbounded.
+fn completed_weather_minutes(elapsed_seconds: u64, integrated_sequence: bool) -> u64 {
+    let elapsed_minutes = elapsed_seconds / 60;
+    if integrated_sequence {
+        elapsed_minutes.min(1_440)
+    } else {
+        elapsed_minutes
+    }
+}
+
 fn log_weather_observation(minute: u64, weather: &TropicalEnvironment) {
     info!(
         "WEATHER_OBSERVATION minute={} regime={:?} temp_c={:.3} humidity={:.4} cloud={:.4} rain_mm_per_hour={:.3} wind_x={:.4} wind_z={:.4}",
@@ -412,7 +426,7 @@ fn advance_world_clock(
 
     // The environment evolves in logical minutes, not render frames or fixed
     // ticks. Catch-up is explicit, so altered fixed rates do not alter weather.
-    let completed_minutes = world.0.elapsed_seconds() / 60;
+    let completed_minutes = completed_weather_minutes(world.0.elapsed_seconds(), integrated_sequence.0);
     if integrated_sequence.0 && environment.0.elapsed_minutes() == 0 && completed_minutes > 0 {
         log_weather_observation(0, &environment.0);
     }
@@ -1179,7 +1193,7 @@ mod tests {
         rootcause_upland_relief, shallow_water_wave_phases, shallow_water_weather_uniform,
         shallow_water_wind_phase, solar_direction, solar_fraction_at_minute, solar_light_response,
         thunder_audio_test_effects, thunder_audio_trigger, thunder_wav_bytes,
-        weather_light_response, world_time_scale,
+        completed_weather_minutes, weather_light_response, world_time_scale,
     };
     use bevy::{
         mesh::VertexAttributeValues,
@@ -1711,6 +1725,14 @@ mod tests {
             "upland peaks must remain within the authored height envelope: {maximum}"
         );
         assert!(minimum > -0.20, "drainage must remain shallow: {minimum}");
+    }
+
+    #[test]
+    fn integrated_weather_sequence_stops_at_exactly_one_day() {
+        assert_eq!(completed_weather_minutes(86_400, true), 1_440);
+        assert_eq!(completed_weather_minutes(86_460, true), 1_440);
+        assert_eq!(completed_weather_minutes(86_520, true), 1_440);
+        assert_eq!(completed_weather_minutes(86_520, false), 1_442);
     }
 
     #[test]
