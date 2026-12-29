@@ -405,3 +405,15 @@ Outstanding acceptance evidence: complete exact-source CI and inspect all four w
 ### M2 visual review checkpoint — 29 December 2026
 
 The full CI matrix and CodeQL passed on [ec3a394](https://github.com/zharia/uews_simulation_vivarium/commit/ec3a394c55cc8e769af03b8c7dbb5d2610c421a0), and the four-state weather captures were generated. Manual inspection still found rounded, detached cloud puffs, so visual acceptance was withheld. A new cloud-field morphology candidate [a1ee81d](https://github.com/zharia/uews_simulation_vivarium/commit/a1ee81da22112a2ffb739c620105ae21f0784e49) introduces connected anisotropic columns and asymmetric vertical profiles; its new captures must be reviewed before acceptance. CI logs report no audio device, so audible thunder is not yet verified. M2 remains ACTIVE / NOT ACCEPTED pending visual review, real-device audio verification, integrated long-duration weather validation and physical target-hardware profiling.
+
+### Current execution checkpoint — 29 December 2026
+
+The current `main` head is [faeb7d0](https://github.com/zharia/uews_simulation_vivarium/commit/faeb7d0ebfbfe0d463cbc6a47db168669e85e163). The source includes the asymmetric cumulus-column regression, the four-simulated-hour coupled weather/cloud/hydrology regression (240 logical minutes, 1,440 cloud steps, finite-state checks and non-zero cloud fallout), and the recent precipitation assertion correction.
+
+Windows validation on this head completed successfully: compile, Clippy, formatting, and **37 application tests plus 41 core tests**. MSRV 1.97.1 and dependency-policy jobs passed. CodeQL [52494148035](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52494148035) passed on the same head.
+
+Exact-head CI [52494148223](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52494148223) is **not complete**. The Linux quality job has passed formatting, script validation, compilation and Clippy, but its M1 render smoke/capture step remains reported in progress. The job log endpoint is not yet available and no render/weather artifacts have been published. The run's last reported update is 09:46 UTC; this is a stalled or exceptionally long render gate, not a pass. Consequently the fresh four-state image review and Linux test/benchmark stages have not been evidenced for this head.
+
+The implementation already contains WAV decoding and a delayed, edge-triggered thunder playback path. A headless capture without an audio device cannot prove audible playback. The coupled four-hour core regression is evidence for deterministic model coupling, but it is not a substitute for the requested application-level unattended/accelerated regime sequence. That application-level sequence still needs execution and recorded output. Physical target GPU/frame pacing/memory/power profiling also remains unverified; hosted llvmpipe is not a substitute and no target-hardware runner is available in this execution context.
+
+**Disposition: M2 ACTIVE / NOT ACCEPTED.** No visual, audio-device or physical-hardware acceptance is claimed. The remaining evidence gates are explicitly retained rather than waived.
