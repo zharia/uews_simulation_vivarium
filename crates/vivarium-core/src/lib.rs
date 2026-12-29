@@ -723,7 +723,6 @@ mod environment_tests {
     }
 }
 
-
 /// Deterministic atmospheric optical and electrical effects derived from the
 /// authoritative weather state. Coordinates are normalised island positions;
 /// strike distance uses a 5 km surrounding storm domain.
@@ -773,7 +772,8 @@ impl AtmosphericEffects {
         observer_position: [f32; 2],
     ) {
         self.flash_remaining_s = (self.flash_remaining_s - 1.0).max(0.0);
-        self.flash_intensity = if self.flash_remaining_s > 0.0 { self.flash_intensity } else { 0.0 };
+        self.flash_intensity =
+            if self.flash_remaining_s > 0.0 { self.flash_intensity } else { 0.0 };
 
         if self.thunder_delay_s > 0.0 {
             self.thunder_delay_s = (self.thunder_delay_s - 1.0).max(0.0);
@@ -789,14 +789,18 @@ impl AtmosphericEffects {
         let saturation_deficit = (1.0 - weather.humidity.clamp(0.0, 1.0)).max(0.0);
         let cool_air_factor = ((27.0 - weather.air_temperature_c) / 8.0).clamp(0.0, 1.0);
         let moisture_factor = ((0.96 - saturation_deficit) / 0.12).clamp(0.0, 1.0);
-        let mist_target = moisture_factor * cool_air_factor * (1.0 - weather.wind_x.hypot(weather.wind_z).clamp(0.0, 1.0) * 0.45);
+        let mist_target = moisture_factor
+            * cool_air_factor
+            * (1.0 - weather.wind_x.hypot(weather.wind_z).clamp(0.0, 1.0) * 0.45);
         self.mist_density += (mist_target - self.mist_density) * 0.08;
         self.mist_density = self.mist_density.clamp(0.0, 1.0);
 
         // A rainbow requires direct sunlight and rain in the observer's
         // surrounding air column; heavy overcast suppresses its visibility.
         let daylight = (solar_fraction.clamp(0.0, 1.0) * std::f32::consts::TAU
-            - std::f32::consts::FRAC_PI_2).sin().max(0.0);
+            - std::f32::consts::FRAC_PI_2)
+            .sin()
+            .max(0.0);
         let local_rain = weather.rainfall_at(observer_position[0], observer_position[1]);
         let rain_factor = ((local_rain - 0.25) / 5.0).clamp(0.0, 1.0);
         let sky_visibility = (1.0 - weather.cloud_cover * 0.72).clamp(0.0, 1.0);
@@ -853,7 +857,9 @@ mod atmospheric_effect_tests {
             if first_far_delay.is_none() && far.strike_count > 0 {
                 first_far_delay = Some(far.thunder_delay_s);
             }
-            if first_near_delay.is_some() && first_far_delay.is_some() { break; }
+            if first_near_delay.is_some() && first_far_delay.is_some() {
+                break;
+            }
         }
         let near_delay = first_near_delay.expect("near observer must receive a seeded strike");
         let far_delay = first_far_delay.expect("far observer must receive a seeded strike");
