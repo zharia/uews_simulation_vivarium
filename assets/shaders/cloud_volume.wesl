@@ -90,8 +90,9 @@ fn fragment(in: VertexOutput) -> @location(0) vec4<f32> {
         // progressively finer edge breakup without the blocky cell-noise
         // erosion that made the previous volume resemble stacked discs.
         let detail = cloud_detail(world_position);
-        let erosion = (detail - 0.5) * 0.19;
-        let density = smoothstep(0.045, 0.30, raw_density + erosion);
+        let erosion = (detail - 0.5) * 0.34;
+        let density = smoothstep(0.025, 0.34, raw_density + erosion)
+            * mix(0.72, 1.18, detail);
         if density < 0.012 { continue; }
 
         let gx = textureSampleLevel(cloud_density_texture, cloud_density_sampler, uv + vec3<f32>(texel.x, 0.0, 0.0), 0.0).r
