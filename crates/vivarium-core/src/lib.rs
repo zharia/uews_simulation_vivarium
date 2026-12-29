@@ -150,20 +150,26 @@ mod tests {
             }
             weather.apply_cloud_fallout_mm(fallout);
 
-            assert!(clouds.cells().iter().all(|cell| {
-                cell.temperature_c.is_finite()
-                    && cell.vapour_g_kg.is_finite()
-                    && cell.liquid_g_kg.is_finite()
-                    && cell.velocity_m_s.iter().all(|v| v.is_finite())
-                    && cell.falling_precipitation_mm.is_finite()
-                    && cell.falling_precipitation_mm >= 0.0
-            }), "cloud state became invalid at simulated minute {minute}");
-            assert!(weather.cells.iter().all(|cell| {
-                cell.soil_moisture.is_finite()
-                    && (0.0..=1.0).contains(&cell.soil_moisture)
-                    && cell.surface_water_mm.is_finite()
-                    && cell.runoff_mm.is_finite()
-            }), "hydrology state became invalid at simulated minute {minute}");
+            assert!(
+                clouds.cells().iter().all(|cell| {
+                    cell.temperature_c.is_finite()
+                        && cell.vapour_g_kg.is_finite()
+                        && cell.liquid_g_kg.is_finite()
+                        && cell.velocity_m_s.iter().all(|v| v.is_finite())
+                        && cell.falling_precipitation_mm.is_finite()
+                        && cell.falling_precipitation_mm >= 0.0
+                }),
+                "cloud state became invalid at simulated minute {minute}"
+            );
+            assert!(
+                weather.cells.iter().all(|cell| {
+                    cell.soil_moisture.is_finite()
+                        && (0.0..=1.0).contains(&cell.soil_moisture)
+                        && cell.surface_water_mm.is_finite()
+                        && cell.runoff_mm.is_finite()
+                }),
+                "hydrology state became invalid at simulated minute {minute}"
+            );
         }
 
         assert_eq!(weather.elapsed_minutes(), 240);
