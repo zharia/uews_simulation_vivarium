@@ -380,10 +380,7 @@ mod tests {
         let central_peak = peak_height(12, 17);
         let east_peak = peak_height(19, 8);
         assert!(central_peak > west_peak, "central turret should rise above the western shoulder");
-        assert!(
-            central_peak > east_peak,
-            "central turret should rise above the eastern shoulder"
-        );
+        assert!(central_peak > east_peak, "central turret should rise above the eastern shoulder");
         assert!(
             domain.cell(12, 3, 12).unwrap().liquid_g_kg > 0.8,
             "overlapping columns should produce a condensate-bearing bridge"
