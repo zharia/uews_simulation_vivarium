@@ -116,6 +116,13 @@ struct WeatherCapturePreset(bool);
 #[derive(Resource)]
 pub(crate) struct EnvironmentState(pub(crate) TropicalEnvironment);
 
+/// Deterministic lightning and atmospheric optical effects, advanced in world seconds.
+#[derive(Resource)]
+pub(crate) struct AtmosphericState {
+    pub(crate) effects: AtmosphericEffects,
+    advanced_seconds: u64,
+}
+
 /// Bevy-owned atmospheric cloud field, advanced in deterministic ten-second steps.
 #[derive(Resource)]
 struct CloudSimulationState {
@@ -235,6 +242,7 @@ fn main() {
         .insert_resource(WorldClockState(WorldClock::new(WORLD_SEED)))
         .insert_resource(WeatherCapturePreset::default())
         .insert_resource(EnvironmentState(TropicalEnvironment::new()))
+        .insert_resource(AtmosphericState { effects: AtmosphericEffects::default(), advanced_seconds: 0 })
         .insert_resource(CloudSimulationState::default())
         .insert_resource(ClearColor(Color::srgb(0.62, 0.79, 0.88)))
         // Broad cool skylight fills terrain facets turned away from the sun;
@@ -257,7 +265,7 @@ fn main() {
             ),
         )
         .add_systems(Update, (toggle_fullscreen, animate_shallow_water, update_weather_lighting))
-        .add_systems(FixedUpdate, (advance_world_clock, advance_cloud_simulation).chain())
+        .add_systems(FixedUpdate, (advance_world_clock, advance_cloud_simulation, advance_atmospheric_effects).chain())
         .run();
 }
 
@@ -340,6 +348,23 @@ fn advance_world_clock(
         let next_minute = environment.0.elapsed_minutes().saturating_add(1);
         let solar_fraction = solar_fraction_at_minute(next_minute);
         environment.0.advance_minute(&mut world.0, solar_fraction);
+    }
+}
+
+
+/// Advance deterministic lightning, delayed thunder and optical weather effects
+/// from the authoritative logical world clock rather than render-frame time.
+fn advance_atmospheric_effects(
+    mut world: ResMut<WorldClockState>,
+    environment: Res<EnvironmentState>,
+    mut atmosphere: ResMut<AtmosphericState>,
+) {
+    let completed_seconds = world.0.elapsed_seconds();
+    while atmosphere.advanced_seconds < completed_seconds {
+        let next_second = atmosphere.advanced_seconds.saturating_add(1);
+        let solar = solar_fraction_at_minute(next_second / 60);
+        atmosphere.effects.advance_second(&environment.0, &mut world.0, solar, [0.5, 0.5]);
+        atmosphere.advanced_seconds = next_second;
     }
 }
 
