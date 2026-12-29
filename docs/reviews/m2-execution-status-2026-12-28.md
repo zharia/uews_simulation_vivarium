@@ -315,3 +315,19 @@ The first lockfile refresh attempt correctly caught a test-module import omissio
 The refreshed lockfile was successfully generated, resolved with `cargo metadata --locked`, and checked by `cargo check --locked --workspace --all-targets`; `cargo deny --all-features check` also passed. Lockfile workflow [52437407466](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52437407466) completed successfully and published the lockfile as [5d6b846](https://github.com/zharia/uews_simulation_vivarium/commit/5d6b846bacbd4bde5613de23b94ba2aab7f8a511).
 
 Exact-head CI [52437407409](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52437407409) and CodeQL [52437407473](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52437407473) were triggered on 3169e54; they are not yet the final lockfile-bearing head. A new full CI/CodeQL pass must validate the published lockfile and latest source together. M2 remains ACTIVE / NOT ACCEPTED.
+
+
+## Exact-head verification after WAV lockfile publication — 29 December 2026
+
+The source head now includes the formatting and Clippy corrections discovered by the first full post-audio run:
+- [d9708f0](https://github.com/zharia/uews_simulation_vivarium/commit/d9708f0e0928bcba40933c62887e8db499e3ef53) applies the rustfmt-required spectral test wrapping.
+- [4c643d9](https://github.com/zharia/uews_simulation_vivarium/commit/4c643d90fc4dfc6b9bd4f5f5b2827eae7e2e00ba) adds finite/range assertions for every rainbow vertex colour.
+- [97814f5](https://github.com/zharia/uews_simulation_vivarium/commit/97814f565a4caa84d7fd52096c2604ac8f05f0ef) keeps the spectral assertion line wrapping rustfmt-compatible.
+- [c178ec9](https://github.com/zharia/uews_simulation_vivarium/commit/c178ec9c0e5ba0071502371417c6146627e947a5) applies the exact rustfmt output for the spectral-band collection.
+- [ec3a394](https://github.com/zharia/uews_simulation_vivarium/commit/ec3a394c55cc8e769af03b8c7dbb5d2610c421a0) replaces a Clippy-rejected constant-size `chunks_exact` call with `as_chunks::<2>()` in the WAV-content test.
+
+On exact candidate [ec3a394](https://github.com/zharia/uews_simulation_vivarium/commit/ec3a394c55cc8e769af03b8c7dbb5d2610c421a0), CI [52439192577](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52439192577) has passed Linux formatting, action-pin validation, smoke-script validation, compilation, Clippy, dependency policy and MSRV 1.97.1. CodeQL [52439192564](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52439192564) passed Rust and Actions analysis. Windows compilation and Clippy passed and its test step remains in progress. Linux M1 smoke/render capture is still in progress; weather captures, full tests and benchmarks have not yet run on this attempt. The previous Linux attempt failed only at Clippy's `chunks_exact_to_as_chunks` lint; this is fixed in ec3a394 and must be revalidated by the current attempt.
+
+The visual corrections still require a fresh four-state artifact and manual inspection. Audio output still requires a physical audio-capable runtime check. A full integrated unattended weather sequence and physical target-GPU/frame-pacing/memory/power measurements remain acceptance gates. Hosted llvmpipe cannot satisfy the physical hardware gate.
+
+**Disposition: M2 ACTIVE / NOT ACCEPTED.**
