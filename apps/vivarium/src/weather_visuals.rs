@@ -591,9 +591,8 @@ mod tests {
                     .flatten()
                     .all(|value| value.is_finite() && (0.0..=1.0).contains(value));
                 assert!(colours_are_finite_and_bounded);
-                let band_colours: Vec<[f32; 4]> = (0..7)
-                    .map(|band| colours[band * 96 * 4])
-                    .collect();
+                let band_colours: Vec<[f32; 4]> =
+                    (0..7).map(|band| colours[band * 96 * 4]).collect();
                 assert!(band_colours.windows(2).all(|pair| pair[0] != pair[1]));
             }
         }
