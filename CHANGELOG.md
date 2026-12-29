@@ -126,3 +126,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Recorded the exact-source-head CI and CodeQL passes for the spatial-wind rain integration and projected cloud shadows.
 - Recorded the visual-review finding that solver-driven clouds remain too sparse and soft, and retained the outstanding M2 gates for cloud morphology, deterministic lightning/thunder, mist/rainbows, unattended sequence validation and target-hardware profiling.
 - M2 remains active; no M3 work is authorised by this checkpoint.
+
+### M2 weather-sequence validation correction — 30 December 2026
+
+- Added production-seed application evidence for a complete 1,440-minute day, including 1,441 minute samples and paired distance-delayed lightning/thunder events.
+- Corrected the light-rain cloud-cover threshold so post-convective cloud thinning can terminate persistent drizzle and allow a natural clearing.
+- Strengthened the integrated evidence validator to require at least 60 consecutive post-thunderstorm minutes of genuinely clear, dry conditions; added regression coverage rejecting a Fair regime with persistent rainfall.
+- Retained physical-device thunder audibility and target-GPU frame pacing/cost/memory/power as M2 acceptance gates.
