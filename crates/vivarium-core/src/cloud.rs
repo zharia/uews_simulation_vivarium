@@ -64,18 +64,28 @@ impl CloudDomain {
                         let dz = (normal_z - centre_z) / width_z;
                         (-(dx * dx + dz * dz)).exp()
                     };
-                    let lower_plume = plume(0.20, 0.26, 0.17, 0.17)
-                        .max(plume(0.50, 0.76, 0.17, 0.17))
-                        .max(plume(0.80, 0.32, 0.17, 0.17));
-                    let upper_plume = plume(0.72, 0.30, 0.16, 0.15) * 0.82;
-                    // Give each seeded formation a genuinely three-dimensional
-                    // vertical envelope. A layer-wide constant produced broad,
-                    // pancake-like condensate slabs even though the horizontal
-                    // columns were spatially separated.
-                    let lower_vertical = (-((y as f32 - 2.6) / 3.2).powi(2)).exp();
-                    let upper_vertical = (-((y as f32 - 8.9) / 1.95).powi(2)).exp();
-                    let lower_cloud = lower_plume * lower_vertical;
+                    // Build an irregular, weakly connected cloud base from three
+                    // overlapping convective columns. Each column has its own
+                    // vertical centre and width: the resulting field has a broad
+                    // ragged underside, unequal cauliflower turrets and shoulders
+                    // rather than three detached, spherical Gaussian puffs.
+                    let west = plume(0.19, 0.25, 0.22, 0.25);
+                    let central = plume(0.49, 0.72, 0.24, 0.21);
+                    let east = plume(0.80, 0.34, 0.20, 0.27);
+                    let height = y as f32;
+                    let west_column = west * (-((height - 2.4) / 3.7).powi(2)).exp();
+                    let central_column = central * (-((height - 3.5) / 3.0).powi(2)).exp();
+                    let east_column = east * (-((height - 2.8) / 4.1).powi(2)).exp();
+                    let lower_base = (-((height - 1.8) / 2.1).powi(2)).exp();
+                    let lower_cloud = (0.82 * west_column
+                        + 0.94 * central_column
+                        + 0.76 * east_column
+                        + 0.11 * lower_base)
+                        .clamp(0.0, 1.25);
+                    let upper_plume = plume(0.70, 0.31, 0.19, 0.18) * 0.82;
+                    let upper_vertical = (-((height - 8.7) / 2.25).powi(2)).exp();
                     let upper_cloud = upper_plume * upper_vertical;
+                    let lower_plume = (west + central + east).clamp(0.0, 1.0);
                     let (warm, moisture) = (
                         0.62 * lower_cloud + 0.34 * upper_cloud,
                         0.23 * lower_cloud + 0.20 * upper_cloud,
