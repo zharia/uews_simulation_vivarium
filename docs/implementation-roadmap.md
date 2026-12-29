@@ -1888,3 +1888,8 @@ The new deterministic atmospheric-effects model and fixed-world-time wiring are 
 ### Atmospheric renderer completion checkpoint — 29 December 2026
 
 The renderer now contains humidity-driven mist haze and a conditional rainbow arc, alongside the cloud-shader lightning flash response. Geometry tests cover both new meshes. Latest exact-head CI/CodeQL for [ffdc4be](https://github.com/zharia/uews_simulation_vivarium/commit/ffdc4be3b7c3693d226b6a5c3aa0d7597c1f67d5) are pending; the immediately preceding run exposed and led to correction of a test-only missing mesh import. Do not mark these features accepted until exact-head CI passes and captures are reviewed. Thunder audio, long unattended/accelerated sequences and physical target-hardware profiling remain open. Cloud morphology also remains unaccepted pending fresh captures.
+
+
+### Latest deterministic-effects regression correction — 29 December 2026
+
+Humidity-driven mist response and thunder-distance regression logic were corrected after Windows tests exposed defects. The obsolete humidity intermediate was removed to satisfy warnings-as-errors. Candidate [4699658](https://github.com/zharia/uews_simulation_vivarium/commit/469965824122f47dd298d0cc694fb89d0aef63c0) passes Windows compile, Clippy and tests (35 app / 39 core), MSRV 1.97.1 and dependency policy. Linux quality/render capture and Rust CodeQL remain in progress. Do not accept cloud morphology or M2 until fresh captures are inspected and all gates pass.
