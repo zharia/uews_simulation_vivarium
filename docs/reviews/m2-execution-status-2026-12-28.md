@@ -451,3 +451,10 @@ The first stronger-bridge candidate [7d48237](https://github.com/zharia/uews_sim
 The source was immediately corrected in [c5fcd92](https://github.com/zharia/uews_simulation_vivarium/commit/c5fcd929352072b453d126a18b630a230ddc2a5c): bridge strength is now a restrained 0.34 and the lower-base vertical profile is returned to a narrower 1.5-layer spread centred at 1.9. This preserves the original separation constraints while making a smaller, localised bridge adjustment. Exact-head CI [52513404840](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52513404840) and CodeQL [52513404742](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52513404742) are queued. No pass is claimed until those checks and fresh images complete.
 
 **M2 remains ACTIVE / NOT ACCEPTED.** The cloud visual gate is still open; the unattended weather sequence, audio-device thunder verification and target-hardware profiling also remain open. M3 remains PENDING.
+
+
+## Condensate-path refinement — 29 December 2026, 11:49 UTC
+
+The restrained geometry retune in [c5fcd92](https://github.com/zharia/uews_simulation_vivarium/commit/c5fcd929352072b453d126a18b630a230ddc2a5c) restores the narrow vertical cloud profile. Review of the initial-condition field showed that simply increasing the lower-base geometry still leaves weak condensate at the western link. The next candidate [5c91c55](https://github.com/zharia/uews_simulation_vivarium/commit/5c91c55c89a269ed680142afd3edded3b1a343b7) therefore adds a small vapour excess only along the existing plume-centre-line bridge. It does not add thermal lift or widen the cloud footprint. The regression now checks condensate at both intermediate links as well as the central bridge and clear-sky control. Exact-head CI [52513653801](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52513653801) and CodeQL [52513653836](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52513653836) are pending. This is not visually accepted until fresh captures are reviewed.
+
+**M2 remains ACTIVE / NOT ACCEPTED.** The visual, unattended-sequence, audio-device and target-hardware gates remain open.
