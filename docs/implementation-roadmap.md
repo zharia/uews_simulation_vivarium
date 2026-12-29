@@ -1979,3 +1979,6 @@ Candidate [5c91c55](https://github.com/zharia/uews_simulation_vivarium/commit/5c
 ## Localized bridge moisture refinement — 29 December 2026
 
 Uniform bridge moisture in candidate `5c91c55` exceeded the renderer's existing initial-density headroom assertion. Candidate [3ca3ac2](https://github.com/zharia/uews_simulation_vivarium/commit/3ca3ac20bd37fa96daaf7efd3728dd0f696a3dfb) now tapers that moisture contribution against local cloud-core density, preserving core separation/headroom while targeting the weak bridge links. Exact-head validation and fresh image review remain pending.
+
+
+The first localized moisture-taper candidate `3ca3ac2` stopped at the formatting gate; the source was corrected in `5f0e6c8`. Exact-head CI [52514336562](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52514336562) and CodeQL [52514336657](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52514336657) are pending. The earlier uniform-moisture attempt exceeded the existing renderer texture-headroom assertion; the tapered replacement retains the assertion and requires fresh visual review.
