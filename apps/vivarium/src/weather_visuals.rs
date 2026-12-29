@@ -537,4 +537,19 @@ mod tests {
         assert_eq!(rain_visual_alpha(20, 0.0), 0.22);
         assert!(rain_visual_alpha(20, 24.0) > rain_visual_alpha(20, 3.0));
     }
+    
+    #[test]
+    fn mist_and_rainbow_meshes_have_finite_nonempty_geometry() {
+        use bevy::mesh::VertexAttributeValues;
+
+        for (mesh, expected_vertices) in [(super::mist_haze_mesh(), 769), (super::rainbow_arc_mesh(), 384)] {
+            let Some(VertexAttributeValues::Float32x3(positions)) =
+                mesh.attribute(Mesh::ATTRIBUTE_POSITION)
+            else {
+                panic!("atmospheric mesh must expose float3 positions");
+            };
+            assert_eq!(positions.len(), expected_vertices);
+            assert!(positions.iter().flatten().all(|value| value.is_finite()));
+        }
+    }
 }
