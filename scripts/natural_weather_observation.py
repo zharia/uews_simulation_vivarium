@@ -10,6 +10,37 @@ import shutil
 import sys
 from pathlib import Path
 
+
+KNOWN_REGIMES = {"Fair", "TradeWind", "Unsettled", "Wet"}
+
+
+def validate_physical_ranges(samples: list[dict[str, object]]) -> None:
+    """Reject unknown regimes and physically invalid atmospheric values."""
+    for index, sample in enumerate(samples):
+        minute = sample.get("minute", index)
+        regime = str(sample.get("regime", ""))
+        if regime not in KNOWN_REGIMES:
+            raise ValueError(f"Unknown weather regime at minute {minute}: {regime!r}")
+        for field in (
+            "temperature_c", "humidity", "cloud_cover",
+            "rain_rate_mm_per_hour", "wind_x", "wind_z",
+        ):
+            try:
+                value = float(sample[field])
+            except (KeyError, TypeError, ValueError) as error:
+                raise ValueError(f"Invalid {field} at minute {minute}") from error
+            if not math.isfinite(value):
+                raise ValueError(f"Non-finite {field} at minute {minute}: {value}")
+        humidity = float(sample["humidity"])
+        cloud = float(sample["cloud_cover"])
+        rain = float(sample["rain_rate_mm_per_hour"])
+        if not 0.0 <= humidity <= 1.0:
+            raise ValueError(f"Humidity outside [0, 1] at minute {minute}: {humidity}")
+        if not 0.0 <= cloud <= 1.0:
+            raise ValueError(f"Cloud cover outside [0, 1] at minute {minute}: {cloud}")
+        if rain < 0.0:
+            raise ValueError(f"Negative rainfall at minute {minute}: {rain}")
+
 LIGHTNING_PATTERN = re.compile(
     r"WEATHER_LIGHTNING logical_second=(?P<second>\d+) minute=(?P<minute>\d+) "
     r"strike_count=(?P<count>\d+) flash_intensity=(?P<intensity>[-+0-9.eE]+) "
