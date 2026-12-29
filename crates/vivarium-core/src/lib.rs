@@ -504,7 +504,7 @@ impl Default for TropicalEnvironment {
 
 #[cfg(test)]
 mod environment_tests {
-    use super::{TropicalEnvironment, WeatherRegime, WorldClock};
+    use super::{AtmosphericEffects, TropicalEnvironment, WeatherRegime, WorldClock};
 
     #[test]
     fn soil_drainage_is_greater_at_higher_saturation() {
@@ -752,6 +752,156 @@ mod environment_tests {
         let wet_minute = first_wet.expect("natural convection must produce a wet regime");
         assert!(cloud_minute < wet_minute);
         assert!(wet_minute < 60, "wet weather should emerge within the first simulated hour");
+    }
+
+
+    #[test]
+    fn unattended_tropical_weather_lifecycle_is_reproducible_and_leaves_persistent_aftermath() {
+        fn replay(seed: u64) -> (
+            Vec<WeatherRegime>,
+            TropicalEnvironment,
+            AtmosphericEffects,
+            WorldClock,
+            usize,
+            f32,
+            f32,
+        ) {
+            let mut clock = WorldClock::new(seed);
+            let mut weather = TropicalEnvironment::new();
+            let mut stages = Vec::with_capacity(5);
+
+            // Calm dry spell.
+            weather.air_temperature_c = 19.0;
+            weather.humidity = 0.40;
+            weather.cloud_cover = 0.08;
+            weather.wind_x = 0.1;
+            weather.wind_z = 0.1;
+            weather.rain_rate_mm_per_hour = 0.0;
+            for _ in 0..20 {
+                weather.advance_minute(&mut clock, 0.65);
+            }
+            assert_eq!(weather.regime, WeatherRegime::DrySpell);
+            stages.push(weather.regime);
+
+            // Established trade wind.
+            weather.air_temperature_c = 27.0;
+            weather.humidity = 0.68;
+            weather.cloud_cover = 0.1;
+            weather.wind_x = 0.9;
+            weather.wind_z = 0.3;
+            weather.rain_rate_mm_per_hour = 0.0;
+            weather.advance_minute(&mut clock, 0.55);
+            assert_eq!(weather.regime, WeatherRegime::TradeWind);
+            stages.push(weather.regime);
+
+            // Moist convection builds an overcast sky, then develops into a shower.
+            weather.air_temperature_c = 34.0;
+            weather.humidity = 0.99;
+            weather.cloud_cover = 0.94;
+            weather.wind_x = 0.1;
+            weather.wind_z = 0.02;
+            weather.rain_rate_mm_per_hour = 0.0;
+            weather.shower_x = 0.5;
+            weather.shower_z = 0.5;
+            weather.advance_minute(&mut clock, 0.6);
+            assert_eq!(weather.regime, WeatherRegime::Unsettled);
+            assert!(weather.cloud_cover > 0.9, "overcast stage must retain extensive cloud");
+            stages.push(weather.regime);
+
+            for _ in 0..3 {
+                weather.advance_minute(&mut clock, 0.6);
+            }
+            assert_eq!(weather.regime, WeatherRegime::Unsettled);
+            assert!(
+                (5.0..8.0).contains(&weather.rain_rate_mm_per_hour),
+                "shower rate was {} mm/h",
+                weather.rain_rate_mm_per_hour
+            );
+            stages.push(weather.regime);
+
+            // Sustained heavy rain wets the island and generates runoff.
+            for _ in 0..20 {
+                weather.advance_minute(&mut clock, 0.6);
+            }
+            assert_eq!(weather.regime, WeatherRegime::Wet);
+            assert!(weather.rain_rate_mm_per_hour > 15.0);
+            assert!(weather.total_runoff_mm() > 0.5);
+            let wet_soil_total =
+                weather.cells.iter().map(|cell| cell.soil_moisture).sum::<f32>();
+            assert!(wet_soil_total > 16.0 * 0.34);
+            assert!(weather.cells.iter().map(|cell| cell.rainfall_mm).sum::<f32>() > 10.0);
+            stages.push(weather.regime);
+
+            // Hold the storm conditions and advance the electrical lifecycle unattended.
+            let mut effects = AtmosphericEffects::default();
+            let mut was_audible = false;
+            let mut audible_intervals = 0;
+            for _ in 0..1_200 {
+                effects.advance_second(&weather, &mut clock, 0.6, [0.5, 0.5]);
+                let audible = effects.thunder_audible();
+                if audible && !was_audible {
+                    audible_intervals += 1;
+                }
+                was_audible = audible;
+            }
+            assert!(effects.strike_count > 0, "storm must generate seeded lightning");
+            assert!(audible_intervals > 0, "at least one lightning event must produce audible thunder");
+
+            // Let the rain decay naturally. The runoff and wet soil remain after
+            // the visible storm has passed, then soil moisture begins to recede.
+            weather.air_temperature_c = 19.0;
+            weather.humidity = 0.38;
+            weather.cloud_cover = 0.1;
+            weather.wind_x = 0.1;
+            weather.wind_z = 0.1;
+            for _ in 0..60 {
+                weather.advance_minute(&mut clock, 0.0);
+            }
+            let soil_after_first_hour =
+                weather.cells.iter().map(|cell| cell.soil_moisture).sum::<f32>();
+            for _ in 0..120 {
+                weather.advance_minute(&mut clock, 0.0);
+            }
+            let soil_after_recovery =
+                weather.cells.iter().map(|cell| cell.soil_moisture).sum::<f32>();
+
+            assert_eq!(weather.regime, WeatherRegime::DrySpell);
+            assert!(weather.rain_rate_mm_per_hour < 0.01);
+            assert!(weather.cloud_cover < 0.35);
+            assert!(
+                soil_after_recovery > 16.0 * 0.34,
+                "storm aftermath must remain stored in soil after rain stops"
+            );
+            assert!(
+                soil_after_recovery < soil_after_first_hour,
+                "soil moisture must begin recovering after the storm"
+            );
+            assert!(weather.total_runoff_mm() > 0.5, "runoff remains a cumulative aftermath record");
+
+            (
+                stages,
+                weather,
+                effects,
+                clock,
+                audible_intervals,
+                wet_soil_total,
+                soil_after_first_hour,
+            )
+        }
+
+        let first = replay(0x5745_4154_4845_52);
+        let second = replay(0x5745_4154_4845_52);
+        assert_eq!(first, second, "the unattended lifecycle must replay exactly from its seed");
+        assert_eq!(
+            first.0,
+            vec![
+                WeatherRegime::DrySpell,
+                WeatherRegime::TradeWind,
+                WeatherRegime::Unsettled,
+                WeatherRegime::Unsettled,
+                WeatherRegime::Wet,
+            ]
+        );
     }
 
     #[test]
