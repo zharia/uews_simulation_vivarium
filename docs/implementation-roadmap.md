@@ -438,18 +438,18 @@ A task is complete only when all applicable conditions hold:
 ## Current task pointer
 
 **Active milestone:** M2 — Dynamic weather and environmental systems.  
-**Current source candidate:** [cb99a90](https://github.com/zharia/uews_simulation_vivarium/commit/cb99a90e39d87712e227d6bfd5a44ea9bef0b1f3).  
-**Exact-head CI:** [52566722101](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52566722101) — in progress.  
-**Exact-head CodeQL:** [52566722200](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52566722200) — in progress.
+**Current source candidate:** [4f5a70b](https://github.com/zharia/uews_simulation_vivarium/commit/4f5a70b6f5b8abf4d4b3a9176bb9b168eff0967a).  
+**Latest completed exact-head CI:** [52572253219](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52572253219) — passed on parent source `3e72453`, including Linux and Windows tests, four-state capture, benchmarks, MSRV and dependency policy.  
+**Latest completed CodeQL:** [52572253319](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52572253319) — Rust and Actions analyses passed on `3e72453`.  
+**Candidate validation:** CI [52579344618](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52579344618) and CodeQL [52579344503](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52579344503) queued for `4f5a70b`.
 
-**Current task:** complete the cloud-morphology correction. The 90-second ordinary-launch observation still produced only five samples (world minutes 0–40) because this llvmpipe runner advances the logical weather clock more slowly than the previous runner. The current candidate extends only the unforced normal-speed observation to 165 seconds, raises the outer smoke timeout to 240 seconds, and keeps the required seven samples and all weather/model thresholds intact. Await exact-head CI and inspect fresh fair, overcast, rain and storm images before accepting cloud morphology.
+**Current task:** finish observer-scale cloud morphology. The exact-head parent render still reads as a broad twin-lobed shelf with a modest central crown. Candidate `4f5a70b` narrows the horizontal span, tightens the side columns and raises/tightens the central turret while preserving the existing lower condensate bridge. All cloud-water, plume-separation, taper and clear-sky assertions remain unchanged. Inspect fresh 1280×720 fair, overcast, rain and storm images before accepting morphology.
 
 **Remaining M2 work, in order after cloud morphology:**
-1. Complete remaining spatial wind consumers and exact-head regression verification, including the local ocean/surface response.
-2. Complete/verify cloud-shadow projection and coherent illumination response.
-3. Verify audible distance-delayed one-shot thunder on a real audio-capable device; retain the already implemented seeded lightning lifecycle, mist and conditional-rainbow activation/expiry tests.
-4. Complete integrated normal-speed unattended and accelerated deterministic application sequences covering calm, trade-wind, overcast, shower, heavy rain, thunderstorm and clearing, with recorded state traces and visual evidence.
-5. Record actual target-hardware GPU frame pacing, GPU cost, memory and idle/active power. Hosted llvmpipe and CPU benchmarks are not substitutes.
+1. Audit and close any remaining spatial wind consumers and cloud-shadow/illumination projection gaps against the shared environmental field; retain exact-head regression coverage.
+2. Verify distance-delayed one-shot thunder playback on a real audio-capable device. The seeded lightning/thunder lifecycle, audio waveform and trigger tests exist; hosted CI has no physical audio output.
+3. Complete integrated normal-speed unattended and accelerated deterministic application sequences covering calm, trade-wind, overcast, shower, heavy rain, thunderstorm and clearing, with recorded state traces and visual evidence. The production-seed 24-hour weather replay and coupled cloud/hydrology tests already pass, but they do not replace the integrated application sequence.
+4. Record actual target-hardware GPU frame pacing, GPU cost, memory and idle/active power. Hosted llvmpipe and CPU benchmarks are not substitutes.
 
 M3 remains PENDING. Keep the reduced warm-cloud model limitations explicit. Do not relax morphology or causal-test thresholds to obtain acceptance.
 
@@ -2035,3 +2035,16 @@ The next cloud task is a narrowly scoped morphology correction to the seeded plu
 Implementation [6594cd8](https://github.com/zharia/uews_simulation_vivarium/commit/6594cd85f6d258169a1e71f4a807e49a10289adc) narrows the west/east convective cores, tightens the central core slightly, lowers and tightens both side turrets, and narrows the two oblique condensate shoulders. The intended effect is a more decisive central vertical crown and deeper separation between the side shoulders, without losing the lower condensate bridge. Existing morphology and water-content thresholds remain unchanged.
 
 Exact-head CI [52556530370](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52556530370) and CodeQL [52556530413](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52556530413) are running on `main`. The correction is **not visually accepted** until the new exact-head four-state artifact is inspected. Do not advance the cloud task pointer yet.
+
+
+## M2 exact-head evidence and morphology candidate — 29 December 2026
+
+Parent source `3e72453` completed exact-head CI [52572253219](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52572253219) and CodeQL [52572253319](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52572253319). Linux and Windows quality, MSRV, dependency policy, Rust and Actions CodeQL passed. Linux rendered all four deterministic weather states, passed the complete workspace test suite, and uploaded the weather-system benchmark.
+
+The ordinary unforced application was observed for 165 wall-clock seconds at the production seed. Nine weather samples covered world minutes 0–80 and recorded Fair, Unsettled and Wet regimes; cloud cover rose from 0.38 to 0.662 and rainfall reached 16.552 mm/hour. The render and natural-weather JSON are retained in artifact [18168337572](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52572253219/artifacts/18168337572). This establishes a normal-speed progression, not the complete seven-regime integrated application sequence.
+
+The exact four-state images in artifact [18167339209](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52572253219/artifacts/18167339209) are distinct and show the cloud bridge connected. Manual review still rejects the morphology: overcast, rain and storm remain a broad, smooth, twin-lobed shelf with insufficient vertical billow hierarchy; fair-state cloud wisps remain too faint. Rain and storm are visibly differentiated by precipitation and illumination. Automated pixel-difference checks do not constitute visual acceptance.
+
+The hosted render reported 334.78% average CPU relative to one logical CPU and 602,772 KiB maximum RSS under Mesa llvmpipe. These are software-renderer observations only. The benchmark artifact [18169795598](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52572253219/artifacts/18169795598) measured 2,041.208 cloud solver steps/s (24×12×24 grid) and 4,508,659.783 hydrology minutes/s (16 cells); these are hosted CPU measurements, not GPU performance.
+
+Candidate [4f5a70b](https://github.com/zharia/uews_simulation_vivarium/commit/4f5a70b6f5b8abf4d4b3a9176bb9b168eff0967a) makes a bounded geometry-only morphology change: side plume centres move inward, side cores become narrower and taller, and the central crown rises and tightens. The bridge remains localised and its thresholds are unchanged. Exact-head CI [52579344618](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52579344618) and CodeQL [52579344503](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52579344503) are queued. M2 remains ACTIVE / NOT ACCEPTED; do not advance the task pointer until those checks and the fresh four-state visual review complete.
