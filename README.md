@@ -58,7 +58,7 @@ Vivarium's visual identity is **refined stylised naturalism**: an illustrated tr
 
 **M2 — Dynamic weather and environmental systems: ACTIVE / NOT YET ACCEPTED.**
 
-The first four-state weather captures were rejected in visual review. The cloud renderer has since been overhauled on `main` with continuous 3-D billow noise, domain warping, a two-octave detail field and revised volumetric lighting. The shader was then cost-reduced to 48 ray steps for software-renderer validation. This remains an unverified rendering candidate, not an accepted result: exact-head CI/runtime captures and human visual review remain outstanding. See the [29 December M2 cloud-rendering record](docs/implementation-roadmap.md).
+The first four-state weather captures were rejected in visual review. The cloud renderer has since been overhauled on `main` with continuous 3-D billow noise, domain warping, a two-octave detail field and revised volumetric lighting, then cost-reduced to 48 ray steps. Exact-head CI exposed a missing closing brace in `cloud_detail()`, which caused Bevy's runtime WESL parser to reject the fragment entry point. The syntax-only correction is committed as `327a854`; exact-head runtime verification has not yet run. This remains an unaccepted rendering candidate. See the [29 December M2 cloud-rendering record](docs/implementation-roadmap.md).
 
 The M1 tropical-island vertical slice is complete. M2 now includes deterministic logical weather progression, a full solar cycle, spatial wind exposure, a three-dimensional warm-cloud solver, solver-driven cloud-volume rendering, local rain response, projected cloud shadows, wind-responsive ocean presentation and tested cloud-to-surface hydrology.
 
@@ -70,7 +70,7 @@ A renderer refinement is now committed as [d869a06](https://github.com/zharia/ue
 
 The previous CI captures recorded approximately 371% CPU relative to one logical CPU and about 547–549 MiB maximum RSS under Mesa llvmpipe software Vulkan. These are hosted software-renderer observations, not target-GPU performance or power measurements.
 
-**Outstanding M2 acceptance work:** verify and inspect the d869a06 renderer candidate; implement deterministic lightning with delayed thunder, humidity-driven mist and conditional rainbows; validate normal-speed unattended and accelerated weather sequences through calm, trade-wind, overcast, shower, heavy rain, thunderstorm and clearing; and obtain physical target-hardware CPU/GPU/memory/frame-pacing/power evidence. The reduced warm-cloud model's limitations remain explicit.
+**Outstanding M2 acceptance work:** run exact-head CI and inspect fresh fair/overcast/rain/storm captures after the `327a854` shader correction; refine cloud morphology to the approved visual standard; implement deterministic lightning with delayed thunder, humidity-driven mist and conditional rainbows; validate normal-speed unattended and accelerated seeded weather sequences through calm, trade-wind, overcast, shower, heavy rain, thunderstorm and clearing; and obtain physical target-hardware CPU/GPU/memory/frame-pacing/power evidence. The reduced warm-cloud model's limitations remain explicit.
 
 M3 remains pending. No later milestone is authorised until M2 exit criteria are met. The [implementation roadmap](docs/implementation-roadmap.md) is authoritative; the [M2 execution record](docs/reviews/m2-execution-status-2026-12-28.md) contains the detailed evidence and remaining gates.
 
