@@ -396,3 +396,25 @@ Current exact-head CI [52503606273](https://github.com/zharia/uews_simulation_vi
 The source contains the anisotropic three-column cumulus seed, distinct vertical profiles, condensate bridge regression and four-simulated-hour coupled weather/cloud/hydrology regression. The cloud morphology acceptance gate remains open until fresh captures are inspected. The four-hour core test does not replace an integrated application-level unattended/accelerated sequence. Thunder audio remains unverified on a physical audio device. Target-GPU frame pacing, GPU cost, memory and idle/active power remain unmeasured; hosted llvmpipe cannot satisfy that gate.
 
 **Next action:** obtain the exact-head Linux render result; if it succeeds, inspect the four fresh images and proceed to the next M2 gate only after the cloud/rainbow visual disposition is recorded. If it fails or times out, diagnose the actual log and correct the smallest in-scope cause. M2 remains ACTIVE / NOT ACCEPTED; M3 remains PENDING.
+
+
+## Superseding evidence checkpoint — 29 December 2026
+
+This checkpoint supersedes earlier statements that the exact-head Linux render, four-state capture and benchmark were still running or pending.
+
+- **Exact source head validated:** `8d80e4e55c9f9ff399229b5c6fe9ae86dc88c73a`; CI [52503606273](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52503606273) completed successfully. Linux and Windows quality, Rust 1.97.1 MSRV and dependency policy passed. Linux completed the Bevy scene smoke test, four-state weather capture, all-target tests and benchmark.
+- **Test totals:** 37 application tests and 41 core tests passed. The coupled cloud/weather/hydrology tropical-day regression passed.
+- **Four-state evidence:** [artifact 18138663305](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52503606273/artifacts/18138663305) contains 1280 × 720 fair, overcast, rain and storm frames with runtime records. [M1 render artifact 18137654881](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52503606273/artifacts/18137654881) and [performance artifact 18139435446](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52503606273/artifacts/18139435446) were also retained.
+- **Measured CPU performance:** cloud solver: 360 steps over a 24 × 12 × 24 grid in 134.039 ms, or 2,685.794 steps/s and 18.56 million cell updates/s. Surface hydrology: 10,000 minutes over 16 cells in 1.848 ms. These are hosted CI CPU measurements, not target-GPU performance.
+- **Visual review outcome:** the frames demonstrate distinct weather regimes, visible rain, and a rainbow in rain/storm. They also show three separate rounded cloud masses. The intended condensate bridge is not sufficiently legible in the rendered result. Visual acceptance is therefore **FAILED / OPEN**, notwithstanding the morphology regression tests.
+- **Targeted shader correction committed:** `ce09dde1cfce5c98cc2ca52eb58286e9a4ce73df` lowers the cloud-volume density threshold and reduces procedural erosion so low-density condensate bridges can survive raymarch density shaping without broadening the solver footprint. Exact-head CI [52508367711](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52508367711) and CodeQL [52508367739](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52508367739) are running against this correction. No visual improvement is claimed until the new captures are inspected.
+
+### Remaining M2 exit gates
+
+1. Pass exact-head CI and inspect the corrected full-resolution four-state captures; refine only if the condensate bridge remains visually detached or the footprint becomes too broad.
+2. Run and record a deterministic unattended/accelerated sequence spanning calm, trade-wind, overcast, shower, heavy rain, thunderstorm and clearing, with transition and persistence assertions.
+3. Verify thunder audibility, delay and one-shot behaviour on a real audio-capable runtime; unit tests alone do not prove audible output.
+4. Profile GPU time, frame pacing, memory and idle/active power on the actual target hardware. Hosted llvmpipe cannot satisfy this gate.
+5. Keep the reduced warm-cloud model limitations explicit; do not imply meteorological calibration or production weather-prediction fidelity.
+
+**Disposition: M2 ACTIVE / NOT ACCEPTED. M3 remains PENDING.** No later milestone work is authorised until these gates are evidenced.
