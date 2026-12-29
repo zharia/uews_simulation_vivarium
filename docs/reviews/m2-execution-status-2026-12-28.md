@@ -268,3 +268,15 @@ Visible atmospheric presentation has now been added: a humidity-controlled near-
 The first exact-head run containing the new geometry passed formatting but exposed a test-only missing `Mesh` import in the MSRV compile. The import was corrected in [ffdc4be](https://github.com/zharia/uews_simulation_vivarium/commit/ffdc4be3b7c3693d226b6a5c3aa0d7597c1f67d5). Latest exact-head CI [52430736292](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52430736292) and CodeQL [52430736240](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52430736240) are queued/pending; no pass is claimed yet.
 
 Remaining acceptance gates: fresh cloud morphology captures after the observer-volume shift; visible mist/rainbow/flash review; thunder audio playback and lifecycle validation; long unattended and accelerated application sequences; and target-hardware GPU/frame-pacing/memory/power measurements. M2 remains ACTIVE / NOT ACCEPTED.
+
+
+## Deterministic effects regression corrections — 29 December 2026
+
+The first integrated cross-platform test run exposed two model defects: the mist humidity response used an inverted saturation-deficit expression, and the thunder-distance test assumed a central observer would always be closer to a randomly placed strike than a corner observer. Both were corrected:
+- Humidity activation now uses a direct bounded high-relative-humidity response.
+- The thunder regression discovers a seeded strike location, then replays that same strike from the strike location and a distant observer, asserting immediate versus delayed thunder.
+- Removed the obsolete humidity intermediate flagged by Clippy.
+
+The latest source candidate is [4699658](https://github.com/zharia/uews_simulation_vivarium/commit/469965824122f47dd298d0cc694fb89d0aef63c0). Exact-head Windows compilation, Clippy and tests pass (35 application tests; 39 core tests). MSRV 1.97.1 and dependency policy pass. Linux compilation and the full render/capture/test/benchmark pipeline remain in progress; CodeQL Rust analysis remains in progress. No Linux or CodeQL success is claimed yet.
+
+The visual gate is still open pending review of fresh captures from this candidate. M2 remains ACTIVE / NOT ACCEPTED. Physical target-hardware profiling remains external to hosted CI.
