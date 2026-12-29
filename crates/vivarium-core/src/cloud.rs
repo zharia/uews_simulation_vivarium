@@ -414,8 +414,14 @@ mod tests {
         let west_peak = peak_height(5, 11);
         let central_peak = peak_height(12, 13);
         let east_peak = peak_height(19, 11);
-        assert!(central_peak >= west_peak + 3, "central turret must rise at least three layers above the western shoulder");
-        assert!(central_peak >= east_peak + 3, "central turret must rise at least three layers above the eastern shoulder");
+        assert!(
+            central_peak >= west_peak + 3,
+            "central turret must rise at least three layers above the western shoulder"
+        );
+        assert!(
+            central_peak >= east_peak + 3,
+            "central turret must rise at least three layers above the eastern shoulder"
+        );
         let bridge = domain.cell(15, 3, 12).unwrap().liquid_g_kg;
         let western_link = domain.cell(8, 3, 12).unwrap().liquid_g_kg;
         let eastern_link = domain.cell(16, 3, 12).unwrap().liquid_g_kg;
