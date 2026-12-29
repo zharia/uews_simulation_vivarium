@@ -231,7 +231,7 @@ report = {
     "schema": "vivarium.natural-weather-observation.v1",
     "world_seed_hex": "0x564956415249554d",
     "runtime_mode": "ordinary application launch; no weather capture preset or accelerated test clock",
-    "wall_observation_seconds": 60,
+    "wall_observation_seconds": 90,
     "sample_interval_world_minutes": 10,
     "sample_count": len(samples),
     "regimes_observed": regimes,
