@@ -541,7 +541,7 @@ mod tests {
         assert_eq!(rain_visual_alpha(20, 0.0), 0.22);
         assert!(rain_visual_alpha(20, 24.0) > rain_visual_alpha(20, 3.0));
     }
-    
+
     #[test]
     fn mist_and_rainbow_meshes_have_finite_nonempty_geometry() {
         use bevy::mesh::VertexAttributeValues;
