@@ -1987,3 +1987,12 @@ The first localized moisture-taper candidate `3ca3ac2` stopped at the formatting
 ## Cloud renderer root-cause fix — 29 December 2026
 
 The cloud bridge defect is now addressed at the renderer's density-erosion stage rather than by further altering the thermodynamic seed field. Commit [8547cc5](https://github.com/zharia/uews_simulation_vivarium/commit/8547cc5095b062120ad93b8d37c7e32f9eb8c192) makes procedural erosion proportional to raw condensate density; the former absolute noise subtraction could erase low-density bridge samples entirely. The approach is grounded in the density-remapping model used by real-time volumetric cloud rendering and published shallow-cumulus mixing research. Exact-head CI and visual evidence remain required; M2 is not yet accepted.
+
+
+### M2 evidence update — 29 December 2026
+
+The condensate-preserving shader correction [8547cc5](https://github.com/zharia/uews_simulation_vivarium/commit/8547cc5095b062120ad93b8d37c7e32f9eb8c192) passed exact-source CI [52515675727](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52515675727) and CodeQL [52515675750](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52515675750). Fresh four-state render evidence [18143736910](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52515675727/artifacts/18143736910) shows the condensate bridge connected across overcast, rain and storm. The detached-lobes defect is corrected; observer-scale cloud shape remains too smooth and horizontally flattened for final visual acceptance.
+
+Measured release-mode cloud solver throughput is 3,632 steps/s on the 24×12×24 grid; surface hydrology completes the 16-cell/10,000-minute benchmark in 1.332 ms. These are CPU benchmark results. The render/runtime captures use Mesa llvmpipe and do not satisfy target-GPU performance or power gates.
+
+M2 remains ACTIVE / NOT ACCEPTED; M3 remains PENDING. Outstanding M2 gates are: (1) final cloud-morphology review; (2) integrated deterministic unattended/accelerated weather-sequence evidence; (3) audible delayed one-shot thunder on a real audio-capable runtime; and (4) target-GPU frame-time, memory and idle/active power profiling. Full detail: [M2 execution record](reviews/m2-execution-status-2026-12-28.md).
