@@ -20,10 +20,10 @@ The validator's exact 1,441-sample requirement was correct and has not been weak
 - The first run after the correction exposed only rustfmt differences; these were corrected in `f00cb5f`.
 - Exact-head CI run [52617558518](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52617558518) and CodeQL [52617558549](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52617558549) are the verification targets for the corrected source. At the time of this record, Linux compilation and Rust CodeQL were still running; Windows and MSRV had passed. No pass is claimed for the corrected integrated sequence until its new evidence artifact is validated.
 
-## Remaining M2 acceptance gates
+## Remaining M2 acceptance gate
 
-1. Obtain a passing exact-head integrated 24-hour Bevy evidence trace containing exactly minutes 0 through 1440 and all required weather phases.
-2. Complete RB-09 delayed-thunder audibility verification on a physical audio output device; CI cannot establish audibility.
-3. Record target-hardware GPU frame pacing, GPU cost, memory and idle/active power. Hosted llvmpipe and CPU benchmarks are not substitutes.
+1. Obtain a passing exact-head integrated 24-hour Bevy evidence trace containing exactly minutes 0 through 1440 and all required weather phases. This is an automated CI responsibility; it is not a maintainer-operated test.
 
-M2 remains ACTIVE / NOT ACCEPTED. M3 remains PENDING.
+The physical-device portion of RB-09 (actual audible thunder) and target-hardware GPU frame pacing, GPU cost, memory and idle/active power are product-hardening checks transferred to M7. They remain mandatory for M7 acceptance; they are not prerequisites for accepting the software environmental-systems milestone. Automated tests already cover deterministic thunder synthesis, distance-derived delay, the audible interval and one-shot triggering.
+
+M2 remains ACTIVE / NOT ACCEPTED pending the integrated trace. M3 remains PENDING.
