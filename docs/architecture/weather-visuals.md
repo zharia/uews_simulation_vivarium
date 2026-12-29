@@ -109,3 +109,12 @@ parameter, not a calibrated soil-specific hydraulic conductivity.
 - The new fallout-to-hydrology path needs exact-head regression and runtime verification, including an end-to-end mass-balance audit across cloud columns and 4×4 surface tiles.
 - Run exact-head formatting, compilation, Clippy, tests, shader validation, runtime smoke and four-state visual acceptance. Fix all integration failures before claiming M2 verified.
 - Measure the cloud solver, surface hydrology and visual update costs independently of render-frame cost.
+
+
+## Condensate-preserving volume erosion — 29 December 2026
+
+The cloud rendering defect was traced to the fragment shader, not to a need for further arbitrary increases in the cloud solver's moisture field. `cloud_density_bytes` maps solver liquid water to a bounded texture value (`liquid / 4`), while the shader previously subtracted an absolute noise term with amplitude up to 0.21 from every sample. That absolute subtraction was independent of the underlying condensate: at weak bridge values it could exceed the entire physical density and cut a continuous solver field into disconnected rendered lobes.
+
+Research cross-check: the shallow-cumulus literature describes discrete moist updrafts with sharp cloud boundaries and a cloudy core/periphery/skin mixing structure (Vilà-Guerau de Arellano et al., Cambridge, [Chapter 15](https://doi.org/10.1017/CBO9781316117422.017); [Distinct Mixing Regimes in Shallow Cumulus Clouds](https://doi.org/10.1029/2023GL105746)). Real-time volumetric approaches use multi-scale Perlin/Worley detail with density remapping/erosion rather than allowing detail to overwhelm the base density (SIGGRAPH 2017 [Nubis slides](https://www.advances.realtimerendering.com/s2017/Nubis%20-%20Authoring%20Realtime%20Volumetric%20Cloudscapes%20with%20the%20Decima%20Engine%20-%20Final.pdf), density model slide; [2022 real-time volumetric cloud paper](https://doi.org/10.17308/sait/1995-5499/2022/2/93-109)).
+
+Correction [8547cc5](https://github.com/zharia/uews_simulation_vivarium/commit/8547cc5095b062120ad93b8d37c7e32f9eb8c192) scales the erosion amplitude by `raw_density`. This preserves the existing solver field and noise frequencies, but bounds erosion to a fraction of the condensate actually present. It addresses the failure mechanism directly instead of inflating cloud moisture or weakening morphology tests. Exact-head rendering, CI and fresh four-state image inspection are required before the visual gate is accepted.
