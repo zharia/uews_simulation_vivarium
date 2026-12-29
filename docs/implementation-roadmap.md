@@ -426,11 +426,13 @@ A task is complete only when all applicable conditions hold:
 ## Current task pointer
 
 **Active milestone:** M2 — Dynamic weather and environmental systems.  
-**Current source candidate:** [d869a06](https://github.com/zharia/uews_simulation_vivarium/commit/d869a06d38f38e87d5d3b0807c638eba19165ed2).  
-**Current CI:** [52400980511](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52400980511).  
-**Current CodeQL:** [52400980510](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52400980510).
+**Current source candidate:** [327a854](https://github.com/zharia/uews_simulation_vivarium/commit/327a85498409fc5a350b4787040d9efa054902c0).  
+**Current CI:** [52417524235](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52417524235).  
+**Current CodeQL:** [52417524554](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52417524554).
 
-**Next task:** complete exact-head verification of the cloud-volume renderer refinement and inspect its fresh fair/overcast/rain/storm captures. The prior exact-head captures from [CI 52388194218](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52388194218) showed solver-separated but visually flat, soft cloud discs; this was recorded as a failed visual morphology gate, not accepted. The d869a06 shader candidate adds multi-scale density-boundary detail, gradient-based crown/underside lighting and 48 raymarch steps. Accept it only if the new images materially improve cloud form and preserve scene composition and runtime stability.
+**Next task:** complete exact-head verification of the cloud-volume renderer refinement and inspect its fresh fair/overcast/rain/storm captures. The prior exact-head captures from [CI 52388194218](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52388194218) showed solver-separated but visually flat, soft cloud discs; this remains a failed visual morphology gate. The renderer candidate adds continuous 3-D value-noise domain warping, multi-scale billow detail and density-gradient crown/underside lighting while retaining the solver condensate field as the sole cloud-shape source. A WESL function-boundary syntax defect was corrected in [327a854](https://github.com/zharia/uews_simulation_vivarium/commit/327a85498409fc5a350b4787040d9efa054902c0).
+
+**Exact-head verification checkpoint:** on 327a854, formatting, action-pin validation, smoke/measurement script validation, Linux compilation and Clippy have passed; Windows compilation, Clippy and tests passed; Rust 1.97.1 MSRV and dependency policy passed. The Linux Bevy M1 render/smoke capture is still running, so the four-state captures, Linux test suite and benchmark have not started and no visual acceptance is claimed. CodeQL Actions analysis passed; Rust analysis remains in progress.
 
 After morphology is visually accepted, continue M2 in order: (1) deterministic lightning with physically delayed thunder and bounded/replayable event lifecycles; (2) humidity/temperature-driven mist and scene-conditioned rainbows with activation/expiry tests; (3) normal-speed unattended and accelerated deterministic weather sequences covering calm, trade-wind, overcast, shower, heavy rain, thunderstorm and clearing; (4) actual target-hardware frame pacing, GPU cost, memory and idle/active power evidence. Keep the reduced warm-cloud model limitations explicit. M3 remains pending.
 
