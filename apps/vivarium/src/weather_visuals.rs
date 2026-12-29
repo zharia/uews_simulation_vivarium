@@ -136,7 +136,8 @@ fn update_atmospheric_optics(
         mist.base_color = Color::srgba(0.82, 0.89, 0.94, atmosphere.effects.mist_density * 0.24);
     }
     if let Some(mut rainbow) = materials.get_mut(&fields.rainbow_material) {
-        rainbow.base_color = Color::srgba(1.0, 1.0, 1.0, atmosphere.effects.rainbow_strength * 0.82);
+        rainbow.base_color =
+            Color::srgba(1.0, 1.0, 1.0, atmosphere.effects.rainbow_strength * 0.82);
     }
 }
 
@@ -172,7 +173,10 @@ fn mist_haze_mesh() -> Mesh {
             indices.extend_from_slice(&[a, c, b, b, c, d]);
         }
     }
-    let mut mesh = Mesh::new(PrimitiveTopology::TriangleList, RenderAssetUsages::MAIN_WORLD | RenderAssetUsages::RENDER_WORLD);
+    let mut mesh = Mesh::new(
+        PrimitiveTopology::TriangleList,
+        RenderAssetUsages::MAIN_WORLD | RenderAssetUsages::RENDER_WORLD,
+    );
     mesh.insert_attribute(Mesh::ATTRIBUTE_POSITION, positions);
     mesh.insert_attribute(Mesh::ATTRIBUTE_COLOR, colours);
     mesh.insert_indices(Indices::U32(indices));
@@ -542,7 +546,9 @@ mod tests {
     fn mist_and_rainbow_meshes_have_finite_nonempty_geometry() {
         use bevy::mesh::VertexAttributeValues;
 
-        for (mesh, expected_vertices) in [(super::mist_haze_mesh(), 769), (super::rainbow_arc_mesh(), 384)] {
+        for (mesh, expected_vertices) in
+            [(super::mist_haze_mesh(), 769), (super::rainbow_arc_mesh(), 384)]
+        {
             let Some(VertexAttributeValues::Float32x3(positions)) =
                 mesh.attribute(Mesh::ATTRIBUTE_POSITION)
             else {
