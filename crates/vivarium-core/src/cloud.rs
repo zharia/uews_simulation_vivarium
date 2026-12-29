@@ -94,7 +94,7 @@ impl CloudDomain {
                     // Keep two narrow oblique condensate shoulders between the plume cores.
                     // They broaden the common lower base just enough to connect
                     // the columns while leaving the upper turret silhouettes apart.
-                    let bridge = 0.36
+                    let bridge = 0.34
                         * (bridge_segment(0.19, 0.45, 0.49, 0.55)
                             + bridge_segment(0.49, 0.55, 0.80, 0.47));
                     let lower_plume = (west + central + east).clamp(0.0, 1.0);
