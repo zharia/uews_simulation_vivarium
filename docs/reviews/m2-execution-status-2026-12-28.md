@@ -1,11 +1,11 @@
 # M2 execution status — 28 December 2026
 
 **Milestone:** M2 — Dynamic weather and environmental systems  
-**Status:** ACTIVE — cloud morphology accepted; audio, integrated sequence and target-hardware evidence remain open  
+**Status:** ACTIVE — cloud morphology accepted; thunder diagnostic implemented; real-device audibility, integrated sequence and target-hardware evidence remain open  
 **Branch:** `main`  
-**Current source head:** [3e72453](https://github.com/zharia/uews_simulation_vivarium/commit/3e72453ae582affe051809a563221cc300628235)  
-**Current CI:** [52572253219](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52572253219) — all jobs passed  
-**Current CodeQL:** [52572253319](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52572253319) — Rust and Actions analyses passed
+**Current source head:** [d96e69f](https://github.com/zharia/uews_simulation_vivarium/commit/d96e69faa8c643098c61822bb29b6ed105179814)  
+**Current CI:** [52581228483](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52581228483) — all jobs passed  
+**Current CodeQL:** [52581228636](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52581228636) — Rust and Actions analyses passed
 
 ## Implemented system
 
@@ -707,3 +707,14 @@ Exact-head CI [52572253219](https://github.com/zharia/uews_simulation_vivarium/a
 ### Real-device thunder verification prepared — 29 December 2026
 
 The current M2 task is physical audibility verification. The app now has an opt-in `VIVARIUM_THUNDER_AUDIO_TEST=1` diagnostic: a seeded 2.5 km lightning strike produces a visible flash, then the synthesised four-second thunder source is expected after approximately 7.29 logical seconds. The diagnostic alone runs at 1× world time so the delay is audible in wall time; ordinary launches remain at 60×. The existing edge-trigger test is complemented by a deterministic delayed-event test. Runbook [RB-09](../runbooks/09-verify-thunder-audio.md) and `scripts/test-thunder-audio.sh` provide the real-device procedure. Hosted CI can validate the state and build but cannot verify physical audibility; maintainer listening confirmation remains outstanding.
+
+
+### Thunder audio diagnostic implemented; physical audibility remains open — 29 December 2026
+
+The application now supports the opt-in `VIVARIUM_THUNDER_AUDIO_TEST=1` diagnostic. It seeds one visible lightning flash at a known 2.5 km observer distance, sets the diagnostic-only world scale to 1×, and derives the delay from 343 m/s (approximately 7.29 seconds). The existing synthesised four-second WAV source is then played on the edge into the 2.4-second audible-thunder interval; the edge-trigger state prevents retriggering. Ordinary launches retain the 60× world-time scale and natural seeded weather.
+
+The real-device procedure is [RB-09](../runbooks/09-verify-thunder-audio.md), invoked with `bash scripts/test-thunder-audio.sh`. It prints the audio-server/device state where available and launches the release application. The expected observation is one audible thunder roll after the visible flash, with no repeat during at least 30 seconds. The diagnostic does not itself prove audibility; a physical desktop/audio-device listening confirmation is still required. Hosted CI explicitly has no audio device.
+
+Exact-head CI [52581228483](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52581228483) and CodeQL [52581228636](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52581228636) passed on [d96e69f](https://github.com/zharia/uews_simulation_vivarium/commit/d96e69faa8c643098c61822bb29b6ed105179814). Windows and Linux each passed 38 application tests and 43 core tests; MSRV Rust 1.97.1, dependency policy, shell syntax validation (including the new real-device script), natural-weather recorder tests, four-state captures and performance record all passed. Both Rust and Actions CodeQL analyses passed.
+
+**M2 remains ACTIVE / NOT ACCEPTED.** The first remaining external gate is real-device thunder audibility. The integrated application-level normal-speed/accelerated sequence and target-hardware GPU/frame-pacing/memory/power measurements remain after it. M3 remains PENDING.

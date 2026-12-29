@@ -317,11 +317,11 @@ A task is complete only when all applicable conditions hold:
 ## Current task pointer
 
 **Active milestone:** M2 — Dynamic weather and environmental systems.  
-**Current source head:** [3e72453](https://github.com/zharia/uews_simulation_vivarium/commit/3e72453ae582affe051809a563221cc300628235).  
-**Exact-head CI:** [52572253219](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52572253219) — all jobs passed.  
-**Exact-head CodeQL:** [52572253319](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52572253319) — Rust and Actions analyses passed.
+**Current source head:** [d96e69f](https://github.com/zharia/uews_simulation_vivarium/commit/d96e69faa8c643098c61822bb29b6ed105179814).  
+**Exact-head CI:** [52581228483](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52581228483) — all jobs passed.  
+**Exact-head CodeQL:** [52581228636](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52581228636) — Rust and Actions analyses passed.
 
-**Current task:** verify audible distance-delayed one-shot thunder on a real audio-capable device. The WAV source, delayed lifecycle, edge-triggered playback and deterministic state tests are implemented; hosted CI has no audio device and cannot establish physical audibility. Verify that the audible interval starts after the expected distance delay, plays once, and does not retrigger while the interval remains active.
+**Current task:** complete real-device verification of audible distance-delayed one-shot thunder. The opt-in diagnostic mode, 2.5 km seeded strike, 1× diagnostic world clock, one-shot state tests and [RB-09 runbook](runbooks/09-verify-thunder-audio.md) are implemented. Run `bash scripts/test-thunder-audio.sh` on a real audio-capable desktop, confirm the lightning flash, one thunder roll after approximately 7.29 seconds, and no retrigger during a 30-second observation. Hosted CI has no physical audio output and cannot complete this gate.
 
 **Remaining M2 work, in order:**
 1. Verify thunder audibility, distance delay and one-shot behaviour on a real audio output device.

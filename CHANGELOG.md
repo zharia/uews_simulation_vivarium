@@ -97,6 +97,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased] — M2 acceptance work
 
+- Added an opt-in real-device thunder diagnostic and RB-09 runbook: a deterministic 2.5 km lightning strike, 1× diagnostic world clock and one-shot delayed playback. Physical audibility remains a required desktop check.
+
 - Corrected the project overview to identify M2, not M1, as the active milestone.
 - Recorded the exact-source-head CI and CodeQL passes for the spatial-wind rain integration and projected cloud shadows.
 - Recorded the visual-review finding that solver-driven clouds remain too sparse and soft, and retained the outstanding M2 gates for cloud morphology, deterministic lightning/thunder, mist/rainbows, unattended sequence validation and target-hardware profiling.
