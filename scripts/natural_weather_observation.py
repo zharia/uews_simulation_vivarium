@@ -132,8 +132,8 @@ def validate_integrated_day(samples: list[dict[str, object]]) -> dict[str, objec
         raise ValueError(f"Integrated natural day omitted regimes: {missing}")
     wet_indices = [i for i, regime in enumerate(regimes) if regime == "Wet"]
     fair_after_wet = any(
-        regime == "Fair" for regime in regimes[wet_start + 1:]
-        for wet_start in wet_indices
+        regime == "Fair" for wet_start in wet_indices
+        for regime in regimes[wet_start + 1:]
     )
     if not fair_after_wet:
         raise ValueError("Integrated application did not return to Fair after a Wet interval")
