@@ -173,7 +173,10 @@ mod tests {
 
         assert_eq!(weather.elapsed_minutes(), 240);
         assert!((clouds.elapsed_seconds() - 14_400.0).abs() < 0.001);
-        assert!(total_cloud_fallout_mm > 0.0, "cloud precipitation must reach the surface during the integrated sequence");
+        assert!(
+            total_cloud_fallout_mm > 0.0,
+            "cloud precipitation must reach the surface during the integrated sequence"
+        );
     }
 
     #[test]
