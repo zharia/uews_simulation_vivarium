@@ -367,3 +367,6 @@ M2 remains **ACTIVE / NOT ACCEPTED**. Open gates are cloud morphology, determini
 ### Latest M2 review — 29 December 2026
 
 The 9e55fbd candidate passed Linux and Windows quality, MSRV, dependency policy and CodeQL. Its four captures were visually inspected; the clouds remain cropped and insufficiently organic, so M2 is not accepted. New deterministic lightning/thunder-delay, mist and rainbow condition modelling has been added and wired to fixed world time; lightning flash now illuminates the cloud shader. Thunder audio and visible mist/rainbow rendering remain unfinished, and a cloud-volume framing correction awaits fresh capture review. See the [M2 execution record](docs/reviews/m2-execution-status-2026-12-28.md).
+
+
+**Latest work (29 December):** humidity-driven mist and a sunlight/rain-conditioned rainbow arc are now rendered from the deterministic atmospheric-effects state; lightning flash illuminates the cloud volume. Their geometry tests and the latest exact-head CI/CodeQL are still under verification. Thunder audio, long application sequences, fresh cloud-morphology approval and physical target-hardware measurements remain open. M2 is not accepted.
