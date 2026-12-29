@@ -313,6 +313,18 @@ Tasks, in order:
 - Exact-head CI [52338486659](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52338486659) targets the formatted source head `e9decff`; formatting, Linux compilation/Clippy, Windows quality/tests, MSRV and dependency policy have passed. The Linux runtime capture and remaining test/benchmark stages are still running. CodeQL [52338486705](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52338486705) has passed. The task remains unchecked until formatting, Linux/Windows compilation, Clippy and tests pass.
 
 
+
+### M2 cloud-rendering overhaul — 29 December 2026
+
+The first captured fair/overcast/rain/storm images were rejected in visual review: the clouds read as soft cylindrical blobs, and storm presentation was merely dark rain. They are not acceptable art-direction evidence.
+
+- Replaced the renderer's discontinuous per-cell hash erosion with continuous, interpolated 3-D value noise, domain warping and multi-scale billow detail in `assets/shaders/cloud_volume.wesl`. The new density treatment is intended to break the solver silhouette into rounded, evolving cloud lobes rather than stacked discs.
+- Increased raymarch sampling from 48 to 64 steps; added a fast arithmetic 3-D hash, cool/warm shadow colour, silver-lining response, forward-scattering approximation and stronger storm optical depth/tint.
+- Shader changes are committed directly to `main`: [`febcdc6`](https://github.com/zharia/uews_simulation_vivarium/commit/febcdc62848def9859175caf87ce6bd5dd2c6fc5) and [`53333b3`](https://github.com/zharia/uews_simulation_vivarium/commit/53333b372ffa613df0dc186033745b13240e6cc0).
+- The first CI run [52413132385](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52413132385) was cancelled by the subsequent direct-to-main push before its jobs reached checkout. It is not verification. The exact current source head is `53333b372ffa613df0dc186033745b13240e6cc0`; fresh compile/runtime capture and human inspection are still required.
+- **No visual acceptance is claimed.** The next evidence must be new fair, overcast, rain and storm captures from the exact current head. Reject the candidate if the clouds remain blob-like, if the density detail shimmers, or if performance regresses materially.
+- M2 remains ACTIVE. Lightning/thunder, mist/rainbows, full weather-sequence observation and physical target-hardware profiling remain outstanding. M3 remains PENDING.
+
 ## M3 — Reproducible asset production and first accepted asset family
 
 **Objective:** Prove one complete offline asset pipeline and integrate a small coherent asset family.
