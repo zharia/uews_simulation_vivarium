@@ -3,9 +3,9 @@
 **Milestone:** M2 — Dynamic weather and environmental systems  
 **Status:** ACTIVE — cloud morphology is awaiting exact-head Linux rendering and fresh four-state visual review  
 **Branch:** `main`  
-**Current source candidate:** [d17a2f1](https://github.com/zharia/uews_simulation_vivarium/commit/d17a2f1fda5ccdab54d3b972db68f06460f59f7f)  
-**Current CI:** [52560963824](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52560963824) — queued after extending the normal-speed evidence window  
-**Current CodeQL:** [52560963873](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52560963873) — queued
+**Current source candidate:** [88ee659](https://github.com/zharia/uews_simulation_vivarium/commit/88ee659c78c5257e4fc1344320675f2289f327a1)  
+**Current CI:** [52561597390](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52561597390) — pending  
+**Current CodeQL:** [52561597389](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52561597389) — pending
 
 ## Implemented system
 
@@ -667,3 +667,8 @@ The Linux job for [dc9bf7d](https://github.com/zharia/uews_simulation_vivarium/c
 The step failed only after the observation validator found five normal-speed weather samples (minutes 0, 10, 20, 30 and 40) rather than the required initial plus six subsequent samples. The final sample occurred before the 60-second measurement ended; the 50- and 60-minute samples would have arrived just after that window. The four-state capture step was consequently skipped and no new weather images were uploaded. The trace did establish a natural Fair-to-Unsettled transition and increasing cloud cover.
 
 Correction [d17a2f1](https://github.com/zharia/uews_simulation_vivarium/commit/d17a2f1fda5ccdab54d3b972db68f06460f59f7f) extends the ordinary-launch observation and runtime measurement to 90 seconds, records 90 seconds in the natural-weather evidence JSON, and raises the minimum accepted duration to 89 seconds. The seven-sample requirement and all weather/model thresholds remain unchanged. Fresh exact-head CI [52560963824](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52560963824) and CodeQL [52560963873](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52560963873) are queued. Cloud morphology remains OPEN / NOT ACCEPTED pending the new four-state images.
+
+
+### Runtime-duration invocation correction — 29 December 2026
+
+Review of the first 90-second evidence-window correction found that the natural-weather report and minimum-duration assertions had been extended, but the actual `measure-runtime.py` invocation in `scripts/capture-window.sh` still requested 60 seconds. This was corrected in [88ee659](https://github.com/zharia/uews_simulation_vivarium/commit/88ee659c78c5257e4fc1344320675f2289f327a1): both the measured interval and recorded wall observation are now 90 seconds, and the smoke gate requires at least 89 seconds and seven weather samples. The intermediate d17a2f1 CI was superseded before completion. Exact-head CI [52561597390](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52561597390) and CodeQL [52561597389](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52561597389) are pending. No acceptance threshold was weakened.
