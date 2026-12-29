@@ -645,3 +645,7 @@ The corrective source head is [dc9bf7d](https://github.com/zharia/uews_simulatio
 ### Exact-head partial verification — 29 December 2026
 
 The Windows 2025 job for [dc9bf7d](https://github.com/zharia/uews_simulation_vivarium/commit/dc9bf7d1ddb15da376ab832e2347cc02470fc33c) has completed successfully: compilation, Clippy and all tests passed (37 application tests and 43 core tests). The formerly failing `volume_texture_contains_the_initial_solver_condensate_field` test now passes. MSRV and dependency-policy jobs also passed. Linux is still compiling; its Clippy, Bevy smoke render, four-state capture, full tests and benchmarks have not yet completed. Rust CodeQL remains in progress. Do not claim full exact-head CI or visual acceptance yet.
+
+### Linux exact-head progress — 29 December 2026
+
+For source [dc9bf7d](https://github.com/zharia/uews_simulation_vivarium/commit/dc9bf7d1ddb15da376ab832e2347cc02470fc33c), Linux formatting, action-pin validation, smoke-script validation, compilation and Clippy have passed. The Linux Bevy build/smoke/render-evidence step is now running. The Windows suite (37 application + 43 core tests), MSRV and dependency-policy jobs have passed. CodeQL Actions analysis has passed; Rust analysis remains in progress. Four-state captures, Linux tests and benchmark evidence are not yet available.
