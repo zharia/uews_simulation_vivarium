@@ -434,15 +434,20 @@ A task is complete only when all applicable conditions hold:
 ## Current task pointer
 
 **Active milestone:** M2 — Dynamic weather and environmental systems.  
-**Current source candidate:** [af22a94](https://github.com/zharia/uews_simulation_vivarium/commit/af22a94f83b9aa5d4a5b0f6ce8da3026ef2e84c3).  
-**Current CI:** [52423667246](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52423667246).  
-**Current CodeQL:** [52423667194](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52423667194).
+**Current source candidate:** [6594cd8](https://github.com/zharia/uews_simulation_vivarium/commit/6594cd85f6d258169a1e71f4a807e49a10289adc).  
+**Exact-head CI:** [52556530370](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52556530370) — in progress.  
+**Exact-head CodeQL:** [52556530413](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52556530413) — in progress.
 
-**Visual acceptance remains OPEN.** The exact-head run on [327a854](https://github.com/zharia/uews_simulation_vivarium/commit/327a85498409fc5a350b4787040d9efa054902c0) completed successfully: Linux and Windows quality, Rust 1.97.1 MSRV, dependency policy, all 69 workspace tests, four-state capture, cloud/hydrology benchmark and both CodeQL analyses passed. The fresh fair/overcast/rain/storm captures were inspected; the three-cloud silhouettes remain too small, soft and disc-like. Automated image distinction is not visual acceptance. The capture/runtime/performance artifacts are attached to [CI 52417524235](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52417524235).
+**Current task:** complete the cloud-morphology correction. The previous four-state candidate was inspected at native 1280×720 resolution and rejected because the connected cloud still read as a broad, smooth, two-lobed shelf. Commit 6594cd8 narrows the side cores and connecting shoulders and lowers the side turrets while preserving existing morphology thresholds. Do not mark this task complete until the new exact-head four-state captures have been inspected and accepted.
 
-**Current renderer correction:** [54105af](https://github.com/zharia/uews_simulation_vivarium/commit/54105afa05e08a2fcb2f12204a53c503aea82552) broadens the solver's lower and elevated vertical condensate envelopes and adds a vertical-body regression assertion. [af22a94](https://github.com/zharia/uews_simulation_vivarium/commit/af22a94f83b9aa5d4a5b0f6ce8da3026ef2e84c3) strengthens continuous shader density breakup and detail modulation. Exact-head CI and CodeQL are now running against af22a94; no result or visual improvement is claimed yet.
+**Remaining M2 work, in order after cloud morphology:**
+1. Complete remaining spatial wind consumers and exact-head regression verification, including the local ocean/surface response.
+2. Complete/verify cloud-shadow projection and coherent illumination response.
+3. Verify audible distance-delayed one-shot thunder on a real audio-capable device; retain the already implemented seeded lightning lifecycle, mist and conditional-rainbow activation/expiry tests.
+4. Complete integrated normal-speed unattended and accelerated deterministic application sequences covering calm, trade-wind, overcast, shower, heavy rain, thunderstorm and clearing, with recorded state traces and visual evidence.
+5. Record actual target-hardware GPU frame pacing, GPU cost, memory and idle/active power. Hosted llvmpipe and CPU benchmarks are not substitutes.
 
-After morphology is visually accepted, continue M2 in order: (1) deterministic lightning with physically delayed thunder and bounded/replayable event lifecycles; (2) humidity/temperature-driven mist and scene-conditioned rainbows with activation/expiry tests; (3) normal-speed unattended and accelerated deterministic weather sequences covering calm, trade-wind, overcast, shower, heavy rain, thunderstorm and clearing; (4) actual target-hardware frame pacing, GPU cost, memory and idle/active power evidence. Keep the reduced warm-cloud model limitations explicit. M3 remains pending.
+M3 remains PENDING. Keep the reduced warm-cloud model limitations explicit. Do not relax morphology or causal-test thresholds to obtain acceptance.
 
 Update this pointer whenever a task completes. Never leave agents to infer what "continue" means.
 
