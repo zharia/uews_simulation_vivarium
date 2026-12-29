@@ -424,3 +424,6 @@ Latest cloud correction: [c5fcd92](https://github.com/zharia/uews_simulation_viv
 
 
 Latest cloud candidate: [5c91c55](https://github.com/zharia/uews_simulation_vivarium/commit/5c91c55c89a269ed680142afd3edded3b1a343b7) strengthens condensate at both intermediate links by adding a small moisture excess along the existing narrow bridge, while preserving the convective turret profile and clear-sky test. Exact-head CI [52513653801](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52513653801) and CodeQL [52513653836](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52513653836) are pending. M2 remains **ACTIVE / NOT ACCEPTED** until the fresh renders pass visual review and the remaining unattended, audio and target-hardware gates are evidenced.
+
+
+Latest candidate: [3ca3ac2](https://github.com/zharia/uews_simulation_vivarium/commit/3ca3ac20bd37fa96daaf7efd3728dd0f696a3dfb) tapers the bridge-specific moisture contribution against local cloud-core density after the uniform-moisture attempt exceeded the renderer's existing density-headroom test. Existing morphology and texture-headroom tests remain intact. Exact-head validation and fresh visual review are pending; M2 remains **ACTIVE / NOT ACCEPTED**.
