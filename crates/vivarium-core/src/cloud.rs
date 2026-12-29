@@ -69,13 +69,13 @@ impl CloudDomain {
                     // vertical centre and width: the resulting field has a broad
                     // ragged underside, unequal cauliflower turrets and shoulders
                     // rather than three detached, spherical Gaussian puffs.
-                    let west = plume(0.19, 0.25, 0.21, 0.22);
-                    let central = plume(0.49, 0.72, 0.20, 0.19);
-                    let east = plume(0.80, 0.34, 0.20, 0.22);
+                    let west = plume(0.19, 0.25, 0.13, 0.14);
+                    let central = plume(0.49, 0.72, 0.13, 0.13);
+                    let east = plume(0.80, 0.34, 0.13, 0.14);
                     let height = y as f32;
-                    let west_column = west * (-((height - 2.2) / 2.1).powi(2)).exp();
-                    let central_column = central * (-((height - 3.8) / 2.2).powi(2)).exp();
-                    let east_column = east * (-((height - 2.6) / 2.4).powi(2)).exp();
+                    let west_column = west * (-((height - 2.5) / 3.1).powi(2)).exp();
+                    let central_column = central * (-((height - 4.4) / 3.4).powi(2)).exp();
+                    let east_column = east * (-((height - 3.0) / 3.2).powi(2)).exp();
                     // Join the three convective cells with narrow, oblique
                     // condensate shoulders. A broad horizontal bridge reads as
                     // a flat stratiform shelf; these segment-shaped links follow
@@ -90,7 +90,7 @@ impl CloudDomain {
                             .clamp(0.0, 1.0);
                         let dx = normal_x - (start_x + projection * segment_x);
                         let dz = normal_z - (start_z + projection * segment_z);
-                        (-(dx * dx + dz * dz) / (0.16 * 0.16)).exp()
+                        (-(dx * dx + dz * dz) / (0.12 * 0.12)).exp()
                     };
                     // Give the solver-derived shoulders enough condensate and
                     // vertical body to read as one connected cloud base in the
@@ -106,8 +106,8 @@ impl CloudDomain {
                         + 0.76 * east_column
                         + lower_base)
                         .clamp(0.0, 1.25);
-                    let upper_plume = plume(0.70, 0.31, 0.19, 0.18) * 0.82;
-                    let upper_vertical = (-((height - 8.7) / 2.25).powi(2)).exp();
+                    let upper_plume = plume(0.70, 0.31, 0.13, 0.13) * 0.82;
+                    let upper_vertical = (-((height - 8.7) / 2.8).powi(2)).exp();
                     let upper_cloud = upper_plume * upper_vertical;
                     let lower_plume = (west + central + east).clamp(0.0, 1.0);
                     let (warm, moisture) = (
