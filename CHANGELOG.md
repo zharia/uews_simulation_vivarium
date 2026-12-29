@@ -3,6 +3,9 @@
 ### Improved
 - Integrated weather evidence now records both lightning strikes and the actual thunder-arrival transition. The validator pairs each arrival with its strike and checks that the observed logical delay agrees with the distance-derived sound delay.
 
+### Fixed
+- Restored the physical weather-range validator used by both normal-speed and integrated evidence checks after exact-head CI exposed missing function definition.
+
 ### Added
 - Integrated Bevy weather evidence now records generated lightning strikes with flash intensity and distance-derived thunder delay; the 24-hour acceptance trace fails if a thunderstorm is only inferred from rain/cloud thresholds without an actual lightning event.
 

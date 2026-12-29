@@ -1,5 +1,11 @@
 
 
+### Evidence-validator CI correction — 30 December 2026
+
+Exact-head CI [52628534734](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52628534734) exposed a missing `validate_physical_ranges` definition in the Python evidence recorder: the call sites and regression cases existed, but the function itself was absent. The failure occurred in the script/regression-validation step, before compilation, rendering or the integrated weather sequence. The validator definition has now been restored in [32b83dc](https://github.com/zharia/uews_simulation_vivarium/commit/32b83dca7b8e7fd9d52ea02b315f906969d60247). It checks known regimes, finite atmospheric values, bounded humidity/cloud fractions and non-negative rainfall. The latest exact-head CI [52628869907](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52628869907) and CodeQL [52628869867](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52628869867) are pending; no pass is claimed until the regression step and downstream gates complete.
+
+
+
 ### Integrated lightning-to-thunder evidence — 30 December 2026
 
 Source commits [8e0f413](https://github.com/zharia/uews_simulation_vivarium/commit/8e0f413883967a9b213e932ca650b49af553f532) and [b394762](https://github.com/zharia/uews_simulation_vivarium/commit/b394762e39080763a03b1fa09f6360a9ffefa86e) extend the accelerated production-seed Bevy evidence beyond classifying a thunderstorm from cloud/rain thresholds. The application now records each generated lightning strike and the actual transition into audible thunder, keyed by strike count and logical second. The evidence validator pairs arrivals with strikes and checks that the elapsed logical time is consistent with the distance-derived sound delay (within the one-second simulation-step quantisation). Invalid, missing, unmatched or prematurely arriving thunder fails the integrated trace. The integrated atmospheric event clock is also capped at exactly 86,400 logical seconds in evidence mode, preventing post-day events from contaminating the trace; ordinary application time remains unbounded.
