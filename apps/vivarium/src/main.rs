@@ -137,6 +137,7 @@ pub(crate) struct AtmosphericState {
     pub(crate) effects: AtmosphericEffects,
     advanced_seconds: u64,
     last_logged_strike_count: u64,
+    last_logged_thunder_count: u64,
 }
 
 /// Procedurally synthesised thunder source and edge-trigger state.
@@ -278,6 +279,7 @@ fn main() {
             effects: AtmosphericEffects::default(),
             advanced_seconds: 0,
             last_logged_strike_count: 0,
+            last_logged_thunder_count: 0,
         })
         .insert_resource(CloudSimulationState::default())
         .insert_resource(ClearColor(Color::srgb(0.62, 0.79, 0.88)))
@@ -571,11 +573,24 @@ fn advance_atmospheric_effects(
         {
             atmosphere.last_logged_strike_count = atmosphere.effects.strike_count;
             info!(
-                "WEATHER_LIGHTNING minute={} strike_count={} flash_intensity={:.3} thunder_delay_s={:.3}",
+                "WEATHER_LIGHTNING logical_second={} minute={} strike_count={} flash_intensity={:.3} thunder_delay_s={:.3}",
+                next_second,
                 next_second / 60,
                 atmosphere.effects.strike_count,
                 atmosphere.effects.flash_intensity,
                 atmosphere.effects.thunder_delay_s
+            );
+        }
+        if integrated_sequence.0
+            && atmosphere.effects.thunder_audible()
+            && atmosphere.effects.strike_count > atmosphere.last_logged_thunder_count
+        {
+            atmosphere.last_logged_thunder_count = atmosphere.effects.strike_count;
+            info!(
+                "WEATHER_THUNDER logical_second={} strike_count={} thunder_remaining_s={:.3}",
+                next_second,
+                atmosphere.effects.strike_count,
+                atmosphere.effects.thunder_remaining_s
             );
         }
     }

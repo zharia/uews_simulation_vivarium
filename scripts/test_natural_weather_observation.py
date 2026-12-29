@@ -178,12 +178,33 @@ class NaturalWeatherObservationTests(unittest.TestCase):
             output = root / "integrated.json"
             log.write_text(
                 weather_log(samples)
-                + "WEATHER_LIGHTNING minute=812 strike_count=1 flash_intensity=0.840 thunder_delay_s=3.200\n",
+                + "WEATHER_LIGHTNING logical_second=48720 minute=812 strike_count=1 flash_intensity=0.840 thunder_delay_s=3.200\n"
+                + "WEATHER_THUNDER logical_second=48724 strike_count=1 thunder_remaining_s=2.400\n",
                 encoding="utf-8",
             )
             report = record_integrated_day(log, output)
             self.assertEqual(report["lightning_event_count"], 1)
             self.assertEqual(report["lightning_events"][0]["minute"], 812)
+            self.assertEqual(report["thunder_arrival_count"], 1)
+            self.assertEqual(report["thunder_arrivals"][0]["logical_second"], 48_724)
+
+    def test_lightning_lifecycle_rejects_early_or_unmatched_thunder(self) -> None:
+        from scripts.natural_weather_observation import validate_lightning_lifecycle
+
+        strike = {
+            "logical_second": 48_720, "minute": 812, "strike_count": 1,
+            "flash_intensity": 0.84, "thunder_delay_s": 3.2,
+        }
+        too_early = {
+            "logical_second": 48_723, "strike_count": 1, "thunder_remaining_s": 2.4,
+        }
+        with self.assertRaisesRegex(ValueError, "violates distance-derived delay"):
+            validate_lightning_lifecycle([strike], [too_early])
+        unmatched = {
+            "logical_second": 48_724, "strike_count": 2, "thunder_remaining_s": 2.4,
+        }
+        with self.assertRaisesRegex(ValueError, "no matching lightning"):
+            validate_lightning_lifecycle([strike], [unmatched])
 
     def test_integrated_day_recorder_rejects_missing_lightning(self) -> None:
         from scripts.natural_weather_observation import record_integrated_day
