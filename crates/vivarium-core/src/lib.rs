@@ -756,7 +756,9 @@ mod environment_tests {
 
     #[test]
     fn unattended_tropical_weather_lifecycle_is_reproducible_and_leaves_persistent_aftermath() {
-        fn replay(seed: u64) -> (
+        fn replay(
+            seed: u64,
+        ) -> (
             Vec<WeatherRegime>,
             TropicalEnvironment,
             AtmosphericEffects,
@@ -825,8 +827,7 @@ mod environment_tests {
             assert_eq!(weather.regime, WeatherRegime::Wet);
             assert!(weather.rain_rate_mm_per_hour > 15.0);
             assert!(weather.total_runoff_mm() > 0.5);
-            let wet_soil_total =
-                weather.cells.iter().map(|cell| cell.soil_moisture).sum::<f32>();
+            let wet_soil_total = weather.cells.iter().map(|cell| cell.soil_moisture).sum::<f32>();
             assert!(wet_soil_total > 16.0 * 0.34);
             assert!(weather.cells.iter().map(|cell| cell.rainfall_mm).sum::<f32>() > 10.0);
             stages.push(weather.regime);
