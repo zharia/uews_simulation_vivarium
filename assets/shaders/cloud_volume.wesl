@@ -17,7 +17,9 @@ var<uniform> volume_illumination: vec4<f32>;
 const RAY_STEPS: u32 = 64u;
 
 fn hash_noise(p: vec3<f32>) -> f32 {
-    return fract(sin(dot(p, vec3<f32>(127.1, 311.7, 74.7))) * 43758.5453);
+    var q = fract(p * vec3<f32>(0.1031, 0.1030, 0.0973));
+    q += dot(q, q.yxz + vec3<f32>(33.33, 33.33, 33.33));
+    return fract((q.x + q.y) * q.z);
 }
 
 fn value_noise(p: vec3<f32>) -> f32 {
