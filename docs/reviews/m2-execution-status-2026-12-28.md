@@ -5,7 +5,7 @@
 **Branch:** `main`  
 **Current source candidate:** [88ee659](https://github.com/zharia/uews_simulation_vivarium/commit/88ee659c78c5257e4fc1344320675f2289f327a1)  
 **Current CI:** [52561597390](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52561597390) — pending  
-**Current CodeQL:** [52561597389](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52561597389) — pending
+**Current CodeQL:** [52561597389](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52561597389) — Rust and Actions analyses passed
 
 ## Implemented system
 
@@ -672,3 +672,8 @@ Correction [d17a2f1](https://github.com/zharia/uews_simulation_vivarium/commit/d
 ### Runtime-duration invocation correction — 29 December 2026
 
 Review of the first 90-second evidence-window correction found that the natural-weather report and minimum-duration assertions had been extended, but the actual `measure-runtime.py` invocation in `scripts/capture-window.sh` still requested 60 seconds. This was corrected in [88ee659](https://github.com/zharia/uews_simulation_vivarium/commit/88ee659c78c5257e4fc1344320675f2289f327a1): both the measured interval and recorded wall observation are now 90 seconds, and the smoke gate requires at least 89 seconds and seven weather samples. The intermediate d17a2f1 CI was superseded before completion. Exact-head CI [52561597390](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52561597390) and CodeQL [52561597389](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52561597389) are pending. No acceptance threshold was weakened.
+
+
+### CodeQL completion for 88ee659 — 29 December 2026
+
+Both Rust and Actions CodeQL analyses passed on source [88ee659](https://github.com/zharia/uews_simulation_vivarium/commit/88ee659c78c5257e4fc1344320675f2289f327a1) in [run 52561597389](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52561597389). The exact-head CI [52561597390](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52561597390) has passed Linux formatting, action-pin and smoke-script validation, compilation and Clippy; the Linux build/smoke/render-capture step remains active. Windows quality passed all 37 application and 43 core tests; MSRV and dependency-policy checks passed. Cloud morphology remains open pending fresh four-state images.
