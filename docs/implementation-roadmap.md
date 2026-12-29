@@ -1,3 +1,11 @@
+## M2 integrated weather sequence boundary correction — 29 December 2026
+
+The integrated production-seed Bevy run completed its 1,440 logical minutes but the first evidence recorder attempt rejected 1,443 consecutive samples (minutes 0–1442). The completion marker was emitted at minute 1440; the accelerated application advanced two further minutes before the host process observed the marker and stopped it. The validator's exact 1,441-sample requirement was correct and remains unchanged. The source now caps only integrated evidence-mode weather progression at minute 1440; ordinary operation remains uncapped. A regression test covers the exact boundary and ordinary progression beyond it. See [the M2 execution record](reviews/m2-integrated-weather-sequence-2026-12-29.md), source commits [0918563](https://github.com/zharia/uews_simulation_vivarium/commit/0918563642457c56fa268ceb21345e70504b8600) and [f00cb5f](https://github.com/zharia/uews_simulation_vivarium/commit/f00cb5f46bb0485def2c830438039961c12b7452).
+
+The corrected source's exact-head CI [52617558518](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52617558518) and CodeQL [52617558549](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52617558549) were still executing at the time of this update. Windows and Rust 1.97.1 MSRV had passed; no corrected integrated-sequence pass is claimed until its evidence artifact is validated.
+
+M2 remains **ACTIVE / NOT ACCEPTED**. Remaining gates: passing exact-head integrated 24-hour evidence; physical-device RB-09 thunder audibility; target-hardware GPU frame pacing, GPU cost, memory and idle/active power. M3 remains pending.
+
 ## M2 evidence update — 29 December 2026
 
 **Current source head:** [3e72453](https://github.com/zharia/uews_simulation_vivarium/commit/3e72453ae582affe051809a563221cc300628235). Exact-head [CI 52572253219](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52572253219) and [CodeQL 52572253319](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52572253319) both passed. Windows and Linux each passed 37 application tests and 43 core tests; Rust 1.97.1 MSRV and dependency policy passed.
