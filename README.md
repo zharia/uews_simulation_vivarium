@@ -427,3 +427,6 @@ Latest cloud candidate: [5c91c55](https://github.com/zharia/uews_simulation_viva
 
 
 Latest candidate: [3ca3ac2](https://github.com/zharia/uews_simulation_vivarium/commit/3ca3ac20bd37fa96daaf7efd3728dd0f696a3dfb) tapers the bridge-specific moisture contribution against local cloud-core density after the uniform-moisture attempt exceeded the renderer's existing density-headroom test. Existing morphology and texture-headroom tests remain intact. Exact-head validation and fresh visual review are pending; M2 remains **ACTIVE / NOT ACCEPTED**.
+
+
+The localized moisture-taper candidate's rustfmt correction is committed as [5f0e6c8](https://github.com/zharia/uews_simulation_vivarium/commit/5f0e6c89065df09e6f1be58882de4bebd262338d). Exact-head CI [52514336562](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52514336562) and CodeQL [52514336657](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52514336657) are pending. The uniform-moisture experiment failed the texture-headroom assertion; no tests were weakened.
