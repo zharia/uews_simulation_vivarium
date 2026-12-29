@@ -820,6 +820,10 @@ impl AtmosphericEffects {
             let distance_m = dx.hypot(dz);
             self.strike_position = [x, z];
             self.thunder_delay_s = distance_m / 343.0;
+            if self.thunder_delay_s < 1.0 {
+                self.thunder_delay_s = 0.0;
+                self.thunder_remaining_s = 2.4;
+            }
             self.flash_remaining_s = 0.16;
             self.flash_intensity = 0.72 + clock.next_random_f32() * 0.28;
             self.strike_count = self.strike_count.saturating_add(1);
