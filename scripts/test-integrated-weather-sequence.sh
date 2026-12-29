@@ -29,7 +29,7 @@ VIVARIUM_INTEGRATED_WEATHER_SEQUENCE=1 VK_ICD_FILENAMES="$icd" WGPU_BACKEND=vulk
   grep -Fq "Vivarium is starting — life, unfolding." "$1" || { cat "$1"; exit 1; }
   wid=""
   for _ in $(seq 1 30); do
-   wid="$(xwininfo -root -tree 2>/dev/null | awk '\''/"vivarium"/ {print $1; exit}'\'' || true)"
+   wid="$(xwininfo -root -tree 2>/dev/null | awk '\''tolower($0) ~ /vivarium/ {print $1; exit}'\'' || true)"
    [[ -n "$wid" ]] && break
    sleep 1
   done
