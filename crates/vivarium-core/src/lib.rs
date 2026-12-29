@@ -123,7 +123,8 @@ mod tests {
         // minute, six ten-second cloud steps, then cloud fallout into hydrology.
         let mut total_cloud_fallout_mm = 0.0_f32;
         for minute in 1..=240 {
-            weather.advance_minute(&mut clock, (minute % 1_440) as f32 / 1_440.0);
+            let solar_fraction = (((minute % 1_440) + 720) % 1_440) as f32 / 1_440.0;
+            weather.advance_minute(&mut clock, solar_fraction);
             for _ in 0..6 {
                 clouds.step_with_wind_field(10.0, |x, z| {
                     let [wind_x, wind_z] = weather.wind_at(x, z);
@@ -331,20 +332,40 @@ impl TropicalEnvironment {
             .max(0.0);
         let heating = (solar * (1.0 - self.cloud_cover * 0.72) - 0.20) * 0.012;
         self.air_temperature_c = (self.air_temperature_c + heating).clamp(19.0, 34.0);
-        let evaporation = solar * (1.0 - self.cloud_cover) * 0.0007;
+        // Wind increases evaporation from exposed, partly cloud-free air.
+        // Keeping this coupled to the shared wind state lets the boundary layer
+        // replenish after rain rather than remaining permanently saturated.
+        let wind_drying =
+            self.wind_x.hypot(self.wind_z).clamp(0.0, 1.0) * (1.0 - self.cloud_cover) * 0.00025;
+        let evaporation =
+            solar * (1.0 - self.cloud_cover) * 0.0007 + wind_drying;
         self.humidity =
             (self.humidity + evaporation - self.rain_rate_mm_per_hour * 0.000012).clamp(0.38, 0.99);
 
+        // Retain a prevailing tropical breeze but let gusts fluctuate around it.
+        // The previous constant westward drift saturated the wind vector at its
+        // bound, causing the regime classifier to report trade wind indefinitely.
         let gust = (clock.next_random_f32() - 0.5) * 0.035;
-        self.wind_x = (self.wind_x + gust - 0.0008).clamp(-1.0, 1.0);
-        self.wind_z = (self.wind_z + (clock.next_random_f32() - 0.5) * 0.025).clamp(-1.0, 1.0);
+        self.wind_x = (self.wind_x + gust + (0.48 - self.wind_x) * 0.0015).clamp(-1.0, 1.0);
+        self.wind_z =
+            (self.wind_z + (clock.next_random_f32() - 0.5) * 0.025 - self.wind_z * 0.002)
+                .clamp(-1.0, 1.0);
+
         // Tropical convection responds to warm, moisture-laden boundary air.
-        // The lower onset thresholds allow a natural daily cycle to develop
-        // meaningful cloud and shower activity without forcing a storm at startup.
+        // Gusts suppress broad cloud cover, while an established rain core feeds
+        // an anvil-like cloud response. This permits localised showers to develop
+        // into a thunderstorm and later decay without forcing a preset.
         let instability = ((self.air_temperature_c - 23.5) / 8.5).clamp(0.0, 1.0)
             * ((self.humidity - 0.55) / 0.40).clamp(0.0, 1.0);
-        let cloud_target =
-            (0.16 + instability * 0.84 + (clock.next_random_f32() - 0.5) * 0.08).clamp(0.05, 1.0);
+        let wind_speed = self.wind_x.hypot(self.wind_z).clamp(0.0, 1.0);
+        let storm_anvil = if self.rain_rate_mm_per_hour > 12.0 && instability > 0.45 {
+            0.22
+        } else {
+            0.0
+        };
+        let cloud_target = (0.16 + instability * 0.84 - wind_speed * 0.12 + storm_anvil
+            + (clock.next_random_f32() - 0.5) * 0.08)
+            .clamp(0.05, 1.0);
         self.cloud_cover += (cloud_target - self.cloud_cover) * 0.035;
 
         if self.rain_rate_mm_per_hour < 0.15
@@ -752,6 +773,114 @@ mod environment_tests {
         let wet_minute = first_wet.expect("natural convection must produce a wet regime");
         assert!(cloud_minute < wet_minute);
         assert!(wet_minute < 60, "wet weather should emerge within the first simulated hour");
+    }
+
+    #[test]
+    fn unforced_tropical_day_replays_fair_wet_trade_wind_and_natural_thunderstorms() {
+        #[derive(Debug, PartialEq)]
+        struct DailyReplay {
+            weather: TropicalEnvironment,
+            effects: AtmosphericEffects,
+            clock: WorldClock,
+            regimes_seen: [bool; 4],
+            storm_minutes: usize,
+            audible_intervals: usize,
+            maximum_cloud_cover: f32,
+            maximum_rain_rate: f32,
+        }
+
+        fn replay(seed: u64) -> DailyReplay {
+            let mut clock = WorldClock::new(seed);
+            let mut weather = TropicalEnvironment::new();
+            let mut effects = AtmosphericEffects::default();
+            let mut regimes_seen = [false; 4];
+            let mut storm_minutes = 0;
+            let mut audible_intervals = 0;
+            let mut was_audible = false;
+            let mut maximum_cloud_cover = 0.0_f32;
+            let mut maximum_rain_rate = 0.0_f32;
+
+            // Start from the model's ordinary initial state. No weather field,
+            // wind, shower centre, rain rate or cloud cover is manually changed.
+            // One world minute is followed by the same 60 electrical seconds
+            // used by the application schedule, sharing the one seeded RNG.
+            for minute in 1..=1_440 {
+                let solar_fraction = (((minute % 1_440) + 720) % 1_440) as f32 / 1_440.0;
+                weather.advance_minute(&mut clock, solar_fraction);
+
+                match weather.regime {
+                    WeatherRegime::Fair => regimes_seen[0] = true,
+                    WeatherRegime::TradeWind => regimes_seen[1] = true,
+                    WeatherRegime::Unsettled => regimes_seen[2] = true,
+                    WeatherRegime::Wet => regimes_seen[3] = true,
+                    WeatherRegime::DrySpell => {}
+                }
+                if weather.rain_rate_mm_per_hour > 12.0 && weather.cloud_cover > 0.72 {
+                    storm_minutes += 1;
+                }
+                maximum_cloud_cover = maximum_cloud_cover.max(weather.cloud_cover);
+                maximum_rain_rate = maximum_rain_rate.max(weather.rain_rate_mm_per_hour);
+
+                for _ in 0..60 {
+                    effects.advance_second(&weather, &mut clock, solar_fraction, [0.5, 0.5]);
+                    let audible = effects.thunder_audible();
+                    if audible && !was_audible {
+                        audible_intervals += 1;
+                    }
+                    was_audible = audible;
+                }
+            }
+
+            DailyReplay {
+                weather,
+                effects,
+                clock,
+                regimes_seen,
+                storm_minutes,
+                audible_intervals,
+                maximum_cloud_cover,
+                maximum_rain_rate,
+            }
+        }
+
+        let first = replay(0x0057_4541_5448_4552);
+        let second = replay(0x0057_4541_5448_4552);
+        assert_eq!(first, second, "the unattended natural day must replay identically");
+        assert!(
+            first.regimes_seen.iter().all(|seen| *seen),
+            "the unforced day must include fair, trade-wind, unsettled and wet regimes: {:?}",
+            first.regimes_seen
+        );
+        assert!(
+            first.maximum_cloud_cover > 0.72,
+            "natural convection never formed a thunderstorm cloud shield: {}",
+            first.maximum_cloud_cover
+        );
+        assert!(
+            first.maximum_rain_rate > 12.0,
+            "natural convection never developed heavy rain: {} mm/h",
+            first.maximum_rain_rate
+        );
+        assert!(
+            first.storm_minutes > 0,
+            "natural conditions never satisfied the thunderstorm trigger"
+        );
+        assert!(
+            first.effects.strike_count > 0,
+            "the unforced storm did not generate lightning"
+        );
+        assert!(
+            first.audible_intervals > 0,
+            "natural lightning did not produce delayed audible-thunder intervals"
+        );
+        assert!(
+            first.weather.cells.iter().map(|cell| cell.rainfall_mm).sum::<f32>() > 5.0,
+            "the natural weather cycle did not leave measurable rainfall"
+        );
+        assert!(
+            first.weather.total_runoff_mm() > 0.0,
+            "the natural weather cycle did not produce surface runoff"
+        );
     }
 
     #[test]
