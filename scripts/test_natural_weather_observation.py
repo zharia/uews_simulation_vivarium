@@ -97,7 +97,7 @@ class NaturalWeatherObservationTests(unittest.TestCase):
             main(["one", "two", "three", "four"])
 
     def test_integrated_day_requires_weather_regimes_and_causal_phases(self) -> None:
-        from natural_weather_observation import validate_integrated_day
+        from scripts.natural_weather_observation import validate_integrated_day
 
         samples = []
         for minute in range(1_441):
@@ -123,7 +123,7 @@ class NaturalWeatherObservationTests(unittest.TestCase):
         self.assertEqual(report["first_thunderstorm_minute"], 800)
 
     def test_integrated_day_rejects_incomplete_minute_trace(self) -> None:
-        from natural_weather_observation import validate_integrated_day
+        from scripts.natural_weather_observation import validate_integrated_day
 
         with self.assertRaisesRegex(ValueError, "1,441"):
             validate_integrated_day([{"minute": i} for i in range(1_440)])
