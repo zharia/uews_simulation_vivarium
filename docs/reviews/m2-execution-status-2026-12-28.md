@@ -516,3 +516,23 @@ The formatting correction is [80b0640](https://github.com/zharia/uews_simulation
 - Hardware profiling: llvmpipe measurements are not target-GPU or power evidence.
 
 **M2 remains ACTIVE / NOT ACCEPTED. M3 remains PENDING.**
+
+
+## Deterministic unattended weather lifecycle — 29 December 2026, 12:54 UTC
+
+A focused end-to-end domain regression has now been added in `crates/vivarium-core/src/lib.rs`: `unattended_tropical_weather_lifecycle_is_reproducible_and_leaves_persistent_aftermath`.
+
+The test advances a seeded world without user input through:
+- Calm dry spell.
+- Established trade wind.
+- Overcast convective development.
+- Localised shower.
+- Sustained heavy rain with measurable soil wetting and runoff.
+- 1,200 seconds of thunderstorm electrical progression, asserting lightning and at least one audible-thunder interval.
+- Natural rainfall decay and clearing, asserting residual soil storage/runoff followed by declining soil moisture.
+
+The entire sequence is replayed twice from the same seed and its stage trace, weather state, atmospheric effects, clock and measured checkpoints must compare identically. It complements—not replaces—the four-hour cloud-to-hydrology coupling test and the dedicated distance-ordering and one-shot audio trigger tests.
+
+Implementation commit: [485c61b](https://github.com/zharia/uews_simulation_vivarium/commit/485c61b187379e5cb577437053dc667c41433f51). Exact-head CI [52524871233](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52524871233) and CodeQL [52524871181](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52524871181) are running. The prior 80b0640 Linux render job was cancelled by the new main-branch push before its captures uploaded; the new exact-head run must provide the authoritative render evidence.
+
+**No new gate is marked passed by this test addition.** The deterministic unattended weather lifecycle is implemented but pending exact-head CI. Cloud morphology remains pending new four-state visual inspection; real output-device thunder and target-GPU performance remain hardware gates.
