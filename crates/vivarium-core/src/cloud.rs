@@ -64,17 +64,17 @@ impl CloudDomain {
                         let dz = (normal_z - centre_z) / width_z;
                         (-(dx * dx + dz * dz)).exp()
                     };
-                    // Keep three compact lower cores in a narrow camera-depth band. Their
-                    // horizontal radii are deliberately smaller than half the
-                    // inter-core spacing, so the renderer sees distinct turrets
-                    // rather than one pre-merged horizontal canopy.
-                    let west = plume(0.19, 0.45, 0.10, 0.11);
+                    // Keep three compact lower cores in a narrow camera-depth band. The side
+                    // columns are set lower than the central crown, which remains
+                    // within the observer's vertical frame instead of clipping
+                    // above it. Narrow radii keep the three turrets distinct.
+                    let west = plume(0.19, 0.45, 0.09, 0.10);
                     let central = plume(0.49, 0.55, 0.10, 0.10);
-                    let east = plume(0.80, 0.47, 0.10, 0.11);
+                    let east = plume(0.80, 0.47, 0.09, 0.10);
                     let height = y as f32;
-                    let west_column = west * (-((height - 2.2) / 1.65).powi(2)).exp();
-                    let central_column = central * (-((height - 6.1) / 1.6).powi(2)).exp();
-                    let east_column = east * (-((height - 2.5) / 1.65).powi(2)).exp();
+                    let west_column = west * (-((height - 2.0) / 1.65).powi(2)).exp();
+                    let central_column = central * (-((height - 4.8) / 2.0).powi(2)).exp();
+                    let east_column = east * (-((height - 2.0) / 1.65).powi(2)).exp();
                     // Join the three convective cells with narrow, oblique
                     // condensate shoulders. A broad shelf would erase the distinct
                     // turret silhouette; these segment-shaped links follow the
@@ -89,12 +89,12 @@ impl CloudDomain {
                             .clamp(0.0, 1.0);
                         let dx = normal_x - (start_x + projection * segment_x);
                         let dz = normal_z - (start_z + projection * segment_z);
-                        (-(dx * dx + dz * dz) / (0.075 * 0.075)).exp()
+                        (-(dx * dx + dz * dz) / (0.09 * 0.09)).exp()
                     };
-                    // Keep two thin oblique condensate shoulders between the plume cores.
-                    // Their narrower footprint preserves visible gaps above the
-                    // common low base instead of filling the whole horizontal span.
-                    let bridge = 0.34
+                    // Keep two narrow oblique condensate shoulders between the plume cores.
+                    // They broaden the common lower base just enough to connect
+                    // the columns while leaving the upper turret silhouettes apart.
+                    let bridge = 0.36
                         * (bridge_segment(0.19, 0.45, 0.49, 0.55)
                             + bridge_segment(0.49, 0.55, 0.80, 0.47));
                     let lower_plume = (west + central + east).clamp(0.0, 1.0);
@@ -103,7 +103,7 @@ impl CloudDomain {
                     // excess was applied at every altitude, creating a vertical
                     // condensate column above the central core and flattening the
                     // apparent turret hierarchy.
-                    let bridge_vertical = (-((height - 1.7) / 2.4).powi(2)).exp();
+                    let bridge_vertical = (-((height - 1.9) / 2.2).powi(2)).exp();
                     let bridge_shoulder = bridge * (1.0 - lower_plume).clamp(0.0, 1.0);
                     let lower_base = (0.04 * west + 0.05 * central + 0.04 * east + bridge_shoulder)
                         * bridge_vertical;
@@ -113,7 +113,7 @@ impl CloudDomain {
                         + lower_base)
                         .clamp(0.0, 1.25);
                     let upper_plume = plume(0.78, 0.86, 0.11, 0.11) * 0.82;
-                    let upper_vertical = (-((height - 8.7) / 1.95).powi(2)).exp();
+                    let upper_vertical = (-((height - 7.8) / 1.8).powi(2)).exp();
                     let upper_cloud = upper_plume * upper_vertical;
                     let (warm, moisture) = (
                         0.62 * lower_cloud + 0.34 * upper_cloud,
@@ -123,7 +123,7 @@ impl CloudDomain {
                         // the entire vertical volume.
                         0.23 * lower_cloud
                             + 0.20 * upper_cloud
-                            + 0.50 * bridge * bridge_vertical * (1.0 - lower_plume).clamp(0.0, 1.0),
+                            + 0.65 * bridge * bridge_vertical * (1.0 - lower_plume).clamp(0.0, 1.0),
                     );
                     let parcel_temperature = temperature + warm;
                     // Saturation adjustment transfers supersaturated vapour
