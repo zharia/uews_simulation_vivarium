@@ -10,7 +10,7 @@ preset="${6:-baseline}"
 
 # Software Vulkan may need several seconds to compile and warm the atmosphere.
 env VK_ICD_FILENAMES="$vulkan_icd" WGPU_BACKEND=vulkan \
-  ./target/debug/vivarium >"$log_file" 2>&1 &
+  ./target/debug/vivarium > >(tee "$log_file") 2>&1 &
 app_pid=$!
 
 cleanup() {
@@ -30,7 +30,6 @@ for _ in $(seq 1 20); do
     wait "$app_pid"
     status=$?
     set -e
-    cat "$log_file"
     echo "Vivarium exited before its startup marker (exit: $status)." >&2
     exit 1
   fi
@@ -38,7 +37,6 @@ for _ in $(seq 1 20); do
 done
 
 if ! grep -Fq "Vivarium is starting — life, unfolding." "$log_file"; then
-  cat "$log_file"
   echo "Vivarium startup marker was not observed." >&2
   exit 1
 fi
@@ -65,13 +63,11 @@ for attempt in $(seq 1 30); do
     wait "$app_pid"
     status=$?
     set -e
-    cat "$log_file"
     echo "Vivarium exited before a rendered frame was available (exit: $status)." >&2
     exit 1
   fi
 
   if grep -Eiq "failed to process shader error|shader validation error|failed to create render pipeline|could not compile shader|shader compilation failed" "$log_file"; then
-    cat "$log_file"
     echo "Bevy reported a shader or render-pipeline failure; refusing the capture." >&2
     exit 1
   fi
@@ -147,7 +143,6 @@ for attempt in $(seq 1 30); do
 done
 
 if [[ "$captured" != true ]]; then
-  cat "$log_file"
   echo "No complete scene frame appeared within 30 seconds (mean=$mean, standard_deviation=$deviation, sky=$sky_fraction, ocean=$ocean_fraction, sand=$sand_fraction, vegetation=$vegetation_fraction)." >&2
   exit 1
 fi
@@ -167,7 +162,6 @@ post_observation_file="${screenshot_file%.png}-post-observation.png"
 if [[ -z "$window_id" ]] ||
   ! timeout 8s xwd -id "$window_id" -silent -out "$xwd_file" 2>/dev/null ||
   ! timeout 12s convert "$xwd_file" "$post_observation_file" 2>/dev/null; then
-  cat "$log_file"
   echo "The application did not produce a second frame after the stability observation." >&2
   exit 1
 fi
