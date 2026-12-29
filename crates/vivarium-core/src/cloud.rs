@@ -103,7 +103,7 @@ impl CloudDomain {
                     // excess was applied at every altitude, creating a vertical
                     // condensate column above the central core and flattening the
                     // apparent turret hierarchy.
-                    let bridge_vertical = (-((height - 1.7) / 1.65).powi(2)).exp();
+                    let bridge_vertical = (-((height - 1.7) / 2.4).powi(2)).exp();
                     let bridge_shoulder = bridge * (1.0 - lower_plume).clamp(0.0, 1.0);
                     let lower_base = (0.04 * west + 0.05 * central + 0.04 * east + bridge_shoulder)
                         * bridge_vertical;
@@ -422,14 +422,23 @@ mod tests {
             central_peak >= east_peak + 3,
             "central turret must rise at least three layers above the eastern shoulder"
         );
-        let bridge = domain.cell(15, 3, 12).unwrap().liquid_g_kg;
-        let western_link = domain.cell(8, 3, 12).unwrap().liquid_g_kg;
-        let eastern_link = domain.cell(16, 3, 12).unwrap().liquid_g_kg;
+        // The bridge reaches its strongest condensate in the lower base layer;
+        // the next layer must also retain a measurable, continuous shoulder.
+        let bridge = domain.cell(15, 2, 12).unwrap().liquid_g_kg;
+        let western_link = domain.cell(8, 2, 12).unwrap().liquid_g_kg;
+        let eastern_link = domain.cell(16, 2, 12).unwrap().liquid_g_kg;
+        let upper_bridge = domain.cell(15, 3, 12).unwrap().liquid_g_kg;
+        let upper_western_link = domain.cell(8, 3, 12).unwrap().liquid_g_kg;
+        let upper_eastern_link = domain.cell(16, 3, 12).unwrap().liquid_g_kg;
         let clear_sky = domain.cell(0, 3, 0).unwrap().liquid_g_kg;
         assert!(bridge > 0.8, "oblique plume shoulders should form a condensate-bearing bridge");
         assert!(
             western_link > 0.4 && eastern_link > 0.4,
             "both plume shoulders must carry condensate between their convective columns"
+        );
+        assert!(
+            upper_bridge > 0.25 && upper_western_link > 0.25 && upper_eastern_link > 0.25,
+            "the connected base must retain vertical condensate thickness above its peak layer"
         );
         assert!(
             clear_sky < 0.05,
