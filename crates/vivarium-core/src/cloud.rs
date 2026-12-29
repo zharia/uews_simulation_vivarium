@@ -112,13 +112,14 @@ impl CloudDomain {
                     let lower_plume = (west + central + east).clamp(0.0, 1.0);
                     let (warm, moisture) = (
                         0.62 * lower_cloud + 0.34 * upper_cloud,
-                        // Add a small vapour excess along the same narrow
-                        // condensate shoulders. This makes the bridge condense
-                        // without inflating the cloud's thermal column or
-                        // flattening the separate convective turrets.
+                        // Add a local vapour excess along the same narrow condensate
+                        // shoulders. The coefficient is calibrated against the
+                        // seeded bridge samples below so the narrower geometry
+                        // remains visibly and numerically connected without
+                        // inflating the surrounding cloud field.
                         0.23 * lower_cloud
                             + 0.20 * upper_cloud
-                            + 0.15 * bridge * (1.0 - lower_cloud / 1.25).clamp(0.0, 1.0),
+                            + 0.30 * bridge * (1.0 - lower_cloud / 1.25).clamp(0.0, 1.0),
                     );
                     let parcel_temperature = temperature + warm;
                     // Saturation adjustment transfers supersaturated vapour
