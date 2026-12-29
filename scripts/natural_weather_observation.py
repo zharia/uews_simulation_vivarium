@@ -116,3 +116,56 @@ def main(argv: list[str] | None = None) -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
+
+
+def validate_integrated_day(samples: list[dict[str, object]]) -> dict[str, object]:
+    """Require a complete, unforced production-seed day from the Bevy app."""
+    if len(samples) != 1_441:
+        raise ValueError(f"Expected 1,441 minute samples, found {len(samples)}")
+    minutes = [int(sample["minute"]) for sample in samples]
+    if minutes != list(range(1_441)):
+        raise ValueError("Integrated application trace must contain every minute 0..1440 exactly once")
+    regimes = [str(sample["regime"]) for sample in samples]
+    required = {"Fair", "TradeWind", "Unsettled", "Wet"}
+    missing = sorted(required.difference(regimes))
+    if missing:
+        raise ValueError(f"Integrated natural day omitted regimes: {missing}")
+    wet_indices = [i for i, regime in enumerate(regimes) if regime == "Wet"]
+    fair_after_wet = bool(wet_indices) and "Fair" in regimes[max(wet_indices) + 1:]
+    if not fair_after_wet:
+        raise ValueError("Integrated application did not return to Fair after Wet conditions")
+    shower = [i for i, s in enumerate(samples) if 0.0 < float(s["rain_rate_mm_per_hour"]) <= 12.0]
+    heavy = [i for i, s in enumerate(samples) if float(s["rain_rate_mm_per_hour"]) > 12.0]
+    storm = [i for i, s in enumerate(samples) if float(s["rain_rate_mm_per_hour"]) > 12.0 and float(s["cloud_cover"]) > 0.72]
+    if not shower:
+        raise ValueError("Integrated application trace contains no shower interval")
+    if not heavy:
+        raise ValueError("Integrated application trace contains no heavy-rain interval")
+    if not storm:
+        raise ValueError("Integrated application trace contains no thunderstorm cloud/rain interval")
+    return {
+        "schema": "vivarium.integrated-weather-sequence.v1",
+        "runtime_mode": "Bevy application; production seed; no weather presets",
+        "world_minutes": 1_440,
+        "sample_count": len(samples),
+        "regimes_seen": sorted(set(regimes)),
+        "first_shower_minute": shower[0],
+        "first_heavy_rain_minute": heavy[0],
+        "first_thunderstorm_minute": storm[0],
+        "fair_after_wet": fair_after_wet,
+        "maximum_cloud_cover": max(float(s["cloud_cover"]) for s in samples),
+        "maximum_rain_rate_mm_per_hour": max(float(s["rain_rate_mm_per_hour"]) for s in samples),
+        "samples": samples,
+    }
+
+
+def record_integrated_day(log_path: Path, output_path: Path) -> dict[str, object]:
+    report = validate_integrated_day(parse_samples(log_path))
+    output_path.write_text(json.dumps(report, indent=2) + "\\n", encoding="utf-8")
+    print(
+        "Verified integrated Bevy weather sequence: "
+        f"{report['sample_count']} samples; regimes={report['regimes_seen']}; "
+        f"shower={report['first_shower_minute']}m; heavy rain={report['first_heavy_rain_minute']}m; "
+        f"thunderstorm={report['first_thunderstorm_minute']}m; clearing after wet={report['fair_after_wet']}"
+    )
+    return report

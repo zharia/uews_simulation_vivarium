@@ -123,6 +123,10 @@ struct WeatherObservationMode(bool);
 #[derive(Resource)]
 struct ThunderAudioTestMode(bool);
 
+/// Opt-in production-seed, accelerated full-day Bevy application verification.
+#[derive(Resource)]
+struct IntegratedWeatherSequenceMode(bool);
+
 /// Authoritative atmospheric and hydrological state, advanced alongside world time.
 #[derive(Resource)]
 pub(crate) struct EnvironmentState(pub(crate) TropicalEnvironment);
@@ -262,8 +266,11 @@ fn main() {
         .insert_resource(WeatherObservationMode(
             std::env::var_os("VIVARIUM_WEATHER_OBSERVATION").is_some(),
         ))
-        .insert_resource(ThunderAudioTestMode(
+                .insert_resource(ThunderAudioTestMode(
             std::env::var_os("VIVARIUM_THUNDER_AUDIO_TEST").is_some(),
+        ))
+        .insert_resource(IntegratedWeatherSequenceMode(
+            std::env::var_os("VIVARIUM_INTEGRATED_WEATHER_SEQUENCE").is_some(),
         ))
         .insert_resource(EnvironmentState(TropicalEnvironment::new()))
         .insert_resource(AtmosphericState {
@@ -392,8 +399,14 @@ fn advance_world_clock(
     capture: Res<WeatherCapturePreset>,
     observation: Res<WeatherObservationMode>,
     thunder_test: Res<ThunderAudioTestMode>,
+    integrated_sequence: Res<IntegratedWeatherSequenceMode>,
 ) {
-    world.0.advance_fixed_step(fixed_time.delta(), world_time_scale(thunder_test.0));
+    let time_scale = if integrated_sequence.0 {
+        600
+    } else {
+        world_time_scale(thunder_test.0)
+    };
+    world.0.advance_fixed_step(fixed_time.delta(), time_scale);
 
     // Deterministic screenshot presets must remain stable for the complete
     // capture/telemetry window. Ordinary launches retain natural evolution.
@@ -404,12 +417,18 @@ fn advance_world_clock(
     // The environment evolves in logical minutes, not render frames or fixed
     // ticks. Catch-up is explicit, so altered fixed rates do not alter weather.
     let completed_minutes = world.0.elapsed_seconds() / 60;
+    if integrated_sequence.0 && environment.0.elapsed_minutes() == 0 && completed_minutes > 0 {
+        log_weather_observation(0, &environment.0);
+    }
     while environment.0.elapsed_minutes() < completed_minutes {
         let next_minute = environment.0.elapsed_minutes().saturating_add(1);
         let solar_fraction = solar_fraction_at_minute(next_minute);
         environment.0.advance_minute(&mut world.0, solar_fraction);
-        if observation.0 && next_minute % 10 == 0 {
+        if integrated_sequence.0 || (observation.0 && next_minute % 10 == 0) {
             log_weather_observation(next_minute, &environment.0);
+        }
+        if integrated_sequence.0 && next_minute == 1_440 {
+            info!("INTEGRATED_WEATHER_SEQUENCE complete: 1440 natural world minutes; production seed; no weather presets.");
         }
     }
 }

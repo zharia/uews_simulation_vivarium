@@ -99,3 +99,34 @@ class NaturalWeatherObservationTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+    def test_integrated_day_requires_weather_regimes_and_causal_phases(self) -> None:
+        from natural_weather_observation import validate_integrated_day
+
+        samples = []
+        for minute in range(1_441):
+            if minute < 200:
+                regime, rain, cloud = "Fair", 0.0, 0.20
+            elif minute < 400:
+                regime, rain, cloud = "TradeWind", 0.0, 0.35
+            elif minute < 600:
+                regime, rain, cloud = "Unsettled", 2.0, 0.58
+            elif minute < 800:
+                regime, rain, cloud = "Wet", 8.0, 0.75
+            elif minute < 900:
+                regime, rain, cloud = "Wet", 18.0, 0.82
+            else:
+                regime, rain, cloud = "Fair", 0.0, 0.25
+            samples.append({"minute": minute, "regime": regime, "temperature_c": 27.0,
+                "humidity": 0.8, "cloud_cover": cloud, "rain_rate_mm_per_hour": rain,
+                "wind_x": 0.2, "wind_z": 0.4})
+        report = validate_integrated_day(samples)
+        self.assertTrue(report["fair_after_wet"])
+        self.assertEqual(report["first_thunderstorm_minute"], 800)
+
+    def test_integrated_day_rejects_incomplete_minute_trace(self) -> None:
+        from natural_weather_observation import validate_integrated_day
+
+        with self.assertRaisesRegex(ValueError, "1,441"):
+            validate_integrated_day([{"minute": i} for i in range(1_440)])

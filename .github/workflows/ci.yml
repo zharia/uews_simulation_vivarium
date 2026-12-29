@@ -58,7 +58,7 @@ jobs:
 
       - name: Validate smoke and runtime-measurement scripts
         run: |
-          bash -n scripts/capture-window.sh scripts/smoke-launch.sh scripts/capture-weather-states.sh scripts/test-runtime-measurement.sh scripts/benchmark-weather-systems.sh scripts/test-thunder-audio.sh
+          bash -n scripts/capture-window.sh scripts/smoke-launch.sh scripts/capture-weather-states.sh scripts/test-runtime-measurement.sh scripts/benchmark-weather-systems.sh scripts/test-thunder-audio.sh scripts/test-integrated-weather-sequence.sh
           python3 -m py_compile scripts/measure-runtime.py scripts/natural_weather_observation.py scripts/test_natural_weather_observation.py
           python3 -m unittest scripts.test_natural_weather_observation
           bash scripts/test-runtime-measurement.sh
@@ -111,6 +111,19 @@ jobs:
       - name: Run tests
         timeout-minutes: 60
         run: cargo test --profile dev --locked --workspace --all-targets -- --nocapture
+
+      - name: Run integrated 24-hour Bevy weather sequence
+        timeout-minutes: 10
+        run: bash scripts/test-integrated-weather-sequence.sh
+
+      - name: Upload integrated weather sequence evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: vivarium-integrated-weather-sequence
+          path: target/integrated-weather-evidence/
+          if-no-files-found: ignore
+          retention-days: 14
 
       - name: Benchmark cloud solver and surface hydrology
         timeout-minutes: 15
