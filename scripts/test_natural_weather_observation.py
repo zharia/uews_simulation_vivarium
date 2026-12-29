@@ -65,6 +65,28 @@ class NaturalWeatherObservationTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "did not visibly vary"):
             validate_samples(flat)
 
+    def test_rejects_non_finite_and_out_of_range_weather_values(self) -> None:
+        cases = [
+            ("humidity", float("nan"), "Non-finite humidity"),
+            ("cloud_cover", 1.01, "Cloud cover outside"),
+            ("humidity", -0.01, "Humidity outside"),
+            ("rain_rate_mm_per_hour", -0.1, "Negative rainfall"),
+            ("wind_x", float("inf"), "Non-finite wind_x"),
+            ("temperature_c", float("-inf"), "Non-finite temperature_c"),
+        ]
+        for field, value, message in cases:
+            with self.subTest(field=field, value=value):
+                samples = self.valid_samples()
+                samples[3][field] = value
+                with self.assertRaisesRegex(ValueError, message):
+                    validate_samples(samples)
+
+    def test_rejects_unknown_weather_regime(self) -> None:
+        samples = self.valid_samples()
+        samples[2]["regime"] = "Cyclone"
+        with self.assertRaisesRegex(ValueError, "Unknown weather regime"):
+            validate_samples(samples)
+
     def test_cli_accepts_all_five_arguments_and_writes_evidence(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
@@ -127,6 +149,32 @@ class NaturalWeatherObservationTests(unittest.TestCase):
 
         with self.assertRaisesRegex(ValueError, "1,441"):
             validate_integrated_day([{"minute": i} for i in range(1_440)])
+
+    def test_integrated_day_rejects_non_finite_state(self) -> None:
+        from scripts.natural_weather_observation import validate_integrated_day
+
+        samples = []
+        for minute in range(1_441):
+            if minute < 200:
+                regime, rain, cloud = "Fair", 0.0, 0.20
+            elif minute < 400:
+                regime, rain, cloud = "TradeWind", 0.0, 0.35
+            elif minute < 600:
+                regime, rain, cloud = "Unsettled", 2.0, 0.58
+            elif minute < 800:
+                regime, rain, cloud = "Wet", 8.0, 0.75
+            elif minute < 900:
+                regime, rain, cloud = "Wet", 18.0, 0.82
+            else:
+                regime, rain, cloud = "Fair", 0.0, 0.25
+            samples.append({
+                "minute": minute, "regime": regime, "temperature_c": 27.0,
+                "humidity": 0.8, "cloud_cover": cloud, "rain_rate_mm_per_hour": rain,
+                "wind_x": 0.2, "wind_z": 0.4,
+            })
+        samples[500]["cloud_cover"] = float("nan")
+        with self.assertRaisesRegex(ValueError, "Non-finite cloud_cover"):
+            validate_integrated_day(samples)
 
 
 if __name__ == "__main__":

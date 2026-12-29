@@ -4,10 +4,41 @@
 from __future__ import annotations
 
 import json
+import math
 import re
 import shutil
 import sys
 from pathlib import Path
+
+KNOWN_REGIMES = {"Fair", "TradeWind", "Unsettled", "Wet"}
+
+
+def validate_physical_ranges(samples: list[dict[str, object]]) -> None:
+    """Reject impossible or non-finite values before evidence is accepted."""
+    for index, sample in enumerate(samples):
+        minute = sample.get("minute", index)
+        regime = str(sample.get("regime", ""))
+        if regime not in KNOWN_REGIMES:
+            raise ValueError(f"Unknown weather regime at minute {minute}: {regime!r}")
+        for field in (
+            "temperature_c", "humidity", "cloud_cover",
+            "rain_rate_mm_per_hour", "wind_x", "wind_z",
+        ):
+            try:
+                value = float(sample[field])
+            except (KeyError, TypeError, ValueError) as error:
+                raise ValueError(f"Invalid {field} at minute {minute}") from error
+            if not math.isfinite(value):
+                raise ValueError(f"Non-finite {field} at minute {minute}: {value}")
+        humidity = float(sample["humidity"])
+        cloud = float(sample["cloud_cover"])
+        rain = float(sample["rain_rate_mm_per_hour"])
+        if not 0.0 <= humidity <= 1.0:
+            raise ValueError(f"Humidity outside [0, 1] at minute {minute}: {humidity}")
+        if not 0.0 <= cloud <= 1.0:
+            raise ValueError(f"Cloud cover outside [0, 1] at minute {minute}: {cloud}")
+        if rain < 0.0:
+            raise ValueError(f"Negative rainfall at minute {minute}: {rain}")
 
 WEATHER_PATTERN = re.compile(
     r"WEATHER_OBSERVATION minute=(?P<minute>\d+) regime=(?P<regime>[A-Za-z]+) "
@@ -40,6 +71,7 @@ def parse_samples(log_path: Path) -> list[dict[str, object]]:
 
 
 def validate_samples(samples: list[dict[str, object]]) -> tuple[list[str], float]:
+    validate_physical_ranges(samples)
     if len(samples) < 7:
         raise ValueError(
             f"Expected initial plus six 10-minute weather observations; found {len(samples)}"
@@ -120,6 +152,7 @@ if __name__ == "__main__":
 
 def validate_integrated_day(samples: list[dict[str, object]]) -> dict[str, object]:
     """Require a complete, unforced production-seed day from the Bevy app."""
+    validate_physical_ranges(samples)
     if len(samples) != 1_441:
         raise ValueError(f"Expected 1,441 minute samples, found {len(samples)}")
     minutes = [int(sample["minute"]) for sample in samples]

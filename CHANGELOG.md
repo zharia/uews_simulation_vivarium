@@ -1,5 +1,8 @@
 ## Unreleased
 
+### Improved
+- Hardened both normal-speed and integrated-day weather evidence validation: reject unknown regimes, non-finite atmospheric values, humidity/cloud fractions outside [0, 1], and negative rainfall before writing acceptance artifacts.
+
 ### Added
 - Added a headless Bevy audio integration check using ALSA's virtual null PCM device. CI now verifies that the real audio playback path starts exactly one distance-delayed thunder source at the expected logical second without requiring maintainer-operated hardware tests; physical audibility remains a separate device-level check.
 
