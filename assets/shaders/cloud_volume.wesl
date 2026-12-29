@@ -90,7 +90,12 @@ fn fragment(in: VertexOutput) -> @location(0) vec4<f32> {
         // progressively finer edge breakup without the blocky cell-noise
         // erosion that made the previous volume resemble stacked discs.
         let detail = cloud_detail(world_position);
-        let erosion = (detail - 0.5) * 0.42;
+        // Erosion is relative to the solver's condensate, not an absolute
+        // density subtraction. An absolute noise offset can erase a physically
+        // present low-density bridge merely because a noise octave is negative.
+        // Scaling by raw_density retains weak condensate connectivity while
+        // still breaking up the edges and lobes of dense cloud cores.
+        let erosion = (detail - 0.5) * 0.42 * raw_density;
         let density = smoothstep(0.045, 0.36, raw_density + erosion)
             * mix(0.58, 1.32, detail);
         if density < 0.012 { continue; }
