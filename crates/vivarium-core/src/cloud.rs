@@ -116,7 +116,8 @@ impl CloudDomain {
                         // condensate shoulders. This makes the bridge condense
                         // without inflating the cloud's thermal column or
                         // flattening the separate convective turrets.
-                        0.23 * lower_cloud + 0.20 * upper_cloud
+                        0.23 * lower_cloud
+                            + 0.20 * upper_cloud
                             + 0.15 * bridge * (1.0 - lower_cloud / 1.25).clamp(0.0, 1.0),
                     );
                     let parcel_temperature = temperature + warm;
