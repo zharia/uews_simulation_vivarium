@@ -17,7 +17,9 @@ use bevy::{
     shader::ShaderRef,
     window::{MonitorSelection, PrimaryWindow, WindowMode},
 };
-use vivarium_core::{AtmosphericEffects, TropicalEnvironment, WeatherRegime, WorldClock, cloud::CloudDomain};
+use vivarium_core::{
+    AtmosphericEffects, TropicalEnvironment, WeatherRegime, WorldClock, cloud::CloudDomain,
+};
 
 mod weather_visuals;
 use weather_visuals::WeatherVisualsPlugin;
@@ -242,7 +244,10 @@ fn main() {
         .insert_resource(WorldClockState(WorldClock::new(WORLD_SEED)))
         .insert_resource(WeatherCapturePreset::default())
         .insert_resource(EnvironmentState(TropicalEnvironment::new()))
-        .insert_resource(AtmosphericState { effects: AtmosphericEffects::default(), advanced_seconds: 0 })
+        .insert_resource(AtmosphericState {
+            effects: AtmosphericEffects::default(),
+            advanced_seconds: 0,
+        })
         .insert_resource(CloudSimulationState::default())
         .insert_resource(ClearColor(Color::srgb(0.62, 0.79, 0.88)))
         // Broad cool skylight fills terrain facets turned away from the sun;
@@ -265,7 +270,10 @@ fn main() {
             ),
         )
         .add_systems(Update, (toggle_fullscreen, animate_shallow_water, update_weather_lighting))
-        .add_systems(FixedUpdate, (advance_world_clock, advance_cloud_simulation, advance_atmospheric_effects).chain())
+        .add_systems(
+            FixedUpdate,
+            (advance_world_clock, advance_cloud_simulation, advance_atmospheric_effects).chain(),
+        )
         .run();
 }
 
@@ -350,7 +358,6 @@ fn advance_world_clock(
         environment.0.advance_minute(&mut world.0, solar_fraction);
     }
 }
-
 
 /// Advance deterministic lightning, delayed thunder and optical weather effects
 /// from the authoritative logical world clock rather than render-frame time.
