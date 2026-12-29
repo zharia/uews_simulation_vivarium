@@ -608,3 +608,8 @@ The corresponding rendering observations ran on Mesa llvmpipe software Vulkan: a
 - Reduced warm-cloud model limitations remain explicit; this is not a complete or calibrated numerical weather model.
 
 **M2 remains ACTIVE / NOT ACCEPTED. M3 remains PENDING.**
+
+
+### Production-seed alignment follow-up — 29 December 2026, 17:13 SAST
+
+The unforced 24-hour test presently uses validation seed 0x0057454154484552. The application's fixed WORLD_SEED is 0x564956415249554d. The separate first-hour cloud-onset regression already uses WORLD_SEED, but that does not prove the full-day storm/lightning/recovery sequence under the production seed. The full-day result remains a valid deterministic test-seed result; production-seed full-day verification is an outstanding acceptance subtask and must pass before claiming the application's default daily sequence is proven.
