@@ -280,3 +280,29 @@ The first integrated cross-platform test run exposed two model defects: the mist
 The latest source candidate is [4699658](https://github.com/zharia/uews_simulation_vivarium/commit/469965824122f47dd298d0cc694fb89d0aef63c0). Exact-head Windows compilation, Clippy and tests pass (35 application tests; 39 core tests). MSRV 1.97.1 and dependency policy pass. Linux compilation and the full render/capture/test/benchmark pipeline remain in progress; CodeQL Rust analysis remains in progress. No Linux or CodeQL success is claimed yet.
 
 The visual gate is still open pending review of fresh captures from this candidate. M2 remains ACTIVE / NOT ACCEPTED. Physical target-hardware profiling remains external to hosted CI.
+
+
+## Exact-head visual review and corrective implementation — 29 December 2026
+
+The completed exact-head validation on [4699658](https://github.com/zharia/uews_simulation_vivarium/commit/469965824122f47dd298d0cc694fb89d0aef63c0) passed Linux and Windows quality, Rust 1.97.1 MSRV, dependency policy and both CodeQL analyses. The full Linux job also completed the M1 render smoke, four weather captures, tests and benchmark. Its four images were downloaded and individually inspected:
+- **Fair:** three soft, isolated cloud masses remain visibly spherical; no accepted cumulus billow.
+- **Overcast:** cloud bodies remain rounded and disconnected; the visual state reads as three opaque discs.
+- **Rain:** rain streaks are visible, but the rainbow is clipped at the frame edges and presents as partial magenta arcs rather than a legible spectrum.
+- **Storm:** heavy rain and a brighter cloud response are visible, but cloud morphology remains spherical and the rainbow remains incorrectly framed.
+The capture archive is [artifact 18108099896](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52431446225/artifacts/18108099896). The cloud and rainbow visual gates therefore remain **OPEN** despite successful automated image-pipeline checks.
+
+Corrective source work was committed directly to `main`:
+- [bd8e174](https://github.com/zharia/uews_simulation_vivarium/commit/bd8e174110858ddd9a9bb70f95835b11c2b6ac90) increases cloud shader billow frequency, warp amplitude and density-boundary erosion to break up the spherical silhouettes.
+- [c2c16c7](https://github.com/zharia/uews_simulation_vivarium/commit/c2c16c77c452d36d25e9ae813e8c9805ef750d03) replaces the clipped red-violet arc with seven individually coloured spectral bands, scaled into the observer's sky frame; mesh tests now assert the bounded geometry.
+- [6c74f04](https://github.com/zharia/uews_simulation_vivarium/commit/6c74f04137071a85097febe83caf9cb582be6704) enables Bevy's WAV decoder.
+- [fac5261](https://github.com/zharia/uews_simulation_vivarium/commit/fac5261aaef0db7e9d074519337150c565878ac8) synthesises a deterministic four-second thunder roll as PCM WAV data and triggers playback on the rising edge of the model's delayed-thunder audible state. A waveform-header/content regression test was added. No external audio asset or third-party audio dependency was introduced.
+
+Exact-head CI [52436896396](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52436896396) and CodeQL [52436896336](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52436896336) are running on fac5261. The preceding CI attempt on the intermediate manifest-only commit was cancelled by the newer push and is not counted as evidence. The lockfile refresh workflow triggered by the manifest feature change is also being checked. No pass is claimed for the new renderer/audio changes until these exact-head runs finish.
+
+Still open after this implementation checkpoint:
+1. Inspect the new four-state captures and iterate again if cloud morphology or rainbow composition still fails visual review.
+2. Verify thunder playback on an audio-capable runtime, including delayed onset, one-shot triggering and no duplicate playback during a continuous thunder interval.
+3. Complete a deterministic application-level unattended/accelerated sequence covering calm, trade-wind, overcast, shower, heavy rain, thunderstorm and clearing; existing core long-history/replay tests are supporting evidence, not a substitute for this integrated sequence.
+4. Obtain physical target-hardware GPU, frame-pacing, memory and idle/active power measurements. Hosted Mesa llvmpipe cannot satisfy this gate; it requires the actual target machine and remains an external hardware dependency.
+
+**Disposition: M2 ACTIVE / NOT ACCEPTED.** No M3 work is authorised.
