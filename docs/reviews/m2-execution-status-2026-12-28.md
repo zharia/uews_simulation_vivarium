@@ -473,3 +473,26 @@ The uniform-moisture candidate [5c91c55](https://github.com/zharia/uews_simulati
 Research and source tracing identified the cloud-bridge fragmentation as a renderer defect. The solver density texture stores `liquid_g_kg / 4`; the volume shader was subtracting an absolute noise term (up to 0.21) irrespective of raw density. That can remove all weak condensate in a bridge and fragment one solver-connected field into separate visible lobes. The shader correction [8547cc5](https://github.com/zharia/uews_simulation_vivarium/commit/8547cc5095b062120ad93b8d37c7e32f9eb8c192) makes erosion proportional to raw solver density, retaining low-density links while preserving detail erosion on dense cores. This follows the density-remapping principle in the SIGGRAPH 2017 Nubis cloud-density model and is consistent with shallow-cumulus core/periphery mixing literature (Cambridge DOI 10.1017/CBO9781316117422.017; AGU DOI 10.1029/2023GL105746).
 
 The previous shader and solver tuning experiments are retained in the history; no acceptance test was removed. Exact-head CI and fresh images are the next gate. M2 remains ACTIVE / NOT ACCEPTED until the images and remaining weather/audio/hardware gates pass.
+
+
+## Fresh shader-correction evidence — 29 December 2026, 12:20 UTC
+
+The shader density-erosion correction [8547cc5](https://github.com/zharia/uews_simulation_vivarium/commit/8547cc5095b062120ad93b8d37c7e32f9eb8c192) completed exact-source CI [52515675727](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52515675727) successfully. Linux and Windows quality, Rust 1.97.1 MSRV, dependency policy and the Linux render/test/benchmark stages passed. CodeQL [52515675750](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52515675750) passed both Actions and Rust analysis. The workflow's tested source SHA is 8547cc5; subsequent commits on main in this checkpoint are documentation-only.
+
+Fresh 1280 × 720 fair, overcast, rain and storm captures plus 60-second runtime observations are retained in [weather validation artifact 18143736910](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52515675727/artifacts/18143736910). Manual inspection establishes:
+
+- Fair: predominantly clear sky, with only faint residual cloud wisps.
+- Overcast: three unequal cloud shoulders are now visibly joined into one continuous condensate formation.
+- Rain and storm: the central cloud body visibly bridges the lateral shoulders; rain streaks and the rainbow remain visible.
+- The former three-detached-lobes failure is corrected in these captures. **The condensate-bridge continuity gate passes.** The volume still reads as a broad, smooth, horizontally flattened formation rather than convincing cauliflower-like cumulus. Overall cloud-morphology polish therefore remains open; this is not a claim of final visual acceptance.
+
+The release-mode benchmark measured 360 cloud steps on a 24 × 12 × 24 grid in 99.118 ms (3,632.033 steps/s; 25.10 million cell updates/s). The 16-cell, 10,000-minute surface-hydrology benchmark completed in 1.332 ms. Four 60-second software-renderer observations recorded approximately 375.5–376.7% CPU relative to one logical CPU and maximum RSS of 573–577 MiB. The environment is Mesa llvmpipe; these are hosted software-renderer measurements, not target-GPU frame pacing, GPU memory or power measurements.
+
+### Remaining M2 exit gates after this run
+
+1. Refine and review the cloud volume's shape at observer scale without breaking the now-connected condensate bridge, clear-sky control or localised footprint.
+2. Execute and retain a deterministic integrated unattended/accelerated application sequence covering calm, trade-wind, overcast, shower, heavy rain, thunderstorm and clearing, including transition and persistence evidence. Existing seeded-history and four-hour coupled regressions do not substitute for this application-level sequence.
+3. Verify actual thunder audibility, delay and one-shot behaviour on an audio-capable runtime. The headless CI logs cannot establish audible playback.
+4. Profile GPU time, frame pacing, GPU memory and idle/active power on the actual target hardware. Hosted llvmpipe cannot satisfy this gate.
+
+**Disposition: M2 ACTIVE / NOT ACCEPTED. M3 remains PENDING.** The bridge correction is validated; the project is not complete and no remaining gate is waived.
