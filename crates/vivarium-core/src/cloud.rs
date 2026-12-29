@@ -72,7 +72,7 @@ impl CloudDomain {
                     // vertical envelope. A layer-wide constant produced broad,
                     // pancake-like condensate slabs even though the horizontal
                     // columns were spatially separated.
-                    let lower_vertical = (-((y as f32 - 2.6) / 2.35).powi(2)).exp();
+                    let lower_vertical = (-((y as f32 - 2.6) / 3.2).powi(2)).exp();
                     let upper_vertical = (-((y as f32 - 8.9) / 1.95).powi(2)).exp();
                     let lower_cloud = lower_plume * lower_vertical;
                     let upper_cloud = upper_plume * upper_vertical;
