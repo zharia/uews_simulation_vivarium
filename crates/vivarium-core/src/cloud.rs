@@ -65,17 +65,16 @@ impl CloudDomain {
                         (-(dx * dx + dz * dz)).exp()
                     };
                     // Build an irregular, weakly connected cloud base from three
-                    // overlapping convective columns. Each column has its own
-                    // vertical centre and width: the resulting field has a broad
-                    // ragged underside, unequal cauliflower turrets and shoulders
-                    // rather than three detached, spherical Gaussian puffs.
+                    // compact convective columns. Distinct vertical centres and
+                    // restrained vertical spreads give the central turret a clear
+                    // height advantage without raising the entire cloud deck.
                     let west = plume(0.19, 0.25, 0.13, 0.14);
                     let central = plume(0.49, 0.72, 0.13, 0.13);
                     let east = plume(0.80, 0.34, 0.13, 0.14);
                     let height = y as f32;
-                    let west_column = west * (-((height - 2.5) / 3.1).powi(2)).exp();
-                    let central_column = central * (-((height - 4.4) / 3.4).powi(2)).exp();
-                    let east_column = east * (-((height - 3.0) / 3.2).powi(2)).exp();
+                    let west_column = west * (-((height - 2.2) / 1.9).powi(2)).exp();
+                    let central_column = central * (-((height - 4.8) / 1.8).powi(2)).exp();
+                    let east_column = east * (-((height - 2.6) / 2.0).powi(2)).exp();
                     // Join the three convective cells with narrow, oblique
                     // condensate shoulders. A broad horizontal bridge reads as
                     // a flat stratiform shelf; these segment-shaped links follow
@@ -92,34 +91,39 @@ impl CloudDomain {
                         let dz = normal_z - (start_z + projection * segment_z);
                         (-(dx * dx + dz * dz) / (0.12 * 0.12)).exp()
                     };
-                    // Give the solver-derived shoulders enough condensate and
-                    // vertical body to read as one connected cloud base in the
-                    // observer view. The bridge remains confined to the two plume
-                    // centre-lines; it does not introduce a scene-wide cloud sheet.
+                    // Keep two narrow oblique condensate shoulders between the plume cores.
+                    // Their moisture is confined to the lower cloud-base layer below.
                     let bridge = 0.34
                         * (bridge_segment(0.19, 0.25, 0.49, 0.72)
                             + bridge_segment(0.49, 0.72, 0.80, 0.34));
-                    let lower_base = (0.04 * west + 0.05 * central + 0.04 * east + bridge)
-                        * (-((height - 1.9) / 1.5).powi(2)).exp();
+                    let lower_plume = (west + central + east).clamp(0.0, 1.0);
+                    // Keep the bridge in the lower cloud-base layer and suppress
+                    // its contribution inside the plume cores. The prior moisture
+                    // excess was applied at every altitude, creating a vertical
+                    // condensate column above the central core and flattening the
+                    // apparent turret hierarchy.
+                    let bridge_vertical = (-((height - 1.9) / 2.0).powi(2)).exp();
+                    let bridge_shoulder = bridge * (1.0 - lower_plume).clamp(0.0, 1.0);
+                    let lower_base = (0.04 * west + 0.05 * central + 0.04 * east
+                        + bridge_shoulder)
+                        * bridge_vertical;
                     let lower_cloud = (0.82 * west_column
                         + 0.94 * central_column
                         + 0.76 * east_column
                         + lower_base)
                         .clamp(0.0, 1.25);
-                    let upper_plume = plume(0.70, 0.31, 0.13, 0.13) * 0.82;
-                    let upper_vertical = (-((height - 8.7) / 2.8).powi(2)).exp();
+                    let upper_plume = plume(0.78, 0.86, 0.13, 0.13) * 0.82;
+                    let upper_vertical = (-((height - 8.7) / 2.25).powi(2)).exp();
                     let upper_cloud = upper_plume * upper_vertical;
-                    let lower_plume = (west + central + east).clamp(0.0, 1.0);
                     let (warm, moisture) = (
                         0.62 * lower_cloud + 0.34 * upper_cloud,
-                        // Add a local vapour excess along the same narrow condensate
-                        // shoulders. The coefficient is calibrated against the
-                        // seeded bridge samples below so the narrower geometry
-                        // remains visibly and numerically connected without
-                        // inflating the surrounding cloud field.
+                        // Add vapour only along the lower bridge shoulders, and only
+                        // outside the convective cores. This preserves continuity
+                        // without extending a moist, cloud-bearing column through
+                        // the entire vertical volume.
                         0.23 * lower_cloud
                             + 0.20 * upper_cloud
-                            + 0.30 * bridge * (1.0 - lower_cloud / 1.25).clamp(0.0, 1.0),
+                            + 0.50 * bridge * bridge_vertical * (1.0 - lower_plume).clamp(0.0, 1.0),
                     );
                     let parcel_temperature = temperature + warm;
                     // Saturation adjustment transfers supersaturated vapour
