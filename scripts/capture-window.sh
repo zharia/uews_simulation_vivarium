@@ -156,7 +156,7 @@ echo "Captured rendered scene: $screenshot_file"
 
 # Measure process CPU using /proc tick deltas over real monotonic intervals.
 # ps %CPU is a lifetime average and is unsuitable for idle-interval telemetry.
-python3 scripts/measure-runtime.py "$app_pid" 60 5 "$metrics_file"
+python3 scripts/measure-runtime.py "$app_pid" 90 5 "$metrics_file"
 
 window_id="$(timeout 5s xwininfo -root -tree 2>/dev/null | awk '/"vivarium"/ { print $1; exit }' || true)"
 post_observation_file="${screenshot_file%.png}-post-observation.png"
