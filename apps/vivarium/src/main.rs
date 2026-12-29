@@ -424,6 +424,11 @@ fn spawn_thunder_audio(mut commands: Commands, mut audio_assets: ResMut<Assets<A
     commands.insert_resource(ThunderAudioState { source, was_audible: false });
 }
 
+/// Detect only the transition into the audible phase, preventing per-frame retriggers.
+fn thunder_audio_trigger(audible: bool, was_audible: bool) -> bool {
+    audible && !was_audible
+}
+
 /// Play once when the authoritative delayed-thunder lifecycle enters its audible phase.
 fn play_delayed_thunder(
     atmosphere: Res<AtmosphericState>,
@@ -431,7 +436,7 @@ fn play_delayed_thunder(
     mut commands: Commands,
 ) {
     let audible = atmosphere.effects.thunder_audible();
-    if audible && !state.was_audible {
+    if thunder_audio_trigger(audible, state.was_audible) {
         commands.spawn((AudioPlayer::new(state.source.clone()), PlaybackSettings::DESPAWN));
     }
     state.was_audible = audible;
@@ -1607,6 +1612,14 @@ mod tests {
             "upland peaks must remain within the authored height envelope: {maximum}"
         );
         assert!(minimum > -0.20, "drainage must remain shallow: {minimum}");
+    }
+
+    #[test]
+    fn thunder_audio_plays_once_per_audible_interval() {
+        assert!(thunder_audio_trigger(true, false));
+        assert!(!thunder_audio_trigger(true, true));
+        assert!(!thunder_audio_trigger(false, true));
+        assert!(!thunder_audio_trigger(false, false));
     }
 
     #[test]
