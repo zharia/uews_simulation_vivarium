@@ -370,3 +370,6 @@ The 9e55fbd candidate passed Linux and Windows quality, MSRV, dependency policy 
 
 
 **Latest work (29 December):** humidity-driven mist and a sunlight/rain-conditioned rainbow arc are now rendered from the deterministic atmospheric-effects state; lightning flash illuminates the cloud volume. Their geometry tests and the latest exact-head CI/CodeQL are still under verification. Thunder audio, long application sequences, fresh cloud-morphology approval and physical target-hardware measurements remain open. M2 is not accepted.
+
+
+**Latest exact-head checkpoint:** Windows compile, Clippy and all 74 tests pass on [4699658](https://github.com/zharia/uews_simulation_vivarium/commit/469965824122f47dd298d0cc694fb89d0aef63c0); MSRV and dependency policy pass. Linux render/capture and Rust CodeQL are still running. The M2 visual gate remains open.
