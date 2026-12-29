@@ -536,3 +536,8 @@ The entire sequence is replayed twice from the same seed and its stage trace, we
 Implementation commit: [485c61b](https://github.com/zharia/uews_simulation_vivarium/commit/485c61b187379e5cb577437053dc667c41433f51). Exact-head CI [52524871233](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52524871233) and CodeQL [52524871181](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52524871181) are running. The prior 80b0640 Linux render job was cancelled by the new main-branch push before its captures uploaded; the new exact-head run must provide the authoritative render evidence.
 
 **No new gate is marked passed by this test addition.** The deterministic unattended weather lifecycle is implemented but pending exact-head CI. Cloud morphology remains pending new four-state visual inspection; real output-device thunder and target-GPU performance remain hardware gates.
+
+
+### Lifecycle-test formatting correction — 29 December 2026, 12:55 UTC
+
+The initial lifecycle-test commit [485c61b](https://github.com/zharia/uews_simulation_vivarium/commit/485c61b187379e5cb577437053dc667c41433f51) was rejected by the Linux formatting gate before compilation. The test logic was retained; formatting was corrected in [e8d7b4e](https://github.com/zharia/uews_simulation_vivarium/commit/e8d7b4e31c1a092840b80bc5eed9db803dee14a7). Exact-head CI [52525021464](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52525021464) and CodeQL [52525021379](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52525021379) are now running against the formatted source. The prior 485c61b run stopped at formatting and did not validate the lifecycle test.
