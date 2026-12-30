@@ -182,7 +182,7 @@ Tasks, in order:
 - [x] Add a world clock with logical time separated from render frame time, plus explicit seeded deterministic progression.
 - [x] Complete spatial wind consumers and verification. The deterministic `wind_at(x,z)` sampler drives per-particle rain streak trajectories and spatial cloud advection; the shallow-water shader applies matching local shelter/exposure, upwind/lee response and bounded local gust variation. Core wind, rain exposure, ocean uniform/phase and exact-head regression tests pass.
 - [x] Implement compact atmospheric state and continuous weather-regime transitions; avoid a finite sequence of cosmetic presets. Fair, unsettled and wet regimes evolve from seeded temperature, humidity, cloud and wind state.
-- [x] Develop cloud cover and formations with spatial variation, cloud shadows and coherent illumination changes. The 3-D warm-cloud field seeds three lower cumulus columns and an elevated turret; the raymarched volume and projected condensate shadow are connected to solar/weather illumination. Fresh exact-head four-state captures have been inspected and cloud morphology is accepted.
+- [ ] Develop cloud cover and formations with spatial variation, cloud shadows and coherent illumination changes. The former hand-authored three-column plume seed has been removed in favour of a perturbed moist boundary layer; solver-driven evolution, animated billow detail, cloud-attached rainfall and fresh four-state visual acceptance remain to be verified.
 - [x] Implement localised showers and heavy tropical rain with coherent presentation and precipitation accumulation. Local rainfall, wind-sheared rain streaks, wet-ground response and surface fallout are connected.
 - [x] Drive ocean surface response, squalls and storm conditions from shared wind/weather inputs. The water material consumes shared wind, cloud and rain state with local spatial exposure; event-driven squall gust fronts remain a reduced-model limitation.
 - [x] Implement simplified hydrological consequences: rainfall accumulation, infiltration, soil moisture, bounded runoff/storage and gradual drying, with deterministic causal tests. The current 4×4 model has storage, infiltration, evaporation, drainage, runoff and per-cell budget tests; interception and freshwater pools are not modelled.
@@ -1979,3 +1979,16 @@ Exact-head verification of `8023b27` confirmed the fair/unsettled/wet regimes an
 ### 2026-12-30 — Weather-cycle correction
 
 The latest exact-head CI [52652653544](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52652653544) found Fair absent from the production-seed daily replay on both platforms. The defect was in the model, not the test: the wind target was nearly constant at 0.48 and the TradeWind threshold was 0.45. Commit [dbf5e47](https://github.com/zharia/uews_simulation_vivarium/commit/dbf5e47528c009318ea98a9b4a5b72ab91117cfb) introduces a solar-driven prevailing-wind target (0.32 at night to 0.56 in strong daylight), damps crosswind drift, and adds a 24-hour wind-envelope regression. Next: verify the new regime history and then rerun the complete integrated-day clearing and lightning/thunder evidence gates. Physical audio and target-GPU gates remain mandatory; M3 remains blocked.
+
+
+## Cloud dynamics and precipitation presentation correction — 30 December 2026
+
+User visual review correctly identified three defects: the initial cloud field was a fixed, art-directed three-column composition; shader billow noise had no time or wind input; and rain streaks always respawned at the fixed `RAIN_TOP` altitude regardless of the cloud above them.
+
+Source corrections on `main`:
+- [2023f65](https://github.com/zharia/uews_simulation_vivarium/commit/2023f659fcdd3faa6d5f4f655f5448dab4f1221e) replaces the explicit Gaussian plume/turret/bridge seed with spatially varying boundary-layer moisture and buoyancy, and replaces silhouette-specific tests with localisation, vertical-envelope and evolution tests.
+- [905301b](https://github.com/zharia/uews_simulation_vivarium/commit/905301b818b68cb32198dfac6a24169af61c8896) animates shader billow detail using elapsed render time and shared wind.
+- [c64f78e](https://github.com/zharia/uews_simulation_vivarium/commit/c64f78ec4f9720170aee40c7ac60a16cce4fcbac) aligns the rain field with the cloud volume and makes streak origins depend on local condensate/falling precipitation.
+- [0f8139c](https://github.com/zharia/uews_simulation_vivarium/commit/0f8139ca2ec857191ea7955c8476b258a4928d2e) removes obsolete tests that enforced the authored three-column silhouette.
+
+Exact-head CI [52666046722](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52666046722) is required before these changes can be treated as verified. Fresh four-state captures must be inspected; do not reuse earlier morphology acceptance. The visual gate is OPEN / NOT ACCEPTED until those captures demonstrate genuinely evolving clouds and rain originating at cloud base. M2 remains active; M3 remains blocked.
