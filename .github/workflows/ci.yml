@@ -24,6 +24,10 @@ jobs:
   quality-linux:
     name: Quality (GitHub-hosted Linux / prebuilt stable image)
     runs-on: ubuntu-24.04
+    # Build the debug application once. All subsequent runtime capture scripts
+    # consume this exact executable rather than invoking Cargo independently.
+    env:
+      VIVARIUM_SKIP_BUILD: "1"
     container:
       image: ghcr.io/zharia/vivarium-ci-linux-stable@sha256:e1b29bb4f0ff03eaca8fd27126351baf8ebcd9ca684d13d0b0563b69df262a03
       credentials:
@@ -71,10 +75,14 @@ jobs:
         timeout-minutes: 25
         run: cargo clippy --locked --workspace --all-targets -- -D warnings
 
-      # Build exactly once, then launch and capture before the potentially
-      # long all-target test suite. smoke-launch.sh owns the bounded build,
-      # Vulkan smoke test and full-scene image verification as one operation.
-      - name: Build, smoke-test and capture M1 scene
+      # One application build serves the smoke capture, four weather-state
+      # captures and integrated-day runtime. Those scripts retain standalone
+      # build behaviour outside CI, but skip Cargo here.
+      - name: Build application once for runtime verification
+        timeout-minutes: 25
+        run: cargo build --locked --package vivarium
+
+      - name: Smoke-test and capture M1 scene
         timeout-minutes: 35
         run: bash scripts/smoke-launch.sh
 
