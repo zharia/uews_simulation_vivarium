@@ -200,7 +200,7 @@ Weather presentation is governed by the [Weather and Environmental Systems Speci
 - Make lightning event-driven, brief and compositionally controlled; avoid repeated full-frame white flashes.
 - Let ocean roughness, wave scale and direction respond to the same wind/storm inputs used elsewhere.
 - Show aftermath: wet surfaces, runoff, lingering pools, mist and gradual clearing should outlast the precipitation effect.
-- Reserve rainbows for suitable sun/rain geometry and use them sparingly.
+- Reserve rainbows for suitable sun/rain geometry and use them sparingly. Treat them as weak atmospheric scattering: broad feathered edges, continuous colour blending, low-to-moderate saturation, non-uniform luminance and distance/haze integration. No crisp discrete stripes, hard silhouette, uniformly opaque arc or conspicuously synthetic colour.
 - Weather audio should be restrained, spatially coherent and subordinate to the visual environment.
 
 Weather must remain beautiful in calm conditions. Dramatic effects are occasional accents, not the default atmosphere.
@@ -251,7 +251,7 @@ Motion should make the world feel alive without making it restless. It should be
 - **Wind:** a shared environmental signal drives coherent but varied responses across foliage and other affected elements.
 - **Vegetation:** motion propagates from larger structures to smaller leaves/fronds, with restrained secondary response.
 - **Water:** broad wave movement and smaller surface changes should have distinct scales and speeds.
-- **Clouds:** slow drift and gradual shape/value evolution, not obvious texture scrolling.
+- **Clouds:** slow, coherent drift plus genuine shape evolution in the solver-driven density field. Show advection, buoyant growth, turbulent mixing, evaporation, softening/diffusion at edges, fragmentation and dissipation. Billow animation may enrich this motion but must not masquerade as cloud evolution when the density field itself is static.
 - **Light:** changes follow world time and weather smoothly.
 
 ### 9.3 Inhabitant motion
