@@ -60,10 +60,14 @@ The container image avoids reinstalling the operating-system libraries and Rust 
 
 The Linux quality job builds `vivarium` once with `cargo build --locked --package vivarium` after compilation and Clippy checks. It then reuses that exact `target/debug/vivarium` executable for:
 
-- the 165-second ordinary-weather smoke capture;
+- the ordinary-weather smoke capture and observation;
 - fair, overcast, rain and storm captures;
+- the virtual-ALSA thunder playback integration check;
 - the integrated 24-hour application sequence.
 
-The three runtime scripts (`smoke-launch.sh`, `capture-weather-states.sh` and `test-integrated-weather-sequence.sh`) build the application when run standalone. In CI, the job sets `VIVARIUM_SKIP_BUILD=1`; each script verifies that the prebuilt executable exists and fails clearly if it does not. This preserves convenient standalone use while preventing repeated Cargo build invocations in the coordinated CI path.
+The four runtime scripts (`smoke-launch.sh`, `capture-weather-states.sh`, `test-thunder-audio-virtual.sh` and `test-integrated-weather-sequence.sh`) build the application when run standalone. In CI, the Linux job sets `VIVARIUM_SKIP_BUILD=1`; each script verifies that the prebuilt executable exists and fails clearly if it does not. This preserves convenient standalone use while preventing repeated Cargo build invocations in the coordinated CI path. The virtual-ALSA check was included in the first audit pass only after a later source review found its unconditional Cargo build; commit [194d53f](https://github.com/zharia/uews_simulation_vivarium/commit/194d53f0d1ad356d8ec2b4868dc9cabbbadc1ec1) corrects it.
 
 The all-target test suite still compiles its test harnesses as required. The release-mode weather benchmark also retains its separate release-profile build: it measures optimised code and cannot reuse the debug executable. Cargo's remote cache remains useful for these distinct build products, but it is not a substitute for reusing the same debug executable across runtime captures.
+
+
+The exact-head CI run [52683870173](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52683870173) validates the complete four-script reuse path. The preceding candidate [52679619500](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52679619500) passed Linux/Windows quality, MSRV, dependency policy, smoke capture, four-state visual/runtime captures and the workspace test suite, but was superseded when the remaining virtual-audio script build was found. Do not claim the four-script single-build contract fully verified until the new run completes.
