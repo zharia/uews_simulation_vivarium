@@ -288,11 +288,7 @@ fn spawn_cloud_volume(
         motion: Vec4::new(environment.0.wind_x, environment.0.wind_z, 0.0, 0.0),
     });
     commands.spawn((
-        Mesh3d(meshes.add(Cuboid::new(
-            RAIN_FIELD_SIZE_X,
-            CLOUD_BASE_HEIGHT,
-            RAIN_FIELD_SIZE_Z,
-        ))),
+        Mesh3d(meshes.add(Cuboid::new(RAIN_FIELD_SIZE_X, CLOUD_BASE_HEIGHT, RAIN_FIELD_SIZE_Z))),
         MeshMaterial3d(material.clone()),
         Transform::from_xyz(
             0.0,
