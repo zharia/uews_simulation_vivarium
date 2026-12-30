@@ -13,6 +13,8 @@ var cloud_density_sampler: sampler;
 var<uniform> volume_weather: vec4<f32>;
 @group(constants::MATERIAL_BIND_GROUP) @binding(5)
 var<uniform> volume_illumination: vec4<f32>;
+@group(constants::MATERIAL_BIND_GROUP) @binding(6)
+var<uniform> volume_motion: vec4<f32>;
 
 const RAY_STEPS: u32 = 48u;
 
@@ -41,7 +43,7 @@ fn value_noise(p: vec3<f32>) -> f32 {
     return mix(mix(x00, x10, u.y), mix(x01, x11, u.y), u.z);
 }
 
-fn cloud_detail(p: vec3<f32>) -> f32 {
+fn cloud_detail(p: vec3<f32>, elapsed: f32, wind: vec2<f32>) -> f32 {
     // One low-cost vector warp and two interpolated octaves retain organic
     // billow structure without multiplying software-renderer cost per ray step.
     let warp = vec3<f32>(
@@ -49,7 +51,15 @@ fn cloud_detail(p: vec3<f32>) -> f32 {
         hash_noise(p * 0.075 + vec3<f32>(4.2, 17.3, 1.8)),
         hash_noise(p * 0.075 + vec3<f32>(9.7, 5.1, 19.2))
     ) - vec3<f32>(0.5);
-    let q = p + warp * 3.6;
+    // Wind advects the billow field while low-amplitude, incommensurate
+    // oscillations continuously reshape it between solver texture updates.
+    let drift = vec3<f32>(wind.x, 0.0, wind.y) * elapsed * 0.055;
+    let evolution = vec3<f32>(
+        sin(elapsed * 0.31 + p.z * 0.13),
+        sin(elapsed * 0.23 + p.x * 0.11),
+        cos(elapsed * 0.27 + p.y * 0.12)
+    ) * vec3<f32>(0.34, 0.20, 0.34);
+    let q = p - drift + warp * 3.6 + evolution;
     let broad = value_noise(q * 0.26);
     let billow = value_noise(q * 0.72 + vec3<f32>(7.0, 3.0, 11.0));
     return broad * 0.48 + billow * 0.52;
@@ -89,7 +99,7 @@ fn fragment(in: VertexOutput) -> @location(0) vec4<f32> {
         // Continuous 3-D value noise creates broad cauliflower lobes and
         // progressively finer edge breakup without the blocky cell-noise
         // erosion that made the previous volume resemble stacked discs.
-        let detail = cloud_detail(world_position);
+        let detail = cloud_detail(world_position, volume_motion.z, volume_motion.xy);
         // Erosion is relative to the solver's condensate, not an absolute
         // density subtraction. An absolute noise offset can erase a physically
         // present low-density bridge merely because a noise octave is negative.
