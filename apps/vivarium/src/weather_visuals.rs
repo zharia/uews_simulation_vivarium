@@ -313,7 +313,8 @@ fn update_cloud_volume_texture(
     mut images: ResMut<Assets<Image>>,
     mut materials: ResMut<Assets<CloudVolumeMaterial>>,
 ) {
-    let simulation_changed = cloud.is_changed() || environment.is_changed() || atmosphere.is_changed();
+    let simulation_changed =
+        cloud.is_changed() || environment.is_changed() || atmosphere.is_changed();
     if simulation_changed {
         if let Some(mut image) = images.get_mut(&field.image) {
             image.data = Some(cloud_density_bytes(&cloud.domain, environment.0.cloud_cover));
@@ -345,12 +346,8 @@ fn update_cloud_volume_texture(
         // The solver updates the condensate texture at its fixed cadence;
         // this per-frame signal animates the resolved cloud billows between
         // solver steps, with advection direction inherited from shared wind.
-        material.motion = Vec4::new(
-            environment.0.wind_x,
-            environment.0.wind_z,
-            time.elapsed_secs(),
-            0.0,
-        );
+        material.motion =
+            Vec4::new(environment.0.wind_x, environment.0.wind_z, time.elapsed_secs(), 0.0);
     }
 }
 
@@ -381,9 +378,10 @@ fn spawn_rain_field(
     let particles: Vec<RainParticle> = (0..RAIN_PARTICLES)
         .map(|index| {
             let i = index as u32;
-            let x =
-                RAIN_FIELD_MIN_X + unit_hash(i.wrapping_mul(17).wrapping_add(5)) * RAIN_FIELD_SIZE_X;
-            let z = RAIN_FIELD_MIN_Z + unit_hash(i.wrapping_mul(29).wrapping_add(13)) * RAIN_FIELD_SIZE_Z;
+            let x = RAIN_FIELD_MIN_X
+                + unit_hash(i.wrapping_mul(17).wrapping_add(5)) * RAIN_FIELD_SIZE_X;
+            let z = RAIN_FIELD_MIN_Z
+                + unit_hash(i.wrapping_mul(29).wrapping_add(13)) * RAIN_FIELD_SIZE_Z;
             RainParticle {
                 x,
                 z,
@@ -587,9 +585,7 @@ mod tests {
             vivarium_core::cloud::CloudDomain::tropical_cumulus([24, 12, 24], [80.0, 100.0, 80.0]);
         let base = (0..24)
             .flat_map(|z| (0..24).map(move |x| (x, z)))
-            .find_map(|(x, z)| {
-                cloud_column_base_y(&domain, x as f32 / 23.0, z as f32 / 23.0)
-            });
+            .find_map(|(x, z)| cloud_column_base_y(&domain, x as f32 / 23.0, z as f32 / 23.0));
         assert!(base.is_some_and(|height| (CLOUD_BASE_MIN_Y..=RAIN_MAX_TOP).contains(&height)));
         let clear_column = (0..24).flat_map(|z| (0..24).map(move |x| (x, z))).find(|(x, z)| {
             (0..12).all(|y| {
