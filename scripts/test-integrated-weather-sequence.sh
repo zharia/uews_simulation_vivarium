@@ -13,7 +13,12 @@ log="$out/integrated-weather.log"
 trace="$out/integrated-weather-sequence.json"
 shot="$out/integrated-weather-start.png"
 rm -f "$log" "$trace" "$shot" "$shot.xwd"
-cargo build --locked --package vivarium
+if [[ "${VIVARIUM_SKIP_BUILD:-0}" != "1" ]]; then
+  cargo build --locked --package vivarium
+elif [[ ! -x target/debug/vivarium ]]; then
+  echo "VIVARIUM_SKIP_BUILD=1 but target/debug/vivarium is missing; build the application once before invoking this script." >&2
+  exit 1
+fi
 set +e
 VIVARIUM_INTEGRATED_WEATHER_SEQUENCE=1 VK_ICD_FILENAMES="$icd" WGPU_BACKEND=vulkan \
  timeout --signal=TERM --kill-after=5s 360s xvfb-run -a -s "-screen 0 1280x720x24" \
