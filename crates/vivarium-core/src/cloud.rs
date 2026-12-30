@@ -50,7 +50,7 @@ impl CloudDomain {
             let temperature = 29.0 - 0.0062 * height;
             reference_temperature_c.push(temperature);
             let pressure_hpa = 1000.0 * (-height / 8_400.0).exp();
-            let vapour = saturation_mixing_ratio_g_kg(temperature, pressure_hpa) * 0.96;
+            let vapour = saturation_mixing_ratio_g_kg(temperature, pressure_hpa) * 0.92;
             for z in 0..nz {
                 for x in 0..nx {
                     // Seed a weakly perturbed, moist tropical boundary layer rather
@@ -74,7 +74,7 @@ impl CloudDomain {
                     let convective_potential = (0.5 + perturbation * 0.5).clamp(0.0, 1.0);
                     let boundary_layer = (-((height - 260.0) / 360.0).powi(2)).exp();
                     let thermal_buoyancy = boundary_layer * (0.08 + 0.26 * convective_potential);
-                    let moisture_anomaly = boundary_layer * (0.015 + 0.12 * convective_potential);
+                    let moisture_anomaly = boundary_layer * (0.01 + 0.20 * convective_potential);
                     let parcel_temperature = temperature + thermal_buoyancy;
                     let parcel_vapour = vapour * (1.0 + moisture_anomaly);
                     let parcel_qsat =
