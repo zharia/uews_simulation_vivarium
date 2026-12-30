@@ -24,7 +24,12 @@ pcm.!default {
 }
 ALSA
 
-cargo build --locked --package vivarium
+if [[ "${VIVARIUM_SKIP_BUILD:-0}" != "1" ]]; then
+  cargo build --locked --package vivarium
+elif [[ ! -x target/debug/vivarium ]]; then
+  echo "VIVARIUM_SKIP_BUILD=1 but target/debug/vivarium is missing; build the application once before invoking this script." >&2
+  exit 1
+fi
 rm -f "$log"
 set +e
 ALSA_CONFIG_PATH="$alsa_config" \
