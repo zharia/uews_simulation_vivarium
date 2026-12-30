@@ -345,12 +345,16 @@ impl TropicalEnvironment {
         self.humidity =
             (self.humidity + evaporation - self.rain_rate_mm_per_hour * 0.000012).clamp(0.38, 0.99);
 
-        // Retain a prevailing tropical breeze but let gusts fluctuate around it.
-        // The previous constant westward drift saturated the wind vector at its
-        // bound, causing the regime classifier to report trade wind indefinitely.
+        // The prevailing breeze follows a diurnal envelope: a modest nocturnal
+        // background flow strengthens into daytime trade winds as solar heating
+        // deepens the island-scale circulation. This gives Fair and TradeWind
+        // distinct physical intervals instead of making the classifier infer
+        // both regimes from a nearly constant wind vector.
         let gust = (clock.next_random_f32() - 0.5) * 0.035;
-        self.wind_x = (self.wind_x + gust + (0.48 - self.wind_x) * 0.0015).clamp(-1.0, 1.0);
-        self.wind_z = (self.wind_z + (clock.next_random_f32() - 0.5) * 0.025 - self.wind_z * 0.002)
+        let prevailing_wind_target = 0.32 + solar * 0.24;
+        self.wind_x = (self.wind_x + gust + (prevailing_wind_target - self.wind_x) * 0.006)
+            .clamp(-1.0, 1.0);
+        self.wind_z = (self.wind_z + (clock.next_random_f32() - 0.5) * 0.025 - self.wind_z * 0.025)
             .clamp(-1.0, 1.0);
 
         // Tropical convection responds to warm, moisture-laden boundary air.
@@ -761,6 +765,25 @@ mod environment_tests {
         }
         assert_eq!(weather.elapsed_minutes(), 4_000);
     }
+    #[test]
+    fn prevailing_wind_tracks_the_diurnal_trade_wind_cycle() {
+        let mut clock = WorldClock::new(DEFAULT_WORLD_SEED);
+        let mut weather = TropicalEnvironment::new();
+        let mut minimum_speed = f32::MAX;
+        let mut maximum_speed = 0.0_f32;
+
+        for minute in 1..=1_440 {
+            let solar_fraction = (((minute % 1_440) + 720) % 1_440) as f32 / 1_440.0;
+            weather.advance_minute(&mut clock, solar_fraction);
+            let speed = weather.wind_x.hypot(weather.wind_z);
+            minimum_speed = minimum_speed.min(speed);
+            maximum_speed = maximum_speed.max(speed);
+        }
+
+        assert!(minimum_speed < 0.45, "night-time breeze should permit fair conditions: {minimum_speed}");
+        assert!(maximum_speed > 0.50, "daytime circulation should develop trade winds: {maximum_speed}");
+    }
+
     #[test]
     fn unforced_tropical_cycle_develops_cloud_cover_within_the_first_hour() {
         let mut clock = WorldClock::new(0x5649_5641_5249_554D);
