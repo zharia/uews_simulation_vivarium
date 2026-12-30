@@ -143,7 +143,7 @@ fn update_atmospheric_optics(
     }
     if let Some(mut rainbow) = materials.get_mut(&fields.rainbow_material) {
         rainbow.base_color =
-            Color::srgba(1.0, 1.0, 1.0, atmosphere.effects.rainbow_strength * 0.82);
+            Color::srgba(1.0, 1.0, 1.0, atmosphere.effects.rainbow_strength * 0.52);
     }
 }
 
@@ -191,36 +191,71 @@ fn mist_haze_mesh() -> Mesh {
 
 fn rainbow_arc_mesh() -> Mesh {
     const SEGMENTS: usize = 96;
-    const BANDS: [[f32; 3]; 7] = [
-        [0.92, 0.12, 0.10],
-        [1.00, 0.42, 0.08],
-        [0.98, 0.82, 0.12],
-        [0.18, 0.72, 0.32],
-        [0.12, 0.42, 0.88],
-        [0.28, 0.20, 0.68],
-        [0.58, 0.18, 0.72],
+    const RADIAL_SEGMENTS: usize = 56;
+    const SPECTRUM: [[f32; 3]; 7] = [
+        [0.72, 0.25, 0.22],
+        [0.86, 0.47, 0.25],
+        [0.84, 0.72, 0.35],
+        [0.42, 0.70, 0.48],
+        [0.34, 0.55, 0.76],
+        [0.43, 0.40, 0.68],
+        [0.63, 0.39, 0.66],
     ];
     const OUTER_RADIUS: f32 = 8.6;
-    const BAND_WIDTH: f32 = 0.18;
+    const BAND_WIDTH: f32 = 1.05;
     const CENTRE_HEIGHT: f32 = 0.6;
     const DEPTH: f32 = -12.0;
-    let mut positions = Vec::with_capacity(SEGMENTS * BANDS.len() * 4);
-    let mut colours = Vec::with_capacity(SEGMENTS * BANDS.len() * 4);
-    let mut indices = Vec::with_capacity(SEGMENTS * BANDS.len() * 6);
-    for (band, colour) in BANDS.iter().enumerate() {
-        let outer = OUTER_RADIUS - band as f32 * BAND_WIDTH;
-        let inner = outer - BAND_WIDTH * 0.82;
+    const MAX_VERTEX_ALPHA: f32 = 0.22;
+
+    let smooth = |value: f32| {
+        let t = value.clamp(0.0, 1.0);
+        t * t * (3.0 - 2.0 * t)
+    };
+    let spectral_colour = |position: f32| {
+        let scaled = position.clamp(0.0, 1.0) * (SPECTRUM.len() - 1) as f32;
+        let lower = (scaled.floor() as usize).min(SPECTRUM.len() - 2);
+        let blend = scaled - lower as f32;
+        [
+            SPECTRUM[lower][0] * (1.0 - blend) + SPECTRUM[lower + 1][0] * blend,
+            SPECTRUM[lower][1] * (1.0 - blend) + SPECTRUM[lower + 1][1] * blend,
+            SPECTRUM[lower][2] * (1.0 - blend) + SPECTRUM[lower + 1][2] * blend,
+        ]
+    };
+
+    let mut positions = Vec::with_capacity(SEGMENTS * RADIAL_SEGMENTS * 4);
+    let mut colours = Vec::with_capacity(SEGMENTS * RADIAL_SEGMENTS * 4);
+    let mut indices = Vec::with_capacity(SEGMENTS * RADIAL_SEGMENTS * 6);
+    for radial in 0..RADIAL_SEGMENTS {
+        let t0 = radial as f32 / RADIAL_SEGMENTS as f32;
+        let t1 = (radial + 1) as f32 / RADIAL_SEGMENTS as f32;
         for segment in 0..SEGMENTS {
-            let a0 = segment as f32 / SEGMENTS as f32 * std::f32::consts::PI;
-            let a1 = (segment + 1) as f32 / SEGMENTS as f32 * std::f32::consts::PI;
-            for angle in [a0, a1] {
-                positions.push([angle.cos() * outer, CENTRE_HEIGHT + angle.sin() * outer, DEPTH]);
-                positions.push([angle.cos() * inner, CENTRE_HEIGHT + angle.sin() * inner, DEPTH]);
-                colours.push([colour[0], colour[1], colour[2], 0.72]);
-                colours.push([colour[0], colour[1], colour[2], 0.72]);
+            let u0 = segment as f32 / SEGMENTS as f32;
+            let u1 = (segment + 1) as f32 / SEGMENTS as f32;
+            let angle0 = u0 * std::f32::consts::PI;
+            let angle1 = u1 * std::f32::consts::PI;
+            for (angle, radial_position, spectral_position) in [
+                (angle0, t0, t0),
+                (angle0, t1, t1),
+                (angle1, t0, t0),
+                (angle1, t1, t1),
+            ] {
+                let radius = OUTER_RADIUS - radial_position * BAND_WIDTH;
+                positions.push([
+                    angle.cos() * radius,
+                    CENTRE_HEIGHT + angle.sin() * radius,
+                    DEPTH,
+                ]);
+                let edge_fade = smooth(radial_position / 0.16)
+                    * smooth((1.0 - radial_position) / 0.16);
+                let arc_position = if angle <= angle0 { u0 } else { u1 };
+                let arc_fade =
+                    smooth(arc_position / 0.10) * smooth((1.0 - arc_position) / 0.10);
+                let rgb = spectral_colour(spectral_position);
+                let alpha = MAX_VERTEX_ALPHA * edge_fade * arc_fade;
+                colours.push([rgb[0], rgb[1], rgb[2], alpha]);
             }
-            let base = ((band * SEGMENTS + segment) * 4) as u32;
-            indices.extend_from_slice(&[base, base + 2, base + 1, base + 1, base + 2, base + 3]);
+            let base = ((radial * SEGMENTS + segment) * 4) as u32;
+            indices.extend_from_slice(&[base, base + 1, base + 2, base + 2, base + 1, base + 3]);
         }
     }
     let mut mesh = Mesh::new(
