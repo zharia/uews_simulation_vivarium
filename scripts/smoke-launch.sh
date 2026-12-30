@@ -2,7 +2,12 @@
 set -euo pipefail
 
 # Compile before starting the observation window; the timeout measures runtime, not build time.
-cargo build --locked --package vivarium
+if [[ "${VIVARIUM_SKIP_BUILD:-0}" != "1" ]]; then
+  cargo build --locked --package vivarium
+elif [[ ! -x target/debug/vivarium ]]; then
+  echo "VIVARIUM_SKIP_BUILD=1 but target/debug/vivarium is missing; build the application once before invoking this script." >&2
+  exit 1
+fi
 
 # GitHub-hosted Linux runners do not expose a physical GPU. Use Mesa's Vulkan
 # software device explicitly so Bevy exercises its real renderer, not a mock.
