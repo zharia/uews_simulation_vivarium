@@ -347,8 +347,7 @@ impl TropicalEnvironment {
         // seeded daily cycle can remain humid and overcast indefinitely after its
         // first storm, preventing the model from returning to fair conditions.
         let convective_outflow_drying = self.rain_rate_mm_per_hour * 0.000020;
-        self.humidity =
-            (self.humidity + evaporation - convective_outflow_drying).clamp(0.38, 0.99);
+        self.humidity = (self.humidity + evaporation - convective_outflow_drying).clamp(0.38, 0.99);
 
         // The prevailing breeze follows a diurnal envelope: a modest nocturnal
         // background flow strengthens into daytime trade winds as solar heating
