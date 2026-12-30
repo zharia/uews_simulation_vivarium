@@ -50,85 +50,36 @@ impl CloudDomain {
             let temperature = 29.0 - 0.0062 * height;
             reference_temperature_c.push(temperature);
             let pressure_hpa = 1000.0 * (-height / 8_400.0).exp();
-            let vapour = saturation_mixing_ratio_g_kg(temperature, pressure_hpa) * 0.91;
+            let vapour = saturation_mixing_ratio_g_kg(temperature, pressure_hpa) * 0.96;
             for z in 0..nz {
                 for x in 0..nx {
-                    // Seed three separated boundary-layer cumulus cells and
-                    // one smaller elevated turret. The compact Gaussian bases
-                    // establish distinct formations; the solver, not the seed
-                    // geometry, remains authoritative after the first step.
+                    // Seed a weakly perturbed, moist tropical boundary layer rather
+                    // than authored cloud columns. Smooth overlapping horizontal
+                    // modes create local thermodynamic variation; buoyancy,
+                    // condensation and advection determine the formations.
                     let normal_x = x as f32 / nx as f32;
                     let normal_z = z as f32 / nz as f32;
-                    let plume = |centre_x: f32, centre_z: f32, width_x: f32, width_z: f32| {
-                        let dx = (normal_x - centre_x) / width_x;
-                        let dz = (normal_z - centre_z) / width_z;
-                        (-(dx * dx + dz * dz)).exp()
-                    };
-                    // Keep three compact lower cores in a narrow camera-depth band. The side
-                    // columns are set lower than the central crown, which remains
-                    // within the observer's vertical frame instead of clipping
-                    // above it. Narrow radii keep the three turrets distinct.
-                    let west = plume(0.19, 0.45, 0.075, 0.09);
-                    let central = plume(0.49, 0.55, 0.09, 0.095);
-                    let east = plume(0.80, 0.47, 0.075, 0.09);
-                    let height = y as f32;
-                    let west_column = west * (-((height - 1.55) / 1.35).powi(2)).exp();
-                    let central_column = central * (-((height - 4.8) / 2.0).powi(2)).exp();
-                    let east_column = east * (-((height - 1.55) / 1.35).powi(2)).exp();
-                    // Join the three convective cells with narrow, oblique
-                    // condensate shoulders. A broad shelf would erase the distinct
-                    // turret silhouette; these segment-shaped links follow the
-                    // plume centres and leave the surrounding sky clear.
-                    let bridge_segment = |start_x: f32, start_z: f32, end_x: f32, end_z: f32| {
-                        let segment_x = end_x - start_x;
-                        let segment_z = end_z - start_z;
-                        let length_squared = segment_x * segment_x + segment_z * segment_z;
-                        let projection = (((normal_x - start_x) * segment_x
-                            + (normal_z - start_z) * segment_z)
-                            / length_squared)
-                            .clamp(0.0, 1.0);
-                        let dx = normal_x - (start_x + projection * segment_x);
-                        let dz = normal_z - (start_z + projection * segment_z);
-                        (-(dx * dx + dz * dz) / (0.075 * 0.075)).exp()
-                    };
-                    // Keep two narrow oblique condensate shoulders between the plume cores.
-                    // They broaden the common lower base just enough to connect
-                    // the columns while leaving the upper turret silhouettes apart.
-                    let bridge = 0.34
-                        * (bridge_segment(0.19, 0.45, 0.49, 0.55)
-                            + bridge_segment(0.49, 0.55, 0.80, 0.47));
-                    let lower_plume = (west + central + east).clamp(0.0, 1.0);
-                    // Keep the bridge in the lower cloud-base layer and suppress
-                    // its contribution inside the plume cores. The prior moisture
-                    // excess was applied at every altitude, creating a vertical
-                    // condensate column above the central core and flattening the
-                    // apparent turret hierarchy.
-                    let bridge_vertical = (-((height - 1.9) / 2.2).powi(2)).exp();
-                    let bridge_shoulder = bridge * (1.0 - lower_plume).clamp(0.0, 1.0);
-                    let lower_base = (0.04 * west + 0.05 * central + 0.04 * east + bridge_shoulder)
-                        * bridge_vertical;
-                    let lower_cloud = (0.82 * west_column
-                        + 0.94 * central_column
-                        + 0.76 * east_column
-                        + lower_base)
-                        .clamp(0.0, 1.25);
-                    let upper_plume = plume(0.78, 0.86, 0.11, 0.11) * 0.82;
-                    let upper_vertical = (-((height - 7.8) / 1.8).powi(2)).exp();
-                    let upper_cloud = upper_plume * upper_vertical;
-                    let (warm, moisture) = (
-                        0.62 * lower_cloud + 0.34 * upper_cloud,
-                        // Add vapour only along the lower bridge shoulders, and only
-                        // outside the convective cores. This preserves continuity
-                        // without extending a moist, cloud-bearing column through
-                        // the entire vertical volume.
-                        0.23 * lower_cloud
-                            + 0.20 * upper_cloud
-                            + 0.65 * bridge * bridge_vertical * (1.0 - lower_plume).clamp(0.0, 1.0),
-                    );
-                    let parcel_temperature = temperature + warm;
-                    // Saturation adjustment transfers supersaturated vapour
-                    // into liquid water and applies latent heating.
-                    let parcel_vapour = vapour * (1.0 + moisture);
+                    let broad = ((normal_x * std::f32::consts::TAU * 1.7
+                        + (normal_z * std::f32::consts::TAU * 1.3).cos())
+                    .sin()
+                        + (normal_z * std::f32::consts::TAU * 1.9
+                            - normal_x * std::f32::consts::TAU * 0.7)
+                            .cos())
+                        * 0.25;
+                    let fine = ((normal_x * 3.1 + normal_z * 2.7)
+                        * std::f32::consts::TAU
+                        + (normal_z * std::f32::consts::TAU * 2.3).cos())
+                    .sin()
+                        * 0.5;
+                    let perturbation = (broad * 0.72 + fine * 0.28).clamp(-1.0, 1.0);
+                    let convective_potential = (0.5 + perturbation * 0.5).clamp(0.0, 1.0);
+                    let boundary_layer = (-((height - 260.0) / 360.0).powi(2)).exp();
+                    let thermal_buoyancy =
+                        boundary_layer * (0.08 + 0.26 * convective_potential);
+                    let moisture_anomaly =
+                        boundary_layer * (0.015 + 0.12 * convective_potential);
+                    let parcel_temperature = temperature + thermal_buoyancy;
+                    let parcel_vapour = vapour * (1.0 + moisture_anomaly);
                     let parcel_qsat =
                         saturation_mixing_ratio_g_kg(parcel_temperature, pressure_hpa);
                     let initial_condensate = (parcel_vapour - parcel_qsat).max(0.0);
@@ -136,7 +87,7 @@ impl CloudDomain {
                         temperature_c: parcel_temperature + initial_condensate * 0.00249,
                         vapour_g_kg: parcel_vapour - initial_condensate,
                         liquid_g_kg: initial_condensate,
-                        velocity_m_s: [0.0, 0.35 * lower_plume + 0.18 * upper_plume, 0.0],
+                        velocity_m_s: [0.0, 0.06 + 0.45 * convective_potential * boundary_layer, 0.0],
                         precipitation_mm: 0.0,
                         falling_precipitation_mm: 0.0,
                     });
@@ -398,85 +349,60 @@ mod tests {
     }
 
     #[test]
-    fn seeded_cumulus_has_asymmetric_columns_and_a_condensate_bridge() {
+    fn initial_condensate_is_irregular_and_spatially_localised() {
         let domain = CloudDomain::tropical_cumulus([24, 12, 24], [80.0, 100.0, 80.0]);
-        let peak_height = |x: usize, z: usize| {
-            (0..12)
-                .max_by(|left, right| {
-                    domain
-                        .cell(x, *left, z)
-                        .unwrap()
-                        .liquid_g_kg
-                        .total_cmp(&domain.cell(x, *right, z).unwrap().liquid_g_kg)
-                })
-                .unwrap()
-        };
-        let west_peak = peak_height(5, 11);
-        let central_peak = peak_height(12, 13);
-        let east_peak = peak_height(19, 11);
+        let [nx, ny, nz] = domain.dimensions();
+        let mut column_water = vec![0.0_f32; nx * nz];
+        for z in 0..nz {
+            for x in 0..nx {
+                for y in 0..ny {
+                    column_water[z * nx + x] +=
+                        domain.cell(x, y, z).unwrap().liquid_g_kg;
+                }
+            }
+        }
+        let maximum = column_water.iter().copied().fold(0.0_f32, f32::max);
+        let minimum = column_water.iter().copied().fold(f32::INFINITY, f32::min);
+        let cloudy_columns = column_water.iter().filter(|value| **value > 0.1).count();
+        assert!(maximum > 0.5, "moist boundary-layer perturbations must produce condensate");
+        assert!(minimum < 0.01, "the initial atmosphere must retain clear-air columns");
         assert!(
-            central_peak >= west_peak + 3,
-            "central turret must rise at least three layers above the western shoulder"
-        );
-        assert!(
-            central_peak >= east_peak + 3,
-            "central turret must rise at least three layers above the eastern shoulder"
-        );
-        // The bridge reaches its strongest condensate in the lower base layer;
-        // the next layer must also retain a measurable, continuous shoulder.
-        let bridge = domain.cell(15, 2, 12).unwrap().liquid_g_kg;
-        let western_link = domain.cell(8, 2, 12).unwrap().liquid_g_kg;
-        let eastern_link = domain.cell(16, 2, 12).unwrap().liquid_g_kg;
-        let upper_bridge = domain.cell(15, 3, 12).unwrap().liquid_g_kg;
-        let upper_western_link = domain.cell(8, 3, 12).unwrap().liquid_g_kg;
-        let upper_eastern_link = domain.cell(16, 3, 12).unwrap().liquid_g_kg;
-        let clear_sky = domain.cell(0, 3, 0).unwrap().liquid_g_kg;
-        assert!(bridge > 0.8, "oblique plume shoulders should form a condensate-bearing bridge");
-        assert!(
-            western_link > 0.4 && eastern_link > 0.4,
-            "both plume shoulders must carry condensate between their convective columns"
-        );
-        assert!(
-            upper_bridge > 0.25 && upper_western_link > 0.25 && upper_eastern_link > 0.25,
-            "the connected base must retain vertical condensate thickness above its peak layer"
-        );
-        assert!(
-            clear_sky < 0.05,
-            "unforced sky must remain clear; the lower cloud base must not fill the volume"
-        );
-        assert!(
-            bridge > clear_sky + 0.75,
-            "the condensate bridge must remain localised against clear surrounding air"
+            cloudy_columns > nx * nz / 12 && cloudy_columns < nx * nz * 3 / 4,
+            "initial condensate should be spatially varied, not a uniform cloud sheet: {cloudy_columns}"
         );
     }
 
     #[test]
-    fn initial_cloud_field_contains_distinct_lower_and_elevated_formations() {
+    fn initial_condensate_is_concentrated_in_the_boundary_layer() {
         let domain = CloudDomain::tropical_cumulus([24, 12, 24], [80.0, 100.0, 80.0]);
-        let mut lower_peak = (0.0_f32, 0_usize, 0_usize);
-        let mut upper_peak = (0.0_f32, 0_usize, 0_usize);
-        for z in 0..24 {
-            for x in 0..24 {
-                for y in 0..4 {
-                    let liquid = domain.cell(x, y, z).unwrap().liquid_g_kg;
-                    if liquid > lower_peak.0 {
-                        lower_peak = (liquid, x, z);
-                    }
-                }
-                for y in 8..12 {
-                    let liquid = domain.cell(x, y, z).unwrap().liquid_g_kg;
-                    if liquid > upper_peak.0 {
-                        upper_peak = (liquid, x, z);
-                    }
+        let [nx, ny, nz] = domain.dimensions();
+        let mut layer_max = vec![0.0_f32; ny];
+        for (y, peak) in layer_max.iter_mut().enumerate() {
+            for z in 0..nz {
+                for x in 0..nx {
+                    *peak = peak.max(domain.cell(x, y, z).unwrap().liquid_g_kg);
                 }
             }
         }
-        assert!(lower_peak.0 > 1.0, "lower cumulus layer lacks condensate");
-        assert!(upper_peak.0 > 0.4, "elevated cloud turret lacks condensate");
+        let lower_peak = layer_max[..6].iter().copied().fold(0.0_f32, f32::max);
+        let upper_peak = layer_max[8..].iter().copied().fold(0.0_f32, f32::max);
+        assert!(lower_peak > 0.5, "boundary layer must contain cloud condensate");
         assert!(
-            lower_peak.1.abs_diff(upper_peak.1) >= 4 || lower_peak.2.abs_diff(upper_peak.2) >= 4,
-            "cloud layers should have distinct horizontal formations"
+            upper_peak < lower_peak * 0.1,
+            "upper cloud must emerge through evolution, not be pre-authored: lower={lower_peak}, upper={upper_peak}"
         );
+    }
+
+    #[test]
+    fn cloud_condensate_evolves_under_buoyancy_and_shared_wind() {
+        let mut domain = CloudDomain::tropical_cumulus([24, 12, 24], [80.0, 100.0, 80.0]);
+        let before: Vec<f32> = domain.cells().iter().map(|cell| cell.liquid_g_kg).collect();
+        for _ in 0..6 {
+            domain.step(10.0, [1.8, 0.0, 0.6]);
+        }
+        let after: Vec<f32> = domain.cells().iter().map(|cell| cell.liquid_g_kg).collect();
+        assert_ne!(before, after, "cloud condensate must evolve, not remain a static authored volume");
+        assert!(after.iter().all(|value| value.is_finite() && *value >= 0.0));
     }
 
     #[test]
