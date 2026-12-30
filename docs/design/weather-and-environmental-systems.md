@@ -243,11 +243,11 @@ Tropical cyclone-like events are rare exceptional events. The initial representa
 
 Follow the [Visual Style Guide](../style/visual-style-guide.md). Weather effects reinforce refined stylised naturalism and material-aware cel-shading.
 
-- Clouds: layered shape, depth and gradual evolution; avoid obvious texture scrolling.
+- Clouds: solver-driven layered shape, depth and gradual evolution. Show coherent advection with shared wind, buoyant growth, deformation, turbulent mixing, evaporation, edge diffusion, fragmentation and dissipation. Cloud cover must evolve spatially: neighbouring regions should not merely rise or fall together in opacity. Retain recognisable large-scale masses while their boundaries soften, billow, split and reform. Avoid obvious texture scrolling, frozen silhouettes and shader-only motion that leaves the underlying cloud field static.
 - Rain: spatially coherent curtains and impact response; avoid uniform particle noise.
 - Lightning: event-driven and brief, controlled illumination rather than repeated full-screen flashes.
 - Fog/mist: spatially grounded and depth-preserving.
-- Rainbows: rare, geometrically conditional and restrained.
+- Rainbows: rare, geometrically conditional and optically restrained. Present a broad, soft-edged atmospheric arc with continuous spectral transitions, subdued saturation and luminance, and attenuation into surrounding sky/haze. Avoid hard-edged discrete stripes, uniform opacity, neon colour and the appearance of a solid object placed in front of the scene.
 - Ocean: communicate changing wind/storm intensity without glittering noise.
 - Wet materials: subtle, consistent changes in surface response.
 - Audio: rain, wind, surf and thunder should be spatially coherent, with product-level mute/volume controls.
