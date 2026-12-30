@@ -830,3 +830,13 @@ The integrated trace is production-seeded and uses no weather presets. It contai
 Artifacts from the final run: [M1 render and natural observation](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52683870173/artifacts/18214460815), [four-state validation](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52683870173/artifacts/18213234037), [integrated 24-hour sequence](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52683870173/artifacts/18213963223), [weather performance](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52683870173/artifacts/18214676743).
 
 This closes the build-duplication and seeded natural-weather-recovery corrections. **It does not accept M2 as a whole.** Physical-device thunder audibility and target-hardware GPU frame pacing, GPU cost, memory and idle/active power remain open M2 exit criteria. Hosted llvmpipe rendering and virtual ALSA playback are not substitutes for those measurements.
+
+
+### Visual fidelity refinement from maintainer review — 30 December 2026
+
+The latest visual review identified two M2 presentation requirements that must be treated as acceptance criteria, not optional polish:
+
+1. **Rainbow optics:** the current rainbow reads too clearly and too sharply as a defined object. The target is a rare, geometrically conditioned atmospheric arc with feathered boundaries, continuous spectral blending, restrained saturation/contrast and attenuation into the surrounding sky. Hard discrete bands, uniform opacity and neon-like colour are rejected.
+2. **Cloud-field evolution:** visible cloud cover must evolve as a spatial field, not merely as a moving shader texture or a globally changing opacity. Review must show coherent wind advection, buoyant growth, deformation, turbulent mixing, edge softening/diffusion, evaporation, fragmentation and dissipation over time. Large-scale cloud masses should retain continuity while their smaller structures change naturally.
+
+These are refinements within the existing M2 weather and visual-fidelity scope; they do not authorise a higher-resolution atmospheric model, full CFD, resolved cloud microphysics or a new weather subsystem. The existing warm-cloud approximation remains the authoritative source for cloud shape. Shader detail remains subordinate presentation. Exact-head captures must be inspected at normal speed and across calm, overcast, rain, storm and clearing conditions. Automated temporal-difference checks are necessary guards, not visual acceptance. No acceptance is claimed by this documentation update alone.
