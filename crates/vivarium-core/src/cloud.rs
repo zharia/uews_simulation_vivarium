@@ -237,6 +237,12 @@ impl CloudDomain {
                 }
             }
         }
+        // Bounded turbulent scalar mixing softens sharp condensate/moisture
+        // gradients between advective solver steps. Pairwise diffusion is
+        // conservative (periodic horizontal boundaries, no-flux vertical
+        // boundaries) and deliberately remains sub-grid rather than resolving
+        // turbulence.
+        diffuse_cloud_scalars(&mut next, self.dimensions, self.spacing_m, dt_seconds);
         // Terminal-velocity fallout is transported down one fractional layer
         // per step. A separate additions buffer prevents a drop from crossing
         // multiple layers during a single update.
@@ -314,6 +320,93 @@ impl CloudDomain {
     }
 }
 
+
+/// Apply a stable, conservative low-resolution turbulent-mixing approximation
+/// to thermodynamic scalars and momentum. Precipitation diagnostics are not
+/// diffused: they are Eulerian accumulators/fallout state, not air tracers.
+fn diffuse_cloud_scalars(
+    cells: &mut [CloudCell],
+    dimensions: [usize; 3],
+    spacing_m: [f32; 3],
+    dt_seconds: f32,
+) {
+    const EFFECTIVE_DIFFUSIVITY_M2_S: f32 = 12.0;
+    let [nx, ny, nz] = dimensions;
+    let [dx, dy, dz] = spacing_m;
+    let coefficients = [
+        EFFECTIVE_DIFFUSIVITY_M2_S * dt_seconds / (dx * dx),
+        EFFECTIVE_DIFFUSIVITY_M2_S * dt_seconds / (dy * dy),
+        EFFECTIVE_DIFFUSIVITY_M2_S * dt_seconds / (dz * dz),
+    ];
+    // The explicit six-neighbour stencil is stable for the bounded 10 s step
+    // and current 80–100 m cells (sum of directional coefficients < 0.05).
+    let source = cells.to_vec();
+    let index = |x: usize, y: usize, z: usize| (y * nz + z) * nx + x;
+    let wrap = |v: isize, n: usize| v.rem_euclid(n as isize) as usize;
+    for y in 0..ny {
+        for z in 0..nz {
+            for x in 0..nx {
+                let i = index(x, y, z);
+                let centre = source[i];
+                let neighbours = [
+                    source[index(wrap(x as isize - 1, nx), y, z)],
+                    source[index(wrap(x as isize + 1, nx), y, z)],
+                    source[index(x, y.saturating_sub(1), z)],
+                    source[index(x, (y + 1).min(ny - 1), z)],
+                    source[index(x, y, wrap(z as isize - 1, nz))],
+                    source[index(x, y, wrap(z as isize + 1, nz))],
+                ];
+                let diffuse = |value: f32, low_x: f32, high_x: f32, low_y: f32,
+                               high_y: f32, low_z: f32, high_z: f32| {
+                    value
+                        + coefficients[0] * (low_x + high_x - 2.0 * value)
+                        + coefficients[1] * (low_y + high_y - 2.0 * value)
+                        + coefficients[2] * (low_z + high_z - 2.0 * value)
+                };
+                let target = &mut cells[i];
+                target.vapour_g_kg = diffuse(
+                    centre.vapour_g_kg,
+                    neighbours[0].vapour_g_kg,
+                    neighbours[1].vapour_g_kg,
+                    neighbours[2].vapour_g_kg,
+                    neighbours[3].vapour_g_kg,
+                    neighbours[4].vapour_g_kg,
+                    neighbours[5].vapour_g_kg,
+                ).max(0.0);
+                target.liquid_g_kg = diffuse(
+                    centre.liquid_g_kg,
+                    neighbours[0].liquid_g_kg,
+                    neighbours[1].liquid_g_kg,
+                    neighbours[2].liquid_g_kg,
+                    neighbours[3].liquid_g_kg,
+                    neighbours[4].liquid_g_kg,
+                    neighbours[5].liquid_g_kg,
+                ).max(0.0);
+                target.temperature_c = diffuse(
+                    centre.temperature_c,
+                    neighbours[0].temperature_c,
+                    neighbours[1].temperature_c,
+                    neighbours[2].temperature_c,
+                    neighbours[3].temperature_c,
+                    neighbours[4].temperature_c,
+                    neighbours[5].temperature_c,
+                );
+                for axis in 0..3 {
+                    target.velocity_m_s[axis] = diffuse(
+                        centre.velocity_m_s[axis],
+                        neighbours[0].velocity_m_s[axis],
+                        neighbours[1].velocity_m_s[axis],
+                        neighbours[2].velocity_m_s[axis],
+                        neighbours[3].velocity_m_s[axis],
+                        neighbours[4].velocity_m_s[axis],
+                        neighbours[5].velocity_m_s[axis],
+                    );
+                }
+            }
+        }
+    }
+}
+
 /// Saturation mixing ratio (g/kg) from temperature (°C) and pressure (hPa).
 /// Magnus saturation vapour pressure is used over liquid water.
 #[must_use]
@@ -328,6 +421,30 @@ pub fn saturation_mixing_ratio_g_kg(temperature_c: f32, pressure_hpa: f32) -> f3
 mod tests {
     use super::{CloudDomain, saturation_mixing_ratio_g_kg};
     use crate::TropicalEnvironment;
+
+    #[test]
+    fn turbulent_mixing_smooths_cloud_edges_without_losing_column_water() {
+        use super::{CloudCell, diffuse_cloud_scalars};
+
+        let dimensions = [6, 5, 6];
+        let mut cells = vec![CloudCell::default(); dimensions.iter().product()];
+        let index = |x: usize, y: usize, z: usize| {
+            (y * dimensions[2] + z) * dimensions[0] + x
+        };
+        cells[index(3, 2, 3)].liquid_g_kg = 1.0;
+        cells[index(3, 2, 3)].vapour_g_kg = 8.0;
+        let initial_liquid: f32 = cells.iter().map(|cell| cell.liquid_g_kg).sum();
+        let initial_vapour: f32 = cells.iter().map(|cell| cell.vapour_g_kg).sum();
+
+        diffuse_cloud_scalars(&mut cells, dimensions, [80.0, 100.0, 80.0], 10.0);
+
+        assert!(cells[index(2, 2, 3)].liquid_g_kg > 0.0);
+        assert!(cells[index(3, 2, 3)].liquid_g_kg < 1.0);
+        let final_liquid: f32 = cells.iter().map(|cell| cell.liquid_g_kg).sum();
+        let final_vapour: f32 = cells.iter().map(|cell| cell.vapour_g_kg).sum();
+        assert!((final_liquid - initial_liquid).abs() < 1.0e-5);
+        assert!((final_vapour - initial_vapour).abs() < 1.0e-4);
+    }
 
     #[test]
     fn saturation_mixing_ratio_increases_with_temperature_and_decreases_with_altitude_pressure() {
