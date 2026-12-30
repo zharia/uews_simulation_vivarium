@@ -54,3 +54,16 @@ The cache action retains downloaded crate registry data, Git dependencies and co
 4. Update the pinned digest in `.github/workflows/ci.yml` and `.github/workflows/lockfile.yml` to the newly published digest; do not switch CI to the mutable `:main` tag. Retain the previous immutable digest for rollback.
 
 The container image avoids reinstalling the operating-system libraries and Rust toolchain on every job. The remote Cargo cache separately avoids repeatedly downloading and compiling dependencies. The lockfile-maintenance workflow also runs in the stable prebuilt image with the same stable cache. The stable image includes the pinned cargo-deny 0.22.2 binary, so dependency policy checks no longer build a separate Docker action image each run. Release builds retain platform-native GitHub-hosted runners and use the Rust cache. GitHub may evict cached entries under its cache-retention policy; correctness never depends on a cache being present.
+
+
+## Runtime executable reuse
+
+The Linux quality job builds `vivarium` once with `cargo build --locked --package vivarium` after compilation and Clippy checks. It then reuses that exact `target/debug/vivarium` executable for:
+
+- the 165-second ordinary-weather smoke capture;
+- fair, overcast, rain and storm captures;
+- the integrated 24-hour application sequence.
+
+The three runtime scripts (`smoke-launch.sh`, `capture-weather-states.sh` and `test-integrated-weather-sequence.sh`) build the application when run standalone. In CI, the job sets `VIVARIUM_SKIP_BUILD=1`; each script verifies that the prebuilt executable exists and fails clearly if it does not. This preserves convenient standalone use while preventing repeated Cargo build invocations in the coordinated CI path.
+
+The all-target test suite still compiles its test harnesses as required. The release-mode weather benchmark also retains its separate release-profile build: it measures optimised code and cannot reuse the debug executable. Cargo's remote cache remains useful for these distinct build products, but it is not a substitute for reusing the same debug executable across runtime captures.
