@@ -342,8 +342,13 @@ impl TropicalEnvironment {
         let wind_drying =
             self.wind_x.hypot(self.wind_z).clamp(0.0, 1.0) * (1.0 - self.cloud_cover) * 0.00025;
         let evaporation = solar * (1.0 - self.cloud_cover) * 0.0007 + wind_drying;
+        // Sustained convective rainfall ventilates the near-surface boundary layer
+        // through rain-cooled downdrafts and outflow. Without this exchange the
+        // seeded daily cycle can remain humid and overcast indefinitely after its
+        // first storm, preventing the model from returning to fair conditions.
+        let convective_outflow_drying = self.rain_rate_mm_per_hour * 0.000020;
         self.humidity =
-            (self.humidity + evaporation - self.rain_rate_mm_per_hour * 0.000012).clamp(0.38, 0.99);
+            (self.humidity + evaporation - convective_outflow_drying).clamp(0.38, 0.99);
 
         // The prevailing breeze follows a diurnal envelope: a modest nocturnal
         // background flow strengthens into daytime trade winds as solar heating
