@@ -153,3 +153,10 @@ Exact-head Windows verification of `e63d7a9` passed compilation and Clippy but e
 ### 2026-12-30 — Trade-wind eligibility refinement
 
 Exact-head verification of `8023b27` confirmed the fair/unsettled/wet regimes and passed Windows compilation and Clippy, but the production-seed replay still did not enter `TradeWind`; all 43 core tests ran and one deterministic daily-regime assertion failed. The over-restrictive additional cloud-cover `<0.36` condition is removed. The classifier retains the decisive `cloud_cover >0.42` Unsettled boundary, then recognises TradeWind when wind magnitude exceeds `0.45` in the remaining clearer interval. This keeps marginal cloud decks out of TradeWind while allowing the model's prevailing breeze (approximately 0.48) to register. Source commit: `9e9ee812e7c1f4d4f8f5546d63fc91fdac399929`. Exact-head CI and CodeQL are required; no pass is claimed. M2 remains active and M3 remains blocked pending all acceptance gates.
+
+
+## 2026-12-30 — Diurnal wind-cycle correction
+
+- Fixed the physical cause of the missing Fair regime: prevailing wind now follows a solar-driven daily envelope instead of remaining near the TradeWind classifier threshold.
+- Added a full-day regression requiring both calmer nocturnal wind and stronger daytime trade winds.
+- Exact-head verification is pending; M2 remains active and no acceptance claim is made.
