@@ -521,7 +521,7 @@ fn cloud_column_base_y(
     (0..ny)
         .find(|&y| {
             domain.cell(x, y, z).is_some_and(|cell| {
-                cell.liquid_g_kg > 0.06 || cell.falling_precipitation_mm > 0.0001
+                cell.liquid_g_kg > 0.02 || cell.falling_precipitation_mm > 0.0001
             })
         })
         .map(|y| CLOUD_BASE_MIN_Y + y as f32 / (ny - 1) as f32 * CLOUD_BASE_HEIGHT)
@@ -551,7 +551,8 @@ fn unit_hash(mut value: u32) -> f32 {
 #[cfg(test)]
 mod tests {
     use super::{
-        RAIN_PARTICLES, cloud_column_base_y, local_rain_wind, rain_particle_visible, rain_visual_alpha, unit_hash,
+        CLOUD_BASE_MIN_Y, RAIN_MAX_TOP, RAIN_PARTICLES, cloud_column_base_y, local_rain_wind,
+        rain_particle_visible, rain_visual_alpha, unit_hash,
     };
     use vivarium_core::TropicalEnvironment;
 
@@ -584,12 +585,16 @@ mod tests {
     fn rain_origin_tracks_the_local_cloud_base() {
         let domain =
             vivarium_core::cloud::CloudDomain::tropical_cumulus([24, 12, 24], [80.0, 100.0, 80.0]);
-        let base = cloud_column_base_y(&domain, 0.5, 0.5);
+        let base = (0..24)
+            .flat_map(|z| (0..24).map(move |x| (x, z)))
+            .find_map(|(x, z)| {
+                cloud_column_base_y(&domain, x as f32 / 23.0, z as f32 / 23.0)
+            });
         assert!(base.is_some_and(|height| (CLOUD_BASE_MIN_Y..=RAIN_MAX_TOP).contains(&height)));
         let clear_column = (0..24).flat_map(|z| (0..24).map(move |x| (x, z))).find(|(x, z)| {
             (0..12).all(|y| {
                 let cell = domain.cell(*x, y, *z).unwrap();
-                cell.liquid_g_kg <= 0.06 && cell.falling_precipitation_mm <= 0.0001
+                cell.liquid_g_kg <= 0.02 && cell.falling_precipitation_mm <= 0.0001
             })
         });
         if let Some((x, z)) = clear_column {
