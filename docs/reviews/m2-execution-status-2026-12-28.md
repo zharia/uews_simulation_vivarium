@@ -840,3 +840,13 @@ The latest visual review identified two M2 presentation requirements that must b
 2. **Cloud-field evolution:** visible cloud cover must evolve as a spatial field, not merely as a moving shader texture or a globally changing opacity. Review must show coherent wind advection, buoyant growth, deformation, turbulent mixing, edge softening/diffusion, evaporation, fragmentation and dissipation over time. Large-scale cloud masses should retain continuity while their smaller structures change naturally.
 
 These are refinements within the existing M2 weather and visual-fidelity scope; they do not authorise a higher-resolution atmospheric model, full CFD, resolved cloud microphysics or a new weather subsystem. The existing warm-cloud approximation remains the authoritative source for cloud shape. Shader detail remains subordinate presentation. Exact-head captures must be inspected at normal speed and across calm, overcast, rain, storm and clearing conditions. Automated temporal-difference checks are necessary guards, not visual acceptance. No acceptance is claimed by this documentation update alone.
+
+
+### Cloud mixing and rainbow softening implementation — 30 December 2026
+
+The source refinement is now committed directly to `main`:
+- [9102777](https://github.com/zharia/uews_simulation_vivarium/commit/9102777a8d044fcbc959653e27e4c9c674924c54) adds a bounded, conservative six-neighbour sub-grid mixing step for vapour, liquid condensate, temperature and momentum. Horizontal boundaries are periodic and vertical boundaries are no-flux. A regression test checks that a local condensate peak spreads to its neighbour while total vapour and liquid remain conserved.
+- [0cd8f2d](https://github.com/zharia/uews_simulation_vivarium/commit/0cd8f2d48ed80b16b215d45c9c48b630e36c35ab) replaces the seven discrete constant-alpha rainbow strips with a continuous radial spectral gradient, feathered inner/outer and arc-end boundaries, subdued spectral colours and lower material contribution.
+- [0681284](https://github.com/zharia/uews_simulation_vivarium/commit/0681284e7c372107ed7526b88c416dec4054086a) updates geometry regression coverage for the denser rainbow mesh and its transparency profile.
+
+Exact-head CI and CodeQL for the current source head are queued. No source correctness or visual acceptance is claimed until they complete and the fresh captures are inspected. In particular, the mixing approximation is not resolved turbulence; the existing bounded warm-cloud model and M2 exclusions remain unchanged.
