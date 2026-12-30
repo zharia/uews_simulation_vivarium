@@ -311,9 +311,7 @@ fn update_cloud_volume_texture(
 ) {
     let simulation_changed =
         cloud.is_changed() || environment.is_changed() || atmosphere.is_changed();
-    if simulation_changed
-        && let Some(mut image) = images.get_mut(&field.image)
-    {
+    if simulation_changed && let Some(mut image) = images.get_mut(&field.image) {
         image.data = Some(cloud_density_bytes(&cloud.domain, environment.0.cloud_cover));
     }
     if let Some(mut material) = materials.get_mut(&field.material) {
