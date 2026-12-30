@@ -187,7 +187,7 @@ fi
 if [[ "${VIVARIUM_WEATHER_OBSERVATION:-0}" == "1" ]]; then
   start_edges="$(mktemp --suffix=.png)"
   end_edges="$(mktemp --suffix=.png)"
-  trap 'rm -f "$start_edges" "$end_edges"' EXIT
+  trap 'rm -f "$start_edges" "$end_edges"; cleanup' EXIT
   convert "$screenshot_file" -crop 1280x300+0+0 +repage -colorspace Gray -edge 1 -threshold 10% "$start_edges"
   convert "$post_observation_file" -crop 1280x300+0+0 +repage -colorspace Gray -edge 1 -threshold 10% "$end_edges"
   cloud_edge_delta="$(convert "$start_edges" "$end_edges" -compose difference -composite -format '%[fx:mean]' info:)"
