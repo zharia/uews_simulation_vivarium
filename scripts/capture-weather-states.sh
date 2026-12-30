@@ -3,7 +3,12 @@ set -euo pipefail
 
 # Capture the actual Bevy renderer under four deterministic atmospheric states.
 # The fixed camera, terrain, ocean and shoreline are untouched.
-cargo build --locked --package vivarium
+if [[ "${VIVARIUM_SKIP_BUILD:-0}" != "1" ]]; then
+  cargo build --locked --package vivarium
+elif [[ ! -x target/debug/vivarium ]]; then
+  echo "VIVARIUM_SKIP_BUILD=1 but target/debug/vivarium is missing; build the application once before invoking this script." >&2
+  exit 1
+fi
 
 vulkan_icd="$(find /usr/share/vulkan/icd.d -maxdepth 1 -type f -name 'lvp_icd*.json' -print -quit)"
 if [[ -z "$vulkan_icd" ]]; then
