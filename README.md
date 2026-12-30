@@ -183,6 +183,9 @@ The verification suite runs formatting, compilation, Clippy, tests, dependency p
 
 ## CI and security
 
+The Linux runtime-verification pipeline builds the debug application once and reuses the same executable for the smoke observation, four weather-state captures and integrated-day run. The capture scripts still build automatically when invoked standalone; CI sets `VIVARIUM_SKIP_BUILD=1` and requires the shared executable to exist. Test harnesses and the release-mode benchmark remain separate build products by design. See the [CI runner image and cache guide](docs/ci-runner-images.md).
+
+
 Linux quality, MSRV and dependency-policy jobs run on GitHub-hosted Ubuntu with immutable prebuilt GHCR job images and GitHub Actions Cargo caches; Windows quality runs on GitHub-hosted Windows. See the [CI runner image and cache guide](docs/ci-runner-images.md) for image contents, cache behaviour and refresh procedure.
 
 - Linux and Windows quality matrix; macOS release packaging remains a separate native build target.
