@@ -181,6 +181,35 @@ if [[ "${VIVARIUM_WEATHER_OBSERVATION:-0}" == "1" ]]; then
   python3 scripts/natural_weather_observation.py "$log_file" "$observation_file" "$post_observation_file" "$observation_end_file" "$observation_seconds"
 fi
 
+# Compare cloud-edge structure in the same fixed upper-sky crop at the start and
+# end of the ordinary 165-second observation. This deliberately rejects a
+# merely animated lighting pass: the edge field itself must evolve.
+if [[ "${VIVARIUM_WEATHER_OBSERVATION:-0}" == "1" ]]; then
+  start_edges="$(mktemp --suffix=.png)"
+  end_edges="$(mktemp --suffix=.png)"
+  trap 'rm -f "$start_edges" "$end_edges"' EXIT
+  convert "$screenshot_file" -crop 1280x300+0+0 +repage -colorspace Gray -edge 1 -threshold 10% "$start_edges"
+  convert "$post_observation_file" -crop 1280x300+0+0 +repage -colorspace Gray -edge 1 -threshold 10% "$end_edges"
+  cloud_edge_delta="$(convert "$start_edges" "$end_edges" -compose difference -composite -format '%[fx:mean]' info:)"
+  awk -v delta="$cloud_edge_delta" 'BEGIN { exit !(delta > 0.0005) }' || {
+    echo "Cloud morphology did not measurably evolve during the ordinary-run observation (sky edge delta=$cloud_edge_delta)." >&2
+    exit 1
+  }
+  python3 - "$metrics_file" "$cloud_edge_delta" <<'PY'
+import json, sys
+from pathlib import Path
+path = Path(sys.argv[1]).parent / "vivarium-natural-weather-observation.json"
+report = json.loads(path.read_text(encoding="utf-8"))
+report["cloud_morphology_edge_delta"] = float(sys.argv[2])
+report["cloud_morphology_comparison"] = "same fixed 1280x300 upper-sky crop; grayscale edge maps; start versus end of ordinary 165-second observation"
+report["cloud_morphology_visually_changed"] = True
+path.write_text(json.dumps(report, indent=2) + "\\n", encoding="utf-8")
+print(f"Verified evolving cloud morphology: upper-sky edge-map delta={float(sys.argv[2]):.6f}")
+PY
+  rm -f "$start_edges" "$end_edges"
+  trap 'rm -f "$log_file" "$xwd_file"' EXIT
+fi
+
 rm -f "$post_observation_file"
 echo "Post-observation frame verified: ${dimensions}; initial weather-state screenshot preserved; interval-based runtime telemetry: ${metrics_file}."
 
