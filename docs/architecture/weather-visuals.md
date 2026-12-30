@@ -141,3 +141,18 @@ The volume material now receives elapsed render time and shared wind. Its billow
 The ordinary Bevy runtime smoke capture now retains the initial rendered frame and the frame captured after its 165-second natural-weather observation. For that ordinary (unforced) run, the capture script extracts the same fixed upper-sky rectangle from both images, converts each to grayscale edge maps, and computes their mean absolute difference. The run fails if the edge-map delta is at or below 0.0005. This is intended to reject a static cloud silhouette whose lighting alone changes; the result is recorded as `cloud_morphology_edge_delta` and `cloud_morphology_visually_changed` in the natural-weather observation JSON, which is uploaded with the M1 evidence.
 
 This is a temporal image-change regression, not by itself proof of meteorological fidelity: it does not establish that every changed edge belongs to cloud rather than another upper-sky feature, nor that the change is physically plausible. The evidence must therefore be inspected alongside the start/end frames and the solver trace. The four-state weather captures remain a separate gate. Exact-head CI must pass before this check is considered operational.
+
+## Verification progress — 30 December 2026 (continued)
+
+The exact-head CI run `52672455674` reached application/runtime capture on Linux after passing formatting, asset provenance, action-pin checks, script validation, compilation and Clippy. Dependency policy and MSRV also passed.
+
+The Windows workspace check and Clippy passed, but its test suite exposed one obsolete assertion in `cloud_shadow_field_is_soft_and_spatially_localised`: it required the arbitrary first grid corner (`shadow[0]`) to be darker than the peak. The procedurally seeded cloud field is not anchored to that corner, so the assertion encoded the old spatial arrangement rather than the intended invariant. Replaced it with a position-independent requirement that the field have a nonzero peak and a lower minimum, while retaining the sparsity bound. This is a correction to the test's geometric assumption, not a reduction of the cloud-shadow requirement.
+
+Correction commit: `10a1045b37de4f6a64855e3ffadad2983fcf87a8`.
+
+Status at this update:
+- Linux: compile and Clippy passed; M1 application capture still running on the previous CI head.
+- Windows: compile and Clippy passed; 39/40 tests passed, with the corner-specific cloud-shadow assertion failing. The corrected test awaits exact-head CI.
+- Runtime morphology evidence: not yet available; no visual acceptance.
+- Four-state captures, full test suite, integrated day, and performance benchmark: not yet confirmed.
+- The temporal edge-map check is a necessary automated guard, not a substitute for human inspection of the actual rendered frames.
