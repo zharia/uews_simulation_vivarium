@@ -781,3 +781,18 @@ Exact-head CI [52666046722](https://github.com/zharia/uews_simulation_vivarium/a
 ### 2026-12-30 — Temporal cloud evidence and test correction
 
 Added a normal-runtime cloud morphology check to `scripts/capture-window.sh`: compare edge maps from the same 1280×300 upper-sky crop at startup and after a 165-second ordinary weather observation; require a non-trivial mean difference and record it in `vivarium-natural-weather-observation.json`. This rejects a completely static silhouette but is not sufficient to establish physical plausibility; frame inspection remains mandatory. The Linux job in [52672455674](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52672455674) passed compile and Clippy and reached the M1 runtime capture, but Windows failed 1/40 tests: a cloud-shadow test required `shadow[0] < peak`, an arbitrary corner assumption incompatible with spatially irregular cloud seeding. The test now asserts spatial non-uniformity using the field minimum and peak, retaining the sparse-shadow bound. Correction [10a1045](https://github.com/zharia/uews_simulation_vivarium/commit/10a1045b37de4f6a64855e3ffadad2983fcf87a8). Exact-head CI [52672912669](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52672912669) is running. At this point no runtime capture or visual acceptance is confirmed; four-state rendering, complete tests, integrated-day replay, and performance measurements remain open. M2 remains ACTIVE / NOT ACCEPTED; M3 remains PENDING.
+
+
+## CI runtime build duplication correction — 30 December 2026
+
+The Linux CI job previously invoked `cargo build --locked --package vivarium` independently in the smoke, four-state capture and integrated-day scripts. This duplicated orchestration and could trigger repeated Cargo fingerprint checks for the same debug executable.
+
+Corrected the workflow to perform one explicit application build, then set `VIVARIUM_SKIP_BUILD=1` for the job. The three runtime scripts now reuse the existing `target/debug/vivarium` in that mode and fail immediately if it is missing. When run locally without that variable, each script retains its standalone build behaviour. The all-target test harness and release-profile benchmark remain distinct builds.
+
+Changes on `main`:
+- `smoke-launch.sh`: [773d4fa](https://github.com/zharia/uews_simulation_vivarium/commit/773d4fa54cf58ba4093846ec8f9f110b7d71102a)
+- `capture-weather-states.sh`: [433d416](https://github.com/zharia/uews_simulation_vivarium/commit/433d416adb1f1f406bbd4cba5171c1eaaff3e6ca)
+- `test-integrated-weather-sequence.sh`: [ba0ff29](https://github.com/zharia/uews_simulation_vivarium/commit/ba0ff298b5053f0333bdf95aaf6c0a176d228989)
+- CI workflow: [9de443a](https://github.com/zharia/uews_simulation_vivarium/commit/9de443a80c660d13d3b3ff044e90570d9ca52efe)
+
+This removes repeated application build invocations from the Linux runtime-capture path. It does not claim that the test harness or release benchmark can reuse the debug executable. Exact-head CI validation remains outstanding at the time of this record.
