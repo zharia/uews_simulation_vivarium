@@ -160,3 +160,11 @@ Exact-head verification of `8023b27` confirmed the fair/unsettled/wet regimes an
 - Fixed the physical cause of the missing Fair regime: prevailing wind now follows a solar-driven daily envelope instead of remaining near the TradeWind classifier threshold.
 - Added a full-day regression requiring both calmer nocturnal wind and stronger daytime trade winds.
 - Exact-head verification is pending; M2 remains active and no acceptance claim is made.
+
+
+## 2026-12-30 — Cloud evolution and precipitation attachment
+
+- Replaced the hand-composed three-column/turret cloud initial condition with spatially perturbed moist boundary-layer thermodynamics and buoyant updraft potential.
+- Added time-dependent, shared-wind-driven billow advection and deformation to the volumetric cloud shader.
+- Aligned the rainfall field to the cloud volume and made visible streaks originate at local condensate/fallout cloud base rather than a fixed altitude.
+- Replaced silhouette-specific tests with spatial localisation, vertical-envelope and solver-evolution checks. Exact-head CI and fresh visual review remain pending.
