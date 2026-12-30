@@ -512,13 +512,18 @@ fn cloud_column_base_y(
     let [nx, ny, nz] = domain.dimensions();
     let x = (sample_x.clamp(0.0, 1.0) * (nx - 1) as f32).round() as usize;
     let z = (sample_z.clamp(0.0, 1.0) * (nz - 1) as f32).round() as usize;
-    (0..ny)
-        .find(|&y| {
-            domain.cell(x, y, z).is_some_and(|cell| {
-                cell.liquid_g_kg > 0.02 || cell.falling_precipitation_mm > 0.0001
-            })
+    let lowest_cloud_layer = (0..ny).find(|&y| {
+        domain.cell(x, y, z).is_some_and(|cell| cell.liquid_g_kg > 0.02)
+    });
+    // If all cloud water has autoconverted, use the uppermost active fallout
+    // layer as the visible source rather than letting drops respawn at the
+    // lowest atmospheric cell after they have already descended.
+    let source_layer = lowest_cloud_layer.or_else(|| {
+        (0..ny).rev().find(|&y| {
+            domain.cell(x, y, z).is_some_and(|cell| cell.falling_precipitation_mm > 0.0001)
         })
-        .map(|y| CLOUD_BASE_MIN_Y + y as f32 / (ny - 1) as f32 * CLOUD_BASE_HEIGHT)
+    });
+    source_layer.map(|y| CLOUD_BASE_MIN_Y + y as f32 / (ny - 1) as f32 * CLOUD_BASE_HEIGHT)
 }
 
 fn rain_particle_visible(local_rate_mm_per_hour: f32, density: f32) -> bool {
