@@ -396,9 +396,10 @@ impl TropicalEnvironment {
         } else if self.cloud_cover > 0.42 {
             // Keep marginal cloud decks in the unsettled regime.
             WeatherRegime::Unsettled
-        } else if self.cloud_cover < 0.36 && self.wind_x.hypot(self.wind_z) > 0.50 {
-            // Trade wind requires both a genuinely clear sky and a sustained breeze;
-            // intermediate clearings remain fair rather than being mislabelled.
+        } else if self.wind_x.hypot(self.wind_z) > 0.45 {
+            // The cloud boundary above excludes unsettled decks; a sustained
+            // prevailing breeze can therefore identify trade wind during a
+            // partially cleared interval without stealing marginal cloud regimes.
             WeatherRegime::TradeWind
         } else {
             WeatherRegime::Fair
