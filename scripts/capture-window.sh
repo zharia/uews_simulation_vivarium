@@ -203,7 +203,7 @@ report = json.loads(path.read_text(encoding="utf-8"))
 report["cloud_morphology_edge_delta"] = float(sys.argv[2])
 report["cloud_morphology_comparison"] = "same fixed 1280x300 upper-sky crop; grayscale edge maps; start versus end of ordinary 165-second observation"
 report["cloud_morphology_visually_changed"] = True
-path.write_text(json.dumps(report, indent=2) + "\\n", encoding="utf-8")
+path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
 print(f"Verified evolving cloud morphology: upper-sky edge-map delta={float(sys.argv[2]):.6f}")
 PY
   rm -f "$start_edges" "$end_edges"
