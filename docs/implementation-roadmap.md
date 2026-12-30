@@ -2039,3 +2039,15 @@ Exact-head [CI 52683870173](https://github.com/zharia/uews_simulation_vivarium/a
 Integrated evidence: 1,440 world minutes, 1,441 samples, all four regimes, Fair after Wet, a 60-minute clearing period, 268 lightning events and 268 matching thunder arrivals. Benchmark: cloud solver 360 steps / 3,600 simulated seconds on 24×12×24 grid in 132.953 ms (2,707.731 steps/s; 18.72M cell updates/s); hydrology 10,000 minutes across 16 cells in 1.937 ms (5.16M cell-minutes/s). Artifacts: [M1 render](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52683870173/artifacts/18214460815), [weather states](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52683870173/artifacts/18213234037), [integrated sequence](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52683870173/artifacts/18213963223), [performance](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52683870173/artifacts/18214676743).
 
 **Status:** this CI/runtime correction is VERIFIED and closed. M2 itself remains ACTIVE / NOT ACCEPTED pending physical-device thunder audibility and target-hardware GPU/frame-pacing/power evidence. Hosted llvmpipe and virtual ALSA do not satisfy those hardware gates. M3 remains blocked by the M2 exit criteria.
+
+
+### M2 visual-fidelity refinement: natural rainbow and evolving cloud field — 30 December 2026
+
+Maintainer review has added two explicit visual acceptance requirements within the existing M2 scope:
+
+- **Rainbow:** soften the current over-defined arc into a rare atmospheric optical effect. Require feathered boundaries, continuous spectral blending, restrained saturation and contrast, and integration with sky/haze. Reject crisp discrete bands, uniform opacity and neon-like colour.
+- **Clouds:** demonstrate actual spatial evolution in the solver-driven cloud field: coherent wind advection, buoyant growth, deformation, turbulent mixing, evaporation, edge diffusion/softening, fragmentation and dissipation. Shader billow animation alone is insufficient; a moving texture over a static density field does not pass.
+
+The current cloud model already has semi-Lagrangian advection, condensation/evaporation and time/wind-driven shader detail. It does **not** yet implement an explicit turbulent scalar-diffusion/mixing step; that is a concrete gap to address with a bounded, conservative low-resolution treatment and regression tests, not by increasing grid resolution or introducing CFD. The rainbow renderer currently uses seven discrete coloured mesh bands with constant per-band vertex alpha, which explains its overly crisp appearance; it needs a feathered, continuous spectral profile and lower, atmosphere-aware contribution.
+
+The canonical [weather specification](design/weather-and-environmental-systems.md), [visual style guide](style/visual-style-guide.md) and [M2 execution review](reviews/m2-execution-status-2026-12-28.md) now record these requirements. No implementation or visual acceptance is claimed by the documentation update. M2 remains ACTIVE / NOT ACCEPTED.
