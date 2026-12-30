@@ -1,3 +1,7 @@
+### Changed
+- Added bounded conservative sub-grid turbulent mixing to the warm-cloud solver so vapour, condensate, temperature and momentum gradients evolve between advective steps; added a regression for edge smoothing and moisture conservation.
+- Reworked the rainbow presentation from seven sharply bounded constant-alpha strips into a continuous spectral gradient with feathered boundaries, subdued colours and lower opacity. Exact-head CI and fresh visual review are pending.
+
 ## Unreleased
 
 ### Improved
