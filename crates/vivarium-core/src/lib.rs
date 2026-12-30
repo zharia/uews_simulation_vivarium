@@ -352,8 +352,8 @@ impl TropicalEnvironment {
         // both regimes from a nearly constant wind vector.
         let gust = (clock.next_random_f32() - 0.5) * 0.035;
         let prevailing_wind_target = 0.32 + solar * 0.24;
-        self.wind_x = (self.wind_x + gust + (prevailing_wind_target - self.wind_x) * 0.006)
-            .clamp(-1.0, 1.0);
+        self.wind_x =
+            (self.wind_x + gust + (prevailing_wind_target - self.wind_x) * 0.006).clamp(-1.0, 1.0);
         self.wind_z = (self.wind_z + (clock.next_random_f32() - 0.5) * 0.025 - self.wind_z * 0.025)
             .clamp(-1.0, 1.0);
 
@@ -780,8 +780,14 @@ mod environment_tests {
             maximum_speed = maximum_speed.max(speed);
         }
 
-        assert!(minimum_speed < 0.45, "night-time breeze should permit fair conditions: {minimum_speed}");
-        assert!(maximum_speed > 0.50, "daytime circulation should develop trade winds: {maximum_speed}");
+        assert!(
+            minimum_speed < 0.45,
+            "night-time breeze should permit fair conditions: {minimum_speed}"
+        );
+        assert!(
+            maximum_speed > 0.50,
+            "daytime circulation should develop trade winds: {maximum_speed}"
+        );
     }
 
     #[test]
