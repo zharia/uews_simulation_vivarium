@@ -1240,7 +1240,8 @@ mod tests {
         assert_eq!(shadow.len(), 24 * 24);
         let peak = *shadow.iter().max().expect("shadow field is non-empty");
         assert!(peak > 0);
-        assert!(shadow[0] < peak);
+        let minimum = *shadow.iter().min().expect("shadow field is non-empty");
+        assert!(minimum < peak, "cloud shadows must be spatially non-uniform");
         assert!(shadow.iter().filter(|value| **value > 32).count() < shadow.len() / 2);
     }
 
