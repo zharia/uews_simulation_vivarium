@@ -796,3 +796,12 @@ Changes on `main`:
 - CI workflow: [9de443a](https://github.com/zharia/uews_simulation_vivarium/commit/9de443a80c660d13d3b3ff044e90570d9ca52efe)
 
 This removes repeated application build invocations from the Linux runtime-capture path. It does not claim that the test harness or release benchmark can reuse the debug executable. Exact-head CI validation remains outstanding at the time of this record.
+
+
+### Natural weather cycle regression found and corrected — 30 December 2026
+
+The run [52674490593](https://github.com/zharia/uews_simulation_vivarium/actions/runs/52674490593) verified the one-build runtime path: the single application build, smoke capture and four-state weather captures all passed. It then failed in the same deterministic tropical-day test on Linux and Windows. The observed regimes were `[false, true, true, true]`: Fair was absent. The integrated 24-hour step and later dependent checks were consequently skipped.
+
+Corrected post-convective humidity recovery in `TropicalEnvironment::advance_minute` by strengthening rain-cooled downdraft/outflow drying from `0.000012` to `0.000020` per mm/h. This restores a natural clearing path rather than weakening or skipping the acceptance test. The test still requires the production-seed day to include Fair, TradeWind, Unsettled and Wet, to return to Fair after Wet, and to produce storm conditions, lightning, audible thunder, rainfall and runoff. Code change: [11984c0](https://github.com/zharia/uews_simulation_vivarium/commit/11984c016dd5c5a2cf62dcb2d38be22414117e50).
+
+A deterministic model replay using the production seed and updated coefficient reaches all four regimes and returns to Fair after Wet. **The correction is not yet CI-verified**: the preceding run tests the pre-fix commit, and no run for `11984c0` has yet been observed. M2 remains ACTIVE / NOT ACCEPTED; full Linux/Windows test success and the integrated 24-hour sequence remain outstanding.
