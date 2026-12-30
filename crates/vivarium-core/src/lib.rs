@@ -393,7 +393,10 @@ impl TropicalEnvironment {
             WeatherRegime::Wet
         } else if self.humidity < 0.48 && self.cloud_cover < 0.35 {
             WeatherRegime::DrySpell
-        } else if self.wind_x.hypot(self.wind_z) > 0.62 {
+        } else if self.wind_x.hypot(self.wind_z) > 0.50 {
+            // The prevailing tropical breeze settles near 0.48; reserve the
+            // TradeWind label for genuinely stronger episodes rather than a
+            // threshold the ordinary wind field almost never reaches.
             WeatherRegime::TradeWind
         } else if self.cloud_cover > 0.48 {
             WeatherRegime::Unsettled
