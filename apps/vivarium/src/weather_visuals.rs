@@ -512,9 +512,8 @@ fn cloud_column_base_y(
     let [nx, ny, nz] = domain.dimensions();
     let x = (sample_x.clamp(0.0, 1.0) * (nx - 1) as f32).round() as usize;
     let z = (sample_z.clamp(0.0, 1.0) * (nz - 1) as f32).round() as usize;
-    let lowest_cloud_layer = (0..ny).find(|&y| {
-        domain.cell(x, y, z).is_some_and(|cell| cell.liquid_g_kg > 0.02)
-    });
+    let lowest_cloud_layer =
+        (0..ny).find(|&y| domain.cell(x, y, z).is_some_and(|cell| cell.liquid_g_kg > 0.02));
     // If all cloud water has autoconverted, use the uppermost active fallout
     // layer as the visible source rather than letting drops respawn at the
     // lowest atmospheric cell after they have already descended.
