@@ -12,10 +12,14 @@ use bevy::{
 };
 
 const RAIN_PARTICLES: usize = 1_400;
-const RAIN_FIELD_HALF_WIDTH: f32 = 10.0;
-const RAIN_FIELD_HALF_DEPTH: f32 = 8.0;
-const RAIN_TOP: f32 = 14.5;
-const RAIN_BOTTOM: f32 = 1.0;
+const RAIN_FIELD_MIN_X: f32 = -18.0;
+const RAIN_FIELD_MIN_Z: f32 = -22.0;
+const RAIN_FIELD_SIZE_X: f32 = 36.0;
+const RAIN_FIELD_SIZE_Z: f32 = 20.0;
+const CLOUD_BASE_MIN_Y: f32 = 0.6;
+const CLOUD_BASE_HEIGHT: f32 = 22.0;
+const RAIN_MAX_TOP: f32 = CLOUD_BASE_MIN_Y + CLOUD_BASE_HEIGHT;
+const RAIN_BOTTOM: f32 = 0.4;
 
 pub struct WeatherVisualsPlugin;
 
@@ -44,6 +48,8 @@ struct CloudVolumeMaterial {
     weather: Vec4,
     #[uniform(5)]
     illumination: Vec4,
+    #[uniform(6)]
+    motion: Vec4,
 }
 
 impl Material for CloudVolumeMaterial {
@@ -259,8 +265,8 @@ fn spawn_cloud_volume(
         // modestly tighten its horizontal span and increase vertical relief.
         // The texture remains the authoritative cloud shape; this only changes
         // the volume's world-space presentation.
-        bounds_min: Vec4::new(-18.0, -2.0, -22.0, 0.0),
-        bounds_size: Vec4::new(36.0, 22.0, 20.0, 0.0),
+        bounds_min: Vec4::new(RAIN_FIELD_MIN_X, CLOUD_BASE_MIN_Y, RAIN_FIELD_MIN_Z, 0.0),
+        bounds_size: Vec4::new(RAIN_FIELD_SIZE_X, CLOUD_BASE_HEIGHT, RAIN_FIELD_SIZE_Z, 0.0),
         density_texture: image.clone(),
         weather: Vec4::new(
             environment.0.wind_x,
@@ -279,17 +285,27 @@ fn spawn_cloud_volume(
             atmosphere.effects.flash_intensity,
             atmosphere.effects.rainbow_strength,
         ),
+        motion: Vec4::new(environment.0.wind_x, environment.0.wind_z, 0.0, 0.0),
     });
     commands.spawn((
-        Mesh3d(meshes.add(Cuboid::new(36.0, 22.0, 20.0))),
+        Mesh3d(meshes.add(Cuboid::new(
+            RAIN_FIELD_SIZE_X,
+            CLOUD_BASE_HEIGHT,
+            RAIN_FIELD_SIZE_Z,
+        ))),
         MeshMaterial3d(material.clone()),
-        Transform::from_xyz(0.0, 9.0, -12.0),
+        Transform::from_xyz(
+            0.0,
+            CLOUD_BASE_MIN_Y + CLOUD_BASE_HEIGHT * 0.5,
+            RAIN_FIELD_MIN_Z + RAIN_FIELD_SIZE_Z * 0.5,
+        ),
         Name::new("Solver-driven volumetric tropical cloud"),
     ));
     commands.insert_resource(CloudDensityField { image, material });
 }
 
 fn update_cloud_volume_texture(
+    time: Res<Time>,
     cloud: Res<CloudSimulationState>,
     environment: Res<EnvironmentState>,
     atmosphere: Res<AtmosphericState>,
@@ -297,32 +313,43 @@ fn update_cloud_volume_texture(
     mut images: ResMut<Assets<Image>>,
     mut materials: ResMut<Assets<CloudVolumeMaterial>>,
 ) {
-    if !cloud.is_changed() && !environment.is_changed() && !atmosphere.is_changed() {
-        return;
-    }
-    if let Some(mut image) = images.get_mut(&field.image) {
-        image.data = Some(cloud_density_bytes(&cloud.domain, environment.0.cloud_cover));
+    let simulation_changed = cloud.is_changed() || environment.is_changed() || atmosphere.is_changed();
+    if simulation_changed {
+        if let Some(mut image) = images.get_mut(&field.image) {
+            image.data = Some(cloud_density_bytes(&cloud.domain, environment.0.cloud_cover));
+        }
     }
     if let Some(mut material) = materials.get_mut(&field.material) {
-        material.weather = Vec4::new(
+        if simulation_changed {
+            material.weather = Vec4::new(
+                environment.0.wind_x,
+                environment.0.wind_z,
+                environment.0.cloud_cover,
+                (environment
+                    .0
+                    .rain_rate_mm_per_hour
+                    .max(environment.0.max_cloud_fallout_rate_mm_per_hour())
+                    / 30.0)
+                    .clamp(0.0, 1.0),
+            );
+            let solar = crate::solar_light_response(crate::solar_fraction_at_minute(
+                environment.0.elapsed_minutes(),
+            ));
+            material.illumination = Vec4::new(
+                solar.x,
+                solar.y,
+                atmosphere.effects.flash_intensity,
+                atmosphere.effects.rainbow_strength,
+            );
+        }
+        // The solver updates the condensate texture at its fixed cadence;
+        // this per-frame signal animates the resolved cloud billows between
+        // solver steps, with advection direction inherited from shared wind.
+        material.motion = Vec4::new(
             environment.0.wind_x,
             environment.0.wind_z,
-            environment.0.cloud_cover,
-            (environment
-                .0
-                .rain_rate_mm_per_hour
-                .max(environment.0.max_cloud_fallout_rate_mm_per_hour())
-                / 30.0)
-                .clamp(0.0, 1.0),
-        );
-        let solar = crate::solar_light_response(crate::solar_fraction_at_minute(
-            environment.0.elapsed_minutes(),
-        ));
-        material.illumination = Vec4::new(
-            solar.x,
-            solar.y,
-            atmosphere.effects.flash_intensity,
-            atmosphere.effects.rainbow_strength,
+            time.elapsed_secs(),
+            0.0,
         );
     }
 }
@@ -355,9 +382,8 @@ fn spawn_rain_field(
         .map(|index| {
             let i = index as u32;
             let x =
-                (unit_hash(i.wrapping_mul(17).wrapping_add(5)) * 2.0 - 1.0) * RAIN_FIELD_HALF_WIDTH;
-            let z = (unit_hash(i.wrapping_mul(29).wrapping_add(13)) * 2.0 - 1.0)
-                * RAIN_FIELD_HALF_DEPTH;
+                RAIN_FIELD_MIN_X + unit_hash(i.wrapping_mul(17).wrapping_add(5)) * RAIN_FIELD_SIZE_X;
+            let z = RAIN_FIELD_MIN_Z + unit_hash(i.wrapping_mul(29).wrapping_add(13)) * RAIN_FIELD_SIZE_Z;
             RainParticle {
                 x,
                 z,
@@ -374,7 +400,7 @@ fn spawn_rain_field(
     let mut uvs = Vec::with_capacity(RAIN_PARTICLES * 4);
     let mut indices = Vec::with_capacity(RAIN_PARTICLES * 6);
     for (index, particle) in particles.iter().enumerate() {
-        let y = RAIN_BOTTOM + particle.phase * (RAIN_TOP - RAIN_BOTTOM);
+        let y = RAIN_BOTTOM + particle.phase * (RAIN_MAX_TOP - RAIN_BOTTOM);
         let centre = Vec3::new(particle.x, y, particle.z);
         let half_width = Vec3::X * (particle.width + 4.0);
         let depth_margin = Vec3::Z * 4.0;
@@ -429,6 +455,7 @@ fn local_rain_wind(environment: &vivarium_core::TropicalEnvironment, x: f32, z: 
 fn update_rain_field(
     time: Res<Time>,
     environment: Res<EnvironmentState>,
+    cloud: Res<CloudSimulationState>,
     field: Res<RainField>,
     mut meshes: ResMut<Assets<Mesh>>,
     mut materials: ResMut<Assets<StandardMaterial>>,
@@ -439,11 +466,16 @@ fn update_rain_field(
     let mut visible = 0usize;
 
     for particle in &field.particles {
-        let sample_x = (particle.x / (RAIN_FIELD_HALF_WIDTH * 2.0) + 0.5).clamp(0.0, 1.0);
-        let sample_z = (particle.z / (RAIN_FIELD_HALF_DEPTH * 2.0) + 0.5).clamp(0.0, 1.0);
+        let sample_x = ((particle.x - RAIN_FIELD_MIN_X) / RAIN_FIELD_SIZE_X).clamp(0.0, 1.0);
+        let sample_z = ((particle.z - RAIN_FIELD_MIN_Z) / RAIN_FIELD_SIZE_Z).clamp(0.0, 1.0);
         let local_wind = local_rain_wind(&environment.0, sample_x, sample_z);
         let wind_shear = Vec3::new(local_wind.x * 0.24, 0.0, local_wind.z * 0.24);
         let local_rate = environment.0.rainfall_at(sample_x, sample_z);
+        let Some(cloud_base_y) = cloud_column_base_y(&cloud.domain, sample_x, sample_z) else {
+            let hidden = [particle.x, RAIN_BOTTOM, particle.z];
+            positions.extend_from_slice(&[hidden, hidden, hidden, hidden]);
+            continue;
+        };
         if !rain_particle_visible(local_rate, particle.density) {
             let hidden = [particle.x, RAIN_BOTTOM, particle.z];
             positions.extend_from_slice(&[hidden, hidden, hidden, hidden]);
@@ -452,8 +484,8 @@ fn update_rain_field(
 
         visible += 1;
         let cycle = (elapsed * (0.72 + particle.density * 0.38) + particle.phase).rem_euclid(1.0);
-        let y = RAIN_TOP - cycle * (RAIN_TOP - RAIN_BOTTOM);
-        let fall_distance = RAIN_TOP - y;
+        let y = cloud_base_y - cycle * (cloud_base_y - RAIN_BOTTOM).max(0.1);
+        let fall_distance = cloud_base_y - y;
         let centre = Vec3::new(particle.x, y, particle.z) + wind_shear * fall_distance;
         let direction = (Vec3::new(local_wind.x * 0.30, -1.0, local_wind.z * 0.30)).normalize();
         let end = centre + direction * particle.length;
@@ -476,6 +508,23 @@ fn update_rain_field(
     if let Some(mut material) = materials.get_mut(&field.material) {
         material.base_color = Color::srgba(0.64, 0.79, 0.94, alpha);
     }
+}
+
+fn cloud_column_base_y(
+    domain: &vivarium_core::cloud::CloudDomain,
+    sample_x: f32,
+    sample_z: f32,
+) -> Option<f32> {
+    let [nx, ny, nz] = domain.dimensions();
+    let x = (sample_x.clamp(0.0, 1.0) * (nx - 1) as f32).round() as usize;
+    let z = (sample_z.clamp(0.0, 1.0) * (nz - 1) as f32).round() as usize;
+    (0..ny)
+        .find(|&y| {
+            domain.cell(x, y, z).is_some_and(|cell| {
+                cell.liquid_g_kg > 0.06 || cell.falling_precipitation_mm > 0.0001
+            })
+        })
+        .map(|y| CLOUD_BASE_MIN_Y + y as f32 / (ny - 1) as f32 * CLOUD_BASE_HEIGHT)
 }
 
 fn rain_particle_visible(local_rate_mm_per_hour: f32, density: f32) -> bool {
@@ -502,7 +551,7 @@ fn unit_hash(mut value: u32) -> f32 {
 #[cfg(test)]
 mod tests {
     use super::{
-        RAIN_PARTICLES, local_rain_wind, rain_particle_visible, rain_visual_alpha, unit_hash,
+        RAIN_PARTICLES, cloud_column_base_y, local_rain_wind, rain_particle_visible, rain_visual_alpha, unit_hash,
     };
     use vivarium_core::TropicalEnvironment;
 
@@ -529,6 +578,27 @@ mod tests {
         let fair_total: u64 = fair.iter().map(|sample| u64::from(*sample)).sum();
         let overcast_total: u64 = overcast.iter().map(|sample| u64::from(*sample)).sum();
         assert!(overcast_total > fair_total);
+    }
+
+    #[test]
+    fn rain_origin_tracks_the_local_cloud_base() {
+        let domain =
+            vivarium_core::cloud::CloudDomain::tropical_cumulus([24, 12, 24], [80.0, 100.0, 80.0]);
+        let base = cloud_column_base_y(&domain, 0.5, 0.5);
+        assert!(base.is_some_and(|height| (CLOUD_BASE_MIN_Y..=RAIN_MAX_TOP).contains(&height)));
+        let clear_column = (0..24).flat_map(|z| (0..24).map(move |x| (x, z))).find(|(x, z)| {
+            (0..12).all(|y| {
+                let cell = domain.cell(*x, y, *z).unwrap();
+                cell.liquid_g_kg <= 0.06 && cell.falling_precipitation_mm <= 0.0001
+            })
+        });
+        if let Some((x, z)) = clear_column {
+            assert_eq!(
+                cloud_column_base_y(&domain, x as f32 / 23.0, z as f32 / 23.0),
+                None,
+                "rain must not originate above a clear atmospheric column"
+            );
+        }
     }
 
     #[test]
