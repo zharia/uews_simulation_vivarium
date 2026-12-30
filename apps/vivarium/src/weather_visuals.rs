@@ -677,7 +677,7 @@ mod tests {
         use bevy::mesh::{Mesh, VertexAttributeValues};
 
         for (mesh, expected_vertices) in
-            [(super::mist_haze_mesh(), 769), (super::rainbow_arc_mesh(), 96 * 7 * 4)]
+            [(super::mist_haze_mesh(), 769), (super::rainbow_arc_mesh(), 96 * 56 * 4)]
         {
             let Some(VertexAttributeValues::Float32x3(positions)) =
                 mesh.attribute(Mesh::ATTRIBUTE_POSITION)
@@ -686,7 +686,7 @@ mod tests {
             };
             assert_eq!(positions.len(), expected_vertices);
             assert!(positions.iter().flatten().all(|value| value.is_finite()));
-            if positions.len() == 96 * 7 * 4 {
+            if positions.len() == 96 * 56 * 4 {
                 let min_x = positions.iter().map(|p| p[0]).fold(f32::INFINITY, f32::min);
                 let max_x = positions.iter().map(|p| p[0]).fold(f32::NEG_INFINITY, f32::max);
                 let max_y = positions.iter().map(|p| p[1]).fold(f32::NEG_INFINITY, f32::max);
@@ -703,9 +703,17 @@ mod tests {
                     .flatten()
                     .all(|value| value.is_finite() && (0.0..=1.0).contains(value));
                 assert!(colours_are_finite_and_bounded);
-                let band_colours: Vec<[f32; 4]> =
-                    (0..7).map(|band| colours[band * 96 * 4]).collect();
-                assert!(band_colours.windows(2).all(|pair| pair[0] != pair[1]));
+                let alpha_min = colours.iter().map(|colour| colour[3]).fold(f32::INFINITY, f32::min);
+                let alpha_max = colours.iter().map(|colour| colour[3]).fold(0.0_f32, f32::max);
+                assert_eq!(alpha_min, 0.0, "rainbow boundaries must feather to transparency");
+                assert!(alpha_max <= 0.22 && alpha_max > 0.15);
+                assert!(
+                    colours[28 * 96 * 4][3] > 0.15,
+                    "the centre of the spectral arc should remain softly visible"
+                );
+                let first = colours[28 * 96 * 4];
+                let next = colours[28 * 96 * 4 + 1];
+                assert_ne!(&first[..3], &next[..3], "spectrum must blend across radial samples");
             }
         }
     }
