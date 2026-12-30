@@ -66,18 +66,15 @@ impl CloudDomain {
                             - normal_x * std::f32::consts::TAU * 0.7)
                             .cos())
                         * 0.25;
-                    let fine = ((normal_x * 3.1 + normal_z * 2.7)
-                        * std::f32::consts::TAU
+                    let fine = ((normal_x * 3.1 + normal_z * 2.7) * std::f32::consts::TAU
                         + (normal_z * std::f32::consts::TAU * 2.3).cos())
                     .sin()
                         * 0.5;
                     let perturbation = (broad * 0.72 + fine * 0.28).clamp(-1.0, 1.0);
                     let convective_potential = (0.5 + perturbation * 0.5).clamp(0.0, 1.0);
                     let boundary_layer = (-((height - 260.0) / 360.0).powi(2)).exp();
-                    let thermal_buoyancy =
-                        boundary_layer * (0.08 + 0.26 * convective_potential);
-                    let moisture_anomaly =
-                        boundary_layer * (0.015 + 0.12 * convective_potential);
+                    let thermal_buoyancy = boundary_layer * (0.08 + 0.26 * convective_potential);
+                    let moisture_anomaly = boundary_layer * (0.015 + 0.12 * convective_potential);
                     let parcel_temperature = temperature + thermal_buoyancy;
                     let parcel_vapour = vapour * (1.0 + moisture_anomaly);
                     let parcel_qsat =
@@ -87,7 +84,11 @@ impl CloudDomain {
                         temperature_c: parcel_temperature + initial_condensate * 0.00249,
                         vapour_g_kg: parcel_vapour - initial_condensate,
                         liquid_g_kg: initial_condensate,
-                        velocity_m_s: [0.0, 0.06 + 0.45 * convective_potential * boundary_layer, 0.0],
+                        velocity_m_s: [
+                            0.0,
+                            0.06 + 0.45 * convective_potential * boundary_layer,
+                            0.0,
+                        ],
                         precipitation_mm: 0.0,
                         falling_precipitation_mm: 0.0,
                     });
@@ -356,8 +357,7 @@ mod tests {
         for z in 0..nz {
             for x in 0..nx {
                 for y in 0..ny {
-                    column_water[z * nx + x] +=
-                        domain.cell(x, y, z).unwrap().liquid_g_kg;
+                    column_water[z * nx + x] += domain.cell(x, y, z).unwrap().liquid_g_kg;
                 }
             }
         }
@@ -401,7 +401,10 @@ mod tests {
             domain.step(10.0, [1.8, 0.0, 0.6]);
         }
         let after: Vec<f32> = domain.cells().iter().map(|cell| cell.liquid_g_kg).collect();
-        assert_ne!(before, after, "cloud condensate must evolve, not remain a static authored volume");
+        assert_ne!(
+            before, after,
+            "cloud condensate must evolve, not remain a static authored volume"
+        );
         assert!(after.iter().all(|value| value.is_finite() && *value >= 0.0));
     }
 
